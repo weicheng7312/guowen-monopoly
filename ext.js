@@ -222,3 +222,179 @@ b.onclick=async()=>{
     <div style="font-size:13px;opacity:.75;margin-top:8px">${SITE}<br>用手機或平板掃 QR Code 也可以開啟。網站版的存檔和這裡分開保存。</div></div>`,buttons:[{t:'知道了',v:1}]});
 };
 })();
+
+/* ===== 網站版多人連線加強：房客「確定」準備、地圖設定同步給房客看、聊天室（只在網站版啟用） ===== */
+(function(){
+if(!window.PeerRoom)return;
+const MP={ready:{},view:null,viewSent:'',chat:[],unread:0,last:0};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loc=(m,ms)=>toast(m,ms||2300,true);
+const remotes=()=>lineup.filter(l=>l.remote);
+const charName=id=>{const c=CHARS.find(x=>x.id===id);return c?c.name:'';};
+const notReady=()=>remotes().filter(l=>!MP.ready[l.remote]);
+const myLine=()=>lineup.find(l=>NET.role==='client'?l.remote===NET.me:(!l.remote&&!l.cpu));
+
+/* ---------- 樣式 ---------- */
+const st=document.createElement('style');
+st.textContent=`
+.mprdy{font-size:16px;padding:8px 14px}
+.mprdy.on{background:#2e8b57;color:#fff}
+.mpst{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.mpst span{background:#fff;border:2px solid #cfe9d9;border-radius:12px;padding:2px 10px;font-size:14px}
+.mpst span.ok{border-color:#2e8b57;color:#1f6640;font-weight:700}
+#mpSetup .sect h2{flex-wrap:wrap;row-gap:2px}#mpSetup .sect h2 small{flex:1 1 100%}
+#mpSetup .mpview{pointer-events:none;user-select:none}
+#mpSetup .mpview input,#mpSetup .mpview button{pointer-events:none}
+#mpSetup .mpwait{background:#fff3d6;border:3px solid #e8c27a;border-radius:18px;padding:10px 14px;text-align:center;font-weight:700;margin:10px 0}
+#mpChatBtn{position:fixed;right:14px;bottom:14px;z-index:45;width:58px;height:58px;border-radius:50%;border:3px solid #c9a66b;background:#fffaf0;font-size:28px;cursor:pointer;box-shadow:0 4px 0 #e2cfa6;display:none}
+body.mpOn #mpChatBtn{display:block}
+#mpChatBtn b{position:absolute;top:-6px;right:-6px;background:#d9534f;color:#fff;border-radius:12px;font-size:13px;padding:1px 7px;display:none}
+#mpChat{position:fixed;right:14px;bottom:82px;z-index:46;width:min(340px,92vw);height:min(420px,62vh);background:#fffaf0;border:3px solid #c9a66b;border-radius:18px;display:none;flex-direction:column;box-shadow:0 8px 30px rgba(60,40,20,.25);overflow:hidden}
+#mpChat.on{display:flex}
+#mpChat header{background:#f3e3c3;padding:8px 12px;display:flex;align-items:center;gap:8px;font-weight:700}
+#mpChat header input{flex:1;min-width:0;font:inherit;font-size:14px;padding:4px 8px;border:2px solid #c9a66b;border-radius:10px}
+#mpChat header button{border:0;background:none;font-size:20px;cursor:pointer}
+#mpChatLog{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#mpChatLog .m{max-width:85%;padding:6px 10px;border-radius:14px;background:#fff;border:1px solid #e8d7b4;font-size:15px;line-height:1.4;word-break:break-word;align-self:flex-start}
+#mpChatLog .m.me{align-self:flex-end;background:#e9fff2;border-color:#9fd8b6}
+#mpChatLog .m .n{font-size:12px;font-weight:700;opacity:.75;display:block}
+#mpChatLog .sys{align-self:center;font-size:13px;opacity:.7}
+#mpChat .quick{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;border-top:1px dashed #e2cfa6}
+#mpChat .quick button{flex:none;font:inherit;font-size:13px;border:2px solid #e2cfa6;background:#fff;border-radius:12px;padding:3px 9px;cursor:pointer}
+#mpChat form{display:flex;gap:6px;padding:8px;border-top:1px solid #e2cfa6}
+#mpChat form input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #c9a66b;border-radius:12px}
+#mpChat form button{font:inherit;font-weight:700;border:0;border-radius:12px;background:#2e8b57;color:#fff;padding:0 14px;cursor:pointer}
+#mpPop{position:fixed;right:80px;bottom:20px;z-index:45;max-width:min(260px,60vw);background:#fff;border:2px solid #c9a66b;border-radius:14px;padding:6px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none}
+`;
+document.head.appendChild(st);
+
+/* ---------- 房客看的「地圖設定」畫面 ---------- */
+const sec=document.createElement('section');sec.id='mpSetup';sec.className='screen';
+sec.innerHTML='<div class="wrap"><div class="mpwait">👀 房主正在選擇地圖與設定，請稍候…（這個畫面只能看，房主按「開始遊戲」就會開始）</div><div class="mpview" id="mpSetupBody"></div></div>';
+document.body.appendChild(sec);
+function cleanHTML(html){
+  const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');const root=doc.body.firstChild;
+  root.querySelectorAll('script,iframe,object,embed,link,meta,style,form,.bar-btns,#randStart').forEach(e=>e.remove());
+  root.querySelectorAll('#codeMap').forEach(e=>{const s=e.closest('.sect');if(s)s.remove();});
+  root.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
+    if(n.startsWith('on')||n==='id'||n==='for'||((n==='href'||n==='src'||n==='xlink:href')&&v.startsWith('javascript:')))e.removeAttribute(a.name);});
+    if(e.tagName==='INPUT'||e.tagName==='BUTTON'||e.tagName==='SELECT')e.setAttribute('disabled','');});
+  return root.innerHTML;
+}
+function setupSnapshot(){const w=document.querySelector('#setup .wrap');return w?w.innerHTML:'';}
+function sendView(to){
+  if(NET.role!=='host'||!$('#setup').classList.contains('on'))return;
+  const h=setupSnapshot();if(!to&&h===MP.viewSent)return;if(!to)MP.viewSent=h;
+  netSend({t:'setupv',h},to);
+}
+let vT=0;
+new MutationObserver(()=>{if(NET.role!=='host')return;clearTimeout(vT);vT=setTimeout(()=>sendView(),250);})
+  .observe(document.querySelector('#setup .wrap')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style'],characterData:true});
+
+/* ---------- 準備狀態 ---------- */
+function bcastReady(){if(NET.role==='host')netSend({t:'mpx',ready:MP.ready});}
+function readyBar(){
+  const b=$('#mpBar');if(!b||!NET.role||b.style.display==='none')return;
+  b.querySelectorAll('.mpx').forEach(e=>e.remove());
+  const rs=remotes();
+  const list=rs.length?rs.map(l=>`<span class="${MP.ready[l.remote]?'ok':''}">${esc(charName(l.id))} ${MP.ready[l.remote]?'✅ 準備好了':'⏳ 還沒確定'}</span>`).join(''):'<span>還沒有連線玩家選角色</span>';
+  const box=document.createElement('div');box.className='mpx mpst';box.innerHTML=list;
+  if(NET.role==='client'){
+    const mine=lineup.some(l=>l.remote===NET.me),ok=!!MP.ready[NET.me];
+    const btn=document.createElement('button');btn.className='mpx btn mprdy '+(ok?'on':'sec');
+    btn.textContent=!mine?'先點一個角色':ok?'✅ 已確定（再按取消）':'👍 確定（準備好了）';btn.disabled=!mine;
+    btn.onclick=()=>{netSend({t:'rdy',v:!ok});sfx.confirm&&sfx.confirm();};
+    b.appendChild(btn);
+  }
+  b.appendChild(box);
+}
+const _nlu=netLobbyUI;netLobbyUI=function(){const r=_nlu.apply(this,arguments);try{readyBar();}catch(e){console.error(e);}return r;};
+const _nl=netLobby;netLobby=function(){const r=_nl.apply(this,arguments);bcastReady();return r;};
+
+/* 房主：所有連線玩家按「確定」後才能進入地圖選擇／開始 */
+function gate(btnSel){
+  const b=$(btnSel);if(!b)return;const orig=b.onclick;
+  b.onclick=function(e){
+    if(NET.role==='host'){const nr=notReady();
+      if(nr.length){loc('⏳ 還有玩家沒按「確定」：'+nr.map(l=>charName(l.id)).join('、'),2800);sfx.badfx&&sfx.badfx();return;}}
+    return orig&&orig.call(this,e);
+  };
+}
+gate('#toSetup');gate('#startGame');
+
+/* ---------- 聊天室 ---------- */
+const cbtn=document.createElement('button');cbtn.id='mpChatBtn';cbtn.title='聊天室';cbtn.innerHTML='💬<b>0</b>';document.body.appendChild(cbtn);
+const pop=document.createElement('div');pop.id='mpPop';document.body.appendChild(pop);
+const QUICK=['準備好了！','等我一下','可以開始了','加油！','好厲害！','哈哈哈','我要贏了😎','輪到你了'];
+const box=document.createElement('div');box.id='mpChat';
+box.innerHTML=`<header>💬 聊天室<input id="mpNick" maxlength="8" placeholder="你的暱稱"><button type="button" id="mpChatX" title="關閉">✖</button></header>
+<div id="mpChatLog"></div><div class="quick">${QUICK.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
+<form id="mpChatF"><input id="mpChatIn" maxlength="60" placeholder="輸入訊息…" autocomplete="off"><button>送出</button></form>`;
+document.body.appendChild(box);
+try{$('#mpNick').value=localStorage.getItem('gwChatNick')||'';}catch(e){}
+$('#mpNick').addEventListener('input',()=>{try{localStorage.setItem('gwChatNick',$('#mpNick').value.trim());}catch(e){}});
+function myName(){const n=($('#mpNick').value||'').trim();if(n)return n.slice(0,8);const l=myLine();return l?charName(l.id):(NET.role==='host'?'房主':'玩家');}
+function openChat(on){box.classList.toggle('on',on);if(on){MP.unread=0;badge();pop.style.display='none';setTimeout(()=>{$('#mpChatIn').focus();const lg=$('#mpChatLog');lg.scrollTop=lg.scrollHeight;},50);}}
+function badge(){const b=cbtn.querySelector('b');b.textContent=MP.unread>9?'9+':MP.unread;b.style.display=MP.unread?'block':'none';}
+cbtn.onclick=()=>openChat(!box.classList.contains('on'));
+$('#mpChatX').onclick=()=>openChat(false);
+function addLine(m){
+  const lg=$('#mpChatLog');const d=document.createElement('div');
+  if(m.sys){d.className='sys';d.textContent=m.text;}
+  else{d.className='m'+(m.peer===NET.me?' me':'');const n=document.createElement('span');n.className='n';n.textContent=(m.host?'👑 ':'')+m.name;d.appendChild(n);d.appendChild(document.createTextNode(m.text));}
+  lg.appendChild(d);while(lg.children.length>80)lg.firstChild.remove();lg.scrollTop=lg.scrollHeight;
+  if(!box.classList.contains('on')&&m.peer!==NET.me){MP.unread++;badge();if(!m.sys){pop.textContent=m.name+'：'+m.text;pop.style.display='block';clearTimeout(pop._t);pop._t=setTimeout(()=>pop.style.display='none',4000);}}
+  try{if(!m.sys&&m.peer!==NET.me)SFX0&&SFX0.click&&SFX0.click();}catch(e){}
+}
+function hostPost(m){m.ts=Date.now();netSend({t:'chatm',m});addLine(m);}
+function say(text){
+  text=String(text||'').replace(/\s+/g,' ').trim().slice(0,60);if(!text||!NET.role)return;
+  if(Date.now()-MP.last<600){loc('說慢一點喔～');return;}MP.last=Date.now();
+  const name=myName();
+  if(NET.role==='host')hostPost({peer:NET.me,host:true,name,text});
+  else netSend({t:'chat',name,text});
+}
+$('#mpChatF').addEventListener('submit',e=>{e.preventDefault();const i=$('#mpChatIn');say(i.value);i.value='';});
+box.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>say(b.textContent));
+['keydown','keyup','keypress'].forEach(t=>box.addEventListener(t,e=>{if(e.target.tagName==='INPUT')e.stopPropagation();}));
+function sysLine(text){if(NET.role==='host')hostPost({sys:true,text});}
+
+/* ---------- 訊息處理 ---------- */
+const _hm=hostMsg;
+hostMsg=function(m,peer){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='rdy'){const l=lineup.find(x=>x.remote===peer);if(!l)return;MP.ready[peer]=!!m.v;bcastReady();netLobbyUI();
+    sysLine(`${charName(l.id)} ${m.v?'準備好了 ✅':'取消準備'}`);return;}
+  if(m.t==='chat'){const text=String(m.text||'').replace(/\s+/g,' ').trim().slice(0,60);if(!text)return;
+    const l=lineup.find(x=>x.remote===peer);const name=String(m.name||'').trim().slice(0,8)||(l?charName(l.id):'玩家');
+    hostPost({peer,name,text});return;}
+  if(m.t==='sel'){const before=(lineup.find(x=>x.remote===peer)||{}).id;const r=_hm(m,peer);const after=(lineup.find(x=>x.remote===peer)||{}).id;
+    if(before!==after&&MP.ready[peer]){MP.ready[peer]=false;bcastReady();netLobbyUI();}return r;}
+  if(m.t==='hello'){const r=_hm(m,peer);bcastReady();sendView(peer);
+    if(!MP.hi||!MP.hi[peer]){MP.hi=MP.hi||{};MP.hi[peer]=1;sysLine('有新玩家加入房間 👋');}return r;}
+  return _hm(m,peer);
+};
+const _cm=clientMsg;
+clientMsg=function(m,peer){
+  if(!m||typeof m!=='object')return;
+  if(NET.host&&peer!==NET.host&&m.t!=='lobby')return _cm(m,peer);
+  if(m.t==='mpx'){MP.ready=m.ready&&typeof m.ready==='object'?m.ready:{};netLobbyUI();return;}
+  if(m.t==='chatm'&&m.m){const x=m.m;addLine({sys:!!x.sys,peer:String(x.peer||''),host:!!x.host,name:String(x.name||'').slice(0,8),text:String(x.text||'').slice(0,60)});return;}
+  if(m.t==='setupv'){MP.view=typeof m.h==='string'?m.h:'';if($('#mpSetup').classList.contains('on'))$('#mpSetupBody').innerHTML=cleanHTML(MP.view);return;}
+  if(m.t==='lobby'){
+    if(m.scr==='setup'){NET.host=peer;lineup=m.lineup||[];Object.assign(UNLOCK,m.unlock||{});
+      if(!$('#mpSetup').classList.contains('on')){if(!$('#home').classList.contains('on')){abortGame();G=null;}show('mpSetup');$('#mpSetupBody').innerHTML=MP.view?cleanHTML(MP.view):'<div class="mpwait">載入設定畫面中…</div>';}
+      renderHome();return;}
+    if(m.scr==='home'&&$('#mpSetup').classList.contains('on')){show('home');}
+    return _cm(m,peer);
+  }
+  return _cm(m,peer);
+};
+
+/* ---------- 顯示／清除 ---------- */
+setInterval(()=>{
+  const on=!!NET.role;document.body.classList.toggle('mpOn',on);
+  if(!on){if(box.classList.contains('on'))openChat(false);if(MP.chat.length||$('#mpChatLog').children.length){$('#mpChatLog').innerHTML='';}MP.ready={};MP.view=null;MP.viewSent='';MP.hi={};MP.unread=0;badge();
+    if($('#mpSetup').classList.contains('on'))show('home');}
+},700);
+})();
