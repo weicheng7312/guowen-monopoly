@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>國文大富翁・連線測試</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f6ecd8;color:#3b2a1a;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:18px}
+h1{text-align:center;margin:8px 0 2px;font-size:30px;color:#7a3b12;letter-spacing:2px}
+.sub{text-align:center;opacity:.7;margin-bottom:16px}
+.card{background:#fffaf0;border:3px solid #c9a66b;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 0 #e2cfa6}
+.btn{font:inherit;font-size:18px;font-weight:700;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;background:#2e8b57;color:#fff;box-shadow:0 4px 0 #1f6640;margin:4px}
+.btn.pink{background:#d9534f;box-shadow:0 4px 0 #a33a37}.btn.sec{background:#fff;color:#3b2a1a;border:2px solid #c9a66b;box-shadow:0 3px 0 #e2cfa6}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+input{font:inherit;font-size:22px;padding:10px 12px;border:2px solid #c9a66b;border-radius:12px;width:9em;text-align:center;background:#fff}
+#code{font-size:56px;font-weight:800;letter-spacing:10px;text-align:center;color:#7a3b12}
+#qr{display:flex;justify-content:center;margin:8px 0}#qr img,#qr canvas{border:6px solid #fff;border-radius:8px}
+.plist{list-style:none;padding:0;margin:0}.plist li{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px dashed #e2cfa6;font-size:18px}
+.plist .me{font-weight:800}
+.tag{font-size:13px;padding:2px 8px;border-radius:9px;background:#eee;margin-left:6px}.tag.ok{background:#d8f2df;color:#1f6640}.tag.relay{background:#fff1c9;color:#8a5a00}.tag.bad{background:#fbd9d7;color:#a33a37}
+#log{height:180px;overflow:auto;font-size:15px;background:#fff;border-radius:10px;padding:8px;border:1px solid #e2cfa6}
+#log div{padding:2px 0}
+#status{text-align:center;font-size:18px;font-weight:700;min-height:1.5em}
+.hint{font-size:14px;opacity:.75;text-align:center}
+.hide{display:none!important}
+#dice{font-size:60px;text-align:center;min-height:72px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📡 國文大富翁・連線測試</h1>
+  <div class="sub">不用登入任何帳號，測試這個網路能不能多人連線</div>
+
+  <div class="card" id="nameCard">
+    <div class="row"><span>你的暱稱：</span><input id="nick" maxlength="8" placeholder="例如：小明"></div>
+  </div>
+
+  <div class="card" id="menu">
+    <div class="row">
+      <button class="btn" id="hostBtn">🏠 開房間</button>
+    </div>
+    <div class="hint" style="margin:6px 0 12px">開房的人把代碼或 QR Code 給朋友</div>
+    <div class="row">
+      <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="房間代碼">
+      <button class="btn pink" id="joinBtn">🚪 加入</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="room">
+    <div id="hostInfo" class="hide">
+      <div class="hint">房間代碼</div>
+      <div id="code">----</div>
+      <div id="qr"></div>
+      <div class="hint">朋友用手機相機掃 QR Code，或輸入代碼加入（最多 4 人）</div>
+      <div class="row" style="margin-top:6px"><button class="btn sec" id="copyBtn">📋 複製邀請連結</button></div>
+    </div>
+    <h3 style="margin:14px 0 6px">👥 房間裡的人</h3>
+    <ul class="plist" id="plist"></ul>
+    <div id="dice"></div>
+    <div class="row"><button class="btn" id="rollBtn">🎲 擲骰子（測試）</button><button class="btn sec" id="leaveBtn">離開</button></div>
+  </div>
+
+  <div id="status"></div>
+  <div class="card">
+    <b>📜 連線紀錄</b>
+    <div id="log"></div>
+    <div class="hint" style="margin-top:6px">
+      <span class="tag ok">直連</span> 兩台直接連上（最好）
+      <span class="tag relay">轉接</span> 透過中繼伺服器（可以玩，稍慢）
+    </div>
+  </div>
+  <div class="hint">Produced by Den 2026・連線測試版</div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREFIX='guowen-mf-';
+const NAMES=['李白','杜甫','蘇軾','李清照','王維','陶淵明','白居易','孔子','屈原','韓愈'];
+const qs=new URLSearchParams(location.search);
+let peer=null,isHost=false,code='',conns=[],hostConn=null,players=[],myId='',timer=null;
+
+function log(t){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('zh-TW',{hour12:false})+'  '+t;$('#log').prepend(d);}
+function status(t,bad){$('#status').textContent=t;$('#status').style.color=bad?'#a33a37':'#1f6640';}
+function nick(){let n=$('#nick').value.trim();if(!n){n=NAMES[Math.floor(Math.random()*NAMES.length)];$('#nick').value=n;}try{localStorage.setItem('gwNick',n);}catch(e){}return n.slice(0,8);}
+try{$('#nick').value=localStorage.getItem('gwNick')||'';}catch(e){}
+
+if(typeof Peer==='undefined'){status('❌ 連線元件載入失敗：這個網路可能擋住了 unpkg.com',true);log('PeerJS 沒有載入成功');}
+
+function peerOpts(){
+  const o={debug:1};
+  const srv=qs.get('srv'); // 測試用：自架伺服器 host:port
+  if(srv){const [h,p]=srv.split(':');o.host=h;o.port=+(p||9000);o.path='/';o.secure=false;}
+  return o;
+}
+function friendlyErr(e){
+  const t=e&&e.type;
+  if(t==='peer-unavailable')return '找不到這個房間，請確認代碼是否正確、房主有沒有開著網頁';
+  if(t==='network'||t==='server-error'||t==='socket-error')return '連不到連線伺服器（0.peerjs.com），可能被這個網路擋住了';
+  if(t==='browser-incompatible')return '這個瀏覽器不支援連線，請改用 Chrome 或 Safari';
+  if(t==='unavailable-id')return '代碼重複，重新產生中…';
+  return '連線錯誤：'+(t||e);
+}
+function renderPlayers(){
+  $('#plist').innerHTML=players.map(p=>`<li class="${p.id===myId?'me':''}"><span>${p.host?'👑 ':''}${esc(p.name)}${p.id===myId?'（你）':''}</span><span>${p.ping!=null?esc(p.ping)+' ms':''}<span class="tag ${p.kind==='relay'?'relay':p.kind?'ok':''}">${p.host?'房主':p.kind==='relay'?'轉接':p.kind?'直連':'連線中'}</span></span></li>`).join('');
+}
+function showRoom(){$('#menu').classList.add('hide');$('#room').classList.remove('hide');}
+async function connKind(c){
+  try{const pc=c.peerConnection;if(!pc)return null;const st=await pc.getStats();let pair=null,loc={};
+    st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId);});
+    if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&(r.selected||r.nominated)&&r.state==='succeeded')pair=r;});
+    if(!pair)return null;loc=st.get(pair.localCandidateId)||{};const rem=st.get(pair.remoteCandidateId)||{};
+    return (loc.candidateType==='relay'||rem.candidateType==='relay')?'relay':'direct';}catch(e){return null;}
+}
+function broadcast(msg){conns.forEach(c=>{if(c.open)c.send(msg);});}
+function sendPlayers(){broadcast({t:'players',players:players.map(({id,name,host,ping,kind})=>({id,name,host,ping,kind}))});}
+
+/* ---------- 房主 ---------- */
+function host(){
+  if(typeof Peer==='undefined')return;
+  const name=nick();isHost=true;code=String(Math.floor(1000+Math.random()*9000));
+  status('開房中…');log('建立房間 '+code);
+  peer=new Peer(PREFIX+code,peerOpts());
+  peer.on('open',id=>{
+    myId=id;players=[{id,name,host:true}];renderPlayers();showRoom();$('#hostInfo').classList.remove('hide');
+    $('#code').textContent=code;const url=location.origin+location.pathname+'?room='+code+(qs.get('srv')?'&srv='+qs.get('srv'):'');
+    try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createImgTag(6,8);}catch(e){$('#qr').textContent='（QR Code 元件沒有載入，請用代碼加入）';}
+    $('#copyBtn').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>status('✅ 已複製邀請連結'));};
+    status('✅ 房間開好了，等朋友加入');log('連線伺服器 OK，房間代碼 '+code);
+  });
+  peer.on('connection',c=>{
+    if(conns.length>=3){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),500);});return;}
+    c.on('open',()=>{conns.push(c);log('有人連進來了…');});
+    c.on('data',async d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='hello'){const p={id:c.peer,name:String(d.name||'玩家').slice(0,8),host:false};players.push(p);c._p=p;
+        p.kind=await connKind(c);log('👋 '+p.name+' 加入了（'+(p.kind==='relay'?'轉接':'直連')+'）');renderPlayers();sendPlayers();status('✅ '+p.name+' 加入了！');}
+      if(d.t==='pong'&&c._p){c._p.ping=Date.now()-d.ts;renderPlayers();}
+      if(d.t==='roll'&&c._p){const v=1+Math.floor(Math.random()*6);showRoll(c._p.name,v);broadcast({t:'roll',name:c._p.name,v});}
+    });
+    c.on('close',()=>{conns=conns.filter(x=>x!==c);if(c._p){players=players.filter(p=>p!==c._p);log('👋 '+c._p.name+' 離開了');renderPlayers();sendPlayers();}});
+    c.on('error',e=>log('連線錯誤：'+e));
+  });
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();host();return;}status('❌ '+friendlyErr(e),true);log(friendlyErr(e));});
+  peer.on('disconnected',()=>{log('和連線伺服器斷線，重新連線中…（已加入的人不受影響）');try{peer.reconnect();}catch(e){}});
+  clearInterval(timer);timer=setInterval(()=>{broadcast({t:'ping',ts:Date.now()});sendPlayers();},2000);
+}
+
+/* ---------- 加入 ---------- */
+function join(c){
+  if(typeof Peer==='undefined')return;
+  c=String(c||'').replace(/\D/g,'');if(c.length!==4){status('請輸入 4 位數的房間代碼',true);return;}
+  const name=nick();code=c;status('連線中…');log('加入房間 '+c);
+  peer=new Peer(peerOpts());
+  const to=setTimeout(()=>{if(!hostConn||!hostConn.open){status('❌ 15 秒內連不上：可能是代碼錯誤，或這個網路擋住了點對點連線',true);log('逾時：連不上房主');}},15000);
+  peer.on('open',id=>{myId=id;log('連線伺服器 OK，正在找房主…');
+    hostConn=peer.connect(PREFIX+c,{reliable:true});
+    hostConn.on('open',async()=>{clearTimeout(to);hostConn.send({t:'hello',name});showRoom();const k=await connKind(hostConn);
+      status('✅ 連上了！'+(k==='relay'?'（透過中繼伺服器轉接）':'（直接連線）'));log('連上房主'+(k==='relay'?'（轉接）':'（直連）'));});
+    hostConn.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='ping')hostConn.send({t:'pong',ts:d.ts});
+      if(d.t==='players'&&Array.isArray(d.players)){players=d.players.map(p=>({id:String(p.id),name:String(p.name).slice(0,8),host:!!p.host,ping:typeof p.ping==='number'?p.ping:null,kind:p.kind==='relay'?'relay':p.kind?'direct':null}));renderPlayers();}
+      if(d.t==='roll')showRoll(String(d.name).slice(0,8),+d.v);
+      if(d.t==='full'){status('❌ 房間已滿（最多 4 人）',true);}
+    });
+    hostConn.on('close',()=>{status('⚠️ 和房主的連線中斷了',true);log('房主離開或連線中斷');});
+  });
+  peer.on('error',e=>{clearTimeout(to);status('❌ '+friendlyErr(e),true);log(friendlyErr(e));});
+}
+function showRoll(name,v){$('#dice').textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][v]||'🎲';log('🎲 '+name+' 擲出 '+v+' 點');}
+
+$('#hostBtn').onclick=host;
+$('#joinBtn').onclick=()=>join($('#joinCode').value);
+$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join($('#joinCode').value);});
+$('#rollBtn').onclick=()=>{if(isHost){const v=1+Math.floor(Math.random()*6);const me=players.find(p=>p.id===myId);showRoll(me?me.name:'房主',v);broadcast({t:'roll',name:me?me.name:'房主',v});}else if(hostConn&&hostConn.open)hostConn.send({t:'roll'});};
+$('#leaveBtn').onclick=()=>{try{peer&&peer.destroy();}catch(e){}location.href=location.pathname+(qs.get('srv')?'?srv='+qs.get('srv'):'');};
+if(qs.get('room')){$('#joinCode').value=qs.get('room');setTimeout(()=>{if(peer)return;if(!$('#nick').value)$('#nick').focus();status('輸入暱稱後按「🚪 加入」');},300);}
+})();
+</script>
+</body>
+</html>
