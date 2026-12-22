@@ -59,6 +59,9 @@ css.textContent=`
 .mgbtn.sec{background:#fff;color:#5a3d22;border:3px solid #c9a66b;box-shadow:0 3px 0 #e2cfa6}
 .mgbtn:active{transform:translateY(3px);box-shadow:none}
 .mgbtn.dir{font-size:28px;width:72px;height:60px;padding:0}
+#mgOv .mgcnt{position:absolute;left:12px;z-index:6;font-size:46px;line-height:1;font-weight:900;color:rgba(90,61,34,.32);pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+#mgOv .mgcnt.red{color:rgba(217,52,43,.8);animation:mgblink .5s infinite alternate}
+#mgOv .mgcnt:empty{display:none}
 .mgintro{text-align:center;line-height:1.65;max-width:560px}
 .mgintro .big{font-size:54px}
 .mgintro h3{margin:2px 0;font-size:28px;color:#7a3b12}
@@ -113,8 +116,10 @@ document.head.appendChild(css);
 const ov=document.createElement('div');ov.id='mgOv';
 ov.innerHTML='<div class="mgp"><div class="mgh"><span class="mgt"></span><span class="mgw"></span><span class="mgi"></span><span class="mgsc"></span><span class="mgtp"></span></div><div class="mgbar"><i></i></div><div class="mgtop"></div><div class="mgb bg-paper"></div><div class="mgf"></div></div>';
 document.body.appendChild(ov);
-const H={tp:ov.querySelector('.mgtp'),top:ov.querySelector('.mgtop'),t:ov.querySelector('.mgt'),w:ov.querySelector('.mgw'),i:ov.querySelector('.mgi'),sc:ov.querySelector('.mgsc'),bar:ov.querySelector('.mgbar i'),b:ov.querySelector('.mgb'),f:ov.querySelector('.mgf')};
-function ovShow(on){ov.classList.toggle('on',!!on);if(!on){H.b.innerHTML='';H.f.innerHTML='';H.sc.textContent='';H.top.innerHTML='';H.tp.innerHTML='';}}
+const cntEl=document.createElement('div');cntEl.className='mgcnt';ov.querySelector('.mgp').appendChild(cntEl);
+const H={cnt:cntEl,tp:ov.querySelector('.mgtp'),top:ov.querySelector('.mgtop'),t:ov.querySelector('.mgt'),w:ov.querySelector('.mgw'),i:ov.querySelector('.mgi'),sc:ov.querySelector('.mgsc'),bar:ov.querySelector('.mgbar i'),b:ov.querySelector('.mgb'),f:ov.querySelector('.mgf')};
+function ovShow(on){ov.classList.toggle('on',!!on);if(!on){H.b.innerHTML='';H.f.innerHTML='';H.sc.textContent='';H.top.innerHTML='';H.tp.innerHTML='';cnt(null);}}
+function cnt(v){H.cnt.textContent=v==null?'':String(v);H.cnt.classList.toggle('red',v!=null&&v<=3);H.cnt.style.top=(H.b.offsetTop+2)+'px';}
 function setHead(t,w,i){H.t.textContent=t||'';H.w.textContent=w||'';H.w.style.display=w?'':'none';H.i.textContent=i||'';}
 function setBar(f){H.bar.style.transform=`scaleX(${Math.max(0,Math.min(1,f))})`;}
 function setBg(k){H.b.className='mgb bg-'+(k||'paper');}
@@ -1023,12 +1028,12 @@ async function play(g,lv,seed,who,opt){
   H.f.innerHTML='';
   window.MG_PAD=true;
   await new Promise(res=>{
-    if(opt.auto){let k=Math.ceil((opt.auto||3000)/1000);const s=mk('div');s.className='mgmsg';H.b.appendChild(s);const tk=()=>{if(PAUSE.on){setTimeout(tk,300);return;}s.textContent=`${k} 秒後開始…`;if(k--<=0)return res();setTimeout(tk,1000);};tk();return;}
+    if(opt.auto){let k=Math.ceil((opt.auto||3000)/1000);const s=mk('div');s.className='mgmsg';H.b.appendChild(s);const tk=()=>{if(PAUSE.on){setTimeout(tk,300);return;}s.textContent='即將開始…';cnt(k);if(k--<=0){cnt(null);return res();}setTimeout(tk,1000);};tk();return;}
     let done=false;const go=()=>{if(done)return;done=true;IN.fn=null;res();};
     const b=mk('button');b.className='mgbtn';b.textContent='▶ 開始（Enter／Ⓐ）';b.onclick=go;H.f.appendChild(b);
     IN.fn=(k,dn)=>{if(dn&&(k==='a'||k==='pause'))go();};
     let left=15;const s=mk('div','font-size:14px');s.className='mgmsg';H.b.appendChild(s);
-    const tk=()=>{if(done)return;if(PAUSE.on){setTimeout(tk,300);return;}s.textContent=`（${left} 秒後自動開始）`;if(left--<=0)return go();setTimeout(tk,1000);};tk();
+    s.textContent='（左上角倒數完會自動開始）';const tk=()=>{if(done){cnt(null);return;}if(PAUSE.on){setTimeout(tk,300);return;}cnt(left);if(left--<=0){cnt(null);return go();}setTimeout(tk,1000);};tk();
   });
   H.f.innerHTML='';
   for(const c of ['3','2','1']){H.b.innerHTML=`<div class="mgcd">${c}</div>`;snd(523,.12,'square',.07);await wait(650);while(PAUSE.on)await wait(200);}
@@ -1066,7 +1071,7 @@ async function play(g,lv,seed,who,opt){
     const onRs=()=>fit();window.addEventListener('resize',onRs);
     function finish(ok,why){if(ended)return;window.removeEventListener('resize',onRs);ended=true;A.ended=true;cancelAnimationFrame(raf);IN.fn=null;IN.hold={};CUR.quit=null;CUR.A=null;try{A.cleanup&&A.cleanup();}catch(e){}
       const out={ok:why==='done'||(g.kind==='score'&&why!=='quit'),ms:Math.round(A.t()),score,quit:why==='quit'};
-      H.f.innerHTML='';H.x.innerHTML='';H.top.innerHTML='';H.tp.innerHTML='';
+      H.f.innerHTML='';H.x.innerHTML='';H.top.innerHTML='';H.tp.innerHTML='';cnt(null);
       setTimeout(()=>{if(EXITING)return;H.b.innerHTML=`<div class="mgres">${why==='done'?'🎉 完成！':why==='quit'?'🚪 跳出':why==='end'?'🏁 結束！':'⏰ 時間到！'}<br>🏅 ${score} 分${why==='done'&&g.kind==='time'?`<br><small>✅ ${(out.ms/1000).toFixed(1)} 秒完成</small>`:''}</div>`;try{(score>0?SFX0.good:SFX0.badfx)();}catch(e){}},why==='done'?650:50);
       setTimeout(()=>{if(!EVT)window.MG_PAD=false;resolve(out);},why==='done'?2200:1700);}
     CUR.A=A;CUR.quit=()=>finish(false,'quit');
@@ -1074,7 +1079,7 @@ async function play(g,lv,seed,who,opt){
     try{g.init(A);}catch(e){console.error(e);finish(false,'end');return;}
     fit();requestAnimationFrame(fit);
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);if(PAUSE.on){last=mgNow();return;}
-      const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;const el=t-t0;setBar(1-el/lim);if(el-lastFit>350){lastFit=el;fit();}
+      const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;const el=t-t0;setBar(1-el/lim);if(el-lastFit>350){lastFit=el;fit();}const rem=Math.max(0,Math.ceil((lim-el)/1000));if(rem!==A._rem){A._rem=rem;cnt(rem);}
       for(let i=timers.length-1;i>=0;i--)if(timers[i].t<=el){const f=timers.splice(i,1)[0].fn;try{f();}catch(e){console.error(e);}if(ended)return;}
       if(A.onTick)try{A.onTick(dt,el);}catch(e){console.error(e);}
       if(el>=lim)finish(g.kind==='score','time');};
@@ -1344,6 +1349,12 @@ se.addEventListener('click',e=>{if(!e.target.closest('#evHelpBtn'))return;e.stop
    H('📺 朝廷邸報（每回合突發）','#dfe9ff')+(typeof NEWS!=='undefined'?NEWS:[]).map(n=>`<div style="padding:5px 2px;border-bottom:1px dashed #e2cfa6"><b>${n.i} ${n.t}</b>${n.bad?' <span style="color:#d9342b;font-size:12px">▼壞事</span>':' <span style="color:#1f8a4c;font-size:12px">▲好事</span>'}<div style="font-size:14px">${NEWSD[n.k]||''}</div></div>`).join('')+
    H('✨ 神蹟降臨（每回合突發）','#fff1c2')+`<div style="font-size:13px;opacity:.8;margin:4px 2px">神明出現在地圖上停留 3 回合，走到祂的格子或旁邊 1 格就會被附身 3 回合。</div>`+(typeof GODS!=='undefined'?Object.values(GODS):[]).map(d=>`<div style="padding:5px 2px;border-bottom:1px dashed #e2cfa6"><b>${d.i} ${d.n}</b>${d.good?' <span style="color:#1f8a4c;font-size:12px">▲好神</span>':' <span style="color:#d9342b;font-size:12px">▼壞神</span>'}<div style="font-size:14px">${d.d}</div></div>`).join('')+`</div>`;
   modal({local:true,title:'📖 事件說明',cls:'wide',buttons:[{t:'了解！',v:1}],html});},true);})();
+
+/* 結束畫面：新增「返回標題」 */
+(function(){const hb=document.querySelector('#homeBtn');if(!hb||document.querySelector('#overTitleBtn'))return;
+const b=document.createElement('button');b.id='overTitleBtn';b.className=hb.className;b.textContent='🏯 返回標題';
+b.onclick=()=>{try{if(typeof NET!=='undefined'&&NET.role==='client'){netQuit();return;}}catch(e){}hb.click();setTimeout(()=>{const t=document.querySelector('#backTitle');if(t)t.click();},60);};
+hb.parentNode.insertBefore(b,hb.nextSibling);})();
 
 /* ================================================================
    大富翁：地圖專屬音樂＋依遊戲狀況換曲（兩版共用）

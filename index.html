@@ -1447,7 +1447,7 @@ const QZ_RULES=()=>`<div class="rules">
 $('#rulesBtn').onclick=()=>MODE==='quiz'?modal({title:'📖 機智問答說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:QZ_RULES()}):modal({title:'📖 遊戲說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:`<div class="rules">
 <h4>🎯 目標</h4>回合結束時「總資產」最多的人獲勝（總資產＝銀兩＋土地與房子的價值＋生命值×1000）。開局隨機決定行動順序。
 <h4>🎲 回合流程</h4><ul><li>每人每回合移動一次，骰子點數依角色移動力（例如 1-8）。</li><li>擲骰前可以：使用道具（不限次數）、使用技能（每回合 1 次，消耗 1 點）、切換坐騎。擲骰子是最後的動作。</li><li>遇到岔路可以自己選方向。</li><li>經過市集、馬市、租馬行、當鋪時，會詢問要不要進去買賣，逛完繼續往前走。經過渡口會詢問要不要搭船。</li></ul>
-<h4>❤️ 生命值</h4><ul><li>最高 25，技能最多 5 次。</li><li>只有掉進坑洞、踩到水坑會讓生命值歸零；其他傷害最低只會剩 1。</li><li>生命值歸零：休息 2 回合，在起點以初期能力減半復活，銀兩 -3000。</li></ul>
+<h4>❤️ 生命值</h4><ul><li>最高 25，技能最多 5 次。</li><li>只有掉進坑洞、踩到水坑會讓生命值歸零（坍塌路段上傷害加倍）；其他傷害最低只會剩 1。</li><li>其他玩家的攻擊（臘腸、油炸糕、八股文、借刀殺人、技能、隔岸觀火、笑裡藏刀）最低只會剩 3；生命值已經 3 以下就不會再被扣。</li><li>生命值歸零：休息 2 回合，在起點以初期能力減半復活，銀兩 -3000。</li></ul>
 <h4>🏠 空地</h4>可以購買，自己再停到可以蓋房子（最多 2 次，每次為地價 1.5 倍）。別人停到要付投資總額 1/4 的過路費。
 <h4>💰 銀兩</h4><ul><li>停在金礦可以得到格子上標示的銀兩。</li><li>第一個繞一圈回到起點的人 +5000 兩；第 5、9、14 回合開始時，走最遠的領先者 +3000 兩。</li></ul>
 <h4>🏞️ 地形一覽</h4><ul>
@@ -1522,14 +1522,14 @@ function giveVeh(p,k,until=Infinity){
   if(g){g.until=Math.max(g.until,until);}else p.garage.push({k,until});
   if(vehBonus(p)<VEH[k].bonus)p.veh=k;
 }
-function hurt(p,n,lethal){
+function hurt(p,n,lethal,floor){
   if(hasGod(p,'tudi')){log(`👴 ${p.name} 有土地公保佑，沒有受傷！`);fx(p,'👴','#3d8bfd');return false;}
   if(p.shield){log(`📜 ${p.name} 有古文觀止護體，沒有受傷！`);fx(p,'🛡️','#3d8bfd');return false;}
   const b=p.hp;
   if(G.diff==='hard')n=Math.ceil(n*1.5);
   sfx.hurt();
   if(lethal){p.hp-=n;fx(p,'💔-'+n,'#e03a3a');log(`💔 ${p.name} 生命值 -${n}`);if(p.hp<=0){die(p);return true;}}
-  else{p.hp=Math.max(1,p.hp-n);if(p.hp<b){fx(p,'💔-'+(b-p.hp),'#e03a3a');log(`💔 ${p.name} 生命值 -${b-p.hp}`);}}
+  else{const fl=floor||1;p.hp=p.hp>fl?Math.max(fl,p.hp-n):p.hp;if(p.hp<b){fx(p,'💔-'+(b-p.hp),'#e03a3a');log(`💔 ${p.name} 生命值 -${b-p.hp}`);}}
   return false;
 }
 function die(p){
@@ -2067,8 +2067,8 @@ const EVENTS=[
   {i:'📢',t:"聲東擊西",ex:["📢","👉","👈"],bg:"#fff0c4",d:'【三十六計】擾亂對手：其他玩家下次移動力 -2',f:p=>{G.players.forEach(o=>{if(o!==p)o.nextMod-=2;});}},
   {i:'✨',t:"無中生有",ex:["✨","🎩","📜"],bg:"#f3e8ff",d:'【三十六計】憑空變出一個計策道具',f:p=>{const k=pick(PLAN_ITEMS());addItem(p,k);return `獲得 ${ITEMS[k].icon} ${ITEMS[k].name}！`;}},
   {i:'🌙',t:"暗渡陳倉",ex:["🌙","🐎","🛤️"],bg:"#d9dcf5",d:'【三十六計】偷偷繞小路：下次移動力 +3',f:p=>{p.nextMod+=3;}},
-  {i:'🔭',t:"隔岸觀火",ex:["🔭","🔥","🌊"],bg:"#ffe8d6",d:'【三十六計】坐看對手內鬥：其他玩家生命值 -1',f:p=>{G.players.forEach(o=>{if(o!==p)hurt(o,1,false);});}},
-  {i:'😊',t:"笑裡藏刀",ex:["😊","🗡️","💦"],bg:"#ffe3ea",d:'【三十六計】表面友好，暗中出手：隨機一位玩家生命值 -2',f:p=>{const os=G.players.filter(o=>o!==p);if(!os.length)return;const t=pick(os);hurt(t,2,false);return `${t.name} 中招了，生命值 -2`;}},
+  {i:'🔭',t:"隔岸觀火",ex:["🔭","🔥","🌊"],bg:"#ffe8d6",d:'【三十六計】坐看對手內鬥：其他玩家生命值 -1',f:p=>{G.players.forEach(o=>{if(o!==p)hurt(o,1,false,3);});}},
+  {i:'😊',t:"笑裡藏刀",ex:["😊","🗡️","💦"],bg:"#ffe3ea",d:'【三十六計】表面友好，暗中出手：隨機一位玩家生命值 -2',f:p=>{const os=G.players.filter(o=>o!==p);if(!os.length)return;const t=pick(os);hurt(t,2,false,3);return `${t.name} 中招了，生命值 -2`;}},
   {i:'🍑',t:"李代桃僵",ex:["🍑","🌳","💰"],bg:"#ffe6d6",d:'【三十六計】犧牲小利換大利：生命值 -1，獲得 3000 兩',f:p=>{hurt(p,1,false);gain(p,3000);}},
   {i:'👻',t:"借屍還魂",ex:["👻","✨","❤️"],bg:"#e8e8f6",d:'【三十六計】重新振作：生命值 +4',f:p=>{heal(p,4);}},
   {i:'🎣',t:"欲擒故縱",ex:["🎣","🐟","⏳"],bg:"#dceffa",d:'【三十六計】先放後抓：下次移動力減半，但技能 +2',f:p=>{p.halfNext=(p.halfNext||0)+1;addSkill(p,2);}},
@@ -2378,7 +2378,7 @@ function applyItem(p,k,t,extra){
   const hp0=t?t.hp:p.hp;let res=null;
   switch(k){
     case 'mushroom':heal(p,1);break;case 'shrimp':heal(p,2);break;case 'milk':heal(p,3);break;
-    case 'sausage':hurt(t,1,false);break;case 'fried':hurt(t,2,false);break;case 'greenbook':hurt(t,3,false);break;
+    case 'sausage':hurt(t,1,false,3);break;case 'fried':hurt(t,2,false,3);break;case 'greenbook':hurt(t,3,false,3);break;
     case 'block':G.barriers.add(extra);break;
     case 'ticket':t.rest+=1;log(`🧾 ${t.name} 出使遠方去了，暫停 1 回合`);break;
     case 'guwen':p.shield=true;break;
@@ -2392,7 +2392,7 @@ function applyItem(p,k,t,extra){
     case 'steal':{const v=pay(t,rnd(10,50)*100,p);if(v>0){fx(p,'+'+fmt(v),'#1f9d55');sfx.coin();}log(`🫳 ${p.name} 隔空取走 ${t.name} ${fmt(v)} 兩`);res=v>0?`隔空取走 ${t.name} ${fmt(v)} 兩銀子！`:`${t.name} 身上沒錢，什麼都沒拿到`;break;}
     case 'trap':t.rest+=2;log(`🚪 ${t.name} 被關門捉賊，暫停 2 回合`);res=`${t.name} 被關起來，暫停 2 回合`;break;
     case 'sheep':{const ks=Object.keys(t.items).filter(x=>t.items[x]>0);if(!ks.length){res=`${t.name} 身上空空的，什麼都沒牽到…`;break;}const x=pick(ks);t.items[x]--;addItem(p,x);log(`🐑 ${p.name} 順手牽走 ${t.name} 的 ${ITEMS[x].name}`);res=`順手牽走 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`;break;}
-    case 'knife':hurt(t,3,false);res=`${t.name} 生命值 ${hp0}→${t.hp}`;break;
+    case 'knife':hurt(t,3,false,3);res=`${t.name} 生命值 ${hp0}→${t.hp}`;break;
     case 'firewood':{const v=lose(t,Math.min(8000,Math.round(t.money*.2/100)*100));log(`🔥 ${t.name} 被釜底抽薪，損失 ${fmt(v)} 兩`);res=`${t.name} 損失 ${fmt(v)} 兩`;break;}
     case 'tiger':t.pos=G.startId;t.prev=G.startPrev;log(`🐯 ${t.name} 被調虎離山，回到起點`);res=`${t.name} 被引回起點！`;break;
     case 'snake':t.halfNext=(t.halfNext||0)+1;log(`🐍 ${t.name} 被打草驚蛇，下次移動力減半`);res=`${t.name} 下次移動力減半`;break;
@@ -2440,7 +2440,7 @@ function applySkill(p,t){
     case 'abacus':p.t.half=true;break;
     case 'callig':t.halfNext=(t.halfNext||0)+1;break;
     case 'dart':t.rest+=3;log(`🦋 ${t.name} 夢見自己變成蝴蝶，停止活動 3 回合`);break;
-    case 'barrett':hurt(t,2,false);break;
+    case 'barrett':hurt(t,2,false,3);break;
     case 's686':t.nextMod-=2;log(`🐎 ${t.name} 下次移動力 -2`);break;
     case 'leek':{const v=lose(t,Math.floor(t.money*.1/100)*100,p);fx(p,'+'+fmt(v),'#1f9d55');log(`🎁 ${t.name} 交給 ${p.name} ${fmt(v)} 兩`);res=`${t.name} 交出 ${fmt(v)} 兩給 ${p.name}`;break;}
   }
