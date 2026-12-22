@@ -286,20 +286,21 @@ def({id:'guiju',name:'循規蹈矩',icon:'🧭',bg:'space',kind:'time',limit:()=
 
 /* 2 按圖索驥 */
 def({id:'antu',name:'按圖索驥',icon:'🐶',bg:'paper',kind:'time',limit:()=>30,bonus:5,par:[160,170,180],
-  desc:'圖中藏著好幾隻指定的小動物，把牠們全部找出來！',
-  how:lv=>'點小動物。找對 +15、金色的那一隻 +30、點錯 -5。🌫️ 霧會遮住一些格子。'+(lv>=2?'有長得很像的動物，看清楚！':'')+(lv>=3?'困難：動物還會換位置！':''),
-  init(A){const T=pickR([['🐶','小狗',['🐺','🦊','🐻']],['🐱','小貓',['🐯','🦁','🐹']]],A.R),size=[5,6,7][A.lv-1],cnt=[4,6,8][A.lv-1];
-    let pool=['🐭','🐰','🐸','🐵','🐔','🐷','🐮','🐨','🐼','🐧','🦉','🐤'];if(A.lv>=2)pool=pool.slice(0,8).concat(T[2],T[2]);
-    const N=size*size,content=Array.from({length:N},()=>pickR(pool,A.R)),found=new Set();
-    const tg=shuffleR([...Array(N).keys()],A.R).slice(0,cnt);tg.forEach(i=>content[i]=T[0]);let gold=tg[0];
-    A.tip(`🔍 找出所有的 <span style="font-size:22px">${T[0]}</span> <b style="color:#7a3b12">${T[1]}</b>（共 ${cnt} 隻）`);
+  desc:'圖中藏著好幾隻指定的小動物，把牠們全部找出來！',how:lv=>'',
+  init(A){const AN=[['🐶','小狗',['🐺','🦊']],['🐱','小貓',['🐯','🦁']],['🐵','猴子',['🙈','🦍']],['🦁','獅子',['🐯','🐱']],['🐷','小豬',['🐗','🐽']],['🐼','熊貓',['🐻','🐨']],['🐰','兔子',['🐭','🐹']],['🐸','青蛙',['🐢','🐊']],['🐮','牛',['🐃','🦬']],['🐔','雞',['🐤','🐦']]];
+    const nt=[1,2,3][A.lv-1],size=[5,6,7][A.lv-1];const tg=shuffleR(AN,A.R).slice(0,nt).map(t=>({e:t[0],n:t[1],look:t[2],c:A.lv===1?4+Math.floor(A.R()*3):2+Math.floor(A.R()*(A.lv===2?3:5)),f:0}));
+    const tset=new Set(tg.map(t=>t.e));let pool=[...new Set(AN.flatMap(t=>[t[0],...t[2]]).concat(['🐧','🦉','🐤','🐨','🦒','🐘']))].filter(e=>!tset.has(e));
+    if(A.lv===1){const lk=new Set(tg.flatMap(t=>t.look));pool=pool.filter(e=>!lk.has(e));}else pool=pool.concat(tg.flatMap(t=>t.look).filter(e=>!tset.has(e)));
+    const N=size*size,content=Array.from({length:N},()=>pickR(pool,A.R)),found=new Set();let k0=0;const spots=shuffleR([...Array(N).keys()],A.R);tg.forEach(t=>{for(let i=0;i<t.c;i++)content[spots[k0++]]=t.e;});
+    let gold=spots[Math.floor(A.R()*k0)];const total=tg.reduce((a,t)=>a+t.c,0);
+    const tipf=()=>A.tip('🔍 找出：'+tg.map(t=>`<span style="font-size:20px">${t.e}</span><b style="color:${t.f>=t.c?'#1f8a4c':'#7a3b12'}">${t.n} ${t.f}/${t.c}</b>`).join('　'));tipf();
     const cells=content.map((_,i)=>{const c=cell(content[i],size>6?'24px':'');c.style.transform=`rotate(${Math.floor(A.R()*30-15)}deg)`;c.style.transition='filter .3s';
-      c.onclick=()=>{if(found.has(i)||A.ended)return;if(content[i]===T[0]){found.add(i);c.classList.remove('gold');c.classList.add('ok');A.hit(i===gold?30:15,c);A.info(`${found.size} / ${cnt}`);if(found.size>=cnt)A.done();}else{flashBad(c);A.miss(5,c);}};return c;});
+      c.onclick=()=>{if(found.has(i)||A.ended)return;const t=tg.find(t=>t.e===content[i]);if(t&&t.f<t.c){found.add(i);t.f++;c.classList.remove('gold');c.classList.add('ok');A.hit(i===gold?30:15,c);tipf();A.info(`${found.size} / ${total}`);if(found.size>=total)A.done();}else{flashBad(c);A.miss(5,c);}};return c;});
     cells[gold].classList.add('gold');
-    A.stage.appendChild(grid(size,cells,size>6?440:400));A.info(`0 / ${cnt}`);
+    A.stage.appendChild(grid(size,cells,size>6?440:400));A.info(`0 / ${total}`);
     every(A,5000,()=>{const fog=shuffleR([...Array(N).keys()],A.R).slice(0,Math.floor(N*.35));fog.forEach(i=>cells[i].style.filter='blur(6px) grayscale(.6)');warnBox(A,'🌫️ 起霧了！',1600);A.after(1600,()=>fog.forEach(i=>cells[i].style.filter=''));},4000);
-    if(A.shake)every(A,5000,()=>A.shift('🔀 動物要換位置了！',()=>{const idx=[...Array(N).keys()].filter(i=>!found.has(i)),vals=shuffleR(idx.map(i=>content[i]),A.R);const gi=idx.indexOf(gold);idx.forEach((i,k)=>{content[i]=vals[k];cells[i].textContent=vals[k];cells[i].classList.remove('gold');});
-      if(!found.has(gold)){const left=idx.filter(i=>content[i]===T[0]);gold=left.length?pickR(left,A.R):-1;if(gold>=0)cells[gold].classList.add('gold');}}),4500);}});
+    if(A.shake)every(A,5000,()=>A.shift('🔀 動物要換位置了！',()=>{const idx=[...Array(N).keys()].filter(i=>!found.has(i)),vals=shuffleR(idx.map(i=>content[i]),A.R);idx.forEach((i,k)=>{content[i]=vals[k];cells[i].textContent=vals[k];cells[i].classList.remove('gold');});
+      if(!found.has(gold)){const left=idx.filter(i=>tset.has(content[i]));gold=left.length?pickR(left,A.R):-1;if(gold>=0)cells[gold].classList.add('gold');}}),4500);}});
 
 /* 3 明察秋毫 */
 def({id:'mingcha',name:'明察秋毫',icon:'🔍',bg:'ink',kind:'time',limit:()=>40,bonus:4,par:[170,175,170],
@@ -523,9 +524,9 @@ def({id:'yichu',name:'一觸即發',icon:'🥁',bg:'paper',kind:'score',limit:()
       function arc(a1,a2){const p=a=>[C+Rr*Math.cos(a*Math.PI/180),C+Rr*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${C} ${C}L${x1} ${y1}A${Rr} ${Rr} 0 ${a2-a1>180?1:0} 1 ${x2} ${y2}Z" fill="#e53935"/>`;}};
     const paint=(fill,txt,col)=>{drum.innerHTML=`<svg viewBox="0 0 200 200" width="100%" height="100%"><circle cx="100" cy="100" r="96" fill="#6d4c41"/><circle cx="100" cy="100" r="92" fill="${col||'#a1887f'}"/>${fill||''}<circle cx="100" cy="100" r="92" fill="none" stroke="#4e342e" stroke-width="5"/>${ty==='ring'?'<circle cx="100" cy="100" r="46" fill="none" stroke="#4e342e" stroke-width="2" stroke-dasharray="6 5"/>':''}<line x1="100" y1="8" x2="100" y2="192" stroke="#4e342e" stroke-width="1.5" opacity=".35"/><line x1="8" y1="100" x2="192" y2="100" stroke="#4e342e" stroke-width="1.5" opacity=".35"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none;text-align:center">${txt||''}</div>`;};
     const arm=()=>{const my=++tok;state='wait';paint('','準備…');lab.innerHTML='';A.tip('🥁 準備中…鼓變紅色才可以敲');
-      const go=()=>{if(my!==tok)return;ty=pickR(TYPES,A.R);gold=ty==='full'&&A.R()<.3;side=ty==='half'?pickR(['top','bottom','left','right'],A.R):ty==='quad'?pickR(['tl','tr','bl','br'],A.R):ty==='ring'?pickR(['center','outer'],A.R):'';need=ty==='multi'?3:1;got=0;state='go';t0=A.t();
-        paint(shape(ty==='multi'?'full':ty,side),ty==='multi'?'連敲 3 下！':gold?'⭐ 敲！×2':'敲！');
-        const t=ty==='multi'?'<span style="color:#d9342b">連敲 3 下！</span>':side?`敲<span style="color:#d9342b">紅色的${SIDEN[side]}</span>！`:gold?'<span style="color:#c77800">⭐ 金鼓！分數加倍</span>':'<span style="color:#d9342b">敲！</span>';lab.innerHTML=t;A.tip(`🥁 ${t}`);snd(gold?880:660,.08,'square',.07);};
+      const go=()=>{if(my!==tok)return;ty=pickR(TYPES,A.R);gold=ty==='full'&&A.R()<.3;side=ty==='half'?pickR(['top','bottom','left','right'],A.R):ty==='quad'?pickR(['tl','tr','bl','br'],A.R):ty==='ring'?pickR(['center','outer'],A.R):'';need=ty==='multi'?2+Math.floor(A.R()*[2,3,4][A.lv-1]):1;got=0;state='go';t0=A.t();
+        paint(shape(ty==='multi'?'full':ty,side),ty==='multi'?`連敲 ${need} 下！`:gold?'⭐ 敲！×2':'敲！');
+        const t=ty==='multi'?`<span style="color:#d9342b">連敲 ${need} 下！</span>`:side?`敲<span style="color:#d9342b">紅色的${SIDEN[side]}</span>！`:gold?'<span style="color:#c77800">⭐ 金鼓！分數加倍</span>':'<span style="color:#d9342b">敲！</span>';lab.innerHTML=t;A.tip(`🥁 ${t}`);snd(gold?880:660,.08,'square',.07);};
       if(A.lv>=2&&A.R()<.4){A.after(700+A.R()*1200,()=>{if(my!==tok)return;state='fake';paint('<circle cx="100" cy="100" r="92" fill="#fdd835"/>','等一下…');lab.innerHTML='<span style="color:#c77800">黃色是假的，不要敲！</span>';
           A.after(800,()=>{if(my!==tok)return;state='wait';paint('','準備…');lab.innerHTML='';A.after(500+A.R()*1200,go);});});}
       else A.after(800+A.R()*2000,go);};
@@ -579,15 +580,21 @@ def({id:'guomu',name:'過目不忘',icon:'🧠',bg:'space',kind:'score',limit:()
 
 /* 12 井然有序 */
 def({id:'jingran',name:'井然有序',icon:'🔢',bg:'paper',kind:'time',limit:()=>30,bonus:5,par:[220,210,250],
-  desc:'數字被打亂了，依照順序點完！每一場隨機決定「由小到大」或「由大到小」。',
-  how:lv=>['照順序點（看上面寫的是由小到大還是由大到小），數字大小、顏色都不一樣喔。','<b>只點藍色的數字</b>，照順序點；紅色的是假的！','用國字數字（一、二、三…），<b>只點黑色的</b>，紅色是假的；困難：每點對 5 個，數字會換位置！'][lv-1]+'點對 +10、⭐ 金色的數字 +25、點錯 -5。',
+  desc:'數字被打亂了，依照順序點完！每一場隨機決定「由小到大」或「由大到小」，要點的顏色也會換。',how:lv=>'',
   init(A){const s=[4,5,5][A.lv-1],N=s*s,need=[16,15,18][A.lv-1],CN=['','一','二','三','四','五','六','七','八','九','十'];
     const lab=k=>A.lv>=3?(k<=10?CN[k]:k<20?'十'+CN[k-10]:'二十'):String(k);
-    const items=[];for(let k=1;k<=need;k++)items.push({k,real:true,gold:A.R()<.18});while(items.length<N)items.push({k:1+Math.floor(A.R()*need),real:false});
-    const up=A.R()<.5;let order=shuffleR(items,A.R),nx=up?1:need;const nextOK=()=>up?nx>need:nx<1;const filt=['',' ・只點'+cB('藍色'),' ・只點'+cK('黑色')+'，'+cR('紅色')+'是假的'][A.lv-1];A.tip(up?`🔢 ${cB(`⬆️ 由小到大`)}：從 ${cB(lab(1))} 點到 ${cB(lab(need))}${filt}`:`🔢 ${cR(`⬇️ 由大到小`)}：從 ${cR(lab(need))} 點到 ${cR(lab(1))}${filt}`);const realCol=A.lv===2?'#1e63c8':'#3b2a1a',COLS=['#3b2a1a','#1e63c8','#2e7d32','#8e24aa','#c77800'];
+    const COLS=[['黑色','#2b1d12'],['紅色','#d9342b'],['藍色','#1e63c8'],['綠色','#2e7d32']],BGS2=['#fffdf7','#fff1a8','#d4f3cc','#d3e6ff','#ffdbe4'];
+    const tc=pickR(COLS,A.R),others=shuffleR(COLS.filter(c=>c!==tc),A.R).slice(0,A.lv===2?1:3);
+    const items=[];for(let k=1;k<=need;k++)items.push({k,real:true,gold:A.R()<.18});while(items.length<N)items.push({k:1+Math.floor(A.R()*need),real:false,col:pickR(others,A.R)});
+    const up=Math.random()<.5;let order=shuffleR(items,A.R),nx=up?1:need;const nextOK=()=>up?nx>need:nx<1;
+    const colTxt=`<b style="color:${tc[1]};${tc[0]==='黑色'?'':'text-decoration:underline'}">${tc[0]}</b>`;
+    const filt=A.lv===1?'':` ・只點${colTxt}的，其他顏色是假的`;
+    A.tip(up?`🔢 ${cB(`⬆️ 由小到大`)}：${cB(lab(1))} → ${cB(lab(need))}${filt}`:`🔢 ${cR(`⬇️ 由大到小`)}：${cR(lab(need))} → ${cR(lab(1))}${filt}`);
+    warnBox(A,`${up?'⬆️ 由小到大':'⬇️ 由大到小'}${A.lv>1?'・只點'+tc[0]:''}`,1800);
     const g=grid(s,[],s*84);A.stage.appendChild(g);
     const draw=()=>{g.innerHTML='';order.forEach(it=>{const fs=(A.lv>=3?18:16)+Math.floor(A.R()*20);const c=cell(lab(it.k),fs+'px');
-        c.style.color=it.real?(A.lv===1?pickR(COLS,A.R):realCol):'#d9342b';c.style.transform=`rotate(${Math.floor(A.R()*40-20)}deg)`;if(it.gold&&!it.done)c.classList.add('gold');if(it.done){c.classList.add('ok');c.style.opacity='.5';}
+        c.style.color=it.real?(A.lv===1?pickR(COLS,A.R)[1]:tc[1]):it.col[1];if(A.lv>=2)c.style.background=pickR(BGS2,A.R);c.style.fontWeight='900';
+        c.style.transform=`rotate(${Math.floor(A.R()*40-20)}deg)`;if(it.gold&&!it.done)c.classList.add('gold');if(it.done){c.classList.add('ok');c.style.opacity='.5';}
         c.onclick=()=>{if(it.done||A.ended)return;if(it.real&&it.k===nx){it.done=true;c.classList.remove('gold');c.classList.add('ok');c.style.opacity='.5';nx+=up?1:-1;A.hit(it.gold?25:10,c);A.info(`下一個：${!nextOK()?lab(nx):'完成'}`);
             if(nextOK()){A.done();return;}const cnt=up?nx-1:need-nx;if(A.shake&&cnt%5===0)A.shift('🔀 數字要換位置了！',()=>{order=shuffleR(order,A.R);draw();});}
           else{flashBad(c);A.miss(5,c);}};g.appendChild(c);});};
@@ -749,17 +756,17 @@ const MEAN={
   peidui:'好像是上天安排的美好結合，多用來祝福婚姻美滿。'};
 const HOW={
   guiju:lv=>`按${cK('方向鍵（WASD）')}或下面的箭頭按鈕，照順序輸入。按對 ${cG('+10')}、${cY('金色箭頭')} ${cG('+20')}、按錯 ${cR('-5')}${lv>=2?'而且'+cR('倒退一格'):''}。${lv>=3?cR('紅色箭頭')+'要按'+cR('相反方向')+'！':''}💨 狂風會讓箭頭看不清楚。`,
-  antu:lv=>`點出${cK('指定的小動物')}。找對 ${cG('+15')}、${cY('金色那隻')} ${cG('+30')}、點錯 ${cR('-5')}。🌫️ 起霧會遮住一些格子。${lv>=2?'有'+cK('長得很像')+'的動物，看清楚！':''}${SHK?cR('🌀 影響盤面')+'：動物會換位置！':''}`,
+  antu:lv=>`照上面寫的，找出${cK('指定的小動物')}（每局隨機，${lv>=2?cR(lv>=3?'同時找 3 種':'同時找 2 種')+'，每種隻數不一樣':'猴子、獅子、熊貓…都有可能'}）。找對 ${cG('+15')}、${cY('金色那隻')} ${cG('+30')}、點錯 ${cR('-5')}。🌫️ 起霧會遮住一些格子。${lv>=2?'有'+cK('長得很像')+'的動物，看清楚！':''}${SHK?cR('🌀 影響盤面')+'：動物會換位置！':''}`,
   mingcha:lv=>`左邊是${cK('原本的圖')}（只看不點），在${cY('右邊有框的圖')}點出不一樣的地方。找到 ${cG('+20')}、4 秒內再找到 ${cG('+30')}、點錯 ${cR('-5')}。${lv>=2?'有的只是'+cK('變小')+(lv>=3?'或'+cK('轉方向'):'')+'，要仔細看！🍂 落葉會暫時遮住左圖。':''}`,
   pojing:lv=>`先點一塊、再點另一塊，兩塊就會${cK('交換')}，把畫拼回原樣（右邊有原圖）。每多拼對一塊 ${cG('+5')}、拼好一整排 ${cG('+10')}。${lv<3?'圖塊左上角有小數字可以參考。':'這一關'+cR('沒有數字')+'！'+(SHK?cR('🌀 影響盤面')+'：地震會震亂兩塊。':'')}`,
   qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}`,
   ganlin:lv=>`按${cK('左右鍵（A／D）')}、下面的按鈕，或在畫面上左右滑動，用水桶接東西。${cB('💧 小水滴')} ${cG('+5')}、${cB('💧 大水滴')} ${cG('+20')}、${cY('🌟')} ${cG('+40')}；🪨 小石頭 ${cR('-15')}（暈 0.5 秒）、🪨 大石頭 ${cR('-30')}（暈 1 秒）。暈完會有 ${cG('1 秒無敵')}（角色閃爍，石頭打不到）。${cR('⚠️ 落石雨')}來時要小心！`,
   chema:lv=>`按${cK('方向鍵（WASD）')}或箭頭一次走一格，走到對面的 🏯。往前走到新的一排 ${cG('+10')}、撿到 ${cY('🪙')} ${cG('+15')}、走到對面 ${cG('+50')}；被馬撞到 ${cR('-10')} 並退回起點（過了${cK('分隔島')}就退回分隔島），分隔島要繞過樹和石頭。${lv>=2?cR('⚠️')+' 閃紅光時，'+cR('赤兔馬')+'會飛快衝出來！':''}${lv>=3?'這關要'+cK('來回兩趟')+'！':''}`,
   dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}`,
-  yichu:lv=>`鼓出現${cR('紅色')}、寫著「敲！」的瞬間，${cK('敲紅色的地方')}（點畫面，或按空白鍵／G／手把Ⓐ）。越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 3 下')}」要快速敲三下。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鍵盤：方向鍵對應上下左右，中心按空白鍵、外圍按方向鍵），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
+  yichu:lv=>`鼓出現${cR('紅色')}、寫著「敲！」的瞬間，${cK('敲紅色的地方')}（點畫面，或按空白鍵／G／手把Ⓐ）。越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 N 下')}」要快速敲那麼多下（2～${[3,4,5][lv-1]} 下）。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鍵盤：方向鍵對應上下左右，中心按空白鍵、外圍按方向鍵），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
   baibu:lv=>`${cK('點箭靶')}射擊。🎯 大靶 ${cG('+10')}、🎯 小靶 ${cG('+20')}、${cY('⭐ 金靶')} ${cG('+40')}；射到鴿子 🕊️ ${cR('-20')}、射到老鷹 🦅 ${cR('-10')}。🦅 老鷹會從旁邊飛過，把箭靶叼走！${lv>=2?'箭靶會'+cK('移動')+'！':''}`,
   guomu:lv=>`先${cK('看格子亮燈的順序')}（會先倒數 3、2、1），再照順序點一次。每點對一下 ${cG('+5')}、${cY('金色亮燈')}那一下 ${cG('+20')}、整串完成 ${cG('+10×長度')}；${cR('點錯就結束')}。${lv>=2?cR('灰色虛線')+'閃一下的是干擾，不要記！':''}`,
-  jingran:lv=>`看上面寫的是${cB('⬆️ 由小到大')}還是${cR('⬇️ 由大到小')}，照順序點數字（每場隨機）。${['數字大小、顏色、方向都不一樣喔。','只點'+cB('藍色')+'的數字，'+cR('紅色')+'的是假的！','用'+cK('國字數字')+'，只點'+cK('黑色')+'的，'+cR('紅色')+'的是假的；'+(SHK?cR('🌀 影響盤面')+'：每點對 5 個，數字會換位置！':'')][lv-1]}點對 ${cG('+10')}、${cY('⭐ 金色')}數字 ${cG('+25')}、點錯 ${cR('-5')}。`,
+  jingran:lv=>`看上面寫的是${cB('⬆️ 由小到大')}還是${cR('⬇️ 由大到小')}，照順序點數字（每場隨機）。${['數字大小、顏色、方向都不一樣喔。','上面會寫這局要點'+cK('哪一種顏色')+'（黑、'+cR('紅')+'、'+cB('藍')+'、'+cG('綠')+'隨機），其他顏色的是假的；格子底色也會干擾你！','用'+cK('國字數字')+'，上面會寫這局要點'+cK('哪一種顏色')+'，其他顏色都是假的，底色也會干擾！'+(SHK?cR('🌀 影響盤面')+'：每點對 5 個，數字會換位置！':'')][lv-1]}點對 ${cG('+10')}、${cY('⭐ 金色')}數字 ${cG('+25')}、點錯 ${cR('-5')}。`,
   dacao:lv=>`${cK('點探出頭的蛇')}，越後面越快、越多！🐍 ${cG('+10')}、${cY('🐲 金龍')} ${cG('+30')}；敲到兔子 🐇 ${cR('-20')}、敲到炸彈 💣 ${cR('-30')}，而且${cR('整排草叢')}會被炸掉 1 秒。`,
   mubu:lv=>`看「${cK('字的顏色')}」，不是看字！例如${cB('藍色')}寫的「紅」，要選${cB('藍色')}。按鈕每按一次會${cK('換位置')}。對 ${cG('+10')}、${cY('⭐ 金框')}的字 ${cG('+25')}、錯 ${cR('-10')}。${lv>=2?'按鈕上的字是'+cR('騙人')+'的！':''}${lv>=3?cR('困難')+'：上面寫「📖 看字」時，要改選'+cK('字的意思')+'！':''}`,
   wuyi:lv=>`${lv>=3?'按'+cK('左／下／右鍵（A／S／D）'):'按'+cK('左／右鍵（A／D）')}，或點籃子，把中間的東西放進${cK('對的籃子')}。放對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+25')}、放錯 ${cR('-10')}。${cR('💣 炸彈')}不能放進籃子：按 ⬆️（W）或點炸彈丟掉 ${cG('+10')}，放進籃子 ${cR('-25')}。${(lv>=3?cR('困難')+'：三個籃子！':'')+(SHK?cR('🌀 影響盤面')+'：籃子會交換位置！':'')}`,
@@ -768,7 +775,7 @@ const HOW={
   peidui:lv=>`先點上面一個，再點下面${cK('和它最配的')}（也可以先點下面）。配對成功 ${cG('+15')}、${cY('⭐ 金色')}那一對 ${cG('+30')}、配錯 ${cR('-5')}。${lv>=2?'下面有'+cR('多出來')+'的東西，不是每個都用得到！':''}${lv>=3?cR('困難')+'：下面的名字不見了，🌫️ 還會起霧！':''}`};
 const TIP={
   guiju:lv=>`🧭 照順序按箭頭${lv>=3?'・'+cR('紅色')+'按相反方向':''}`,
-  antu:lv=>'🔍 把指定的小動物全部找出來',
+  antu:lv=>'🔍 把上面寫的小動物全部找出來',
   mingcha:lv=>`👉 在${cY('右邊有框')}的圖點出不一樣的地方`,
   pojing:lv=>'🧩 點兩塊交換，拼回原圖',
   qiao:lv=>`🧱 把積木${cK('拖到灰色陰影')}上${lv>=2?'・點一下旋轉':''}`,
@@ -881,7 +888,7 @@ function mgc(){if(typeof setup!=='object'||!setup)return {...MGDEF};if(!setup.mg
 function saveMg(){try{localStorage.setItem('gwMg2',JSON.stringify(mgc()));}catch(e){}}
 function cfg(){const c=mgc();return {ask:!!+c.ask,shake:!!+c.shake,baixi:c.baixi==null?true:!!+c.baixi,arena:!!+c.arena,every:+c.every||0,qe:+c.qe||0,p:(+c.p||0)/100,lv:+c.lv||0,mix:(+c.mix||50)/100,sel:(c.sel||[]).filter(id=>GAMES.some(g=>g.id===id))};}
 const ROWS=[
-  {k:'ask',t:'❓ 競賽答題',m:['mono'],o:[[0,'不用答題'],[1,'第一名搶答']],note:'不用答題：小遊戲前 3 名直接拿獎金。第一名搶答：拿完獎金後，第一名還可以搶答一題，答對再拿銀兩＋道具。'},
+  {k:'ask',t:'❓ 競賽答題',m:['mono'],o:[[0,'不用答題'],[1,'第一名搶答']],note:'不用答題：小遊戲前 3 名直接拿獎金（自己的小遊戲分數 ×10 兩）。第一名搶答：拿完獎金後，第一名還可以搶答一題，答對再拿銀兩＋道具。'},
   {k:'arena',t:'🎪 擂臺格',m:['mono'],o:[[1,'有'],[0,'沒有']]},
   {k:'baixi',t:'🤹 百戲場',m:['mono'],o:[[1,'有'],[0,'沒有']]},
   {k:'every',t:'⏰ 固定回合',m:['mono'],o:[[0,'不會'],[2,'每 2 回合'],[3,'每 3 回合'],[5,'每 5 回合']]},
@@ -895,7 +902,7 @@ const sect=document.createElement('div');sect.className='sect';sect.id='secMG';
 (function(){const ev=$q('#secEvent')||$q('#secDiff');if(ev&&ev.parentNode)ev.parentNode.insertBefore(sect,ev.nextSibling);})();
 function drawOpts(){const c=mgc(),md=curMode(),eff=c.sel.length?c.sel:GAMES.map(g=>g.id);
   sect.style.display=md==='study'?'none':'';
-  sect.innerHTML=`<h2>🎪 ${md==='mg'||md==='mix'?'小遊戲':'競賽搶答題'} <button class="mgch" data-help="1" style="font-size:15px;vertical-align:middle">📖 遊戲說明</button> <small>${md==='mg'||md==='mix'?'選擇要玩的小遊戲（可以多選，不選＝全部隨機）':md==='mono'?'遊戲中出現小遊戲，前 3 名依序拿獎金；打開「競賽答題」第一名還可以搶答':'遊戲中出現小遊戲，第一名可以搶答，答對有獎勵、答錯不扣分'}</small></h2>`+
+  sect.innerHTML=`<h2>🎪 ${md==='mg'||md==='mix'?'小遊戲':'競賽搶答題'} <button class="mgch" data-help="1" style="font-size:15px;vertical-align:middle">📖 遊戲說明</button> <small>${md==='mg'||md==='mix'?'選擇要玩的小遊戲（可以多選，不選＝全部隨機）':md==='mono'?'遊戲中出現小遊戲，前 3 名把自己的小遊戲分數換成獎金（分數 ×10 兩）；打開「競賽答題」第一名還可以搶答':'遊戲中出現小遊戲，第一名可以搶答，答對有獎勵、答錯不扣分'}</small></h2>`+
    (md!=='mg'&&md!=='mix'?`<div class="mgrow"><b>⚡ 快速設定</b><button class="mgch" data-pre="off">🚫 全部關閉</button><button class="mgch" data-pre="std">⭐ 標準</button><button class="mgch" data-pre="high">🔥 經常</button></div>`:'')+
    ROWS.filter(r=>r.m.includes(md)).map(r=>`<div class="mgrow"><b>${r.t}</b>${r.o.map(([v,n])=>`<button class="mgch ${+c[r.k]===v?'on':''}" data-k="${r.k}" data-v="${v}">${n}</button>`).join('')}${r.note?`<span class="mgnote">${r.note}</span>`:''}</div>`).join('')+
    `<div class="mgrow" style="margin-bottom:0"><b>🎮 出現哪些小遊戲</b><button class="mgch ${c.sel.length?'':'on'}" data-g="*">🎲 全部隨機</button><span class="mgnote">${c.sel.length?`已選 ${c.sel.length} 種，從裡面隨機出題`:`全部 ${GAMES.length} 種隨機出題`}</span></div>`+
@@ -928,7 +935,7 @@ renderSetup=function(){const r=_rs.apply(this,arguments);const md=curMode();
   drawOpts();return r;};
 
 /* ---------------- 大富翁：擂臺格 ---------------- */
-CT.arena={n:'擂臺',i:'🎪',c:'#ffd0a8',d:'競賽搶答題！所有玩家一起玩小遊戲，前 3 名依序拿獎金（打開「競賽答題」時第一名還可以搶答）'};
+CT.arena={n:'擂臺',i:'🎪',c:'#ffd0a8',d:'競賽搶答題！所有玩家一起玩小遊戲，前 3 名把小遊戲分數換成獎金（打開「競賽答題」時第一名還可以搶答）'};
 CT.baixi={n:'百戲場',i:'🤹',c:'#e3cdfa',d:'古代的雜技遊藝場。踩到的人自己玩一個闖關小遊戲，分數越高賺越多銀兩（不用答題）'};
 const _ac=assignCells;
 assignCells=function(){const r=_ac.apply(this,arguments);if(!G||!G.nodes)return r;if(!cfg().baixi)G.nodes.forEach(n=>{if(n.type==='baixi'){n.type='gold';n.amount=rnd(5,20)*100;}});if(!cfg().arena)G.nodes.forEach(n=>{if(n.type==='arena'){n.type='gold';n.amount=rnd(5,20)*100;}});
@@ -989,7 +996,7 @@ async function runEvent(ctx){
       showBoard(g,rows,add?`🏅 ${p.name} 得到 +${fmt(add)} 分！`:'😅 這局沒有得分，下一局加油！');try{(add?SFX0.good:SFX0.badfx)();}catch(e){}await sleep(2600);return;}
     if(QM&&top){top.p.score+=300;qzLog(`🥇 ${top.name} 闖關第一名 +300 分`);}
     const ASK=QM||cfg().ask;
-    if(!QM){const PR=[3000,2000,1000],got=[];rows.filter(r=>r.v>0).slice(0,3).forEach((r,i)=>{const m=gain(r.p,PR[i]*lv);got.push(`${['🥇','🥈','🥉'][i]} ${r.name} +${fmt(m)} 兩`);r.txt+=`　💰 +${fmt(m)}`;});
+    if(!QM){const got=[];rows.filter(r=>r.v>0).slice(0,3).forEach((r,i)=>{const sc=(res[r.p.idx]&&res[r.p.idx].score)||0;const m=gain(r.p,Math.max(100,Math.round(sc*10/100)*100));got.push(`${['🥇','🥈','🥉'][i]} ${r.name} +${fmt(m)} 兩`);r.txt+=`　💰 +${fmt(m)}`;});
       if(got.length){log(`🎪 ${g.name} 獎金：${got.join('、')}`);renderAll();try{SFX0.good();}catch(e){}}
       showBoard(g,rows,got.length?`💰 獎金：${got.join('　')}${ASK&&top?`\n🔔 第一名 ${top.name} 可以搶答！`:''}`:'😅 大家都是 0 分，這次沒有獎金');await sleep(got.length?3800:3000);}
     else{showBoard(g,rows,top?`🔔 第一名 ${top.name} 可以搶答！`:'😅 大家都是 0 分，這次活動結束');await sleep(3200);}
@@ -1099,7 +1106,7 @@ function add(){const r=box.querySelector('.rules');if(!r||r.querySelector('.mgHe
 <li>全部用分數比：做對加分、做錯扣分，畫面右上角隨時看得到自己的分數；闖關型的遊戲提早完成，剩下的秒數還會加分。</li>
 <li>⏸️ 暫停（Enter／START／Esc）：所有玩家一起暫停並顯示說明，任何人都可以按繼續。🚪 跳出：馬上結束自己這一局，保留目前分數。</li>
 <li>同一台裝置的玩家輪流玩、比分數；連線時每個人在自己的螢幕上同時玩。電腦玩家依難度給分數。</li>
-${quiz?'':'<li>大富翁：小遊戲<b>前 3 名</b>依序拿獎金（3000／2000／1000 兩 × 難度）。設定「❓ 競賽答題」打開時，第一名還可以搶答一題（預設不用答題）。</li>'}<li>${quiz?'':'（打開競賽答題時）'}<b>只有第一名</b>可以搶答一題：答對有獎勵，答錯不扣分。獎勵：${quiz?'分數 +1500×難度、技能 +1；第一名另外 +300 分。':'銀兩 3000～6000×難度＋隨機一個道具。'}</li>
+${quiz?'':'<li>大富翁：小遊戲<b>前 3 名</b>拿獎金，獎金就是自己的小遊戲分數換成銀兩（分數 ×10 兩）。設定「❓ 競賽答題」打開時，第一名還可以搶答一題（預設不用答題）。</li>'}<li>${quiz?'':'（打開競賽答題時）'}<b>只有第一名</b>可以搶答一題：答對有獎勵，答錯不扣分。獎勵：${quiz?'分數 +1500×難度、技能 +1；第一名另外 +300 分。':'銀兩 3000～6000×難度＋隨機一個道具。'}</li>
 <li>設定畫面「🎪 競賽搶答題」：可以調擂臺格、固定回合（題數）、隨機機率、小遊戲難度，也可以自己選要出現哪些小遊戲。</li>
 <li>標題畫面「🎪 競賽搶答」：只玩小遊戲的模式，可以選關數和要玩的小遊戲（同一台裝置遊玩）。</li>
 <li>標題畫面「📖 自修」：一個人練習。📖 閉關苦讀＝只答題；💪 強身體魄＝只玩小遊戲（每局分數直接加總）；⚔️ 文武雙全＝答題和小遊戲隨機穿插（小遊戲分數 ×5 加進總分）。</li>
