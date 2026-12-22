@@ -18,7 +18,19 @@ function errText(e){
   if(t==='browser-incompatible')return '這個瀏覽器不支援連線，請改用 Chrome 或 Safari';
   return (e&&e.message)||'連線失敗';
 }
+function busy(on,text){
+  let d=document.getElementById('netBusy');
+  if(!on){if(d)d.remove();return;}
+  if(!d){d=document.createElement('div');d.id='netBusy';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(40,28,16,.55);display:flex;align-items:center;justify-content:center';
+    d.innerHTML='<div style="background:#fffaf0;border:4px solid #c9a66b;border-radius:20px;padding:22px 28px;text-align:center;font-size:20px;font-weight:700;color:#5a3d22;max-width:86vw"><div style="font-size:40px">🌐</div><div id="netBusyT"></div><div style="font-size:14px;font-weight:400;opacity:.75;margin-top:6px">最多等 15 秒</div></div>';
+    document.body.appendChild(d);}
+  document.getElementById('netBusyT').textContent=text;
+}
 function join(name,role){
+  busy(true,role==='host'?'建立房間中…':'連線到房主中…');
+  return join0(name,role).then(r=>{busy(false);return r;},e=>{busy(false);throw e;});
+}
+function join0(name,role){
   return new Promise((resolve,reject)=>{
     if(typeof Peer==='undefined'){reject(new Error('連線元件沒有載入，請確認網路後重新整理'));return;}
     const L={topic:{},peers:[]},me={id:null,pres:{}};let peer=null,conns=[],hostConn=null,done=false,closed=false;
@@ -52,7 +64,8 @@ function join(name,role){
     function sendRoster(){const pkt={x:'r',roster};conns.forEach(c=>{if(c.open)c.send(pkt);});}
     if(role==='host'){
       peer=mkPeer(PREFIX+name);
-      peer.on('open',id=>{me.id=id;roster=[{peer:id,presence:{}}];done=true;resolve(api);});
+      const hto=setTimeout(()=>fail({message:'15 秒內連不到連線伺服器（0.peerjs.com）：可能被這個網路擋住了，請換個網路（例如手機 4G）再試'}),15000);
+      peer.on('open',id=>{clearTimeout(hto);me.id=id;roster=[{peer:id,presence:{}}];done=true;resolve(api);});
       peer.on('connection',c=>{
         c.on('open',()=>{
           if(roster.length>=MAX){c.send({x:'full'});setTimeout(()=>c.close(),400);return;}
@@ -69,7 +82,7 @@ function join(name,role){
         const gone=()=>{if(!conns.includes(c))return;conns=conns.filter(o=>o!==c);roster=roster.filter(r=>r.peer!==c.peer);sendRoster();firePeers();};
         c.on('close',gone);c.on('error',gone);
       });
-      peer.on('error',e=>{if(!done)fail(e);else console.warn('peer error',e);});
+      peer.on('error',e=>{clearTimeout(hto);if(!done)fail(e);else console.warn('peer error',e);});
       peer.on('disconnected',()=>{if(!closed)try{peer.reconnect();}catch(e){}});
     }else{
       peer=mkPeer(null);

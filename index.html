@@ -2741,7 +2741,7 @@ function netLobbyUI(){
 }
 $('#mpBtn').onclick=async()=>{
   if(NET.role)return;
-  const v=await localModal({title:'🌐 多人連線',html:'<div style="line-height:1.7;text-align:center">用不同手機一起玩！<br>一個人當<b>房主</b>建立房間，其他人輸入房間碼加入。<br><small>不用登入任何帳號！大家打開同一個遊戲網址就能連線（最多 4 人）。</small></div>',buttons:[{t:'🏠 建立房間',v:'host'},{t:'🚪 加入房間',v:'join',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
+  const v=await localModal({title:'🌐 多人連線',html:'<div style="line-height:1.7;text-align:center">用不同手機一起玩！<br>一個人當<b>房主</b>建立房間，其他人輸入房間碼加入。<br><small>不用登入任何帳號！大家打開同一個遊戲網址就能連線（最多 4 人）。<br>（連線版 v2）</small></div>',buttons:[{t:'🏠 建立房間',v:'host'},{t:'🚪 加入房間',v:'join',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
   if(v==='host'){const code=String(rnd(1000,9999));if(await netOpen(code,'host')){toast(`🌐 房間建立好了！房間碼 ${code}`);sfx.good();renderHome();}}
   if(v==='join'){
     const c=await localModal({title:'🚪 加入房間',html:'<div style="text-align:center">輸入房主畫面上的 4 位數房間碼<br><input id="joinCode" maxlength="4" inputmode="numeric" style="font-size:28px;width:150px;text-align:center;letter-spacing:8px;margin-top:10px;border-radius:14px;border:3px solid var(--line);font-family:inherit"></div>',buttons:[{t:'加入',v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
