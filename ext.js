@@ -75,6 +75,29 @@ const _mp=monoPickQ;monoPickQ=function(T){try{const C=G&&G.qcfg;if(C&&C.les&&C.l
 const _lp=lessonPickerHTML;lessonPickerHTML=function(){let h=_lp();return h.replace(/(data-qle="[^"|]*\|([^"]*)"[^>]*>)([^<]*)<\/button>/g,(m,a,l,t)=>`${a}${t} <small style="opacity:.6">${cnt(l)}</small></button>`);};
 }catch(e){console.error('課次合併失敗',e);}})();
 
+/* ===== 課次選單：同一篇文章只列一次（合併所有題庫） ===== */
+(function(){try{
+const norm=l=>String(l||'').replace(/^第[0-9０-９一二三四五六七八九十]+課/,'').trim();
+lessonPickerHTML=function(){
+  setup.qles=setup.qles||[];
+  const bks=BOOK_SUBS.filter(b=>QBANK[b]&&(!setup.qfav.length||setup.qfav.includes(b)));
+  if(!bks.length)return '';
+  const all=BOOK_SUBS.filter(b=>QBANK[b]);const cnt={};all.forEach(b=>QBANK[b].forEach(q=>{if(q[6]){const n=norm(q[6]);cnt[n]=(cnt[n]||0)+1;}}));
+  const selN=new Set(setup.qles.map(k=>norm(k.slice(k.indexOf('|')+1))));
+  const shown=new Set();let html='';
+  bks.forEach(b=>{const ls=[...new Set(QBANK[b].map(q=>q[6]).filter(Boolean))].filter(l=>{const n=norm(l);if(shown.has(n))return false;shown.add(n);return true;});
+    if(!ls.length)return;
+    html+=`<div style="width:100%;font-size:14px;margin:6px 0 2px">${QB_IC[b]||'📘'} ${b}</div>`+ls.map(l=>{const k=b+'|'+l,n=norm(l);return `<button class="opt ${selN.has(n)?'on':''}" data-qle="${k}" style="font-size:13px;padding:5px 9px">${l} <small style="opacity:.6">${cnt[n]||0}</small></button>`;}).join('');});
+  return `<div style="width:100%;margin-top:8px"><b style="font-size:15px">📖 指定課次</b> <small style="opacity:.7">可多選・不選＝全部課次・同一篇文章只列一次，會從所有題庫出題（已選 ${selN.size} 課）</small> <button class="opt" data-qlc="1" style="font-size:13px;padding:4px 10px">清除</button></div>`+html;
+};
+/* 點選時以文章為單位切換（避免同文章不同題庫的 key 殘留） */
+const box=document.getElementById('bankOpts');
+if(box)box.addEventListener('click',e=>{const c=e.target.closest('[data-qle]');if(!c)return;e.stopImmediatePropagation();e.preventDefault();
+  setup.qles=setup.qles||[];const k=c.dataset.qle,n=norm(k.slice(k.indexOf('|')+1));
+  const had=setup.qles.some(x=>norm(x.slice(x.indexOf('|')+1))===n);
+  setup.qles=setup.qles.filter(x=>norm(x.slice(x.indexOf('|')+1))!==n);if(!had)setup.qles.push(k);renderSetup();},true);
+}catch(e){console.error('課次選單合併失敗',e);}})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
