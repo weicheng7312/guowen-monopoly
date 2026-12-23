@@ -49,8 +49,10 @@ pickQ=function(subs,S,flt){
   const key=q=>'t|'+q[0]+'|'+q[1];
   const avail=(s,f)=>bankOf(s).filter(q=>(!f||f(q))&&!S.qused[key(q)]);
   let s=null,list=null;
-  const cands=subs.filter(x=>avail(x,flt).length);
-  if(cands.length){s=pick(cands);list=avail(s,flt);}
+  /* 依題目數平均抽：所有選到的題庫合在一起抽，題目多的題庫（如段考精選）比例才會對 */
+  const pool=[];subs.forEach(x=>avail(x,flt).forEach(q=>pool.push([x,q])));
+  if(pool.length){const it=pick(pool);S.qused[key(it[1])]=1;return {s:it[0],q:it[1]};}
+  if(false){}
   else if(QBANK[SUPP]&&!subs.includes(SUPP)){list=avail(SUPP,flt);if(!list.length)list=avail(SUPP,null);if(list.length)s=SUPP;}
   if(!s){
     subs.forEach(x=>bankOf(x).forEach(q=>{if(!flt||flt(q))delete S.qused[key(q)];}));
