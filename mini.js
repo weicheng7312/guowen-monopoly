@@ -1089,7 +1089,11 @@ def({id:'gaoshan',name:'高山流水',icon:'🪕',bg:'paper',kind:'score',limit:
       x.strokeStyle='rgba(120,160,180,.35)';x.lineWidth=2;for(let k=0;k<6;k++){const yy=(k*80+flow*2)%Hh;x.beginPath();x.moveTo(10,yy);x.quadraticCurveTo(W/2,yy+18,W-10,yy+4);x.stroke();}
       for(let c=0;c<C;c++){const sx=c*cw+cw/2,amp=flash[c]>0?flash[c]*30:0;x.strokeStyle=flash[c]>0?'#f0b429':'rgba(60,40,25,.55)';x.lineWidth=flash[c]>0?3:1.5;x.beginPath();for(let yy=0;yy<=hy+20;yy+=8){const xx=sx+Math.sin(yy/9+t*60)*amp;yy?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();}
       x.fillStyle='#4a2c1a';x.beginPath();x.moveTo(4,hy-16);x.quadraticCurveTo(W/2,hy-30,W-4,hy-16);x.lineTo(W-10,hy+18);x.quadraticCurveTo(W/2,hy+26,10,hy+18);x.closePath();x.fill();
-      x.fillStyle='rgba(255,226,140,.18)';x.fillRect(0,hy-th*.35,W,th*.7);
+      {const pulse=.6+.4*Math.sin(t*6);x.fillStyle=`rgba(255,214,90,${.22+.12*pulse})`;x.fillRect(0,hy-th*.35,W,th*.7);
+        x.save();x.shadowColor='#ffd34d';x.shadowBlur=16;x.strokeStyle='#ffe27a';x.lineWidth=5;x.beginPath();x.moveTo(0,hy);x.lineTo(W,hy);x.stroke();x.restore();
+        for(let c=0;c<C;c++){const cx=c*cw+cw/2;let near=1e9;tiles.forEach(tl=>{if(!tl.done&&tl.c===c)near=Math.min(near,Math.abs(tl.y+th/2-hy));});const on=near<th*.85,perfect=near<th*.35;
+          x.save();if(on){x.shadowColor=perfect?'#fff3a0':'#ffd34d';x.shadowBlur=perfect?26:14;x.fillStyle=perfect?'rgba(255,240,150,.85)':'rgba(255,214,90,.45)';x.beginPath();x.arc(cx,hy,28,0,7);x.fill();}
+          x.strokeStyle=on?'#fff':'rgba(255,226,122,.9)';x.lineWidth=on?4:3;x.setLineDash(on?[]:[6,5]);x.beginPath();x.arc(cx,hy,28,0,7);x.stroke();x.restore();}}
       x.fillStyle='#e8d29a';for(let k=0;k<13;k++){x.beginPath();x.arc(16+k*(W-32)/12,hy-10,2.4,0,7);x.fill();}
       x.strokeStyle='#d8c08a';x.lineWidth=1;for(let c=0;c<C;c++){x.beginPath();x.moveTo(c*cw+cw/2,hy-18);x.lineTo(c*cw+cw/2,hy+20);x.stroke();}
       x.textAlign='center';x.textBaseline='middle';
@@ -1301,9 +1305,9 @@ const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react'
 GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
 GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));
 {const gm=GAMES.find(g=>g.id==='guomu');if(gm)gm.limit=()=>60;}
-/* 咬文嚼字（注音）是隱藏小遊戲：輸入密碼 1925 才會出現 */
-{const hg=GAMES.find(g=>g.id==='yaowen');if(hg){hg.hidden=true;GAMES.splice(GAMES.indexOf(hg),1);
-  const unlockHidden=()=>{if(GAMES.includes(hg))return;GAMES.push(hg);GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));try{if(typeof renderSetup==='function'&&document.querySelector('#setup.on,#setup.screen.on'))renderSetup();}catch(e){}};
+/* 咬文嚼字（注音）、一擊即中（棒球）是隱藏小遊戲：輸入密碼 1925 才會出現 */
+{const HG=['yaowen','yiji'].map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);const hg=HG[0];if(HG.length){HG.forEach(h=>{h.hidden=true;GAMES.splice(GAMES.indexOf(h),1);});
+  const unlockHidden=()=>{if(GAMES.includes(hg))return;HG.forEach(h=>GAMES.push(h));GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));try{if(typeof renderSetup==='function'&&document.querySelector('#setup.on,#setup.screen.on'))renderSetup();}catch(e){}};
   window.__mgHidden=unlockHidden;setInterval(()=>{try{if(typeof UNLOCK==='object'&&UNLOCK&&UNLOCK.mg)unlockHidden();}catch(e){}},1000);}}
 
 /* ================================================================
