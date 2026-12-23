@@ -1058,13 +1058,19 @@ def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=
       if(A.lv>=3&&tempo!==1){x.font='bold 15px sans-serif';x.fillStyle='#ffd34d';x.textAlign='right';x.fillText(tempo>1?'🐇 變快了':'🐢 變慢了',W-10,18);}};}});
 
 /* 29 高山流水（彈琴） */
-def({id:'gaoshan',name:'高山流水',icon:'🎹',bg:'paper',kind:'score',limit:()=>35,par:[220,260,300],cat:'react',
+def({id:'gaoshan',name:'高山流水',icon:'🪕',bg:'paper',kind:'score',limit:()=>35,par:[220,260,300],cat:'react',
   mean:'伯牙彈琴，鍾子期聽出「巍巍乎若高山，洋洋乎若流水」。比喻知音難遇，也形容樂曲高妙。',
-  desc:'琴鍵從上面落下，落到下面的金線時點它！速度會忽快忽慢。',
-  how:lv=>`琴鍵落到${cY('金色線')}時，點那一排（或按 ⬅️⬆️⬇️➡️ 對應四排）。剛好 ${cG('+15')}、差一點 ${cG('+10')}、${cY('⭐ 金鍵')} ${cG('+30')}；點空 ${cR('-5')}、漏掉 ${cR('-10')}。${cK('速度會忽快忽慢')}，看準時機！${lv>=3?'有時會'+cR('兩個鍵同時')+'落下！':''}`,
-  tip:lv=>'🎹 琴鍵落到金線時點它',
-  legend:lv=>[['剛好','+15'],['差一點','+10'],['⭐ 金鍵','+30'],['點空','-5'],['漏掉','-10']],
+  desc:'山間落花順著溪水飄下，飄到古琴弦上時撥那一根弦！速度會忽快忽慢。',
+  how:lv=>`落花飄到下方${cY('古琴')}的位置時，撥那一根弦：宮、商、角、徵（點那一排，或按 ⬅️⬆️⬇️➡️）。剛好 ${cG('+15')}、差一點 ${cG('+10')}、${cY('🌼 金花')} ${cG('+30')}；撥空 ${cR('-5')}、漏掉 ${cR('-10')}。${cK('溪水忽快忽慢')}，看準時機！${lv>=3?'有時會'+cR('兩朵花同時')+'飄下！':''}`,
+  tip:lv=>'🪕 落花飄到古琴時撥弦',
+  legend:lv=>[['剛好','+15'],['差一點','+10'],['🌼 金花','+30'],['撥空','-5'],['漏掉','-10']],
   init(A){const W=320,Hh=440,C=4,cw=W/C,th=64,hy=Hh-78,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','up','down','right']);
+    const bgc=document.createElement('canvas');bgc.width=W;bgc.height=Hh;{const b=bgc.getContext('2d');const gr=b.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#f4ead3');gr.addColorStop(1,'#e6d6b0');b.fillStyle=gr;b.fillRect(0,0,W,Hh);
+      const mt=(base,amp,col,ph)=>{b.fillStyle=col;b.beginPath();b.moveTo(0,Hh);for(let xx=0;xx<=W;xx+=6)b.lineTo(xx,base-Math.abs(Math.sin(xx/55+ph))*amp-Math.sin(xx/17+ph)*5);b.lineTo(W,Hh);b.fill();};
+      mt(160,110,'rgba(110,110,105,.22)',1.3);mt(220,90,'rgba(80,85,80,.28)',2.6);mt(290,60,'rgba(60,70,62,.32)',.4);
+      b.fillStyle='rgba(150,190,205,.35)';b.beginPath();b.moveTo(W*.62,120);b.quadraticCurveTo(W*.5,260,W*.2,Hh);b.lineTo(W*.55,Hh);b.quadraticCurveTo(W*.62,260,W*.7,120);b.fill();
+      b.font='bold 20px serif';b.fillStyle='rgba(139,30,30,.7)';b.fillText('高山',14,40);b.fillText('流水',14,64);b.strokeStyle='rgba(139,30,30,.7)';b.lineWidth=2;b.strokeRect(10,22,48,50);
+      b.font='26px serif';b.fillText('🌲',W-54,150);b.fillText('🌲',W-34,170);b.fillText('🛖',24,250);}
     const SC=[262,294,330,392,440,523,587,659,784];let mi=4,t=0,v=[170,190,210][A.lv-1],tv=v,segT=3,next=.4,spd='',tips=[],flash=[0,0,0,0];
     const tiles=[];const range=[[150,250],[160,330],[170,390]][A.lv-1];
     const spawn=()=>{const col=Math.floor(A.R()*C),gold=A.lv>=2&&A.R()<.12;tiles.push({c:col,y:-th,gold,done:false});
@@ -1079,24 +1085,29 @@ def({id:'gaoshan',name:'高山流水',icon:'🎹',bg:'paper',kind:'score',limit:
       v+=(tv-v)*Math.min(1,dt*1.5);next-=dt;if(next<=0){spawn();next=Math.max(.32,(th*1.25)/v*(A.R()<.3?1.6:1));}
       tiles.forEach(tl=>tl.y+=v*dt);for(let i=tiles.length-1;i>=0;i--){const tl=tiles[i];if(!tl.done&&tl.y+th/2-hy>th*.85){tl.done=true;A.miss(10,[tl.c*cw+cw/2,hy]);}if(tl.y>Hh+10)tiles.splice(i,1);}
       for(let c=0;c<C;c++)if(flash[c]>0)flash[c]-=dt;
-      const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#203a4c');g.addColorStop(1,'#3e6b5c');x.fillStyle=g;x.fillRect(0,0,W,Hh);
-      x.globalAlpha=.25;x.font='60px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('⛰️',70,90);x.fillText('🌊',250,300);x.globalAlpha=1;
-      for(let c=0;c<C;c++){x.fillStyle=flash[c]>0?'rgba(255,230,150,.25)':'rgba(255,255,255,.04)';x.fillRect(c*cw+1,0,cw-2,Hh);if(c)x.fillStyle='rgba(255,255,255,.15)',x.fillRect(c*cw-1,0,2,Hh);}
-      x.fillStyle='rgba(255,211,77,.35)';x.fillRect(0,hy-th*.35,W,th*.7);x.fillStyle='#ffd34d';x.fillRect(0,hy-2,W,4);
-      tiles.forEach(tl=>{if(tl.done)return;x.fillStyle=tl.gold?'#f0b429':'#111';x.fillRect(tl.c*cw+5,tl.y,cw-10,th);x.strokeStyle=tl.gold?'#fff3c4':'#555';x.lineWidth=2;x.strokeRect(tl.c*cw+5,tl.y,cw-10,th);if(tl.gold){x.font='24px serif';x.fillStyle='#fff';x.fillText('⭐',tl.c*cw+cw/2,tl.y+th/2);}});
-      x.fillStyle='rgba(255,255,255,.85)';x.font='bold 14px sans-serif';['⬅️','⬆️','⬇️','➡️'].forEach((k,c)=>x.fillText(k,c*cw+cw/2,Hh-22));
-      tips=tips.filter(tp=>{tp.a-=dt;tp.y-=30*dt;x.globalAlpha=Math.max(0,tp.a/.6);x.fillStyle='#ffd34d';x.font='bold 18px sans-serif';x.fillText(tp.txt,tp.x,tp.y);x.globalAlpha=1;return tp.a>0;});
-      if(spd){x.fillStyle='#ffd34d';x.font='bold 16px sans-serif';x.textAlign='right';x.fillText(spd,W-8,18);x.textAlign='center';}};}});
+      x.drawImage(bgc,0,0);const flow=(t*v*.35)%40;
+      x.strokeStyle='rgba(120,160,180,.35)';x.lineWidth=2;for(let k=0;k<6;k++){const yy=(k*80+flow*2)%Hh;x.beginPath();x.moveTo(10,yy);x.quadraticCurveTo(W/2,yy+18,W-10,yy+4);x.stroke();}
+      for(let c=0;c<C;c++){const sx=c*cw+cw/2,amp=flash[c]>0?flash[c]*30:0;x.strokeStyle=flash[c]>0?'#f0b429':'rgba(60,40,25,.55)';x.lineWidth=flash[c]>0?3:1.5;x.beginPath();for(let yy=0;yy<=hy+20;yy+=8){const xx=sx+Math.sin(yy/9+t*60)*amp;yy?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();}
+      x.fillStyle='#4a2c1a';x.beginPath();x.moveTo(4,hy-16);x.quadraticCurveTo(W/2,hy-30,W-4,hy-16);x.lineTo(W-10,hy+18);x.quadraticCurveTo(W/2,hy+26,10,hy+18);x.closePath();x.fill();
+      x.fillStyle='rgba(255,226,140,.18)';x.fillRect(0,hy-th*.35,W,th*.7);
+      x.fillStyle='#e8d29a';for(let k=0;k<13;k++){x.beginPath();x.arc(16+k*(W-32)/12,hy-10,2.4,0,7);x.fill();}
+      x.strokeStyle='#d8c08a';x.lineWidth=1;for(let c=0;c<C;c++){x.beginPath();x.moveTo(c*cw+cw/2,hy-18);x.lineTo(c*cw+cw/2,hy+20);x.stroke();}
+      x.textAlign='center';x.textBaseline='middle';
+      tiles.forEach(tl=>{if(tl.done)return;const cx=tl.c*cw+cw/2,cy=tl.y+th/2,rot=Math.sin(t*2+tl.c)*.4;x.save();x.translate(cx,cy);x.rotate(rot);
+        x.fillStyle=tl.gold?'rgba(240,180,41,.28)':'rgba(255,255,255,.55)';x.beginPath();x.arc(0,0,25,0,7);x.fill();x.font=tl.gold?'34px serif':'30px serif';x.fillText(tl.gold?'🌼':(tl.c%2?'🍃':'🌸'),0,1);x.restore();});
+      x.font='bold 17px serif';['宮','商','角','徵'].forEach((k,c)=>{x.fillStyle='#fff3c4';x.fillText(k,c*cw+cw/2,hy+40);x.fillStyle='rgba(74,44,26,.75)';x.font='12px sans-serif';x.fillText(['⬅️','⬆️','⬇️','➡️'][c],c*cw+cw/2,hy+60);x.font='bold 17px serif';});
+      tips=tips.filter(tp=>{tp.a-=dt;tp.y-=30*dt;x.globalAlpha=Math.max(0,tp.a/.6);x.fillStyle='#8b1e1e';x.font='bold 18px serif';x.fillText(tp.txt,tp.x,tp.y);x.globalAlpha=1;return tp.a>0;});
+      if(spd){x.fillStyle='#5a3d1e';x.font='bold 16px serif';x.textAlign='right';x.fillText(spd==='🐇 變快了！'?'🌊 水流變急了！':'🍃 水流變緩了',W-8,18);x.textAlign='center';}};}});
 
 /* 30 一擊即中（古風棒球） */
-def({id:'yiji',name:'一擊即中',icon:'⚾',bg:'paper',kind:'score',limit:()=>40,par:[220,260,300],cat:'react',
+def({id:'yiji',name:'一擊即中',icon:'🏮',bg:'paper',kind:'score',limit:()=>40,par:[220,260,300],cat:'react',
   mean:'一出手就命中目標，比喻做事準確、一次就成功。',
-  desc:'宮中蹴鞠場上，對面的投手把繡球投過來，看準時機揮棒！',
-  how:lv=>`繡球飛到${cY('金色圈')}時，按${cK('空白鍵')}、⬆️（W）或點「揮棒」。抓得剛好是 ${cY('全壘打')} ${cG('+50')}、稍早稍晚是 ${cG('安打 +20')}、差太多是界外 ${cG('+0')}；揮空或沒揮 ${cR('-5')}，三振 ${cR('-15')}。${lv>=2?cK('會投慢速球和變化球')+'！':''}${lv>=3?cR('快速球')+'飛很快，要更早出棒！':''}`,
-  tip:lv=>'⚾ 球到金色圈時揮棒',
-  legend:lv=>[['全壘打','+50'],['安打','+20'],['揮空／沒揮','-5'],['三振','-15']],
+  desc:'宮中蹴鞠場上，書童把蹴鞠拋過來，看準時機用球杖擊出去！',
+  how:lv=>`蹴鞠飛到${cY('金色圈')}時，按${cK('空白鍵')}、⬆️（W）或點「揮杖」。抓得剛好是 ${cY('直上青雲')} ${cG('+50')}、稍早稍晚是 ${cG('擊中 +20')}、差太多是偏出 ${cG('+0')}；揮空或沒揮 ${cR('-5')}，連續三次落空 ${cR('-15')}。${lv>=2?cK('會拋慢球和旋轉球')+'！':''}${lv>=3?cR('疾球')+'飛很快，要更早出杖！':''}`,
+  tip:lv=>'🏮 蹴鞠到金色圈時揮杖',
+  legend:lv=>[['直上青雲','+50'],['擊中','+20'],['揮空／沒揮','-5'],['三次落空','-15']],
   init(A){const W=360,Hh=420,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);
-    const bt=mk('button','width:360px;margin-top:8px;font-size:26px;padding:14px 0;border-radius:18px;border:3px solid #8b5a2b;background:#c0392b;color:#fff;font-weight:900','🏏 揮棒！');A.stage.appendChild(bt);
+    const bt=mk('button','width:360px;margin-top:8px;font-size:26px;padding:14px 0;border-radius:18px;border:3px solid #8b5a2b;background:#c0392b;color:#fff;font-weight:900','🎋 揮杖！');A.stage.appendChild(bt);const pid=(typeof CHARS!=='undefined'&&CHARS.length)?pickR(CHARS.filter(c=>!c.hidden&&c.id!==A.char),A.R).id:null,pim=avImg(pid);
     const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;const b=bg.getContext('2d');
     let g=b.createLinearGradient(0,0,0,170);g.addColorStop(0,'#f6d9a8');g.addColorStop(1,'#f9ecd0');b.fillStyle=g;b.fillRect(0,0,W,170);
     b.fillStyle='#a8322b';b.fillRect(0,96,W,64);b.fillStyle='#3d3a40';b.beginPath();b.moveTo(-10,100);b.quadraticCurveTo(W/2,62,W+10,100);b.lineTo(W+10,112);b.quadraticCurveTo(W/2,76,-10,112);b.fill();
@@ -1104,29 +1115,30 @@ def({id:'yiji',name:'一擊即中',icon:'⚾',bg:'paper',kind:'score',limit:()=>
     g=b.createLinearGradient(0,160,0,Hh);g.addColorStop(0,'#cdb58a');g.addColorStop(1,'#a8895a');b.fillStyle=g;b.fillRect(0,160,W,Hh-160);
     b.strokeStyle='rgba(90,60,30,.25)';b.lineWidth=1;for(let yy=170;yy<Hh;yy+=22){b.beginPath();b.moveTo(0,yy);b.lineTo(W,yy);b.stroke();for(let xx=(yy/22%2)*20;xx<W;xx+=40){b.beginPath();b.moveTo(xx,yy);b.lineTo(xx,yy+22);b.stroke();}}
     b.fillStyle='rgba(255,255,255,.75)';b.beginPath();b.moveTo(W/2,Hh-40);b.lineTo(W/2-22,Hh-58);b.lineTo(W/2-22,Hh-72);b.lineTo(W/2+22,Hh-72);b.lineTo(W/2+22,Hh-58);b.fill();
+    const ju=(cx,cy,r)=>{x.save();x.translate(cx,cy);x.fillStyle='#b5651d';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.strokeStyle='#f3d9a4';x.lineWidth=Math.max(1,r/7);x.beginPath();x.arc(0,0,r,0,7);x.stroke();for(let k=0;k<3;k++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(-r,0);x.quadraticCurveTo(0,r*.5,r,0);x.stroke();}x.restore();};
     const sx=W/2,sy=236,tx=W/2,ty=Hh-104;let ball=null,wait=1,swing=0,strikes=0,fly=null,msg='',mt=0,t=0;
     const types=()=>A.lv===1?['n']:A.lv===2?['n','n','s','c']:['n','s','c','f','f'];
-    const pitch=()=>{const ty_=pickR(types(),A.R),dur={n:1.15,s:1.6,c:1.25,f:.78}[ty_]*(A.lv===1?1.1:1);ball={p:0,dur,ty:ty_,cx:ty_==='c'?(A.R()<.5?-1:1)*60:0,done:false};msg=ty_==='s'?'🐢 慢速球':ty_==='c'?'🌀 變化球':ty_==='f'?'⚡ 快速球':'';mt=ty_==='n'?0:.8;};
+    const pitch=()=>{const ty_=pickR(types(),A.R),dur={n:1.15,s:1.6,c:1.25,f:.78}[ty_]*(A.lv===1?1.1:1);ball={p:0,dur,ty:ty_,cx:ty_==='c'?(A.R()<.5?-1:1)*60:0,done:false};msg=ty_==='s'?'🐢 慢球':ty_==='c'?'🌀 旋轉球':ty_==='f'?'⚡ 疾球':'';mt=ty_==='n'?0:.8;};
     const res=(m,pt,c)=>{msg=m;mt=1.1;if(pt>0)A.hit(pt,[tx,ty-40]);else if(pt<0)A.miss(-pt,[tx,ty-40]);};
     const doSwing=()=>{if(A.ended||swing>0)return;swing=.25;snd(300,.06,'triangle',.06);
       if(!ball||ball.done){return;}const d=Math.abs(ball.p-0.96);ball.done=true;
-      if(d<.025){fly={x:tx,y:ty,vx:(A.R()-.5)*120,vy:-620,hr:true,t:0};res('🎆 全壘打！直上青雲',50);snd(880,.25,'triangle',.1);strikes=0;}
-      else if(d<.06){fly={x:tx,y:ty,vx:(A.R()<.5?-1:1)*(160+A.R()*80),vy:-380,t:0};res('✨ 安打！',20);snd(660,.15,'triangle',.08);strikes=0;}
-      else if(d<.1){fly={x:tx,y:ty,vx:(A.R()<.5?-1:1)*320,vy:-200,t:0};res('↗️ 界外球',0);}
-      else{strikes++;res(strikes>=3?'😵 三振出局！':`💨 揮空（${strikes} 好球）`,strikes>=3?-15:-5);if(strikes>=3)strikes=0;}
+      if(d<.025){fly={x:tx,y:ty,vx:(A.R()-.5)*120,vy:-620,hr:true,t:0};res('🎆 直上青雲！',50);snd(880,.25,'triangle',.1);strikes=0;}
+      else if(d<.06){fly={x:tx,y:ty,vx:(A.R()<.5?-1:1)*(160+A.R()*80),vy:-380,t:0};res('✨ 擊中了！',20);snd(660,.15,'triangle',.08);strikes=0;}
+      else if(d<.1){fly={x:tx,y:ty,vx:(A.R()<.5?-1:1)*320,vy:-200,t:0};res('↗️ 偏出去了',0);}
+      else{strikes++;res(strikes>=3?'😵 三次落空！':`💨 揮空（第 ${strikes} 次）`,strikes>=3?-15:-5);if(strikes>=3)strikes=0;}
       wait=1.1;};
     bt.addEventListener('pointerdown',e=>{e.preventDefault();doSwing();});cv.addEventListener('pointerdown',e=>{e.preventDefault();doSwing();});
     A.onKey=(k,dn)=>{if(dn&&(k==='up'||k==='a'||k==='space'||k==='down'||k==='left'||k==='right'))doSwing();};
     A.onTick=(dt)=>{t+=dt;if(swing>0)swing-=dt;if(mt>0)mt-=dt;
       if(!ball||ball.done){if(fly){fly.t+=dt;fly.x+=fly.vx*dt;fly.y+=fly.vy*dt;fly.vy+=420*dt;if(fly.t>1.4)fly=null;}wait-=dt;if(wait<=0&&!fly){ball=null;pitch();wait=0;}}
-      else{ball.p+=dt/ball.dur;if(ball.p>1.1){ball.done=true;strikes++;res(strikes>=3?'😵 三振出局！':`👀 沒揮棒（${strikes} 好球）`,strikes>=3?-15:-5);if(strikes>=3)strikes=0;wait=1;}}
+      else{ball.p+=dt/ball.dur;if(ball.p>1.1){ball.done=true;strikes++;res(strikes>=3?'😵 三次落空！':`👀 沒揮杖（第 ${strikes} 次）`,strikes>=3?-15:-5);if(strikes>=3)strikes=0;wait=1;}}
       x.drawImage(bg,0,0);x.textAlign='center';x.textBaseline='middle';
-      x.font='44px serif';x.fillText('👲',sx,sy-30);x.font='18px serif';x.fillText(ball&&!ball.done&&ball.p<.08?'💨':'',sx+26,sy-30);
+      drawAv(x,pim,sx,sy-34,56);x.font='18px serif';x.fillText(ball&&!ball.done&&ball.p<.08?'💨':'',sx+26,sy-30);
       x.strokeStyle='rgba(240,180,41,.9)';x.lineWidth=3;x.beginPath();x.arc(tx,ty-6,26,0,7);x.stroke();
-      if(ball&&!ball.done){const p=Math.min(1.1,ball.p),e=p*p*(ball.ty==='f'?1:1),bx=sx+(tx-sx)*p+ball.cx*Math.sin(p*Math.PI),by=sy+(ty-6-sy)*e,r=6+16*p;x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(bx,by+r+4,r*.9,r*.3,0,0,7);x.fill();x.font=`${r*2}px serif`;x.fillText('🧶',bx,by);}
-      if(fly){x.font=`${fly.hr?26:22}px serif`;x.fillText('🧶',fly.x,fly.y);if(fly.hr){x.font='22px serif';x.fillText('✨',fly.x+16,fly.y+14);}}
-      drawAv(x,A.img,tx-46,ty+6,58);x.save();x.translate(tx-30,ty+10);x.rotate(swing>0?(-1.6+(.25-swing)*10):-.6);x.fillStyle='#6b3f1f';x.fillRect(-4,-58,8,58);x.restore();
-      x.fillStyle='rgba(60,40,20,.75)';x.fillRect(8,Hh-30,96,22);x.fillStyle='#fff';x.font='bold 13px sans-serif';x.fillText(`好球 ${'●'.repeat(strikes)}${'○'.repeat(2-Math.min(2,strikes))}`,56,Hh-19);
+      if(ball&&!ball.done){const p=Math.min(1.1,ball.p),e=p*p*(ball.ty==='f'?1:1),bx=sx+(tx-sx)*p+ball.cx*Math.sin(p*Math.PI),by=sy+(ty-6-sy)*e,r=6+16*p;x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(bx,by+r+4,r*.9,r*.3,0,0,7);x.fill();ju(bx,by,r);}
+      if(fly){ju(fly.x,fly.y,fly.hr?12:10);if(fly.hr){x.font='22px serif';x.fillText('✨',fly.x+16,fly.y+14);}}
+      drawAv(x,A.img,tx-46,ty+6,58);x.save();x.translate(tx-30,ty+10);x.rotate(swing>0?(-1.6+(.25-swing)*10):-.6);x.strokeStyle='#6b3f1f';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(0,0);x.lineTo(0,-50);x.quadraticCurveTo(0,-62,10,-64);x.stroke();x.fillStyle='#c0392b';x.beginPath();x.arc(0,4,4,0,7);x.fill();x.fillRect(-1.5,4,3,10);x.restore();
+      x.fillStyle='rgba(60,40,20,.75)';x.fillRect(8,Hh-30,96,22);x.fillStyle='#fff';x.font='bold 13px sans-serif';x.fillText(`落空 ${'●'.repeat(strikes)}${'○'.repeat(2-Math.min(2,strikes))}`,56,Hh-19);
       if(mt>0&&msg){x.font='bold 22px sans-serif';x.fillStyle='#8b1e1e';x.strokeStyle='#fff';x.lineWidth=4;x.strokeText(msg,W/2,300);x.fillText(msg,W/2,300);}};}});
 
 /* 31 說文解字（拼字） */
@@ -1195,10 +1207,38 @@ def({id:'yaowen',name:'咬文嚼字',icon:'🈷️',bg:'paper',kind:'score',limi
       info.innerHTML=`<b style="font-size:22px">${cur[0]}</b>　<b style="color:#b5442a">${cur[1]}</b><br>${cur[2]}<br>📖 常見：<b>${cur[3]}</b>`;A.after(2300,round);};
     A.onKey=(k,dn)=>{if(!dn)return;const i={left:0,up:1,down:2,right:3}[k];if(i!=null)pickA(i,opts.children[i]);};round();}});
 
-const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react',dangji:'react',yijian:'react',antu:'eye',mingcha:'eye',jingran:'eye',shuyi:'eye',guomu:'mem',niannian:'mem',sizeng:'mem',pojing:'puzzle',qiao:'puzzle',dayu:'puzzle',lianlian:'puzzle',peidui:'puzzle',rulu:'puzzle',zizi:'puzzle',guiju:'ctrl',ganlin:'ctrl',chema:'ctrl',wenru:'ctrl',zuoyou:'ctrl',jianfeng:'ctrl',yigu:'react',gaoshan:'react',yiji:'react',shuowen:'puzzle',yaowen:'puzzle'};
+
+/* 33 一筆一畫（算筆畫） */
+const BIHUA=[['口',3],['山',3],['女',3],['弓',3],['水',4],['火',4],['木',4],['日',4],['月',4],['心',4],['王',4],['方',4],['母',5],['生',5],['目',5],['田',5],['石',5],['白',5],['玉',5],['年',6],['竹',6],['米',6],['耳',6],['自',6],['羊',6],['衣',6],
+['車',7],['身',7],['言',7],['走',7],['足',7],['雨',8],['金',8],['門',8],['青',8],['長',8],['飛',9],['風',9],['春',9],['秋',9],['美',9],['書',10],['馬',10],['草',10],['魚',11],['鳥',11],['國',11],['鹿',11],
+['黃',12],['黑',12],['鼎',13],['鼠',13],['鳳',14],['舞',14],['齒',15],['龍',16],['龜',16],['學',16],['聽',22],['靈',24],['鬱',29]];
+def({id:'bihua',name:'一筆一畫',icon:'🖌️',bg:'paper',kind:'score',limit:()=>45,par:[160,200,240],cat:'eye',
+  mean:'寫字時每一筆每一畫都很工整，比喻做事認真、一絲不苟。',
+  desc:'數一數這個字一共有幾畫，選出正確的筆畫數！',
+  how:lv=>`看大字，選出它的${cK('總筆畫數')}（鍵盤 ⬅️⬆️⬇️➡️ 對應四個答案）。答對 ${cG('+20')}、${cY('⭐ 金色字')} ${cG('+40')}；答錯 ${cR('-10')}。${lv===1?'都是'+cK('筆畫少的字')+'。':lv===2?'筆畫會'+cK('多一點')+'。':cR('會出現二、三十畫的難字')+'，選項也很接近！'}`,
+  tip:lv=>'🖌️ 數數看有幾畫',
+  legend:lv=>[['答對','+20'],['⭐ 金色字','+40'],['答錯','-10']],
+  init(A){const hint=mk('div','font-size:17px;font-weight:700;min-height:1.5em;text-align:center;color:#6b4423');const big=mk('div',"width:200px;height:170px;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:900;border:3px solid #c9a66b;border-radius:18px;background:#fffdf7;font-family:'LXGW WenKai TC','Kaiti TC','BiauKai',serif");
+    const opts=mk('div','display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:330px');const info=mk('div','min-height:2em;font-size:17px;text-align:center;color:#4a3520;width:330px;margin-top:4px');A.stage.append(hint,big,opts,info);
+    let cur=null,ch=[],gold=false,used=[],phase='';const pool=()=>BIHUA.filter(b=>A.lv===1?b[1]<=7:A.lv===2?b[1]>=5&&b[1]<=14:b[1]>=9);
+    const round=()=>{if(A.ended)return;const p=pool().filter(b=>!used.includes(b[0]));cur=pickR(p.length?p:pool(),A.R);used.push(cur[0]);gold=A.R()<.2;phase='ask';
+      big.textContent=cur[0];big.style.borderColor=gold?'#f0b429':'#c9a66b';big.style.color=gold?'#c98a00':'#2b2320';info.innerHTML='';hint.innerHTML=(gold?'⭐ 金色字・':'')+'這個字共有幾畫？';
+      const s=new Set([cur[1]]);const sp=A.lv>=3?[-2,-1,1,2]:[-3,-2,-1,1,2,3];let g2=0;while(s.size<4&&g2++<50){const d=cur[1]+pickR(sp,A.R);if(d>0)s.add(d);}
+      ch=shuffleR([...s],A.R);opts.innerHTML='';ch.forEach((v,i)=>{const bt=mk('button');bt.className='mgbtn sec';bt.style.fontSize='24px';bt.textContent=`${['⬅️','⬆️','⬇️','➡️'][i]} ${v} 畫`;bt.onclick=()=>pickA(i,bt);opts.appendChild(bt);});};
+    const pickA=(i,bt)=>{if(phase!=='ask'||A.ended)return;phase='';const ok=ch[i]===cur[1];
+      if(ok){A.hit(gold?40:20,bt||big);hint.innerHTML='⭕ 答對了！';}else{A.miss(10,bt||big);flashBad(big);hint.innerHTML='❌ 再數數看';}
+      [...opts.children].forEach((b2,j)=>{if(ch[j]===cur[1])b2.style.background='#c8f0c8';else if(j===i)b2.style.background='#ffd0cc';});
+      info.innerHTML=`<b style="font-size:22px">${cur[0]}</b>　共 <b style="color:#b5442a">${cur[1]}</b> 畫`;A.after(1500,round);};
+    A.onKey=(k,dn)=>{if(!dn)return;const i={left:0,up:1,down:2,right:3}[k];if(i!=null)pickA(i,opts.children[i]);};round();}});
+
+const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react',dangji:'react',yijian:'react',antu:'eye',mingcha:'eye',jingran:'eye',shuyi:'eye',guomu:'mem',niannian:'mem',sizeng:'mem',pojing:'puzzle',qiao:'puzzle',dayu:'puzzle',lianlian:'puzzle',peidui:'puzzle',rulu:'puzzle',zizi:'puzzle',guiju:'ctrl',ganlin:'ctrl',chema:'ctrl',wenru:'ctrl',zuoyou:'ctrl',jianfeng:'ctrl',yigu:'react',gaoshan:'react',yiji:'react',shuowen:'puzzle',yaowen:'puzzle',bihua:'eye'};
 GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
 GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));
 {const gm=GAMES.find(g=>g.id==='guomu');if(gm)gm.limit=()=>60;}
+/* 咬文嚼字（注音）是隱藏小遊戲：輸入密碼 1925 才會出現 */
+{const hg=GAMES.find(g=>g.id==='yaowen');if(hg){hg.hidden=true;GAMES.splice(GAMES.indexOf(hg),1);
+  const unlockHidden=()=>{if(GAMES.includes(hg))return;GAMES.push(hg);GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));try{if(typeof renderSetup==='function'&&document.querySelector('#setup.on,#setup.screen.on'))renderSetup();}catch(e){}};
+  window.__mgHidden=unlockHidden;setInterval(()=>{try{if(typeof UNLOCK==='object'&&UNLOCK&&UNLOCK.mg)unlockHidden();}catch(e){}},1000);}}
 
 /* ================================================================
    執行一個小遊戲
