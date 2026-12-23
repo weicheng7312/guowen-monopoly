@@ -162,6 +162,83 @@ if(typeof clientMsg==='function'){const _cm=clientMsg;clientMsg=function(m,peer)
 window.__idle={IDLE,PRE,PREW,autoPick,setPre:s=>{deadline=Date.now()+s*1000;}};
 }catch(e){console.error('閒置自動操作失敗',e);}})();
 
+/* ===== 機智問答：多人連線（房主畫面同步＋房客點擊轉送） ===== */
+(function(){
+if(typeof hostMsg!=='function'||typeof clientMsg!=='function'||typeof netSend!=='function')return;
+const $$=s=>document.querySelector(s),onS=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
+const QV={last:'',lastO:'',fwd:false,skp:null,mirror:false,me:''};
+const hasQZ=()=>typeof QZ!=='undefined'&&QZ&&QZ.players;
+const qzHost=()=>NET.role==='host'&&hasQZ()&&!(typeof G!=='undefined'&&G&&G.players);
+/* 誰的按鈕 */
+function owner(el){if(!hasQZ())return null;const d=el.closest('[data-p]')||el.closest('[data-pp]');if(d){const i=+(d.dataset.p!=null?d.dataset.p:d.dataset.pp);return QZ.players.find(p=>p.idx===i)||null;}
+  if(QZ.style!=='buzz')return QZ.players[QZ.cur]||null;return null;}
+function clean(h){const doc=new DOMParser().parseFromString('<div>'+h+'</div>','text/html'),root=doc.body.firstChild;
+  root.querySelectorAll('script,iframe,object,embed,link,meta,style,form').forEach(e=>e.remove());
+  root.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();if(n.startsWith('on')||((n==='href'||n==='src'||n==='xlink:href')&&v.startsWith('javascript:')))e.removeAttribute(a.name);}));
+  return root.innerHTML;}
+/* ---------- 房主：送畫面 ---------- */
+function snap(){return {b:$$('#quiz').classList.contains('buzz')?1:0,r:$$('#qzRound').innerHTML,p:$$('#qzPlayers').innerHTML,s:$$('#qzStage').innerHTML,l:$$('#qzLog').innerHTML.slice(0,5000),
+  rm:QZ.players.map(p=>p.remote||''),cur:QZ.style!=='buzz'?QZ.cur:-1};}
+function sendQ(to){if(!qzHost()||!onS('quiz'))return;const v=snap(),k=JSON.stringify(v);if(!to&&k===QV.last)return;if(!to)QV.last=k;netSend({t:'qzv',v},to);}
+function sendO(to){if(!qzHost()||!onS('over'))return;const v={h:$$('#overH').textContent,s:$$('#overSub').textContent,c:$$('#champ').innerHTML,p:$$('#podium').innerHTML},k=JSON.stringify(v);if(!to&&k===QV.lastO)return;if(!to)QV.lastO=k;netSend({t:'qzov',v},to);}
+let qT=0,oT=0;
+new MutationObserver(()=>{if(!qzHost()||qT)return;qT=setTimeout(()=>{qT=0;sendQ();},180);}).observe($$('#quiz'),{subtree:true,childList:true,attributes:true,characterData:true});
+new MutationObserver(()=>{if(!qzHost()||oT)return;oT=setTimeout(()=>{oT=0;sendO();},300);}).observe($$('#over'),{subtree:true,childList:true,attributes:true,characterData:true});
+/* 房客的角色帶進機智問答 */
+if(typeof startQuiz==='function'){const _sq=startQuiz;startQuiz=function(){const r=_sq.apply(this,arguments);try{if(hasQZ())QZ.players.forEach(p=>{const l=lineup.find(x=>x.id===p.char.id);p.remote=(l&&l.remote)||null;if(p.remote)p.cpu=false;});QV.last='';}catch(e){console.error(e);}return r;};}
+/* 技能選單送到房客手機 */
+function qRemote(peer,o){const id=++NET.seq;const bs=o.buttons||[],fb=bs.find(b=>b.v==='x'||b.v==='n')||bs[0];const m=(o.html||'').match(/data-v="([^"]+)"/);const fallback=fb?String(fb.v):(m?m[1]:'x');
+  const nm=(QZ.players.find(p=>p.remote===peer)||{}).name||'連線玩家';try{toast(`⏳ 等待 ${nm} 在手機上選擇…`,2200,true);}catch(e){}
+  return new Promise(res=>{const ent={peer,res,fallback,timer:null};NET.pend.set(id,ent);
+    const go=()=>{if(!NET.pend.has(id))return;netSend({t:'qask',id,o:{title:o.title||'',html:o.html||'',buttons:bs,cls:o.cls||''}},peer);ent.timer=setTimeout(go,5000);};go();});}
+if(typeof qzSkill==='function'){const _qs=qzSkill;qzSkill=async function(p){const prev=QV.skp;QV.skp=p;try{return await _qs.apply(this,arguments);}finally{QV.skp=prev;}};}
+if(typeof modal==='function'){const _mo=modal;modal=function(o){if(qzHost()&&QV.skp&&QV.skp.remote&&!QZ.over)return qRemote(QV.skp.remote,o||{});return _mo.apply(this,arguments);};}
+/* 房主不能幫連線玩家按 */
+$$('#qzStage').addEventListener('click',e=>{if(QV.fwd||!qzHost())return;const b=e.target.closest('button');if(!b)return;const p=owner(b);
+  if(p&&p.remote){e.preventDefault();e.stopImmediatePropagation();try{toast(`🌐 這是 ${p.name} 的按鈕，要在他的手機上按`,1800,true);}catch(_){}}},true);
+/* 斷線 */
+if(typeof peerLeft==='function'){const _pl=peerLeft;peerLeft=function(peer){try{if(hasQZ())QZ.players.forEach(p=>{if(p.remote===peer){p.remote=null;p.cpu=true;try{toast(`📴 ${p.name} 斷線了，改由電腦接手`,2600,true);qzLog(`📴 ${p.name} 斷線，改由電腦接手`);}catch(e){}}});}catch(e){}return _pl.apply(this,arguments);};}
+/* 提示文字也送過去 */
+if(typeof netFx==='function'){const _nf=netFx;netFx=function(k,a){if(qzHost()&&k==='toast'){netSend({t:'qzt',a:String(a)});return;}return _nf.apply(this,arguments);};}
+const _hm=hostMsg;hostMsg=function(m,peer){
+  if(m&&m.t==='qzc'){if(!qzHost()||QZ.over)return;let el=$$('#qzStage');const path=Array.isArray(m.p)?m.p.slice(0,30):[];for(const i of path){el=el&&el.children[+i|0];}
+    if(!el)return;const b=el.closest('button');if(!b||!$$('#qzStage').contains(b))return;const p=owner(b);if(!p||p.remote!==peer)return;
+    QV.fwd=true;try{b.click();}finally{QV.fwd=false;}return;}
+  const r=_hm.apply(this,arguments);
+  if(m&&m.t==='hello'&&qzHost()){setTimeout(()=>{sendQ(peer);sendO(peer);},400);}
+  return r;};
+/* ---------- 房客：顯示畫面、轉送點擊 ---------- */
+function showOnly(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+const answered=new Map();let lastAsk=0;
+const _cm=clientMsg;clientMsg=function(m,peer){
+  if(m&&(m.t==='qzv'||m.t==='qzov'||m.t==='qask'||m.t==='qzt')){if(NET.host&&peer!==NET.host)return;
+    if(m.t==='qzt'){try{toast(String(m.a||'').slice(0,80),2300,true);}catch(e){}return;}
+    if(m.t==='qask'){const id=+m.id;if(answered.has(id)){netSend({t:'ans',id,v:answered.get(id)});return;}if(lastAsk===id)return;lastAsk=id;const o=m.o||{};
+      localModal({title:clean(String(o.title||'')),html:clean(String(o.html||'')),buttons:(Array.isArray(o.buttons)?o.buttons:[]).slice(0,8).map(b=>({t:clean(String(b.t||'')),v:String(b.v),cls:String(b.cls||'').replace(/[^\w -]/g,'')})),cls:String(o.cls||'').replace(/[^\w -]/g,'')})
+        .then(v=>{answered.set(id,v);if(answered.size>40)answered.delete(answered.keys().next().value);netSend({t:'ans',id,v});});return;}
+    const v=m.v||{};QV.mirror=true;
+    if(m.t==='qzov'){showOnly('over');$$('#overH').textContent=String(v.h||'');$$('#overSub').textContent=String(v.s||'');$$('#champ').innerHTML=clean(String(v.c||''));$$('#podium').innerHTML=clean(String(v.p||''));$$('#againBtn').style.display='none';return;}
+    if(!onS('quiz')){try{if(typeof closeModal==='function')closeModal();}catch(e){}showOnly('quiz');}
+    $$('#quiz').classList.toggle('buzz',!!v.b);
+    const mine=lineup.find(l=>l.remote===NET.me),myName=mine&&typeof CHARS!=='undefined'?(CHARS.find(c=>c.id===mine.id)||{}).name||'':'';
+    $$('#qzRound').innerHTML=clean(String(v.r||''))+(myName?` <span style="white-space:nowrap;background:#2e8b57;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px">🌐 你是 ${myName}</span>`:'');
+    $$('#qzPlayers').innerHTML=clean(String(v.p||''));$$('#qzStage').innerHTML=clean(String(v.s||''));$$('#qzLog').innerHTML=clean(String(v.l||''));$$('#qzEndBtn').style.display='none';
+    const rm=Array.isArray(v.rm)?v.rm:[];
+    $$('#qzStage').querySelectorAll('button').forEach(b=>{const d=b.closest('[data-p]')||b.closest('[data-pp]');let mineB;if(d){const i=+(d.dataset.p!=null?d.dataset.p:d.dataset.pp);mineB=rm[i]===NET.me;}else mineB=v.cur>=0&&rm[v.cur]===NET.me;
+      if(!mineB){b.style.opacity='.4';b.style.pointerEvents='none';}});
+    if(v.cur>=0&&rm[v.cur]!==NET.me){const st=$$('#qzStage .qzcard');if(st&&!st.querySelector('.mpwatch')){const w=document.createElement('div');w.className='mpwatch';w.style.cssText='text-align:center;font-weight:700;color:#7a3b12;background:#fff3d6;border-radius:10px;padding:3px 8px;margin-bottom:6px';w.textContent='👀 觀戰中：等其他玩家作答';st.prepend(w);}}
+    return;}
+  return _cm.apply(this,arguments);};
+function pathOf(el,root){const p=[];while(el&&el!==root){const par=el.parentElement;if(!par)return null;p.unshift([...par.children].indexOf(el));el=par;}return el===root?p:null;}
+$$('#qzStage').addEventListener('click',e=>{if(NET.role!=='client'||!QV.mirror)return;const b=e.target.closest('button');e.preventDefault();e.stopImmediatePropagation();if(!b||b.disabled)return;
+  const p=pathOf(b,$$('#qzStage'));if(!p)return;b.style.outline='4px solid #f0b429';netSend({t:'qzc',p});},true);
+$$('#qzLeave').addEventListener('click',async e=>{if(NET.role!=='client'||!QV.mirror)return;e.preventDefault();e.stopImmediatePropagation();
+  const v=await localModal({title:'🚪 離開房間？',html:'<div style="text-align:center">離開後就不能回到這場比賽了（會改由電腦接手）。</div>',buttons:[{t:'離開',v:1},{t:'繼續看',v:0,cls:'sec'}]});if(v==1||v==='1')netQuit();},true);
+setInterval(()=>{if(QV.mirror&&(NET.role!=='client'||(!onS('quiz')&&!onS('over'))))QV.mirror=false;},800);
+/* 機智問答也可以開房 */
+if(typeof renderHome==='function'){const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{const b=$$('#mpBtn');if(b&&typeof MODE!=='undefined'&&MODE==='quiz'&&!(setup&&setup.solo))b.style.display='';}catch(e){}return r;};}
+})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
