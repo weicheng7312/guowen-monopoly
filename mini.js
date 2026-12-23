@@ -453,32 +453,34 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
   desc:'書生要穿過大街去趕考！躲開奔馬和馬車，中間的分隔島要繞過石頭和樹。',
   how:lv=>'方向鍵（WASD）或下面的箭頭，一次走一格。往前走到新的一排 +10、撿到🪙 +15、走到對面 +50；被撞到 -10，回到起點（過了分隔島就回到分隔島）。'+(lv>=2?'<b style="color:#d9342b">⚠️ 出現時，赤兔馬會飛快衝出來！</b>':'')+(lv>=3?'這關要來回走兩趟！':''),
   init(A){const C=9,cs=42,LP=[2,3,3][A.lv-1],ROWS=LP*2+3,W=C*cs,Hh=ROWS*cs,MID=LP+1,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','up','down','right']);
-    const nb=[2,3,4][A.lv-1];let blocked=new Set(),obsIc={};
-    const KIND={horse:{ic:['🐎','🛒'],vm:1},ox:{ic:['🐂','🛒','🛒'],vm:.6},camel:{ic:['🐪','🐪'],vm:.8},boar:{ic:['🐗'],vm:1.45}};
+    const BO=A.boost||0,nb=Math.min(6,[2,3,4][A.lv-1]+BO);let blocked=new Set(),obsIc={};const puddles=new Set();let stuck=0;
+    const KIND={horse:{ic:['🐎','🛒'],vm:1},ox:{ic:['🐂','🛒','🛒'],vm:.45},camel:{ic:['🐪','🐪'],vm:.8},boar:{ic:['🐗'],vm:1.45},goat:{ic:['🐐','🐐'],vm:1.1},buffalo:{ic:['🐃','🛒'],vm:.55}};
     const need=A.lv>=3?2:1;let pr=ROWS-1,pc=Math.floor(C/2),px=pc*cs+cs/2,trips=0,flash=0,ck=ROWS-1,far=0,red=null,redT=[0,0,6,4.5][A.lv],t=0,night=0,slowT=0,splash=0;const coins=new Set();let tea=null;
     const mkBlocked=()=>{blocked=new Set();obsIc={};shuffleR([...Array(C).keys()],A.R).filter(c=>c!==pc).slice(0,nb).forEach(c=>{blocked.add(c);obsIc[c]=pickR(['🌳','🪨','🌲','🗿','⛲'],A.R);});};
-    let lanes=[];const mkLanes=()=>{lanes=[];const rows=[];for(let r=1;r<ROWS-1;r++)if(r!==MID)rows.push(r);const river=A.lv>=2?pickR(rows,A.R):-1;
-      rows.forEach(r=>{const dir=(r%2?1:-1)*(night?-1:1),base=(55+A.R()*45+r*5)*[1,1.25,1.45][A.lv-1]*(night?1.25:1);
-        if(r===river){lanes.push({row:r,dir,v:base*.55*dir,river:1,objs:Array.from({length:3},(_,k)=>({x:k*(W+4*cs)/3+A.R()*30,len:2+Math.floor(A.R()*2)}))});return;}
-        const kd=pickR(A.lv===1?['horse','horse','ox']:['horse','ox','camel','boar'],A.R),K=KIND[kd],cnt=1+Math.floor(A.R()*[2,3,3][A.lv-1]);
+    let lanes=[];const mkLanes=()=>{lanes=[];const rows=[];for(let r=1;r<ROWS-1;r++)if(r!==MID)rows.push(r);const nRiver=A.lv<2?0:(A.lv>=3&&BO>=1?2:1),rivers=shuffleR(rows.filter(r=>Math.abs(r-MID)>0),A.R).slice(0,nRiver);
+      rows.forEach(r=>{const dir=(r%2?1:-1)*(night?-1:1),base=(55+A.R()*45+r*5)*([1,1.25,1.45][A.lv-1]+BO*.12)*(night?1.25:1);
+        if(rivers.includes(r)){lanes.push({row:r,dir,v:base*.55*dir,river:1,objs:Array.from({length:3},(_,k)=>({x:k*(W+4*cs)/3+A.R()*30,len:2+Math.floor(A.R()*2)}))});return;}
+        const kd=pickR(A.lv===1?['horse','horse','ox','goat']:['horse','ox','camel','boar','goat','buffalo'],A.R),K=KIND[kd],cnt=1+Math.floor(A.R()*[2,3,3][A.lv-1]);
         lanes.push({row:r,dir,v:base*K.vm*dir,kind:kd,objs:Array.from({length:kd==='ox'?Math.min(cnt,2):cnt},(_,k)=>({x:k*(W+2*cs)/cnt+A.R()*50,len:kd==='horse'?(A.lv>=2&&A.R()<.4?2:1):K.ic.length}))});});};
     const addCoin=()=>{const l=pickR(lanes.filter(l=>!l.river),A.R),c=Math.floor(A.R()*C);coins.add(l.row*C+c);};
-    mkBlocked();mkLanes();for(let i=0;i<[2,3,3][A.lv-1];i++)addCoin();
+    const mkPud=()=>{puddles.clear();const n=[0,1,2][A.lv-1]+BO*2;const rd=lanes.filter(l=>!l.river);for(let i=0;i<n&&rd.length;i++){const l=pickR(rd,A.R);puddles.add(l.row*C+Math.floor(A.R()*C));}};
+    mkBlocked();mkLanes();mkPud();for(let i=0;i<[2,3,3][A.lv-1];i++)addCoin();
     const goalRow=()=>trips%2===0?0:ROWS-1,startRow=()=>trips%2===0?ROWS-1:0,dist=r=>Math.abs(r-startRow());
     const span=(l,o)=>{const head=o.x,tail=o.x-l.dir*(o.len-1)*cs;return [Math.min(head,tail),Math.max(head,tail)];};
     const hitAt=(l,o)=>{const [a,b]=span(l,o);return px>a-cs*.62&&px<b+cs*.62;};
     const onLog=l=>l.objs.some(o=>{const [a,b]=span(l,o);return px>a-cs*.5&&px<b+cs*.5;});
     const hurt=(why)=>{A.miss(10,[px,pr*cs]);if(why)A.msg(why);pr=ck;pc=Math.max(0,Math.min(C-1,pc));px=pc*cs+cs/2;flash=.5;snd(160,.2,'square',.08);far=Math.min(far,dist(pr));};
-    A.onKey=(k,dn)=>{if(!dn||A.ended)return;const m={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]}[k];if(!m)return;const nr=Math.max(0,Math.min(ROWS-1,pr+m[0])),nc=Math.max(0,Math.min(C-1,pc+m[1]));
+    A.onKey=(k,dn)=>{if(!dn||A.ended||stuck>0)return;const m={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]}[k];if(!m)return;const nr=Math.max(0,Math.min(ROWS-1,pr+m[0])),nc=Math.max(0,Math.min(C-1,pc+m[1]));
       if(nr===MID&&blocked.has(nc)){flashBad(cv);return;}pr=nr;pc=nc;px=pc*cs+cs/2;snd(500,.03,'triangle',.04);
       if(pr===MID)ck=MID;
       if(coins.has(pr*C+pc)){coins.delete(pr*C+pc);A.hit(15,[px,pr*cs]);A.after(2500,addCoin);}
+      if(puddles.has(pr*C+pc)){stuck=.7;A.msg('💧 踩到水漬，滑了一下！');snd(260,.15,'sine',.06);}
       if(tea&&tea.r===pr&&tea.c===pc){tea=null;slowT=3.5;A.msg('🍵 喝口茶，車馬都慢下來了！');snd(700,.25,'sine',.06);}
       const d=dist(pr);if(d>far){A.add(10*(d-far),[px,pr*cs]);far=d;}
       if(pr===goalRow()){trips++;A.add(50,[px,pr*cs+cs/2]);if(trips>=need){A.done();return;}ck=pr;far=0;
-        night=1;mkBlocked();mkLanes();coins.clear();for(let i=0;i<3;i++)addCoin();A.msg('🌙 天黑了！回程車馬更快、方向也換了');snd(330,.4,'sine',.06);}};
+        night=1;mkBlocked();mkLanes();mkPud();coins.clear();for(let i=0;i<3;i++)addCoin();A.msg('🌙 天黑了！回程車馬更快、方向也換了');snd(330,.4,'sine',.06);}};
     every(A,8000,()=>{if(tea)return;const l=pickR(lanes.filter(l=>!l.river),A.R);tea={r:l.row,c:Math.floor(A.R()*C),life:6};},4000);
-    A.onTick=(dt)=>{t+=dt;if(slowT>0)slowT-=dt;const sf=slowT>0?.4:1;if(tea){tea.life-=dt;if(tea.life<=0)tea=null;}
+    A.onTick=(dt)=>{t+=dt;if(slowT>0)slowT-=dt;if(stuck>0)stuck-=dt;const sf=slowT>0?.4:1;if(tea){tea.life-=dt;if(tea.life<=0)tea=null;}
       lanes.forEach(l=>l.objs.forEach(o=>{o.x+=l.v*dt*sf;if(o.x>W+cs*3)o.x-=W+cs*6;if(o.x<-cs*3)o.x+=W+cs*6;}));
       if(redT&&!red&&t>redT){const l=pickR(lanes.filter(l=>!l.river),A.R);red={l,x:l.dir>0?-cs:W+cs,warn:1};redT=t+[0,0,6,4.5][A.lv]+A.R()*2;}
       if(red){if(red.warn>0)red.warn-=dt;else{red.x+=red.l.dir*560*dt*sf;if(red.x<-cs*2||red.x>W+cs*2)red=null;}}
@@ -492,6 +494,7 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
         else{x.fillStyle=r%2?'#d7b98a':'#cfae7c';x.fillRect(0,y,W,cs);x.fillStyle='rgba(255,255,255,.45)';for(let c=(r*13)%40;c<W;c+=40)x.fillRect(c,y+cs/2-1,18,2);}}
       x.textAlign='center';x.textBaseline='middle';x.font='16px serif';x.globalAlpha=.7;[[cs*1.5,0],[cs*3.5,0],[cs*5.5,ROWS-1],[cs*7.5,ROWS-1]].forEach(([dx,r])=>x.fillText(r?'🏮':'🌸',dx,r*cs+10));x.globalAlpha=1;
       lanes.filter(l=>l.river).forEach(l=>l.objs.forEach(o=>{const [a,b]=span(l,o);x.fillStyle='#8b5a2b';x.fillRect(a-cs*.45,l.row*cs+8,b-a+cs*.9,cs-16);x.fillStyle='#6b4423';for(let k=a-cs*.3;k<b+cs*.4;k+=14)x.fillRect(k,l.row*cs+8,3,cs-16);}));
+      puddles.forEach(k=>{const c=k%C,r=Math.floor(k/C);x.fillStyle='rgba(90,150,200,.55)';x.beginPath();x.ellipse(c*cs+cs/2,r*cs+cs/2,cs*.42,cs*.26,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(c*cs+cs/2-6,r*cs+cs/2-3,6,3,0,0,7);x.fill();});
       x.font='28px serif';blocked.forEach(c=>x.fillText(obsIc[c],c*cs+cs/2,MID*cs+cs/2));
       x.font='24px serif';coins.forEach(k=>x.fillText('🪙',(k%C)*cs+cs/2,Math.floor(k/C)*cs+cs/2));if(tea){x.globalAlpha=tea.life<1.5?(Math.floor(t*10)%2?.4:1):1;x.fillText('🍵',tea.c*cs+cs/2,tea.r*cs+cs/2);x.globalAlpha=1;}
       x.font='28px serif';x.fillText('🏯',W-cs/2,goalRow()*cs+cs/2);x.font='20px serif';x.fillText('📜',cs/2,goalRow()*cs+cs/2);
@@ -501,7 +504,7 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
         else{x.fillStyle='rgba(229,57,53,.45)';x.beginPath();x.ellipse(red.x,ry,26,15,0,0,7);x.fill();x.font='32px serif';x.save();x.translate(red.x,ry);if(red.l.dir>0)x.scale(-1,1);x.fillText('🐎',0,0);x.restore();}}
       if(night){x.fillStyle='rgba(20,30,80,.32)';x.fillRect(0,0,W,Hh);x.font='18px serif';for(let c=0;c<C;c+=2){x.save();x.shadowColor='#ffb300';x.shadowBlur=14;x.fillText('🏮',c*cs+cs/2,MID*cs+8);x.restore();}}
       if(slowT>0){x.fillStyle='rgba(120,200,140,.15)';x.fillRect(0,0,W,Hh);}
-      x.globalAlpha=flash>0?.5:1;drawAv(x,A.img,px,pr*cs+cs/2,38);x.globalAlpha=1;if(flash>0){x.font='22px serif';x.fillText(splash>0?'💦':'💫',px,pr*cs+6);}
+      x.globalAlpha=flash>0?.5:1;drawAv(x,A.img,px,pr*cs+cs/2,38);x.globalAlpha=1;if(flash>0){x.font='22px serif';x.fillText(splash>0?'💦':'💫',px,pr*cs+6);}if(stuck>0){x.font='18px serif';x.fillText('💧',px+16,pr*cs+8);}
       A.info(`${night?'🌙 ':''}${trips} / ${need} 趟${slowT>0?'・🍵 慢':''}`);};}});
 
 /* 8 大禹治水 */
@@ -790,7 +793,7 @@ const HOW={
   pojing:lv=>`先點一塊、再點另一塊，兩塊就會${cK('交換')}，把畫拼回原樣（右邊有原圖）。每多拼對一塊 ${cG('+5')}、拼好一整排 ${cG('+10')}。${lv<3?'圖塊左上角有小數字可以參考。':'這一關'+cR('沒有數字')+'！'+(SHK?cR('🌀 影響盤面')+'：地震會震亂兩塊。':'')}`,
   qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}`,
   ganlin:lv=>`按${cK('左右鍵（A／D）')}、下面的按鈕，或在畫面上左右滑動，用水桶接東西。${cB('💧 小水滴')} ${cG('+5')}、${cB('💧 大水滴')} ${cG('+20')}、${cY('🌟')} ${cG('+40')}；🐦 鳥屎 💩 ${cR('-8')}、🍂 落葉 ${cR('-5')}（${cK('只扣分不會暈')}）；🪨 小石頭 ${cR('-15')}（暈 0.5 秒）、🪨 大石頭 ${cR('-30')}（暈 1 秒）。暈完會有 ${cG('1 秒無敵')}（角色閃爍，石頭打不到）。${cR('⚠️ 落石雨')}來時要小心！`,
-  chema:lv=>`按${cK('方向鍵（WASD）')}或箭頭一次走一格，走到對面的 🏯。往前走到新的一排 ${cG('+10')}、撿到 ${cY('🪙')} ${cG('+15')}、走到對面 ${cG('+50')}；被撞到 ${cR('-10')} 並退回起點（過了${cK('分隔島')}就退回分隔島）。路上有 🐎 馬車、🐂 牛車（慢但很長）${lv>=2?'、🐪 駱駝、🐗 山豬（很快）':''}；撿到 🍵 熱茶，車馬會慢下來一陣子。${lv>=2?cK('🌊 河道')+'要踩著 🪵 浮木過河，掉進水裡或被沖出畫面也算被撞！'+cR('⚠️ 赤兔馬')+'會飛快衝出來！':''}${lv>=3?'要來回兩趟，'+cK('🌙 回程天黑')+'，車馬更快、方向也會換！':''}`,
+  chema:lv=>`按${cK('方向鍵（WASD）')}或箭頭一次走一格，走到對面的 🏯。往前走到新的一排 ${cG('+10')}、撿到 ${cY('🪙')} ${cG('+15')}、走到對面 ${cG('+50')}；被撞到 ${cR('-10')} 並退回起點（過了${cK('分隔島')}就退回分隔島）。路上有 🐎 馬車、🐂 牛車（慢但很長）${lv>=2?'、🐪 駱駝、🐗 山豬（很快）':''}；撿到 🍵 熱茶，車馬會慢下來一陣子。${lv>=2?cK('🌊 河道')+'要踩著 🪵 浮木過河，掉進水裡或被沖出畫面也算被撞！'+cR('⚠️ 赤兔馬')+'會飛快衝出來！':''}${lv>=3?'要來回兩趟，'+cK('🌙 回程天黑')+'，車馬更快、方向也會換！':''}${lv>=2?'路上的 '+cB('💧 水漬')+'踩到會滑一下、停一會兒。':''}`,
   dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}`,
   yichu:lv=>`鼓出現${cR('紅色')}、寫著「敲！」的瞬間，${cK('敲紅色的地方')}（點畫面，或按空白鍵／G／手把Ⓐ）。越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 N 下')}」要快速敲那麼多下（2～${[3,4,5][lv-1]} 下）。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鍵盤：方向鍵對應上下左右，中心按空白鍵、外圍按方向鍵），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
   baibu:lv=>`${cK('點箭靶')}射擊。🎯 大靶 ${cG('+10')}、🎯 小靶 ${cG('+20')}、${cY('⭐ 金靶')} ${cG('+40')}；射到鴿子 🕊️ ${cR('-20')}、射到老鷹 🦅 ${cR('-10')}。🦅 老鷹會從旁邊飛過，把箭靶叼走！${lv>=2?'箭靶會'+cK('移動')+'！':''}`,
@@ -1029,11 +1032,11 @@ def({id:'jianfeng',name:'見縫插針',icon:'📍',bg:'space',kind:'score',limit
   tip:lv=>'📍 看準空隙射針',
   legend:lv=>[['插上','+10'],['⭐ 金色區','+20'],['插完一盤','+30'],['碰到針','-15']],
   init(A){const W=340,Hh=440,cx=W/2,cy=160,R=58,Lg=78,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['a'],{cls:'',aLabel:'📍 射針'});
-    let rot=0,w=[1.5,1.9,2.3][A.lv-1],dir=1,needles=[],left=0,lvl=0,fly=null,fall=[],cd=0,gA=0;const TH=.2;
-    const setup2=()=>{lvl++;needles=[];const k=[2,3,4][A.lv-1]+lvl-1;for(let i=0;i<k;i++)needles.push(i*2*Math.PI/k+A.R()*.3);left=[6,8,10][A.lv-1];gA=A.R()*Math.PI*2;A.info(`第 ${lvl} 盤・剩 ${left} 根`);};setup2();
+    const BO=A.boost||0;let rot=0,w=[1.5,1.9,2.3][A.lv-1]+BO*.25,dir=1,needles=[],left=0,lvl=0,fly=null,fall=[],cd=0,gA=0;const TH=.2;
+    const setup2=()=>{lvl++;needles=[];const k=Math.min(9,[2,3,4][A.lv-1]+lvl-1+BO);for(let i=0;i<k;i++)needles.push(i*2*Math.PI/k+A.R()*.3);left=[6,8,10][A.lv-1]+(lvl-1)*2+BO*2;gA=A.R()*Math.PI*2;A.info(`第 ${lvl} 盤・剩 ${left} 根`);};setup2();
     const shoot=()=>{if(A.ended||fly||cd>0)return;fly={y:Hh-60};snd(620,.04,'triangle',.05);};
     cv.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});A.onKey=(k,dn)=>{if(dn&&k==='a')shoot();};
-    if(A.lv>=3)every(A,5000,()=>{dir=-dir;warnBox(A,'🔄 反轉了！',900);},4000);
+    if(A.lv>=3||BO>0)every(A,Math.max(2500,5000-BO*600),()=>{dir=-dir;warnBox(A,'🔄 反轉了！',900);},4000);
     const norm=a=>((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
     A.onTick=(dt)=>{rot+=w*dir*dt;cd-=dt;
       if(fly){fly.y-=900*dt;if(fly.y<=cy+R+Lg){const ang=norm(Math.PI/2-rot);const hit=needles.some(a=>{const d=Math.abs(norm(a-ang));return Math.min(d,2*Math.PI-d)<TH;});
@@ -1467,60 +1470,63 @@ def({id:'heli',name:'鶴立雞群',icon:'🦢',bg:'paper',kind:'score',limit:()=
             if(found>=K)A.after(450,board);}else{flashBad(b);A.cut(1500,b);}};grid.appendChild(b);});};
     board();}});
 
-/* 38 步步高升（小朋友上樓梯式：畫面一直往上捲，掉出畫面就扣） */
-def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'score',limit:lv=>[40,45,50][lv-1],par:[200,240,280],cat:'ctrl',
+/* 38 步步高升（小朋友上樓梯：角色自己走，只按跳；可蹬牆、可長按大跳；畫面往上捲，跳到塔頂） */
+def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[55,65,75][lv-1],bonus:2,par:[260,320,380],cat:'ctrl',
   mean:'一步一步往上升，比喻職位、地位不斷提高。',
-  desc:'在高塔裡一層一層往上跳！畫面會一直往上捲，掉出畫面下面就糟了。',
-  how:lv=>`按 ${cK('⬅️／➡️')}（A／D）左右走，按 ${cK('⬆️ 跳')}（空白鍵／W）往上跳，跳到上面的石板上。畫面會${cR('一直往上捲，越來越快')}，掉到畫面下面看不到的地方就 ${cR('-30')}（分數模式少 1 命），會從畫面裡的石板重新開始。每爬到新的一層 ${cG('+10')}、每 10 層再 ${cG('+30')}；🪙 ${cG('+10')}、🍑 ${cG('+25')}、🪶 羽毛下一跳${cK('跳特別高')}。${lv>=2?'🌵 尖刺 '+cR('-15')+'，會被彈開。':''}${lv>=3?cK('有的石板會左右移動')+'！':''}`,
-  tip:lv=>'🪜 一直往上跳，別掉出畫面',
-  legend:lv=>[['新的一層','+10'],['🪙','+10'],['🍑','+25'],['掉出畫面','-30'],...(lv>=2?[['🌵','-15']]:[])],
-  init(A){const W=330,Hh=440,GAP=[70,76,82][A.lv-1],WR=[[95,140],[78,120],[64,100]][A.lv-1],WALL=12;
-    const cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','a','right'],{aLabel:'⬆️ 跳'});
-    const P=[{y:0,x1:WALL,x2:W-WALL,g:1}];let top=0;
-    const gen=upTo=>{while(P[P.length-1].y>upTo){const i=P.length,pr=P[i-1],w=WR[0]+A.R()*(WR[1]-WR[0]);let x1,tr=0;
-        do{x1=WALL+4+A.R()*(W-2*WALL-8-w);tr++;}while(tr<40&&Math.abs((x1+w/2)-(pr.x1+pr.x2)/2)>190);
-        const p={y:-i*GAP,x1,x2:x1+w,i,mv:A.lv>=3&&i>3&&A.R()<.28?(A.R()<.5?1:-1):0,ph:A.R()*6};
-        if(A.lv>=2&&i>3&&!p.mv&&A.R()<.22){const sw=24,s1=A.R()<.5?4:w-4-sw;p.sp=[s1,s1+sw];}
-        const r=A.R();if(r<.3)p.it={k:'coin',o:10+A.R()*(w-20)};else if(r<.35)p.it={k:'peach',o:10+A.R()*(w-20)};else if(r<.39)p.it={k:'feather',o:10+A.R()*(w-20)};
-        P.push(p);}};
-    gen(-Hh*2);
-    const off=p=>p.mv?Math.sin(t*1.4+p.ph)*40*p.mv:0;
-    let t=0,px=W/2,py=0,vx=0,vy=0,on=P[0],camY=-Hh+50,best=0,inv=0,hold=0,feather=0,face=1;const G=1500,JV=-640,SP=190;
-    const jump=()=>{if(A.ended||!on)return;vy=feather?JV*1.38:JV;if(feather){feather=0;A.msg('🪶 飛起來了！');}on=null;snd(560,.07,'triangle',.06);snd(840,.06,'triangle',.04,.04);};
-    A.onKey=(k,dn)=>{if(dn&&(k==='a'||k==='up'))jump();};
-    cv.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
-    const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#3b2a22');gr.addColorStop(1,'#5a3b2a');b.fillStyle=gr;b.fillRect(0,0,W,Hh);
-      b.globalAlpha=.18;b.strokeStyle='#e8c99a';b.lineWidth=1;for(let yy=0;yy<Hh;yy+=22)for(let xx=(yy/22%2)*20;xx<W;xx+=40)b.strokeRect(xx,yy,40,22);b.globalAlpha=1;}
+  desc:'書生在高塔裡自己左右走個不停，你只要抓準時機按「跳」，一層層跳到塔頂的 🏯！',
+  how:lv=>`角色會${cK('自己左右走')}，碰到牆會轉頭。你只要按 ${cK('⬆️ 跳')}（空白鍵／W，或點畫面）：${cK('輕按小跳、按久一點大跳')}。在空中${cK('碰到牆的瞬間再按跳')}可以${cY('蹬牆反彈')}跳更高！畫面會${cR('一直往上捲，越來越快')}，掉出畫面下方 ${cR('-30')}（分數模式少 1 命）。每上新的一層 ${cG('+10')}、🪙 ${cG('+10')}、🍑 ${cG('+25')}，跳到 🏯 塔頂就過關（剩下秒數加分）。${lv>=2?'🌵 尖刺 '+cR('-15')+'，會被彈開。':''}${lv>=3?cK('有的石板會左右移動')+'！':''}`,
+  tip:lv=>'🪜 抓準時機跳，按久大跳、碰牆可蹬牆',
+  legend:lv=>[['新的一層','+10'],['🪙','+10'],['🍑','+25'],['🏯 塔頂','過關'],['掉出畫面','-30'],...(lv>=2?[['🌵','-15']]:[])],
+  init(A){const BO=A.boost||0,W=330,Hh=440,GAP=64,WR=[[105,150],[88,130],[74,112]][A.lv-1],WALL=12,NF=[25,32,40][A.lv-1]+BO*5;
+    const cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['a'],{aLabel:'⬆️ 跳（按久跳更高）',cls:''});
+    const P=[{y:0,x1:WALL,x2:W-WALL,g:1,i:0}];
+    for(let i=1;i<=NF;i++){if(i===NF){P.push({y:-i*GAP,x1:WALL,x2:W-WALL,top:1,i});break;}const pr=P[i-1],w=WR[0]+A.R()*(WR[1]-WR[0]);let x1,tr=0;
+      do{x1=WALL+2+A.R()*(W-2*WALL-4-w);tr++;}while(tr<40&&(Math.abs((x1+w/2)-(pr.x1+pr.x2)/2)<40||Math.abs((x1+w/2)-(pr.x1+pr.x2)/2)>170));
+      const p={y:-i*GAP,x1,x2:x1+w,i,mv:(A.lv>=3||BO>=2)&&i>3&&A.R()<.25+BO*.05?(A.R()<.5?1:-1):0,ph:A.R()*6};
+      if((A.lv>=2||BO)&&i>3&&!p.mv&&A.R()<.18+BO*.06){const sw=24,s1=A.R()<.5?4:w-4-sw;p.sp=[s1,s1+sw];}
+      const r=A.R();if(r<.28)p.it={k:'coin',o:12+A.R()*(w-24)};else if(r<.33)p.it={k:'peach',o:12+A.R()*(w-24)};P.push(p);}
+    let t=0;const off=p=>p.mv?Math.sin(t*1.3+p.ph)*38*p.mv:0;
+    const SP=[118,132,146][A.lv-1]+BO*10,G=1700,JV=-560;
+    let px=W/2,py=0,dir=1,vy=0,on=P[0],camY=-Hh+46,best=0,inv=0,hold=0,held=false,holdT=0,offT=0,wallT=0,won=false;
+    const press=()=>{if(A.ended||won)return;held=true;
+      if(on||offT>0){vy=JV;on=null;offT=0;holdT=0;snd(560,.07,'triangle',.06);}
+      else if(wallT>0){vy=JV*1.08;holdT=0;wallT=0;A.msg('🧱 蹬牆！');snd(760,.08,'square',.05);snd(1020,.08,'triangle',.04,.05);}};
+    const release=()=>{held=false;};
+    A.onKey=(k,dn)=>{if(k==='a'||k==='up'){if(dn)press();else release();}};
+    cv.addEventListener('pointerdown',e=>{e.preventDefault();press();});cv.addEventListener('pointerup',release);cv.addEventListener('pointerleave',release);
+    const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#3b2a22');gr.addColorStop(1,'#5a3b2a');b.fillStyle=gr;b.fillRect(0,0,W,Hh);}
     const respawn=()=>{const vis=P.filter(p=>{const sy=p.y-camY;return sy>Hh*.35&&sy<Hh-50;}).sort((a,b)=>b.y-a.y);const p=vis[0]||P.filter(p=>p.y-camY<Hh-40).sort((a,b)=>b.y-a.y)[0]||P[0];
-      on=p;py=p.y;px=(p.x1+p.x2)/2+off(p);vy=0;inv=1.6;hold=1.2;};
-    A.onTick=(dt)=>{t+=dt;if(inv>0)inv-=dt;
-      const dir=(IN.hold.right?1:0)-(IN.hold.left?1:0);if(dir)face=dir;vx=dir*SP;
+      on=p;py=p.y;px=Math.max(WALL+14,Math.min(W-WALL-14,(p.x1+p.x2)/2+off(p)));vy=0;inv=1.6;hold=1.2;};
+    const grab=p=>{if(!p||!p.it)return;const o=off(p);if(Math.abs(p.x1+o+p.it.o-px)<22){const k=p.it.k;p.it=null;A.hit(k==='peach'?25:10,[px,py-camY-30]);}};
+    A.onTick=(dt)=>{t+=dt;if(inv>0)inv-=dt;if(offT>0)offT-=dt;if(wallT>0)wallT-=dt;
       if(on&&on.mv){const o0=on._o==null?off(on):on._o;px+=off(on)-o0;}P.forEach(p=>{if(p.mv)p._o=off(p);});
-      px=Math.max(WALL+12,Math.min(W-WALL-12,px+vx*dt));
-      if(on){const o=off(on);if(px<on.x1+o-10||px>on.x2+o+10){on=null;vy=0;}}
-      if(!on){const ny=py+(vy+G*dt*.5)*dt;vy+=G*dt;if(vy>0){for(const p of P){const o=off(p);if(py<=p.y+1&&ny>=p.y&&px>=p.x1+o-10&&px<=p.x2+o+10){on=p;break;}}}
-        if(on){py=on.y;vy=0;const fl=on.i||0;if(fl>best){const gain=fl-best;best=fl;A.add(10*gain,[px,py-camY-30],true);if(Math.floor(best/10)>Math.floor((best-gain)/10)){A.hit(30,[px,py-camY-50]);A.msg(`🎉 爬到第 ${Math.floor(best/10)*10} 層！`);}}
-          if(on.sp&&inv<=0){const o=off(on);if(px>=on.x1+o+on.sp[0]-8&&px<=on.x1+o+on.sp[1]+8){A.miss(15,[px,py-camY]);inv=1;on=null;vy=-420;px+=px<(on?0:W/2)?40:-40;snd(150,.2,'sawtooth',.07);}}
-          if(on&&on.it){const o=off(on);if(Math.abs(on.x1+o+on.it.o-px)<22){const k=on.it.k;on.it=null;if(k==='coin')A.hit(10,[px,py-camY-30]);else if(k==='peach')A.hit(25,[px,py-camY-30]);else{feather=1;A.msg('🪶 撿到羽毛：下一跳會跳特別高！');snd(990,.2,'sine',.06);}}}}
+      px+=dir*SP*dt;if(px>W-WALL-12){px=W-WALL-12;dir=-1;if(!on)wallT=.22;}if(px<WALL+12){px=WALL+12;dir=1;if(!on)wallT=.22;}
+      if(on){const o=off(on);if(px<on.x1+o-8||px>on.x2+o+8){on=null;vy=0;offT=.09;}}
+      if(!on){if(held&&vy<0&&holdT<.24){holdT+=dt;vy+=G*.32*dt;}else vy+=G*dt;const ny=py+vy*dt;
+        if(vy>0){for(const p of P){const o=off(p);if(py<=p.y+1&&ny>=p.y&&px>=p.x1+o-8&&px<=p.x2+o+8){on=p;break;}}}
+        if(on){py=on.y;vy=0;wallT=0;if(on.i>best){const gn=on.i-best;best=on.i;A.add(10*gn,[px,py-camY-30],true);snd(620+best*6,.05,'square',.03);}
+          if(on.sp&&inv<=0){const o=off(on);if(px>=on.x1+o+on.sp[0]-8&&px<=on.x1+o+on.sp[1]+8){A.miss(15,[px,py-camY]);inv=1;on=null;vy=-420;snd(150,.2,'sawtooth',.07);}}
+          if(on&&on.top&&!won){won=true;A.hit(30,[px,py-camY-40]);A.msg('🏯 登上塔頂！');A.after(500,()=>A.done());}
+          grab(on);}
         else py=ny;}
-      else{const o=off(on);if(on.it&&Math.abs(on.x1+o+on.it.o-px)<22){const k=on.it.k;on.it=null;if(k==='coin')A.hit(10,[px,py-camY-30]);else if(k==='peach')A.hit(25,[px,py-camY-30]);else{feather=1;A.msg('🪶 撿到羽毛：下一跳會跳特別高！');}}}
-      if(hold>0)hold-=dt;else if(t>2){const v=[16,24,32][A.lv-1]+t*[.5,.75,1][A.lv-1];camY-=v*dt;}
-      if(py-camY<Hh*.38)camY=py-Hh*.38;
-      gen(camY-GAP*2);while(P.length>4&&P[1].y-camY>Hh+200)P.splice(0,1);
+      else grab(on);
+      if(hold>0)hold-=dt;else if(t>2.5&&!won){const v=[14,20,26][A.lv-1]+BO*4+t*[.4,.55,.7][A.lv-1];camY-=v*dt;}
+      const topY=-NF*GAP-Hh+90;if(py-camY<Hh*.4)camY=py-Hh*.4;if(camY<topY)camY=topY;
       if(py-camY>Hh+30){A.miss(30,[W/2,Hh-40]);A.msg('😱 掉下去了！');snd(120,.4,'sawtooth',.08);respawn();}
-      x.drawImage(bg,0,0);const sh=((-camY*.5)%22+22)%22;x.globalAlpha=.08;x.fillStyle='#fff';for(let yy=-22+sh;yy<Hh;yy+=44)x.fillRect(0,yy,W,2);x.globalAlpha=1;
+      x.drawImage(bg,0,0);x.globalAlpha=.16;x.strokeStyle='#e8c99a';x.lineWidth=1;const so=((-camY*.6)%22+22)%22;for(let yy=-22+so;yy<Hh;yy+=22){const odd=Math.floor((yy-so+camY*.6)/22)%2;for(let xx=odd?20:0;xx<W;xx+=40)x.strokeRect(xx,yy,40,22);}x.globalAlpha=1;
       x.fillStyle='#8a5a3a';x.fillRect(0,0,WALL,Hh);x.fillRect(W-WALL,0,WALL,Hh);x.fillStyle='rgba(0,0,0,.25)';for(let yy=(-camY%24+24)%24-24;yy<Hh;yy+=24){x.fillRect(0,yy,WALL,2);x.fillRect(W-WALL,yy+12,WALL,2);}
+      if(wallT>0){x.fillStyle='rgba(255,220,120,.5)';x.fillRect(dir>0?0:W-WALL,0,WALL,Hh);}
       x.textAlign='center';x.textBaseline='middle';
-      P.forEach(p=>{const sy=p.y-camY;if(sy<-30||sy>Hh+20)return;const o=off(p),x1=p.x1+o,x2=p.x2+o;
-        x.fillStyle=p.g?'#7b6a4a':'#d9a066';x.fillRect(x1,sy,x2-x1,11);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(x1,sy,x2-x1,3);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(x1,sy+9,x2-x1,3);
+      P.forEach(p=>{const sy=p.y-camY;if(sy<-60||sy>Hh+20)return;const o=off(p),x1=p.x1+o,x2=p.x2+o;
+        x.fillStyle=p.top?'#c9952e':p.g?'#7b6a4a':'#d9a066';x.fillRect(x1,sy,x2-x1,11);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(x1,sy,x2-x1,3);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(x1,sy+9,x2-x1,3);
         if(p.mv){x.font='11px sans-serif';x.fillStyle='#fff';x.fillText('↔',x1+8,sy+6);}
         if(p.sp){x.font='17px serif';for(let s=p.sp[0];s<p.sp[1];s+=12)x.fillText('🌵',x1+s+6,sy-7);}
-        if(p.it){x.font='19px serif';x.fillText({coin:'🪙',peach:'🍑',feather:'🪶'}[p.it.k],x1+p.it.o,sy-12);}
-        if(p.i&&p.i%5===0){x.font='bold 11px sans-serif';x.fillStyle='rgba(255,230,180,.75)';x.fillText(p.i+'F',W-WALL-16,sy-8);}});
-      x.globalAlpha=inv>0?(Math.floor(t*12)%2?.35:1):1;x.save();x.translate(px,py-camY-20);if(face<0)x.scale(-1,1);drawAv(x,A.img,0,0,40);x.restore();x.globalAlpha=1;
-      if(feather){x.font='16px serif';x.fillText('🪶',px+18,py-camY-40);}
+        if(p.it){x.font='19px serif';x.fillText(p.it.k==='peach'?'🍑':'🪙',x1+p.it.o,sy-12);}
+        if(p.top){x.font='46px serif';x.fillText('🏯',W/2,sy-30);}
+        if(p.i&&p.i%5===0&&!p.top){x.font='bold 11px sans-serif';x.fillStyle='rgba(255,230,180,.75)';x.fillText(p.i+'F',W-WALL-16,sy-8);}});
+      x.globalAlpha=inv>0?(Math.floor(t*12)%2?.35:1):1;x.save();x.translate(px,py-camY-20);if(dir<0)x.scale(-1,1);drawAv(x,A.img,0,0,40);x.restore();x.globalAlpha=1;
       const dg=Math.max(0,Math.min(1,(py-camY-Hh*.6)/(Hh*.4)));if(dg>0){const gr=x.createLinearGradient(0,Hh-70,0,Hh);gr.addColorStop(0,'rgba(217,52,43,0)');gr.addColorStop(1,`rgba(217,52,43,${.55*dg})`);x.fillStyle=gr;x.fillRect(0,Hh-70,W,70);}
-      x.font='bold 18px sans-serif';x.fillStyle='#ffe08a';x.strokeStyle='#3b2a22';x.lineWidth=4;const s=`🪜 ${String(best).padStart(3,'0')} F`;x.strokeText(s,W/2,18);x.fillText(s,W/2,18);};}});
+      x.font='bold 18px sans-serif';x.fillStyle='#ffe08a';x.strokeStyle='#3b2a22';x.lineWidth=4;const s=`🪜 ${best} / ${NF} F`;x.strokeText(s,W/2,18);x.fillText(s,W/2,18);};}});
 
 const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react',dangji:'react',yijian:'react',antu:'eye',mingcha:'eye',jingran:'eye',shuyi:'eye',guomu:'mem',niannian:'mem',sizeng:'mem',pojing:'puzzle',qiao:'puzzle',dayu:'puzzle',lianlian:'puzzle',peidui:'puzzle',rulu:'puzzle',zizi:'puzzle',guiju:'ctrl',ganlin:'ctrl',chema:'ctrl',wenru:'ctrl',zuoyou:'ctrl',jianfeng:'ctrl',yigu:'react',gaoshan:'react',yiji:'react',shuowen:'puzzle',yaowen:'puzzle',bihua:'eye',shunshui:'ctrl',xianxiang:'ctrl',qujing:'ctrl',heli:'eye',bubu:'ctrl'};
 GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
@@ -1538,10 +1544,10 @@ GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.c
 function resText(g,r){if(!r)return '😴 沒有參加';if(r.hp)return `🏅 ${r.score||0} 分・${g.kind==='time'?`過了 ${r.stg||0} 關`:`撐了 ${Math.round((r.ms||0)/1000)} 秒`}`;return `🏅 ${r.score||0} 分`+(r.quit?'（跳出）':r.ok&&g.kind==='time'?`・✅ ${(r.ms/1000).toFixed(1)} 秒完成`:'');}
 function resVal(g,r){if(!r)return 0;const s=r.score||0;if(s<=0)return 0;return s*1000+(r.ok?Math.max(0,999-Math.floor((r.ms||0)/100)):0);}
 async function play(g,lv,seed,who,opt){
-  opt=opt||{};const R=mulberry(seed>>>0);const HP=opt.hp|0,lim0=g.limit(lv)*1000,lim=HP?1e12:lim0;const shake=opt.shake!=null?!!opt.shake:cfg().shake;SHK=shake;const cid=opt.char,img=avImg(cid);
+  opt=opt||{};const R=mulberry(seed>>>0);const HP=opt.hp|0,LV0=lv;let lim0=g.limit(lv)*1000;const lim=HP?1e12:lim0;const shake=opt.shake!=null?!!opt.shake:cfg().shake;SHK=shake;const cid=opt.char,img=avImg(cid);
   CUR={g,lv,who};setBg(g.bg);ovShow(true);H.x.innerHTML='';
-  setHead(`${g.icon} ${g.name}`,HP?`${LVN[lv]}　❤️×${HP}・不限時`:`${LVN[lv]}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');setBar(1);
-  H.b.innerHTML=`<div class="mgintro"><div class="big">${g.icon}</div><h3>${esc(g.name)}</h3>${g.mean?`<div class="idiom">📜 <b>${esc(g.name)}</b>：${g.mean}</div>`:''}<div class="how"><b style="color:#7a3b12">🎮 玩法：</b>${g.how(lv)}<br>🏅 做對加分、做錯扣分${HP?'':g.kind==='time'?'；全部完成後，剩下的秒數還會加分':'；時間內分數越高越好'}。</div>${shotsHTML(g)}${HP?`<div class="lim" style="line-height:1.5">🎯 分數模式：有 <b style="color:#d9342b">${'❤️'.repeat(HP)}</b> ${HP} 條命・<b>不限時間</b><br><small style="font-size:15px">做錯、被打到、漏掉就少 1 條命（命用完就結束）・${g.kind==='time'?'完成一關會接著下一關 '+cG('+'+(20+10*lv)):'撐越久越難'}${g.hpSoft?`・這款要錯 ${g.hpSoft} 次才少 1 命`:''}${g.cat==='ctrl'?'・每得 500 分補 1 命（最多 5 命）':''}・太久沒得分也會少命</small></div>`:`<div class="lim">⏱️ 限時 <b style="color:#d9342b">${lim/1000} 秒</b></div>`}${who||cid?`<div style="font-size:20px;font-weight:800">${cid?avHTML(cid,54):''} ${who?'輪到：'+esc(who):''}</div>`:''}</div>`;
+  setHead(`${g.icon} ${g.name}`,HP?`${lvLab(lv,0)}　❤️×${HP}・不限時`:`${lvLab(lv,0)}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');setBar(1);
+  H.b.innerHTML=`<div class="mgintro"><div class="big">${g.icon}</div><h3>${esc(g.name)}</h3><div class="mglv lv${lv}">難度：${lvLab(lv,0)} ${LVN[lv]}${HP?'<small>（每 2 關升一級，困難之後會更難）</small>':''}</div>${g.mean?`<div class="idiom">📜 <b>${esc(g.name)}</b>：${g.mean}</div>`:''}<div class="how"><b style="color:#7a3b12">🎮 玩法：</b>${g.how(lv)}<br>🏅 做對加分、做錯扣分${HP?'':g.kind==='time'?'；全部完成後，剩下的秒數還會加分':'；時間內分數越高越好'}。</div>${shotsHTML(g)}${HP?`<div class="lim" style="line-height:1.5">🎯 分數模式：有 <b style="color:#d9342b">${'❤️'.repeat(HP)}</b> ${HP} 條命・<b>不限時間</b><br><small style="font-size:15px">做錯、被打到、漏掉就少 1 條命（命用完就結束）・${g.kind==='time'?'完成一關會接著下一關 '+cG('+'+(20+10*lv)):'撐越久越難'}${g.hpSoft?`・這款要錯 ${g.hpSoft} 次才少 1 命`:''}${g.cat==='ctrl'?'・每得 500 分補 1 命（最多 5 命）':''}・太久沒得分也會少命</small></div>`:`<div class="lim">⏱️ 限時 <b style="color:#d9342b">${lim/1000} 秒</b></div>`}${who||cid?`<div style="font-size:20px;font-weight:800">${cid?avHTML(cid,54):''} ${who?'輪到：'+esc(who):''}</div>`:''}</div>`;
   H.f.innerHTML='';
   window.MG_PAD=true;
   await new Promise(res=>{
@@ -1563,7 +1569,7 @@ async function play(g,lv,seed,who,opt){
     const pos=at=>{if(at&&at.getBoundingClientRect){const r=at.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/3];}
       if(Array.isArray(at)&&A.cv){const r=A.cv.getBoundingClientRect();return [r.left+at[0]*r.width/A.cv.width,r.top+at[1]*r.height/A.cv.height];}
       const r=H.b.getBoundingClientRect();return [r.left+r.width/2,r.top+60];};
-    const A={stage:inner,scale:1,shake,lv,R,char:cid,img,ended:false,onKey:null,onTick:null,cleanup:null,cv:null,
+    const A={boost:0,stage:inner,scale:1,shake,lv,R,char:cid,img,ended:false,onKey:null,onTick:null,cleanup:null,cv:null,
       t:()=>mgNow()-t0,
       info:t=>{H.i.textContent=t;},
       msg:t=>{let m=inner.querySelector('.mgmsg.live');if(!m){m=mk('div');m.className='mgmsg live';inner.prepend(m);}m.textContent=t;},tip:()=>{},
@@ -1588,8 +1594,10 @@ async function play(g,lv,seed,who,opt){
       const [x,y]=pos(at);popAt(x,y-30,why||'💔 -1 命','dn');snd(150,.3,'sawtooth',.08);try{ov.querySelector('.mgp').animate([{boxShadow:'inset 0 0 0 0 rgba(220,40,40,0)'},{boxShadow:'inset 0 0 60px 20px rgba(220,40,40,.55)'},{boxShadow:'inset 0 0 0 0 rgba(220,40,40,0)'}],{duration:500});}catch(e){}
       if(hp<=0){dead=1;A.after(350,()=>finish(true,'dead'));}}
     function nextStage(clear){if(ended||restarting)return;restarting=true;stg+=clear?1:0;let b=0;if(clear){b=20+10*lv;score+=b;H.sc.textContent=scTxt();}
-      const o=mk('div');o.className='mgtr';o.innerHTML=`<div>${clear?`✅ 過關！+${b}`:'🏁 這輪結束'}</div><small>第 ${stg+1} 關準備中…</small>`;ov.querySelector('.mgp').appendChild(o);try{(SFX0.good)();}catch(e){}
-      setTimeout(()=>{o.remove();if(ended)return;try{A.cleanup&&A.cleanup();}catch(e){}timers.length=0;A.onKey=null;A.onTick=null;A.cleanup=null;A.cv=null;A.block=0;A.streak=0;inner.innerHTML='';inner.style.cssText='';
+      const L=LV0+Math.floor(stg/2),nl=Math.min(3,L),nb=Math.max(0,L-3),up=nl!==lv||nb!==(A.boost||0);lv=nl;A.lv=lv;A.boost=nb;lim0=g.limit(lv)*1000;
+      try{setHead(`${g.icon} ${g.name}`,`${lvLab(lv,nb)}　❤️ 第 ${stg+1} 關`,who?`👤 ${who}`:'');H.tp.innerHTML=g.tip?g.tip(lv):'';}catch(e){}
+      const o=mk('div');o.className='mgtr';o.innerHTML=`<div>${clear?`✅ 過關！+${b}`:'🏁 這輪結束'}</div>${up?`<div style="color:#ffd54f;font-size:.8em">⬆️ 難度提升！</div>`:''}<small>第 ${stg+1} 關・${lvLab(lv,nb)}・準備中…</small>`;ov.querySelector('.mgp').appendChild(o);try{(SFX0.good)();}catch(e){}
+      setTimeout(()=>{o.remove();if(ended)return;try{A.cleanup&&A.cleanup();}catch(e){}A._rem=null;timers.length=0;A.onKey=null;A.onTick=null;A.cleanup=null;A.cv=null;A.block=0;A.streak=0;inner.innerHTML='';inner.style.cssText='';
         H.f.innerHTML='';t0=mgNow();last=t0;stg0=t0;lastGain=t0;A._rem=null;restarting=false;A.ended=false;
         try{g.init(A);}catch(e){console.error(e);finish(true,'end');return;}fit();requestAnimationFrame(fit);},1300);}
     let lastFit=0;const fit=()=>{if(ended)return;outer.style.width='';outer.style.height='';inner.style.transform='';inner.style.width='';
@@ -1606,9 +1614,9 @@ async function play(g,lv,seed,who,opt){
     try{g.init(A);}catch(e){console.error(e);finish(false,'end');return;}
     fit();requestAnimationFrame(fit);
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);if(PAUSE.on){last=mgNow();return;}
-      const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;const el=t-t0;if(restarting)return;if(HP){setBar(hp/HP);if(el-lastFit>350){lastFit=el;fit();}if(t-lastGain>15000)hurt(null,'💤 太久沒得分 -1 命');else if(el>lim0*2&&t-hurtAt>12000)hurt(null,'😮‍💨 體力不支 -1 命');if(ended)return;}else{setBar(1-el/lim);if(el-lastFit>350){lastFit=el;fit();}const rem=Math.max(0,Math.ceil((lim-el)/1000));if(rem!==A._rem){A._rem=rem;cnt(rem);}}
+      const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;const el=t-t0;if(restarting)return;if(HP){setBar(hp/HP);if(el-lastFit>350){lastFit=el;fit();}if(t-lastGain>15000)hurt(null,'💤 太久沒得分 -1 命');else if(g.kind!=='score'&&el>lim0*2&&t-hurtAt>12000)hurt(null,'😮‍💨 體力不支 -1 命');if(ended)return;if(g.kind==='score'&&el>lim0){nextStage(true);return;}const rs=Math.max(0,Math.ceil((lim0-el)/1000));if(g.kind==='score'&&rs!==A._rem){A._rem=rs;cnt(rs);}}else{setBar(1-el/lim);if(el-lastFit>350){lastFit=el;fit();}const rem=Math.max(0,Math.ceil((lim-el)/1000));if(rem!==A._rem){A._rem=rem;cnt(rem);}}
       for(let i=timers.length-1;i>=0;i--)if(timers[i].t<=el){const f=timers.splice(i,1)[0].fn;try{f();}catch(e){console.error(e);}if(ended)return;}
-      if(A.onTick)try{A.onTick(dt,el);}catch(e){console.error(e);}
+      if(A.onTick)try{A.onTick(dt*(1+.15*(A.boost||0)),el);}catch(e){console.error(e);}
       if(el>=lim)finish(g.kind==='score','time');};
     raf=requestAnimationFrame(loop);
   });
@@ -1628,6 +1636,8 @@ function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 遊�
 (function(){const st=document.createElement('style');st.textContent='#mgOv .mgshots{margin:8px 0 4px;text-align:center}#mgOv .mgshots .cap{font-size:15px;font-weight:800;color:#7a3b12;margin-bottom:4px}#mgOv .mgshots .row{display:flex;gap:6px;justify-content:center}#mgOv .mgshots img{width:31%;max-width:150px;aspect-ratio:3/4;object-fit:contain;border-radius:10px;border:3px solid #e2cfa6;background:#f3e7cc;cursor:zoom-in}#mgZoom{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;cursor:zoom-out}#mgZoom img{max-width:94vw;max-height:84vh;border-radius:14px;border:4px solid #f3e7cc}#mgZoom .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800}';document.head.appendChild(st);
   document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#mgOv .mgshots img');if(!im)return;e.stopPropagation();const z=document.createElement('div');z.id='mgZoom';const ims=[...im.parentNode.querySelectorAll('img')];let k=ims.indexOf(im);
     const show=()=>{z.innerHTML=`<img src="${ims[k].getAttribute('src')}"><div class="hint">${k+1} / ${ims.length}・點一下看下一張，最後一張點了就關閉</div>`;};show();z.onclick=ev=>{ev.stopPropagation();k++;if(k>=ims.length)z.remove();else show();};document.body.appendChild(z);},true);})();
+function lvLab(lv,b){return ['','🟢 簡單','🟡 普通','🔴 困難'][lv]+(b?` ＋${b}`:'');}
+(function(){const st=document.createElement('style');st.textContent='#mgOv .mglv{display:inline-block;margin:4px auto 8px;padding:4px 16px;border-radius:999px;font-size:20px;font-weight:900;border:3px solid}#mgOv .mglv small{display:block;font-size:13px;font-weight:700}#mgOv .mglv.lv1{background:#e7f6ea;color:#1d6b3f;border-color:#2e8b57}#mgOv .mglv.lv2{background:#fff4d6;color:#8a5a00;border-color:#e0a800}#mgOv .mglv.lv3{background:#fdeaea;color:#a52018;border-color:#d9342b}';document.head.appendChild(st);})();
 function evCard(evn,g){return new Promise(res=>{try{musicStop();}catch(e){}
   try{snd(98,1.3,'sine',.22);snd(147,1,'triangle',.08);[523,659,784,1047].forEach((f,i)=>{snd(f,.22,'triangle',.11,.12+i*.11);snd(f*2,.12,'square',.025,.12+i*.11);});snd(1047,.6,'triangle',.1,.6);snd(1568,.5,'sine',.05,.62);}catch(e){}
   if(!document.getElementById('evcSty')){const st=document.createElement('style');st.id='evcSty';st.textContent='@keyframes evcIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:scale(1)}}@keyframes evcOut{to{opacity:0;transform:scale(1.15)}}@keyframes evcRay{to{transform:rotate(360deg)}}#evCard{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(120,40,10,.55),rgba(20,8,2,.85));pointer-events:none;overflow:hidden}#evCard .ray{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(rgba(255,210,90,.16) 0 10deg,transparent 10deg 20deg);animation:evcRay 6s linear infinite}#evCard .bx{position:relative;text-align:center;animation:evcIn .45s cubic-bezier(.2,1.4,.4,1) both}#evCard .t1{font-size:min(13vw,62px);font-weight:900;color:#ffd54f;-webkit-text-stroke:2px #7a2e0e;text-shadow:0 5px 0 #7a2e0e,0 0 30px rgba(255,200,60,.8);letter-spacing:4px}#evCard .ic{font-size:min(22vw,96px);margin:6px 0}#evCard .t2{display:inline-block;font-size:min(9vw,40px);font-weight:900;color:#5a2a0a;background:#fff3d6;border:4px solid #c9a15a;border-radius:20px;padding:4px 22px;box-shadow:0 6px 0 rgba(0,0,0,.3)}';document.head.appendChild(st);}
