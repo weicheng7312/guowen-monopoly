@@ -838,18 +838,19 @@ def({id:'niannian',name:'念念不忘',icon:'🃏',bg:'space',kind:'time',limit:
 def({id:'sizeng',name:'似曾相識',icon:'🔁',bg:'paper',kind:'score',limit:()=>30,par:[150,140,130],cat:'mem',
   mean:'好像曾經見過、認識似的，形容看到的事物不陌生。',
   desc:'東西會一個一個出現，判斷它剛剛是不是出現過！',
-  how:lv=>`每次出現一樣東西：${cG('出現過')}按 ⬅️（A）或左邊按鈕，${cR('第一次看到')}按 ➡️（D）或右邊按鈕。答對 ${cG('+10')}、${cY('⭐ 金框')} ${cG('+20')}；答錯或太慢 ${cR('-10')}。${lv>=2?'有些東西'+cK('長得很像')+'，要看清楚！':''}${lv>=3?'東西還會'+cK('轉方向')+'（轉了還是同一個）。':''}`,
+  how:lv=>`每次出現一樣東西：${cG('出現過')}按 ⬅️（A）或左邊按鈕，${cR('第一次看到')}按 ➡️（D）或右邊按鈕。答對 ${cG('+10')}、${cY('⭐ 金框')} ${cG('+20')}；答錯或太慢${cR('扣 2 秒')}（不扣分）。東西有動物、植物、器物，很多都只出現一次，${cK('不要一直按出現過')}！${lv>=2?'有些東西'+cK('長得很像')+'，要看清楚！':''}${lv>=3?'東西還會'+cK('轉方向')+'（轉了還是同一個）。':''}`,
   tip:lv=>`🔁 ${cG('⬅️ 出現過')}　${cR('第一次看到 ➡️')}`,
-  legend:lv=>[['答對','+10'],['⭐ 金框','+20'],['答錯／太慢','-10']],
-  init(A){const P1=['🍎','🍊','🍋','🍇','🍉','🍓','🍑','🍒','🥝','🍍'],LK=['🍏','🍐','🥭','🫐','🍅','🌶️'];
-    const pool=A.lv===1?P1.slice(0,8):P1.concat(LK).slice(0,A.lv===2?13:16),seen=new Set();let cur=null,gold=false,t0=0,tok=0;const lim=[2700,2200,1800][A.lv-1];
+  legend:lv=>[['答對','+10'],['⭐ 金框','+20'],['答錯／太慢','-2 秒']],
+  init(A){const P1=['🍎','🍊','🍋','🍇','🍉','🍓','🍑','🍒','🍍','🌽','🥕','🍄','🌰','🍵','🍶','🥢','🏮','🪭','🎐','🔔','🪕','📜','🖌️','🏺','⚱️','🗡️','🏹','🛡️','🪓','⛵','🛶','🐎','🐂','🐑','🐓','🐕','🐈','🐇','🐒','🐘','🐅','🐉','🐢','🐟','🦋','🐝','🐞','🦉','🦢','🦚','🌸','🌻','🌵','🎋','🍁','🌙','⛰️','🏯','🎎','🧧'],
+      LK=['🍏','🍐','🍅','🍈','🐄','🐃','🐐','🐖','🐆','🦌','🐦','🐤','🦆','🦅','🐠','🐡','🦎','🐍','🌺','🌷','🌼','🍂','🍃','🕯️','🪔','🎏','🥮','🍡'];
+    const pool=shuffleR(A.lv===1?P1.slice():P1.concat(LK.slice(0,A.lv===2?14:LK.length)),A.R).slice(0,[36,56,80][A.lv-1]),seen=new Set();let cur=null,gold=false,t0=0,tok=0;const lim=[2700,2200,1800][A.lv-1];
     const card=mk('div','width:170px;height:170px;border-radius:24px;background:#fffdf7;border:5px solid #e2cfa6;display:flex;align-items:center;justify-content:center;font-size:96px;transition:transform .12s');
     const bar=mk('div','width:170px;height:8px;background:#e8d7b4;border-radius:5px;overflow:hidden');const bi=mk('i','display:block;height:100%;background:#f0b429;width:100%');bar.appendChild(bi);
     const row=mk('div','display:flex;gap:14px');const bL=mk('button');bL.className='mgbtn';bL.textContent='⬅️ 出現過';const bR=mk('button');bR.className='mgbtn';bR.style.cssText='background:#d9534f;box-shadow:0 4px 0 #a33a36';bR.textContent='第一次 ➡️';row.append(bL,bR);A.stage.append(card,bar,row);
-    const next=()=>{const my=++tok,rep=seen.size>=2&&A.R()<.45,fresh=pool.filter(x=>!seen.has(x));const e=rep||!fresh.length?pickR([...seen],A.R):pickR(fresh,A.R);
+    const next=()=>{const my=++tok,rep=seen.size>=2&&A.R()<.42,fresh=pool.filter(x=>!seen.has(x));const sv=[...seen],near=sv.slice(-12);const e=rep||!fresh.length?pickR(A.R()<.65?near:sv,A.R):pickR(fresh,A.R);
       cur={e,was:seen.has(e)};seen.add(e);gold=A.R()<.12;card.textContent=e;card.style.borderColor=gold?'#f0b429':'#e2cfa6';card.style.boxShadow=gold?'0 0 18px #ffd54f':'';card.style.transform=A.lv>=3?`rotate(${pickR([0,0,90,180,-90],A.R)}deg)`:'';
-      t0=A.t();A.after(lim,()=>{if(my!==tok||A.ended)return;A.miss(10,card);A.msg('太慢了！');next();});};
-    const ans=v=>{if(A.ended||!cur)return;if(v===cur.was)A.hit(gold?20:10,card);else{A.miss(10,card);flashBad(card);}next();};
+      t0=A.t();A.after(lim,()=>{if(my!==tok||A.ended)return;A.cut(2000,card);A.msg('太慢了！');next();});};
+    const ans=v=>{if(A.ended||!cur)return;if(v===cur.was)A.hit(gold?20:10,card);else{A.cut(2000,card);flashBad(card);A.msg(cur.was?'這個剛剛出現過！':'這個是第一次出現！');}next();};
     bL.onclick=()=>ans(true);bR.onclick=()=>ans(false);A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')ans(true);if(k==='right')ans(false);};
     A.onTick=()=>{bi.style.width=Math.max(0,100*(1-(A.t()-t0)/lim))+'%';};A.after(400,next);}});
 
@@ -1439,6 +1440,7 @@ async function play(g,lv,seed,who,opt){
       streak:0,
       hit:(n,at)=>{A.add(n,at);A.streak++;if(A.streak%5===0){const b=20;score+=b;H.sc.textContent='🏅 '+score;const r=H.b.getBoundingClientRect();popAt(r.right-110,r.top+30,`🔥 連續 ${A.streak} 次 +${b}`,'bn');snd(1175,.12,'triangle',.07);}},
       miss:(n,at)=>{A.add(-Math.abs(n),at);A.streak=0;},
+      cut:(ms,at)=>{if(ended)return;A.streak=0;if(HP){hurt(at);return;}t0-=ms;const [x,y]=pos(at);popAt(x,y,`⏱️ -${Math.round(ms/1000)} 秒`,'dn');snd(180,.15,'square',.07);},
       block:0,
       shift:(txt,fn,ms)=>{ms=ms||1000;A.block=A.t()+ms;const o=mk('div');o.className='mgtr';o.innerHTML=`<div>${txt}</div><small>（畫面變化中，先停手）</small>`;ov.querySelector('.mgp').appendChild(o);
         snd(220,.2,'sawtooth',.06);A.after(ms*.4,()=>{try{fn();}catch(e){console.error(e);}});A.after(ms,()=>o.remove());const cl=A.cleanup;A.cleanup=()=>{o.remove();cl&&cl();};}};
