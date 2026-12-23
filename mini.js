@@ -237,7 +237,7 @@ pzv.addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)ret
 function exitAsk(kind){const was=PAUSE.on;if(!was){PAUSE.on=true;PAUSE.t0=now();PAUSE.by='';}
   const box=mk('div');box.className='mgpz on';box.style.zIndex='12';box.innerHTML=`<div class="bx"><h3>${kind==='setup'?'⚙️ 返回設定':kind==='home'?'👥 重新選人':'🏠 返回標題'}？</h3><div>${kind==='setup'?'用同一個角色，回到設定畫面重新選小遊戲和設定':kind==='home'?'回到這個模式的選角色畫面':'回到標題畫面'}，目前這一局的進度不會保留喔！</div><div class="bt"><button class="mgbtn" data-x="y">確定</button><button class="mgbtn sec" data-x="n">繼續玩</button></div></div>`;
   ov.querySelector('.mgp').appendChild(box);box.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;box.remove();if(b.dataset.x==='y')doExit(kind);else if(!was){PAUSE.acc+=now()-PAUSE.t0;PAUSE.on=false;}});}
-function isSolo(){try{return !!(typeof SOLO!=='undefined'&&SOLO&&typeof MODE!=='undefined'&&MODE==='quiz'&&!(typeof NET!=='undefined'&&NET.role));}catch(e){return false;}}
+function isSolo(){try{if(typeof MODE==='undefined'||MODE!=='quiz'||(typeof NET!=='undefined'&&NET.role))return false;return !!((typeof SOLO!=='undefined'&&SOLO)||(typeof QZ!=='undefined'&&QZ&&QZ.style==='mg'));}catch(e){return false;}}
 function doExit(kind){const q=CUR&&CUR.quit;let keepL=null,keepS=null;if(kind==='setup'){try{keepL=lineup.slice();keepS=Object.assign({},setup);}catch(e){}}EXITING=true;try{q&&q();}catch(e){}PAUSE.on=false;PAUSE.acc=0;pzShow();ovShow(false);window.MG_PAD=false;CUR=null;
   const client=typeof NET!=='undefined'&&NET.role==='client';
   try{if(client)netQuit();else if(typeof QZ!=='undefined'&&QZ){abortQuiz();QZ=null;resetLobby();renderHome();show('home');}else if(typeof G!=='undefined'&&G){abortGame();G=null;resetLobby();renderHome();show('home');}else{renderHome();show('home');}}catch(e){console.error(e);}
@@ -1759,7 +1759,7 @@ hb.parentNode.insertBefore(b,hb.nextSibling);})();
 const b=document.createElement('button');b.id='overSetupBtn';b.className=hb.className;b.textContent='⚙️ 返回設定';b.style.display='none';
 b.onclick=()=>{try{const L=lineup.slice(),S=Object.assign({},setup);if(QZ){abortQuiz();QZ=null;}resetLobby();lineup.length=0;L.forEach(l=>lineup.push(l));Object.assign(setup,S);renderHome();renderSetup();show('setup');}catch(e){console.error(e);}};
 hb.parentNode.insertBefore(b,hb);
-setInterval(()=>{try{const on=!!(SOLO&&MODE==='quiz'&&!(typeof NET!=='undefined'&&NET.role)&&setup&&setup.solo);if((b.style.display!=='none')!==on)b.style.display=on?'':'none';}catch(e){}},700);})();
+setInterval(()=>{try{const on=!!(MODE==='quiz'&&!(typeof NET!=='undefined'&&NET.role)&&((SOLO&&setup&&setup.solo)||(typeof QZ!=='undefined'&&QZ&&QZ.style==='mg')));if((b.style.display!=='none')!==on)b.style.display=on?'':'none';}catch(e){}},700);})();
 
 /* ================================================================
    大富翁：地圖專屬音樂＋依遊戲狀況換曲（兩版共用）

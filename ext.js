@@ -239,6 +239,16 @@ setInterval(()=>{if(QV.mirror&&(NET.role!=='client'||(!onS('quiz')&&!onS('over')
 if(typeof renderHome==='function'){const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{const b=$$('#mpBtn');if(b&&typeof MODE!=='undefined'&&MODE==='quiz'&&!(setup&&setup.solo))b.style.display='';}catch(e){}return r;};}
 })();
 
+/* ===== 音量：音效加大（加壓縮避免破音）、音樂稍降，小遊戲中再降 ===== */
+(function(){
+setInterval(()=>{try{
+  if(typeof SND==='object'&&SND&&SND.ctx&&SND.out&&!SND.out.__boost){const c=SND.ctx,comp=c.createDynamicsCompressor();
+    comp.threshold.value=-14;comp.knee.value=10;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.15;
+    try{SND.out.disconnect();}catch(e){}SND.out.connect(comp);comp.connect(c.destination);SND.out.gain.value=2;SND.out.__boost=1;}
+  if(typeof MUS==='object'&&MUS&&MUS.gain&&SND&&SND.ctx){const tgt=window.MG_PAD?.25:.42;if(Math.abs(MUS.gain.gain.value-tgt)>.01)MUS.gain.gain.setTargetAtTime(tgt,SND.ctx.currentTime,.25);}
+}catch(e){}},400);
+})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
