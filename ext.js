@@ -245,7 +245,7 @@ setInterval(()=>{try{
   if(typeof SND==='object'&&SND&&SND.ctx&&SND.out&&!SND.out.__boost){const c=SND.ctx,comp=c.createDynamicsCompressor();
     comp.threshold.value=-14;comp.knee.value=10;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.15;
     try{SND.out.disconnect();}catch(e){}SND.out.connect(comp);comp.connect(c.destination);SND.out.gain.value=2;SND.out.__boost=1;}
-  if(typeof MUS==='object'&&MUS&&MUS.gain&&SND&&SND.ctx){const tgt=window.MG_PAD?.25:.42;if(Math.abs(MUS.gain.gain.value-tgt)>.01)MUS.gain.gain.setTargetAtTime(tgt,SND.ctx.currentTime,.25);}
+  if(typeof MUS==='object'&&MUS&&MUS.gain&&SND&&SND.ctx){const tgt=window.__noBgm?0:window.MG_PAD?.25:.42;if(Math.abs(MUS.gain.gain.value-tgt)>.01)MUS.gain.gain.setTargetAtTime(tgt,SND.ctx.currentTime,.25);}
 }catch(e){}},400);
 })();
 
