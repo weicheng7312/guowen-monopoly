@@ -1342,7 +1342,7 @@ const SWJZ_W=['思想','江湖','清晨','森林','時間','新聞','開花','�
 def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'score',limit:()=>35,par:[200,240,280],cat:'ctrl',
   mean:'順著水流的方向推船，比喻順著情勢去做事，不費力就能成功。',
   desc:'撐著竹筏順溪而下，在左、中、右三條水道間閃躲礁石，撈起魚和蓮花！',
-  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換水道。🐟 ${cG('+10')}、🪷 蓮花 ${cG('+20')}、${cY('🏮 河燈')} ${cG('+40')}；撞到 🪨 礁石、🪵 浮木 ${cR('-15')}，竹筏會晃一下（晃完有短暫無敵）。${lv>=2?cK('🌀 漩渦')+'會把你吸到旁邊的水道！':''}${lv>=3?cR('🌊 急流')+'來時水會變快，還會有橫跨兩道的'+cR('大浮木')+'！':''}`,
+  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換水道。🐟 ${cG('+10')}、🪷 蓮花 ${cG('+20')}、${cY('🏮 河燈')} ${cG('+40')}；撞到 🪨 礁石、🪵 浮木 ${cR('-15')}，竹筏會晃一下（晃完有短暫無敵）。🦐 大蝦會${cK('突然往下衝')}${lv>=2?'，水中間的 🐟 大黑魚頭朝哪邊，下一秒就'+cK('跳到那一邊'):''}${lv>=3?'，🦀 螃蟹會開始'+cK('左右橫走'):''}（撞到也 ${cR('-15')}），出現時有箭頭預告！${lv>=2?cK('🌀 漩渦')+'會把你吸到旁邊的水道！':''}${lv>=3?cR('🌊 急流')+'來時水會變快，還會有橫跨兩道的'+cR('大浮木')+'！':''}`,
   tip:lv=>'🛶 換水道撈 🐟🪷，躲開 🪨🪵',
   legend:lv=>[['🐟','+10'],['🪷','+20'],['🏮','+40'],['🪨／🪵','-15']],
   init(A){const L=3,W=330,Hh=440,lw=W/L,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','right']);
@@ -1357,18 +1357,27 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'score',limit:(
     A.onTick=(dt)=>{t+=dt;acc+=dt;if(stun>0){stun-=dt;if(stun<=0)inv=.9;}else if(inv>0)inv-=dt;if(rapid>0)rapid-=dt;
       const v=([150,185,215][A.lv-1]+t*4)*(rapid>0?1.45:1),ev=Math.max(.3,[.62,.5,.42][A.lv-1]-t*.004);scroll=(scroll+v*dt)%Hh;
       if(gate){if(gate.warn>0){gate.warn-=dt;if(gate.warn<=0)gate.y=-gate.len;}else{gate.y+=v*dt;const top=gate.y,bot=gate.y+gate.len;if(lane!==gate.open&&bot>Hh-100&&top<Hh-48&&!(stun>0||inv>0)){A.miss(15,[px,Hh-80]);stun=.55;snd(120,.22,'sawtooth',.07);lane=gate.open;}if(top>Hh+20)gate=null;}}
-      while(acc>ev){acc-=ev;if(gate)continue;const r=A.R();let ty=r<.34?'rock':r<.44&&A.lv>=2?'whirl':r<.6?'log':r<.82?'fish':r<.95?'lotus':'lamp';
+      while(acc>ev){acc-=ev;if(gate)continue;const CR=[['shrimp'],['shrimp','bfish'],['shrimp','bfish','crab']][A.lv-1];if(A.R()<[.1,.16,.22][A.lv-1]+(A.boost||0)*.03){const ty=pickR(CR,A.R);let l=Math.floor(A.R()*L);if(ty==='bfish')l=1;const d=ty==='bfish'?(A.R()<.5?-1:1):0;obs.push({l,span:1,y:-30,ty,age:0,fx:l*lw+lw/2,d,c0:l*lw+lw/2});continue;}const r=A.R();let ty=r<.34?'rock':r<.44&&A.lv>=2?'whirl':r<.6?'log':r<.82?'fish':r<.95?'lotus':'lamp';
         if(ty==='log'&&A.lv>=3&&A.R()<.4){const l0=A.R()<.5?0:1;obs.push({l:l0,span:2,y:-30,ty:'big'});continue;}obs.push({l:Math.floor(A.R()*L),span:1,y:-30,ty});}
-      obs.forEach(o=>o.y+=v*dt);px+=(lane*lw+lw/2-px)*Math.min(1,dt*12);
-      for(let i=obs.length-1;i>=0;i--){const o=obs[i];const inL=lane>=o.l&&lane<o.l+o.span;if(inL&&o.y>Hh-100&&o.y<Hh-48){
-          if(o.ty==='rock'||o.ty==='log'||o.ty==='big'){if(stun>0||inv>0)continue;A.miss(15,[px,Hh-80]);stun=.55;snd(120,.22,'sawtooth',.07);obs.splice(i,1);continue;}
+      obs.forEach(o=>{o.y+=v*dt;if(o.age==null)return;o.age+=dt;const T=.85;
+        if(o.ty==='bfish'&&o.age>T&&!o.jumped){const k=Math.min(1,(o.age-T)/.35);o.fx=o.c0+o.d*lw*k;o.hop=Math.sin(k*Math.PI)*26;if(k>=1){o.jumped=1;o.l+=o.d;o.hop=0;snd(300,.12,'sine',.05);}}
+        if(o.ty==='shrimp'&&o.age>T){o.y+=v*1.1*dt;}
+        if(o.ty==='crab'&&o.age>T){o.fx=Math.max(lw/2,Math.min(W-lw/2,o.c0+Math.sin((o.age-T)*3.2)*lw*1.05));}});
+      px+=(lane*lw+lw/2-px)*Math.min(1,dt*12);
+      for(let i=obs.length-1;i>=0;i--){const o=obs[i];const inL=o.age!=null?Math.abs(o.fx-(lane*lw+lw/2))<lw*.5:lane>=o.l&&lane<o.l+o.span;if(inL&&o.y>Hh-100&&o.y<Hh-48){
+          if(o.ty==='rock'||o.ty==='log'||o.ty==='big'||o.age!=null){if(stun>0||inv>0)continue;A.miss(15,[px,Hh-80]);stun=.55;snd(120,.22,'sawtooth',.07);obs.splice(i,1);continue;}
           if(o.ty==='whirl'){if(stun>0||inv>0)continue;const d=lane===0?1:lane===L-1?-1:(A.R()<.5?-1:1);lane+=d;A.msg('🌀 被漩渦捲走了！');snd(300,.3,'sine',.06);obs.splice(i,1);continue;}
           A.hit(o.ty==='fish'?10:o.ty==='lotus'?20:40,[px,Hh-90]);obs.splice(i,1);continue;}
         if(o.y>Hh+40)obs.splice(i,1);}
       x.drawImage(bg,0,scroll-Hh*2+Hh,W,Hh*2);x.drawImage(bg,0,scroll-Hh*2,W,Hh*2);
       x.strokeStyle='rgba(255,255,255,.25)';x.setLineDash([10,14]);x.lineWidth=2;for(let i=1;i<L;i++){x.beginPath();x.moveTo(i*lw,0);x.lineTo(i*lw,Hh);x.stroke();}x.setLineDash([]);
       x.textAlign='center';x.textBaseline='middle';
-      obs.forEach(o=>{const cx=o.l*lw+lw*o.span/2;if(o.ty==='big'){x.fillStyle='#8b5a2b';x.fillRect(o.l*lw+10,o.y-12,lw*2-20,24);x.fillStyle='#6b4423';for(let k=0;k<5;k++)x.fillRect(o.l*lw+24+k*50,o.y-12,4,24);x.font='22px serif';x.fillText('🪵',o.l*lw+14,o.y);x.fillText('🪵',o.l*lw+lw*2-14,o.y);return;}
+      obs.forEach(o=>{if(o.age!=null){const T=.85,warn=o.age<T,bl=Math.floor(t*8)%2;const yy=o.y-(o.hop||0);
+          if(o.ty==='bfish'){x.save();x.translate(o.fx,yy);if(o.d<0)x.scale(-1,1);x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(2,16,26,6,0,0,7);x.fill();x.fillStyle='#1f2326';x.beginPath();x.ellipse(0,0,26,14,0,0,7);x.fill();x.beginPath();x.moveTo(-20,0);x.lineTo(-38,-14);x.lineTo(-34,0);x.lineTo(-38,14);x.closePath();x.fill();x.beginPath();x.moveTo(-6,-12);x.lineTo(4,-22);x.lineTo(10,-11);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(13,-4,4,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(14,-4,2,0,7);x.fill();x.strokeStyle='#d32f2f';x.lineWidth=2;x.beginPath();x.moveTo(24,4);x.lineTo(18,6);x.stroke();x.restore();if(warn&&bl){x.font='bold 22px sans-serif';x.fillStyle='#ffeb3b';x.fillText(o.d>0?'➡️':'⬅️',o.fx+o.d*34,yy);}}
+          else if(o.ty==='shrimp'){x.save();x.translate(o.fx,o.y);x.rotate(Math.PI/2);x.font='36px serif';x.fillText('🦐',0,0);x.restore();if(warn&&bl){x.font='22px serif';x.fillText('⬇️',o.fx,o.y+34);}if(!warn){x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;for(let k=1;k<=3;k++){x.beginPath();x.moveTo(o.fx-8+k*4,o.y-20-k*8);x.lineTo(o.fx-8+k*4,o.y-30-k*8);x.stroke();}}}
+          else if(o.ty==='crab'){x.font='38px serif';x.fillText('🦀',o.fx,o.y);if(warn&&bl){x.font='20px serif';x.fillText('↔️',o.fx,o.y-30);}}
+          return;}
+        const cx=o.l*lw+lw*o.span/2;if(o.ty==='big'){x.fillStyle='#8b5a2b';x.fillRect(o.l*lw+10,o.y-12,lw*2-20,24);x.fillStyle='#6b4423';for(let k=0;k<5;k++)x.fillRect(o.l*lw+24+k*50,o.y-12,4,24);x.font='22px serif';x.fillText('🪵',o.l*lw+14,o.y);x.fillText('🪵',o.l*lw+lw*2-14,o.y);return;}
         if(o.ty==='whirl'){x.save();x.translate(cx,o.y);x.rotate(t*5);x.font='34px serif';x.fillText('🌀',0,0);x.restore();return;}
         x.font=o.ty==='lamp'?'32px serif':'30px serif';x.fillText({rock:'🪨',log:'🪵',fish:'🐟',lotus:'🪷',lamp:'🏮'}[o.ty],cx,o.y);});
       if(gate&&gate.y!=null){for(let i=0;i<L;i++){if(i===gate.open)continue;x.fillStyle='#7a6a55';x.fillRect(i*lw+6,gate.y,lw-12,gate.len);x.font='26px serif';for(let yy=gate.y+18;yy<gate.y+gate.len;yy+=40)x.fillText(yy%80<40?'🪨':'🎋',i*lw+lw/2,yy);}}
@@ -1551,7 +1560,7 @@ GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
   yijian:lv=>[['💨 風','把箭吹歪']],antu:lv=>[['🌫️ 霧','遮住格子']],mingcha:lv=>[['🍂 落葉','遮住左圖']],peidui:lv=>lv>=3?[['🌫️ 霧','遮住']]:[],
   guiju:lv=>[['💨 狂風','看不清楚']],wenru:lv=>[['💨 強風','把你吹走']],ganlin:lv=>[['🐦 鳥','會丟 💩']],
   zuoyou:lv=>[...(lv>=2?[['🔀 岔路','選一邊'],['🚧 死路','-20']]:[]),...(lv>=3?[['🔄','左右顛倒']]:[])],
-  jianfeng:lv=>lv>=3?[['🔄','突然反轉']]:[],shunshui:lv=>[...(lv>=2?[['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🌊 急流','變快'],['大浮木','-15']]:[])]};
+  jianfeng:lv=>lv>=3?[['🔄','突然反轉']]:[],shunshui:lv=>[['🦐 大蝦','突然往下衝'],...(lv>=2?[['⚫ 大黑魚','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[]),...(lv>=3?[['🌊 急流','變快'],['大浮木','-15']]:[])]};
   Object.keys(X).forEach(id=>{const g=GAMES.find(x=>x.id===id);if(!g||!g.legend)return;const o=g.legend;g.legend=lv=>[...o(lv),...X[id](lv)];});
   const S=(id,f)=>{const g=GAMES.find(x=>x.id===id);if(g)g.legend=f;};
   S('chema',lv=>[['🪙','+15'],['🏯 走到對面','+50'],['🍵 熱茶','車馬變慢'],['🐎🐂'+(lv>=2?'🐪🐗🐐🐃':'🐐')+' 撞到','-10'],...(lv>=2?[['🌊 落水','-10'],['💧 水漬','停一下'],['⚠️ 赤兔馬','超快']]:[]),...(lv>=3?[['🌙 回程','更快']]:[])]);
