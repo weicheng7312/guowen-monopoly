@@ -1151,25 +1151,36 @@ const SWJZ=[
 ['謝','lmr',['言','身','寸'],'ㄒㄧㄝˋ','感謝'],['湖','lmr',['氵','古','月'],'ㄏㄨˊ','陸地上的大片水域'],['街','lmr',['彳','圭','亍'],'ㄐㄧㄝ','城中的大路'],['解','lmr',['角','刀','牛'],'ㄐㄧㄝˇ','用刀剖開牛角，分解'],
 ['意','tmb',['立','日','心'],'ㄧˋ','心意、想法'],['草','tmb',['艹','日','十'],'ㄘㄠˇ','草本植物']];
 const SWJZ_SIM={'日':['曰','目','白'],'月':['用','肉','丹'],'女':['如','母'],'子':['孑','了','字'],'亻':['彳','人','入'],'木':['禾','未','本'],'氵':['冫','水','川'],'工':['土','干','士'],'口':['囗','日','回'],'鳥':['烏','馬','島'],'山':['出','凶'],'言':['音','信','訁'],'火':['大','灭','水'],'田':['由','甲','申'],'心':['必','忄','小'],'力':['刀','九','乃'],'小':['少','尖'],'大':['太','犬','天'],'石':['右','古'],'宀':['冖','穴','广'],'相':['想','柏'],'門':['鬥','問'],'囗':['口','冂'],'或':['戒','咸'],'人':['入','八','亻'],'身':['射','耳'],'寸':['才','丁','于'],'古':['舌','石','吉'],'彳':['亻','行'],'圭':['土','佳'],'亍':['于','丁'],'角':['用','魚'],'刀':['力','刁','刃'],'牛':['午','生','半'],'立':['辛','音','位'],'艹':['卄','竹'],'十':['千','干','土']};
-def({id:'shuowen',name:'說文解字',icon:'🔣',bg:'paper',kind:'score',limit:()=>45,par:[180,220,260],cat:'puzzle',
+def({id:'shuowen',name:'說文解字',icon:'🔣',bg:'paper',kind:'score',limit:()=>50,par:[180,220,260],cat:'puzzle',
   mean:'東漢許慎所著的字書，分析字形、解說字義；也指解說字的結構與意思。',
-  desc:'字被拆成好幾塊！依照位置把部件放回去，拼成一個字。',
-  how:lv=>`依照框框的位置（${cK('先左後右、先上後下、先外後內')}），點下方的部件放進去。放對一塊 ${cG('+5')}、拼出整個字 ${cG('+25')}、${cY('⭐ 金色字')}再 ${cG('+25')}；放錯 ${cR('-5')}。${lv===1?'上方有'+cY('字義提示')+'。':''}${lv>=2?'會混進'+cR('長得很像的部件')+'！':''}拼好會顯示${cK('字音和字義')}。`,
-  tip:lv=>'🔣 依位置點部件，拼回一個字',
-  legend:lv=>[['放對一塊','+5'],['拼出字','+25'],['⭐ 金色','+25'],['放錯','-5']],
-  init(A){const hint=mk('div','font-size:17px;font-weight:700;min-height:1.6em;text-align:center;color:#6b4423');const box=mk('div','position:relative;width:200px;height:200px;border:3px solid #c9a66b;border-radius:16px;background:#fffdf7');
-    const info=mk('div','min-height:3.4em;font-size:16px;text-align:center;line-height:1.5;color:#4a3520;width:330px');const g=mk('div','display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:330px');A.stage.append(hint,box,info,g);
-    let cur=null,k=0,gold=false,used=[],slots=[];const pool=()=>SWJZ.filter(c=>A.lv===1?c[2].length===2&&c[1]!=='out':true);
-    const layout={lr:[[0,0,.5,1],[.5,0,.5,1]],tb:[[0,0,1,.5],[0,.5,1,.5]],lmr:[[0,0,.33,1],[.33,0,.34,1],[.67,0,.33,1]],tmb:[[0,0,1,.33],[0,.33,1,.34],[0,.67,1,.33]],out:[[0,0,1,1],[.28,.3,.44,.5]]};
-    const round=()=>{if(A.ended)return;const p=pool().filter(c=>!used.includes(c[0]));cur=pickR(p.length?p:pool(),A.R);used.push(cur[0]);k=0;gold=A.R()<.2;info.innerHTML='';
-      const L=cur[1];hint.innerHTML=(gold?'⭐ ':'')+(A.lv<3?`${({lr:'左右',tb:'上下',lmr:'左中右',tmb:'上中下',out:'外包內'})[L]}結構・`:'')+(A.lv===1?`提示：${cur[4]}`:A.lv===2?'拼出一個字':'拼出一個字（沒有提示）');
-      box.innerHTML='';box.style.borderColor=gold?'#f0b429':'#c9a66b';slots=layout[L].map(([l,t,w,h],i)=>{const s=mk('div',`position:absolute;left:${l*100}%;top:${t*100}%;width:${w*100}%;height:${h*100}%;box-sizing:border-box;border:2px dashed #d9c39a;display:flex;align-items:center;justify-content:center;font-size:${L==='out'&&i===0?20:46}px;font-weight:900;color:#c9a66b;${L==='out'&&i===0?'align-items:flex-start;justify-content:flex-start;padding:4px':''};${L==='out'&&i===1?'background:#fffdf7':''}`,String(i+1));box.appendChild(s);return s;});
-      const nd=[2,4,6][A.lv-1],dec=[];cur[2].forEach(pt=>(SWJZ_SIM[pt]||[]).forEach(d=>{if(!cur[2].includes(d)&&!dec.includes(d))dec.push(d);}));
-      const tiles=shuffleR(cur[2].map((c,i)=>({c,i})).concat(shuffleR(dec,A.R).slice(0,nd).map(c=>({c,i:-1}))),A.R);
-      g.innerHTML='';tiles.forEach(tl=>{const c=cell(tl.c,'30px');c.style.fontWeight='900';c.style.fontFamily="'LXGW WenKai TC','Kaiti TC','BiauKai',serif";if(A.lv===1&&tl.i===0)c.classList.add('gold');
-        c.onclick=()=>{if(A.ended||c.dataset.ok||!cur)return;if(cur[2][k]===tl.c){c.dataset.ok=1;c.style.visibility='hidden';const s=slots[k];s.textContent=tl.c;s.style.color='#3b2a1e';s.style.borderStyle='solid';if(cur[1]==='out'&&k===0){s.style.fontSize='150px';s.style.alignItems='center';s.style.justifyContent='center';s.style.padding='0';s.style.opacity='.9';}k++;A.hit(5,c);snd(600+k*80,.05,'triangle',.05);
-          if(k===cur[2].length){const c0=cur;cur=null;A.hit(gold?50:25,box);box.innerHTML=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:900;font-family:'LXGW WenKai TC','Kaiti TC','BiauKai',serif;color:${gold?'#c98a00':'#3b2a1e'}">${c0[0]}</div>`;info.innerHTML=`<b style="font-size:22px">${c0[0]}</b>　${c0[3]}<br>${c0[4]}`;A.after(1500,round);}}
-          else{A.miss(5,c);flashBad(c);}};g.appendChild(c);});};
+  desc:'字被拆成好幾塊！依照位置把部件放回去，拼成一個字（困難還要拼出兩個字的詞）。',
+  how:lv=>`依照框框的位置（${cK('先左後右、先上後下、先外後內')}），點下方的部件放進去。放對一塊 ${cG('+5')}、拼出一個字 ${cG('+25')}、${cY('⭐ 金色')}再加倍；放錯 ${cR('-5')}。${lv===1?'上方有'+cY('字義提示')+'。':''}${lv===2?'會有'+cK('三塊部件')+'的字，也會混進'+cR('長得很像的部件')+'！':''}${lv>=3?'會出現'+cK('三、四塊組成的字')+'，還有'+cR('兩個字的詞語')+'要一起拼！':''}拼好會顯示${cK('字音和字義')}。`,
+  tip:lv=>'🔣 依位置點部件，拼回字',
+  legend:lv=>[['放對一塊','+5'],['拼出一字','+25'],['⭐ 金色','加倍'],['放錯','-5']],
+  init(A){const hint=mk('div','font-size:17px;font-weight:700;min-height:1.6em;text-align:center;color:#6b4423');const row=mk('div','display:flex;gap:10px;justify-content:center');
+    const info=mk('div','min-height:3.4em;font-size:15px;text-align:center;line-height:1.45;color:#4a3520;width:340px');const g=mk('div','display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:340px');A.stage.append(hint,row,info,g);
+    const BY=Object.fromEntries(SWJZ.map(c=>[c[0],c]));const words=SWJZ_W.filter(w=>[...w].every(ch=>BY[ch]));
+    const layout={lr:[[0,0,.5,1],[.5,0,.5,1]],tb:[[0,0,1,.5],[0,.5,1,.5]],lmr:[[0,0,.33,1],[.33,0,.34,1],[.67,0,.33,1]],tmb:[[0,0,1,.33],[0,.33,1,.34],[0,.67,1,.33]],out:[[0,0,1,1],[.28,.3,.44,.5]],tlr:[[.25,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]]};
+    const LN={lr:'左右',tb:'上下',lmr:'左中右',tmb:'上中下',out:'外包內',tlr:'上一下二'};
+    let tg=[],ti=0,k=0,gold=false,used=[],boxes=[],busy=false;
+    const pool=()=>SWJZ.filter(c=>A.lv===1?c[2].length===2&&c[1]!=='out':A.lv===2?c[1]!=='tlr':c[2].length>=3||c[1]==='out');
+    const round=()=>{if(A.ended)return;busy=false;ti=0;k=0;gold=A.R()<.2;info.innerHTML='';
+      if(A.lv>=3&&words.length&&A.R()<.45){const wp=words.filter(w=>!used.includes(w));const w=pickR(wp.length?wp:words,A.R);used.push(w);tg=[...w].map(ch=>BY[ch]);}
+      else{const p=pool().filter(c=>!used.includes(c[0]));const c=pickR(p.length?p:pool(),A.R);used.push(c[0]);tg=[c];}
+      const one=tg.length===1,c0=tg[0];hint.innerHTML=(gold?'⭐ ':'')+(one?(A.lv<3?`${LN[c0[1]]}結構・`:'')+(A.lv===1?`提示：${c0[4]}`:'拼出一個字'):`🀄 拼出兩個字的詞語（${tg.map(c=>LN[c[1]]).join('＋')}）`);
+      row.innerHTML='';const sz=one?190:150;boxes=tg.map((c,bi)=>{const box=mk('div',`position:relative;width:${sz}px;height:${sz}px;border:3px solid ${gold?'#f0b429':'#c9a66b'};border-radius:14px;background:#fffdf7`);
+        const slots=layout[c[1]].map(([l,t,w,h],i)=>{const isOut=c[1]==='out'&&i===0;const s=mk('div',`position:absolute;left:${l*100}%;top:${t*100}%;width:${w*100}%;height:${h*100}%;box-sizing:border-box;border:2px dashed #d9c39a;display:flex;align-items:${isOut?'flex-start':'center'};justify-content:${isOut?'flex-start':'center'};padding:${isOut?'4px':'0'};font-size:${isOut?16:(sz>160?44:34)}px;font-weight:900;color:#c9a66b;${c[1]==='out'&&i===1?'background:#fffdf7':''}`,(tg.length>1?(bi+1)+'-':'')+(i+1));box.appendChild(s);return s;});
+        row.appendChild(box);return {box,slots,c};});
+      const need=tg.flatMap(c=>c[2]);const nd=[2,4,5][A.lv-1]+(tg.length>1?1:0),dec=[];need.forEach(pt=>(SWJZ_SIM[pt]||[]).forEach(d=>{if(!need.includes(d)&&!dec.includes(d))dec.push(d);}));
+      if(dec.length<nd){const allp=[...new Set(SWJZ.flatMap(c=>c[2]))].filter(x=>!need.includes(x));while(dec.length<nd&&allp.length)dec.push(allp.splice(Math.floor(A.R()*allp.length),1)[0]);}
+      const tiles=shuffleR(need.map(c=>({c})).concat(shuffleR(dec,A.R).slice(0,nd).map(c=>({c}))),A.R);
+      g.innerHTML='';tiles.forEach(tl=>{const cc=cell(tl.c,'26px');cc.style.fontWeight='900';cc.style.fontFamily="'LXGW WenKai TC','Kaiti TC','BiauKai',serif";if(A.lv===1&&tl.c===tg[0][2][0])cc.classList.add('gold');
+        cc.onclick=()=>{if(A.ended||cc.dataset.ok||busy)return;const cur=tg[ti];if(cur[2][k]===tl.c){cc.dataset.ok=1;cc.style.visibility='hidden';const B=boxes[ti],s=B.slots[k];s.textContent=tl.c;s.style.color='#3b2a1e';s.style.borderStyle='solid';
+            if(cur[1]==='out'&&k===0){s.style.fontSize=(B.box.offsetWidth*.75|0)+'px';s.style.alignItems='center';s.style.justifyContent='center';s.style.padding='0';s.style.opacity='.9';}
+            k++;A.hit(5,cc);snd(600+k*80,.05,'triangle',.05);
+            if(k===cur[2].length){B.box.innerHTML=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${B.box.offsetWidth*.68|0}px;font-weight:900;font-family:'LXGW WenKai TC','Kaiti TC','BiauKai',serif;color:${gold?'#c98a00':'#3b2a1e'}">${cur[0]}</div>`;A.hit(gold?50:25,B.box);ti++;k=0;
+              if(ti===tg.length){busy=true;info.innerHTML=tg.map(c=>`<b style="font-size:20px">${c[0]}</b> ${c[3]}：${c[4]}`).join('<br>');A.after(tg.length>1?2000:1500,round);}}}
+          else{A.miss(5,cc);flashBad(cc);}};g.appendChild(cc);});};
     round();}});
 
 /* 32 咬文嚼字（認識罕見字） */
@@ -1215,21 +1226,76 @@ const BIHUA=[['口',3],['山',3],['女',3],['弓',3],['水',4],['火',4],['木',
 def({id:'bihua',name:'一筆一畫',icon:'🖌️',bg:'paper',kind:'score',limit:()=>45,par:[160,200,240],cat:'eye',
   mean:'寫字時每一筆每一畫都很工整，比喻做事認真、一絲不苟。',
   desc:'數一數這個字一共有幾畫，選出正確的筆畫數！',
-  how:lv=>`看大字，選出它的${cK('總筆畫數')}（鍵盤 ⬅️⬆️⬇️➡️ 對應四個答案）。答對 ${cG('+20')}、${cY('⭐ 金色字')} ${cG('+40')}；答錯 ${cR('-10')}。${lv===1?'都是'+cK('筆畫少的字')+'。':lv===2?'筆畫會'+cK('多一點')+'。':cR('會出現二、三十畫的難字')+'，選項也很接近！'}`,
+  how:lv=>`看大字，選出它的${cK('總筆畫數')}（鍵盤 ⬅️⬆️⬇️➡️ 對應四個答案）。${lv===2?'有時會出'+cK('兩個字')+'，要算'+cR('筆畫總和')+'！':lv>=3?'有時會出'+cK('兩、三個字')+'，要算'+cR('筆畫總和')+'！':''}答對 ${cG('+20')}、${cY('⭐ 金色字')} ${cG('+40')}；答錯 ${cR('-10')}。${lv===1?'都是'+cK('筆畫少的字')+'。':lv===2?'筆畫會'+cK('多一點')+'。':cR('會出現二、三十畫的難字')+'，選項也很接近！'}`,
   tip:lv=>'🖌️ 數數看有幾畫',
   legend:lv=>[['答對','+20'],['⭐ 金色字','+40'],['答錯','-10']],
   init(A){const hint=mk('div','font-size:17px;font-weight:700;min-height:1.5em;text-align:center;color:#6b4423');const big=mk('div',"width:200px;height:170px;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:900;border:3px solid #c9a66b;border-radius:18px;background:#fffdf7;font-family:'LXGW WenKai TC','Kaiti TC','BiauKai',serif");
     const opts=mk('div','display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:330px');const info=mk('div','min-height:2em;font-size:17px;text-align:center;color:#4a3520;width:330px;margin-top:4px');A.stage.append(hint,big,opts,info);
-    let cur=null,ch=[],gold=false,used=[],phase='';const pool=()=>BIHUA.filter(b=>A.lv===1?b[1]<=7:A.lv===2?b[1]>=5&&b[1]<=14:b[1]>=9);
-    const round=()=>{if(A.ended)return;const p=pool().filter(b=>!used.includes(b[0]));cur=pickR(p.length?p:pool(),A.R);used.push(cur[0]);gold=A.R()<.2;phase='ask';
-      big.textContent=cur[0];big.style.borderColor=gold?'#f0b429':'#c9a66b';big.style.color=gold?'#c98a00':'#2b2320';info.innerHTML='';hint.innerHTML=(gold?'⭐ 金色字・':'')+'這個字共有幾畫？';
-      const s=new Set([cur[1]]);const sp=A.lv>=3?[-2,-1,1,2]:[-3,-2,-1,1,2,3];let g2=0;while(s.size<4&&g2++<50){const d=cur[1]+pickR(sp,A.R);if(d>0)s.add(d);}
+    let cur=null,ch=[],gold=false,used=[],phase='',multi=null;const pool=()=>BIHUA.filter(b=>A.lv===1?b[1]<=7:A.lv===2?b[1]>=5&&b[1]<=14:b[1]>=9);
+    const round=()=>{if(A.ended)return;gold=A.R()<.2;phase='ask';multi=null;
+      if(A.lv>=2&&A.R()<(A.lv===2?.35:.5)){const n=A.lv===2?2:(A.R()<.5?2:3);const sm=BIHUA.filter(b=>b[1]<=(A.lv===2?9:14));const pick=shuffleR(sm,A.R).slice(0,n);multi=pick;cur=[pick.map(b=>b[0]).join(''),pick.reduce((a,b)=>a+b[1],0)];}
+      else{const p=pool().filter(b=>!used.includes(b[0]));cur=pickR(p.length?p:pool(),A.R);used.push(cur[0]);}
+      big.style.fontSize=cur[0].length>2?'70px':cur[0].length>1?'92px':'130px';big.style.width=cur[0].length>1?'300px':'200px';
+      big.textContent=cur[0];big.style.borderColor=gold?'#f0b429':'#c9a66b';big.style.color=gold?'#c98a00':'#2b2320';info.innerHTML='';hint.innerHTML=(gold?'⭐ 金色字・':'')+(multi?`這 ${multi.length} 個字的筆畫${cR('加起來')}共幾畫？`:'這個字共有幾畫？');
+      const s=new Set([cur[1]]);const sp=multi?[-3,-2,-1,1,2,3]:A.lv>=3?[-2,-1,1,2]:[-3,-2,-1,1,2,3];let g2=0;while(s.size<4&&g2++<50){const d=cur[1]+pickR(sp,A.R);if(d>0)s.add(d);}
       ch=shuffleR([...s],A.R);opts.innerHTML='';ch.forEach((v,i)=>{const bt=mk('button');bt.className='mgbtn sec';bt.style.fontSize='24px';bt.textContent=`${['⬅️','⬆️','⬇️','➡️'][i]} ${v} 畫`;bt.onclick=()=>pickA(i,bt);opts.appendChild(bt);});};
     const pickA=(i,bt)=>{if(phase!=='ask'||A.ended)return;phase='';const ok=ch[i]===cur[1];
       if(ok){A.hit(gold?40:20,bt||big);hint.innerHTML='⭕ 答對了！';}else{A.miss(10,bt||big);flashBad(big);hint.innerHTML='❌ 再數數看';}
       [...opts.children].forEach((b2,j)=>{if(ch[j]===cur[1])b2.style.background='#c8f0c8';else if(j===i)b2.style.background='#ffd0cc';});
-      info.innerHTML=`<b style="font-size:22px">${cur[0]}</b>　共 <b style="color:#b5442a">${cur[1]}</b> 畫`;A.after(1500,round);};
+      info.innerHTML=multi?multi.map(b=>`<b style="font-size:20px">${b[0]}</b> ${b[1]}`).join(' ＋ ')+` ＝ <b style="color:#b5442a">${cur[1]}</b> 畫`:`<b style="font-size:22px">${cur[0]}</b>　共 <b style="color:#b5442a">${cur[1]}</b> 畫`;A.after(multi?2000:1500,round);};
     A.onKey=(k,dn)=>{if(!dn)return;const i={left:0,up:1,down:2,right:3}[k];if(i!=null)pickA(i,opts.children[i]);};round();}});
+
+/* ---- 擴充資料：說文解字、咬文嚼字、一筆一畫 ---- */
+SWJZ.push(
+['秋','lr',['禾','火'],'ㄑㄧㄡ','禾穀成熟的季節'],['和','lr',['禾','口'],'ㄏㄜˊ','和諧、和平'],['知','lr',['矢','口'],'ㄓ','知道、明白'],['河','lr',['氵','可'],'ㄏㄜˊ','河流'],
+['海','lr',['氵','每'],'ㄏㄞˇ','大海'],['洗','lr',['氵','先'],'ㄒㄧˇ','用水清洗'],['沙','lr',['氵','少'],'ㄕㄚ','細碎的石粒'],['情','lr',['忄','青'],'ㄑㄧㄥˊ','感情'],
+['晴','lr',['日','青'],'ㄑㄧㄥˊ','天氣晴朗'],['清','lr',['氵','青'],'ㄑㄧㄥ','水清澈'],['請','lr',['言','青'],'ㄑㄧㄥˇ','請求、邀請'],['時','lr',['日','寺'],'ㄕˊ','時間'],
+['詩','lr',['言','寺'],'ㄕ','詩歌'],['村','lr',['木','寸'],'ㄘㄨㄣ','村莊'],['材','lr',['木','才'],'ㄘㄞˊ','木材、材料'],['地','lr',['土','也'],'ㄉㄧˋ','土地'],
+['他','lr',['亻','也'],'ㄊㄚ','指別人'],['池','lr',['氵','也'],'ㄔˊ','水池'],['吹','lr',['口','欠'],'ㄔㄨㄟ','吹氣'],['唱','lr',['口','昌'],'ㄔㄤˋ','唱歌'],
+['動','lr',['重','力'],'ㄉㄨㄥˋ','移動、行動'],['功','lr',['工','力'],'ㄍㄨㄥ','功勞'],['粉','lr',['米','分'],'ㄈㄣˇ','細末'],['紅','lr',['糸','工'],'ㄏㄨㄥˊ','紅色'],
+['姐','lr',['女','且'],'ㄐㄧㄝˇ','姊姊'],['媽','lr',['女','馬'],'ㄇㄚ','母親'],['鴨','lr',['甲','鳥'],'ㄧㄚ','鴨子'],['鵝','lr',['我','鳥'],'ㄜˊ','鵝'],
+['頂','lr',['丁','頁'],'ㄉㄧㄥˇ','頭頂、最高處'],['順','lr',['川','頁'],'ㄕㄨㄣˋ','順利'],['野','lr',['里','予'],'ㄧㄝˇ','郊外、野外'],['新','lr',['亲','斤'],'ㄒㄧㄣ','新的'],
+['早','tb',['日','十'],'ㄗㄠˇ','早上'],['星','tb',['日','生'],'ㄒㄧㄥ','星星'],['昌','tb',['日','日'],'ㄔㄤ','興盛'],['晨','tb',['日','辰'],'ㄔㄣˊ','清晨'],
+['李','tb',['木','子'],'ㄌㄧˇ','李樹；姓氏'],['杏','tb',['木','口'],'ㄒㄧㄥˋ','杏樹'],['呆','tb',['口','木'],'ㄉㄞ','發呆'],['雷','tb',['雨','田'],'ㄌㄟˊ','打雷'],
+['雪','tb',['雨','彐'],'ㄒㄩㄝˇ','下雪'],['霜','tb',['雨','相'],'ㄕㄨㄤ','寒霜'],['花','tb',['艹','化'],'ㄏㄨㄚ','花朵'],['苗','tb',['艹','田'],'ㄇㄧㄠˊ','田裡的幼苗'],
+['笑','tb',['⺮','夭'],'ㄒㄧㄠˋ','笑容'],['筆','tb',['⺮','聿'],'ㄅㄧˇ','寫字的筆'],['忘','tb',['亡','心'],'ㄨㄤˋ','忘記'],['忠','tb',['中','心'],'ㄓㄨㄥ','忠誠'],
+['念','tb',['今','心'],'ㄋㄧㄢˋ','想念'],['愁','tb',['秋','心'],'ㄔㄡˊ','憂愁'],['貨','tb',['化','貝'],'ㄏㄨㄛˋ','貨物'],['盒','tb',['合','皿'],'ㄏㄜˊ','盒子'],
+['盆','tb',['分','皿'],'ㄆㄣˊ','盆子'],['宇','tb',['宀','于'],'ㄩˇ','宇宙'],['宙','tb',['宀','由'],'ㄓㄡˋ','宇宙'],['室','tb',['宀','至'],'ㄕˋ','房間'],
+['圭','tb',['土','土'],'ㄍㄨㄟ','古代玉器'],['多','tb',['夕','夕'],'ㄉㄨㄛ','數量大'],
+['回','out',['囗','口'],'ㄏㄨㄟˊ','返回'],['因','out',['囗','大'],'ㄧㄣ','原因'],['園','out',['囗','袁'],'ㄩㄢˊ','花園'],['圓','out',['囗','員'],'ㄩㄢˊ','圓形'],
+['開','out',['門','开'],'ㄎㄞ','打開'],['間','out',['門','日'],'ㄐㄧㄢ','中間'],['聞','out',['門','耳'],'ㄨㄣˊ','聽到'],['閉','out',['門','才'],'ㄅㄧˋ','關閉'],
+['班','lmr',['王','刂','王'],'ㄅㄢ','班級'],['粥','lmr',['弓','米','弓'],'ㄓㄡ','稀飯'],['測','lmr',['氵','貝','刂'],'ㄘㄜˋ','測量'],['側','lmr',['亻','貝','刂'],'ㄘㄜˋ','旁邊'],['術','lmr',['彳','朮','亍'],'ㄕㄨˋ','技術'],
+['森','tlr',['木','木','木'],'ㄙㄣ','樹木很多'],['晶','tlr',['日','日','日'],'ㄐㄧㄥ','光亮'],['品','tlr',['口','口','口'],'ㄆㄧㄣˇ','物品、品味'],['淼','tlr',['水','水','水'],'ㄇㄧㄠˇ','水勢浩大'],
+['焱','tlr',['火','火','火'],'ㄧㄢˋ','火焰'],['磊','tlr',['石','石','石'],'ㄌㄟˇ','石頭很多；光明磊落'],['鑫','tlr',['金','金','金'],'ㄒㄧㄣ','財富興盛'],['犇','tlr',['牛','牛','牛'],'ㄅㄣ','牛群奔跑'],['垚','tlr',['土','土','土'],'ㄧㄠˊ','山很高'],
+['樹','lmr',['木','壴','寸'],'ㄕㄨˋ','樹木'],['謝','lmr',['言','身','寸'],'ㄒㄧㄝˋ','感謝']);
+{const seen=new Set();for(let i=SWJZ.length-1;i>=0;i--){if(seen.has(SWJZ[i][0]))SWJZ.splice(i,1);else seen.add(SWJZ[i][0]);}}
+Object.assign(SWJZ_SIM,{'禾':['木','未','米'],'矢':['失','夫','天'],'可':['司','何','叮'],'每':['母','海'],'先':['光','洗'],'少':['小','沙'],'忄':['心','亻','巾'],'青':['責','清','情'],'寺':['時','等','持'],'才':['寸','木','材'],'也':['他','乜','池'],'欠':['吹','次','久'],'昌':['唱','冒','晶'],'重':['童','量','動'],'分':['今','公','粉'],'糸':['系','絲','紅'],'且':['目','旦','具'],'甲':['田','由','申'],'我':['找','代','伐'],'丁':['寸','于','了'],'頁':['貝','負','首'],'川':['三','州','巛'],'里':['黑','田','重'],'予':['矛','子','了'],'亲':['辛','新'],'斤':['斥','近','斗'],'生':['主','星','牛'],'辰':['長','振','唇'],'雨':['兩','雪','而'],'彐':['巳','己','习'],'化':['北','花','比'],'⺮':['艹','竹'],'夭':['天','夫','犬'],'聿':['書','律'],'亡':['忘','己','亢'],'中':['申','仲','虫'],'今':['令','念','合'],'秋':['愁','和','科'],'貝':['見','頁','目'],'合':['今','含','盒'],'皿':['血','四','罒'],'于':['干','千','子'],'由':['田','甲','申'],'至':['室','到','王'],'夕':['多','歹','名'],'袁':['遠','哀','衣'],'員':['圓','貝','真'],'开':['井','并','升'],'耳':['目','且','身'],'王':['玉','主','土'],'刂':['刀','力','丨'],'弓':['己','引','另'],'米':['木','未','禾'],'朮':['木','術','未'],'水':['氵','永','木'],'金':['全','令','鑫'],'壴':['喜','豆','鼓'],'土':['士','工','上']});
+RARE.push(['犀','ㄒㄧ','犀牛','犀牛'],['鰲','ㄠˊ','傳說海中的大龜','獨占鰲頭'],['麒','ㄑㄧˊ','麒麟：傳說中的瑞獸','麒麟'],['麟','ㄌㄧㄣˊ','麒麟：傳說中的瑞獸','麒麟'],['貔','ㄆㄧˊ','貔貅：傳說中的猛獸','貔貅'],['貅','ㄒㄧㄡ','貔貅：傳說中的猛獸','貔貅'],
+['魘','ㄧㄢˇ','夢中驚叫；惡夢','夢魘'],['囫','ㄏㄨˊ','囫圇：完整的','囫圇吞棗'],['圇','ㄌㄨㄣˊ','囫圇：完整的','囫圇吞棗'],['蹣','ㄆㄢˊ','蹣跚：走路不穩','蹣跚'],['跚','ㄕㄢ','蹣跚：走路不穩','蹣跚'],
+['齷','ㄨㄛˋ','齷齪：骯髒、卑劣','齷齪'],['齪','ㄔㄨㄛˋ','齷齪：骯髒、卑劣','齷齪'],['尷','ㄍㄢ','尷尬：處境為難','尷尬'],['尬','ㄍㄚˋ','尷尬：處境為難','尷尬'],['忐','ㄊㄢˇ','忐忑：心神不定','忐忑不安'],['忑','ㄊㄜˋ','忐忑：心神不定','忐忑不安'],
+['魁','ㄎㄨㄟˊ','為首的；身材高大','魁梧'],['曩','ㄋㄤˇ','從前','曩昔'],['夔','ㄎㄨㄟˊ','傳說中只有一隻腳的怪獸','夔龍'],['噩','ㄜˋ','驚人的、不吉利的','噩夢'],['囂','ㄒㄧㄠ','喧鬧；放肆','囂張'],['皚','ㄞˊ','雪很白的樣子','白雪皚皚'],
+['蹂','ㄖㄡˊ','蹂躪：踐踏、摧殘','蹂躪'],['躪','ㄌㄧㄣˋ','蹂躪：踐踏、摧殘','蹂躪'],['罹','ㄌㄧˊ','遭遇（災禍）','罹難'],['贗','ㄧㄢˋ','假的','贗品'],['婀','ㄜ','婀娜：姿態柔美','婀娜多姿'],['娜','ㄋㄨㄛˊ','婀娜：姿態柔美','婀娜多姿'],
+['嫵','ㄨˇ','嫵媚：姿態美好可愛','嫵媚'],['窈','ㄧㄠˇ','窈窕：文靜美好','窈窕淑女'],['窕','ㄊㄧㄠˇ','窈窕：文靜美好','窈窕淑女'],['鏗','ㄎㄥ','鏗鏘：響亮有力的聲音','鏗鏘有力'],['鏘','ㄑㄧㄤ','鏗鏘：響亮有力的聲音','鏗鏘有力'],
+['黿','ㄩㄢˊ','大鱉','黿鼉'],['鼉','ㄊㄨㄛˊ','揚子鱷','黿鼉'],['龠','ㄩㄝˋ','古代的管樂器','龠'],['爨','ㄘㄨㄢˋ','燒火煮飯','分爨'],['彘','ㄓˋ','豬','彘'],['兕','ㄙˋ','古書中像犀牛的野獸','兕'],
+['蠹','ㄉㄨˋ','蛀蟲；比喻危害團體的人','書蠹'],['鷸','ㄩˋ','一種水鳥','鷸蚌相爭'],['鴟','ㄔ','鴟鴞：貓頭鷹','鴟鴞'],['鴞','ㄒㄧㄠ','鴟鴞：貓頭鷹','鴟鴞'],['魈','ㄒㄧㄠ','山魈：傳說山中的精怪','山魈'],
+['蜉','ㄈㄨˊ','蜉蝣：壽命很短的小蟲','蜉蝣'],['蝣','ㄧㄡˊ','蜉蝣：壽命很短的小蟲','蜉蝣'],['鼴','ㄧㄢˇ','鼴鼠：在地下挖洞的小動物','鼴鼠'],['蟀','ㄕㄨㄞˋ','蟋蟀','蟋蟀'],['鬻','ㄩˋ','賣','賣官鬻爵'],
+['弈','ㄧˋ','下棋','對弈'],['耒','ㄌㄟˇ','古代翻土的農具','耒耜'],['耜','ㄙˋ','古代翻土的農具','耒耜'],['皎','ㄐㄧㄠˇ','潔白明亮','皎潔'],['瀟','ㄒㄧㄠ','瀟灑：自然大方','瀟灑']);
+BIHUA.push(['一',1],['乙',1],['二',2],['十',2],['人',2],['入',2],['八',2],['九',2],['力',2],['刀',2],['又',2],['七',2],['了',2],['三',3],['上',3],['下',3],['大',3],['小',3],['川',3],['子',3],['工',3],['土',3],['寸',3],['才',3],['千',3],['夕',3],['已',3],
+['中',4],['天',4],['太',4],['文',4],['手',4],['牛',4],['父',4],['毛',4],['犬',4],['少',4],['午',4],['五',4],['六',4],['分',4],['今',4],['片',4],['斤',4],
+['皮',5],['立',5],['半',5],['古',5],['右',5],['左',5],['出',5],['北',5],['四',5],['外',5],['本',5],['未',5],['永',5],['民',5],['世',5],['主',5],['冬',5],['平',5],['甲',5],['由',5],['示',5],
+['西',6],['先',6],['光',6],['回',6],['字',6],['早',6],['有',6],['次',6],['百',6],['老',6],['考',6],['色',6],['血',6],['舟',6],['吉',6],['安',6],['地',6],['江',6],['灰',6],
+['貝',7],['見',7],['角',7],['豆',7],['赤',7],['里',7],['弟',7],['我',7],['每',7],['何',7],['作',7],['住',7],['低',7],['告',7],['君',7],['吹',7],['李',7],['村',7],['步',7],['男',7],['秀',7],['系',7],
+['東',8],['林',8],['明',8],['夜',8],['虎',8],['姓',8],['果',8],['河',8],['油',8],['爭',8],['狗',8],['京',8],['兒',8],['委',8],['岸',8],['牧',8],['花',8],
+['香',9],['面',9],['首',9],['音',9],['星',9],['室',9],['很',9],['怎',9],['苦',9],['英',9],['南',9],['是',9],['城',9],['洋',9],['活',9],['紅',9],['計',9],
+['骨',10],['高',10],['鬼',10],['酒',10],['海',10],['起',10],['家',10],['時',10],['笑',10],['紙',10],['素',10],['能',10],['隻',10],
+['麥',11],['雪',11],['細',11],['船',11],['現',11],['理',11],['參',11],['夠',11],['晨',11],['雲',12],['喜',12],['開',12],['間',12],['陽',12],['象',12],['筆',12],['等',12],['結',12],['番',12],['森',12],['雁',12],
+['新',13],['會',13],['意',13],['想',13],['楚',13],['電',13],['聖',13],['鼓',13],['經',13],['歲',13],['塊',13],['歌',14],['壽',14],['鼻',14],['聞',14],['語',14],['銀',14],['綠',14],['對',14],['圖',14],['種',14],
+['樂',15],['熱',15],['寫',15],['劍',15],['墨',15],['德',15],['蝴',15],['箭',15],['論',15],['數',15],['線',15],['錢',16],['燕',16],['樹',16],['橋',16],['歷',16],['頭',16],['雕',16],['靜',16],['曉',16],
+['聲',17],['臨',17],['謝',17],['講',17],['點',17],['雖',17],['環',17],['縮',17],['雞',18],['舊',18],['藍',18],['雙',18],['題',18],['職',18],['醫',18],['豐',18],['斷',18],['翻',18],
+['難',19],['關',19],['願',19],['鏡',19],['麗',19],['識',19],['繩',19],['寶',20],['蘇',20],['爐',20],['籃',20],['黨',20],['競',20],['覺',20],['議',20],['鐵',21],['露',21],['顧',21],['驅',21],
+['讀',22],['歡',22],['響',22],['權',22],['疊',22],['體',23],['變',23],['顯',23],['驚',23],['戀',23],['讓',24],['鷹',24],['蠶',24],['鹽',24],['觀',25],['灣',25],['讚',26],['驢',26],['鑽',27],['鑼',27],['驪',29],['鸞',30]);
+{const seen=new Set();for(let i=BIHUA.length-1;i>=0;i--){if(seen.has(BIHUA[i][0]))BIHUA.splice(i,1);else seen.add(BIHUA[i][0]);}}
+const SWJZ_W=['思想','江湖','清晨','森林','時間','新聞','開花','花園','想念','問好','和好','杏花','雪花','詩情','唱詩','早晨','晴明','秋霜','知音','安好','忠信','國花','園林','好詩'];
 
 const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react',dangji:'react',yijian:'react',antu:'eye',mingcha:'eye',jingran:'eye',shuyi:'eye',guomu:'mem',niannian:'mem',sizeng:'mem',pojing:'puzzle',qiao:'puzzle',dayu:'puzzle',lianlian:'puzzle',peidui:'puzzle',rulu:'puzzle',zizi:'puzzle',guiju:'ctrl',ganlin:'ctrl',chema:'ctrl',wenru:'ctrl',zuoyou:'ctrl',jianfeng:'ctrl',yigu:'react',gaoshan:'react',yiji:'react',shuowen:'puzzle',yaowen:'puzzle',bihua:'eye'};
 GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
