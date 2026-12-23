@@ -295,7 +295,7 @@ button{font-family:inherit}
 .sitem i{font-style:normal;font-size:11px;opacity:.6}
 .sitem:disabled{opacity:.4;cursor:not-allowed}
 .sitem:not(:disabled):hover{border-color:var(--pri)}
-.money-now{text-align:center;margin-bottom:8px;font-size:17px}
+.money-now{position:sticky;top:-2px;z-index:3;background:var(--card,#fffdf6);padding:6px 4px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.08);text-align:center;margin-bottom:8px;font-size:17px}
 .tagx{font-size:12px;background:#ffe3a3;border-radius:99px;padding:1px 8px;margin-left:4px}
 .numgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .numgrid button{font-size:20px;padding:8px 0;border-radius:14px;border:2.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
@@ -2127,8 +2127,8 @@ async function cartShop(p,title,E){
     const lines=Object.entries(cart).filter(([k,n])=>n>0);
     const html=`<div class="money-now">💰 ${fmt(p.money)} 兩 → 結帳後剩 <b>${fmt(left)}</b> 兩${p.t.half?'<span class="tagx">🧮 半價中</span>':''}</div>
       <div class="shop">${Object.entries(E).map(([k,e])=>{const n=cart[k]||0;const dis=n>=e.max||left<e.price;return `<button class="sitem ${n?'insel':''}" data-v="add:${k}" ${dis?'disabled':''}><span class="si">${e.icon}</span><b>${e.name}</b><small>${e.desc}</small><em>${fmt(e.price)} 兩</em><i>${e.note||''}${n?` ・ 已選 ${n}`:''}</i></button>`;}).join('')}</div>
-      <div class="cart"><b>🧺 購物籃</b>${lines.length?lines.map(([k,n])=>`<div class="cl"><span>${E[k].icon} ${E[k].name} ×${n}</span><span>${fmt(n*E[k].price)} 兩 <button class="cm" data-v="rm:${k}">－</button></span></div>`).join('')+`<div class="cl ct"><span>合計</span><span>${fmt(tot)} 兩</span></div>`:'<div class="cl" style="opacity:.6">點上面的商品放進購物籃，確定後才會付錢</div>'}</div>`;
-    const v=await modal({title,html,cls:'wide',buttons:lines.length?[{t:`✅ 確定購買（${fmt(tot)} 兩）`,v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]:[{t:'離開',v:'x',cls:'sec'}]});
+      <div class="cart"><b>🧺 購物籃</b>${lines.length?lines.map(([k,n])=>`<div class="cl"><span>${E[k].icon} ${E[k].name} ×${n}</span><span>${fmt(n*E[k].price)} 兩 <button class="cm" data-v="rm:${k}">－</button></span></div>`).join('')+`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl ct"><span>🧾 購買合計</span><span style="color:#c0392b">－${fmt(tot)} 兩</span></div><div class="cl ct"><span>👛 購買後剩</span><span style="color:${left<1000?'#c0392b':'#2e7d32'}">${fmt(left)} 兩</span></div>`:`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl" style="opacity:.6">點上面的商品放進購物籃，確定後才會付錢</div>`}</div>`;
+    const v=await modal({title,html,cls:'wide',buttons:lines.length?[{t:`✅ 確定購買（${fmt(tot)} 兩・剩 ${fmt(left)}）`,v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]:[{t:'離開',v:'x',cls:'sec'}]});
     if(v==='x')return null;
     if(v==='ok')return lines;
     const [op,k]=v.split(':');cart[k]=Math.max(0,(cart[k]||0)+(op==='add'?1:-1));
