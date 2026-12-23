@@ -282,6 +282,11 @@ const _sg=startGame;startGame=function(){try{if(isMono()&&setup.mapRand){const P
 (function(){const kill=()=>{document.querySelectorAll('.ansPop').forEach(e=>e.remove());};
   ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>{if(document.querySelector('.ansPop'))setTimeout(kill,0);},true));})();
 
+/* ===== 長按按鈕不要跳出「複製／全選」 ===== */
+(function(){const st=document.createElement('style');st.textContent='body,button,canvas,#mgOv,#mgOv *,.screen,.screen *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable],input *,textarea *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}#mgOv button,#mgOv canvas{touch-action:manipulation}';document.head.appendChild(st);
+  document.addEventListener('contextmenu',e=>{const t=e.target;if(t&&t.closest&&!t.closest('input,textarea,[contenteditable]'))e.preventDefault();},true);
+  document.addEventListener('selectstart',e=>{const t=e.target;const el=t&&t.nodeType===1?t:t&&t.parentElement;if(el&&el.closest&&!el.closest('input,textarea,[contenteditable]'))e.preventDefault();},true);})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};

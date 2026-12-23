@@ -1400,7 +1400,7 @@ def({id:'qujing',name:'曲徑通幽',icon:'🏮',bg:'ink',kind:'time',limit:lv=>
       if(!nb.length){st.pop();continue;}const [dx,dy]=nb[0],nx=cx+dx,ny=cy+dy;seen.add(nx+','+ny);g[cy*2+1+dy][cx*2+1+dx]=0;g[ny*2+1][nx*2+1]=0;st.push([nx,ny]);}
     const loops=[0,4,7][A.lv-1];for(let k=0,tr=0;k<loops&&tr<200;tr++){const rx=1+Math.floor(A.R()*(C-2)),ry=1+Math.floor(A.R()*(Rr-2));if(g[ry][rx]!==1)continue;
       if((g[ry][rx-1]===0&&g[ry][rx+1]===0&&g[ry-1][rx]===1&&g[ry+1][rx]===1)||(g[ry-1][rx]===0&&g[ry+1][rx]===0&&g[ry][rx-1]===1&&g[ry][rx+1]===1)){g[ry][rx]=0;k++;}}
-    const S=[1,1],E=[C-2,Rr-2];let px=1,py=1,dx0=1,dy0=1,stun=0,light=3.5,cyc=0,cd=0,lastK=null,won=false;
+    const S=[1,1],E=[C-2,Rr-2];let t2=0,px=1,py=1,dx0=1,dy0=1,stun=0,light=3.5,cyc=0,cd=0,lastK=null,won=false;
     const LIT=[5,3.5,2.5][A.lv-1],DARK=[3,4.5,5.5][A.lv-1],RAD=[2.4,1.9,1.5][A.lv-1]*cs;
     const items=new Map(),floor=[];for(let r=1;r<Rr-1;r++)for(let c=1;c<C-1;c++)if(g[r][c]===0&&!(r===S[1]&&c===S[0])&&!(r===E[1]&&c===E[0])&&(r+c>4))floor.push([c,r]);
     const put=(ty,n)=>{for(let k=0;k<n&&floor.length;k++){const i=Math.floor(A.R()*floor.length);const [c,r]=floor.splice(i,1)[0];items.set(c+','+r,ty);}};
@@ -1427,6 +1427,7 @@ def({id:'qujing',name:'曲徑通幽',icon:'🏮',bg:'ink',kind:'time',limit:lv=>
       const ax=dx0*cs+cs/2,ay=dy0*cs+cs/2;x.globalAlpha=stun>0?.55:1;drawAv(x,A.img,ax,ay,cs*1.15);x.globalAlpha=1;
       if(!lit){d.globalCompositeOperation='source-over';d.clearRect(0,0,W,Hh);d.fillStyle='rgba(12,10,24,.97)';d.fillRect(0,0,W,Hh);d.globalCompositeOperation='destination-out';
         const gr=d.createRadialGradient(ax,ay,RAD*.35,ax,ay,RAD);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.beginPath();d.arc(ax,ay,RAD,0,7);d.fill();x.drawImage(dk,0,0);}
+      {const ex=E[0]*cs+cs/2,ey=E[1]*cs+cs/2,pu=.5+.5*Math.sin(t2*5);t2+=dt;x.save();x.shadowColor='#ffcc33';x.shadowBlur=18+14*pu;x.strokeStyle=`rgba(255,200,40,${.6+.4*pu})`;x.lineWidth=3;x.beginPath();x.arc(ex,ey,cs*(.75+.15*pu),0,7);x.stroke();x.restore();x.font=`${cs*.95}px serif`;x.fillText('🚪',ex,ey);x.font=`bold ${Math.max(10,cs*.45)}px sans-serif`;x.fillStyle='#ffd54f';x.strokeStyle='#5a2a0a';x.lineWidth=3;x.strokeText('出口',ex,ey-cs*.95);x.fillText('出口',ex,ey-cs*.95);}
       let left;if(light>0)left=light;else{const ph=cyc%(LIT+DARK);left=lit?LIT+DARK-ph:DARK-ph;}
       x.font='bold 15px sans-serif';x.fillStyle=lit?'#7a3b12':'#ffd54f';x.fillText(`${light>0?'🏮 燈籠':lit?'💡 亮燈':'🌑 黑暗'} ${Math.ceil(left)}`,W/2,cs*.5);};}});
 
@@ -1434,7 +1435,7 @@ def({id:'qujing',name:'曲徑通幽',icon:'🏮',bg:'ink',kind:'time',limit:lv=>
 def({id:'heli',name:'鶴立雞群',icon:'🦢',bg:'paper',kind:'score',limit:()=>30,par:[150,170,190],cat:'eye',
   mean:'像一隻鶴站在雞群中，比喻一個人的才能或外表特別突出。',
   desc:'一大堆同類的東西裡，混了不一樣的！快把它找出來。',
-  how:lv=>`畫面上都是同一類東西（例如都是車子、植物、食物），其中有${lv>=3?cR('兩個'):'一個'}${cK('不同類')}的，點它！找到 ${cG('+15')}，2 秒內找到再 ${cG('+10')}；點錯${cR('扣 1.5 秒')}（亂點時間很快用完）。找完會換下一盤。`,
+  how:lv=>`畫面上幾乎都是同一類東西，其中有${lv>=3?cR('兩個'):'一個'}${cK('不同類')}的，點它！找到 ${cG('+15')}，2 秒內找到再 ${cG('+10')}；點錯${cR('扣 1.5 秒')}（亂點時間很快用完）。找完會換下一盤。`,
   tip:lv=>`🦢 找出${lv>=3?'兩個':'一個'}「不同類」的東西`,
   legend:lv=>[['找到','+15'],['2 秒內','+10'],['點錯','-1.5 秒']],
   init(A){const CAT=[['🚗 車子',['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜']],['🌿 植物',['🌲','🌳','🌴','🌵','🌾','🌿','☘️','🍀','🌱','🎋','🍁','🌷','🌹','🌻','🌼','🌸']],
@@ -1446,7 +1447,7 @@ def({id:'heli',name:'鶴立雞群',icon:'🦢',bg:'paper',kind:'score',limit:()=
     A.stage.append(head,grid);let lastCat=-1,found=0,shown=0;
     const board=()=>{let ci;do{ci=Math.floor(A.R()*CAT.length);}while(ci===lastCat);lastCat=ci;const main=CAT[ci];let oi;do{oi=Math.floor(A.R()*CAT.length);}while(oi===ci);const odd=CAT[oi];
       const cells=[];for(let i=0;i<N*N-K;i++)cells.push({e:pickR(main[1],A.R),odd:false});for(let i=0;i<K;i++)cells.push({e:pickR(odd[1],A.R),odd:true});
-      const arr=shuffleR(cells,A.R);found=0;shown=A.t();head.innerHTML=`都是「${main[0]}」？找出 <span style="color:#d9342b">${K}</span> 個不一樣的！`;grid.innerHTML='';
+      const arr=shuffleR(cells,A.R);found=0;shown=A.t();head.innerHTML=`找出 <span style="color:#d9342b">${K}</span> 個不一樣的！`;grid.innerHTML='';
       arr.forEach(c=>{const b=mk('button',`font-size:${[40,34,28][A.lv-1]}px;aspect-ratio:1;border-radius:12px;border:3px solid #e2cfa6;background:#fffdf7;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transform:rotate(${Math.floor(A.R()*16-8)}deg)`,c.e);
         b.onclick=()=>{if(A.ended||b.dataset.ok)return;if(c.odd){b.dataset.ok=1;b.style.background='#d8f5e0';b.style.borderColor='#2e8b57';b.style.transform='scale(1.12)';const q=A.t()-shown<2000;A.hit(q?25:15,b);if(q)A.msg('⚡ 眼明手快！');found++;
             if(found>=K)A.after(450,board);}else{flashBad(b);A.cut(1500,b);}};grid.appendChild(b);});};
@@ -1460,26 +1461,26 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[4
   tip:lv=>'🪜 看準上一層再跳，跳到 🏯 山頂',
   legend:lv=>[['上一層','+5'],['🪙','+10'],['🍑','+25'],...(lv>=2?[['🌵','-15']]:[])],
   init(A){const W=330,Hh=440,GAP=62,NF=[12,16,20][A.lv-1];const cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['a'],{aLabel:'⬆️ 跳',cls:''});
-    const P=[{x1:0,x2:W,mv:0}];const wr=[[110,160],[85,135],[70,120]][A.lv-1];
+    const P=[{x1:W/2-85,x2:W/2+85,mv:0,g:1}];const wr=[[110,160],[85,135],[70,120]][A.lv-1];
     for(let i=1;i<=NF;i++){if(i===NF){P.push({x1:40,x2:W-40,mv:0,top:1});break;}const pr=P[i-1],w=wr[0]+A.R()*(wr[1]-wr[0]);let x1,tr=0;
-      do{x1=10+A.R()*(W-20-w);tr++;}while(tr<50&&(Math.min(x1+w,pr.x2)-Math.max(x1,pr.x1)<45));
+      do{x1=10+A.R()*(W-20-w);tr++;}while(tr<80&&(Math.min(x1+w,pr.x2)-Math.max(x1,pr.x1)<60));
       const p={x1,x2:x1+w,mv:A.lv>=3&&i>2&&A.R()<.3?(A.R()<.5?1:-1):0,ph:A.R()*6};
       if(A.lv>=2&&i>2&&A.R()<.35){const sw=26;const s1=A.R()<.5?x1+4:x1+w-4-sw;const ov1=Math.max(x1,pr.x1),ov2=Math.min(x1+w,pr.x2);const safe=(ov2-ov1)-Math.max(0,Math.min(ov2,s1+sw)-Math.max(ov1,s1));if(safe>=34)p.sp=[s1-x1,s1-x1+sw];}
       const r=A.R();if(r<.45)p.it={k:r<.08?'peach':'coin',o:12+A.R()*(w-24)};P.push(p);}
     const off=p=>p.mv?Math.sin(t*1.3+p.ph)*38*p.mv:0;
-    let fl=0,cx=W/2,dir=1,t=0,jump=null,stun=0,camY=0,won=false;
+    let fl=0,cx=W/2-40,dir=1,t=0,jump=null,stun=0,camY=0,won=false;
     const plat=i=>{const p=P[i],o=off(p);return [Math.max(0,p.x1+o),Math.min(W,p.x2+o)];};
     const doJump=()=>{if(A.ended||won||jump||stun>0)return;jump={t:0,from:fl};snd(520,.08,'triangle',.06);snd(780,.08,'triangle',.04,.05);};
     A.onKey=(k,dn)=>{if(dn&&(k==='a'||k==='up'))doJump();};cv.addEventListener('pointerdown',e=>{e.preventDefault();doJump();});
     const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#cfe3ec');gr.addColorStop(1,'#f3ead4');b.fillStyle=gr;b.fillRect(0,0,W,Hh);
       b.fillStyle='rgba(120,130,120,.25)';b.beginPath();b.moveTo(0,Hh);b.lineTo(60,250);b.lineTo(130,330);b.lineTo(210,200);b.lineTo(W,320);b.lineTo(W,Hh);b.fill();}
-    A.onTick=(dt)=>{t+=dt;if(stun>0)stun-=dt;const sp=([80,100,118][A.lv-1]+fl*3.2)*(stun>0?0:1);
+    A.onTick=(dt)=>{t+=dt;if(stun>0)stun-=dt;const sp=([70,86,100][A.lv-1]+fl*2.5)*(stun>0?0:1);
       let [a1,a2]=plat(fl);if(P[fl].mv&&!jump){const o2=off(P[fl]);cx+=(o2-(P[fl]._o||o2));}P[fl]._o=off(P[fl]);
       cx+=dir*sp*dt;if(!jump){if(cx>a2-12){cx=a2-12;dir=-1;}if(cx<a1+12){cx=a1+12;dir=1;}}else{if(cx>W-12){cx=W-12;dir=-1;}if(cx<12){cx=12;dir=1;}}
       let cy=fl*GAP;if(jump){jump.t+=dt;const D=.42,f=Math.min(1,jump.t/D);
         if(jump.fall){const g2=Math.min(1,jump.t/.28);cy=(jump.yf+(jump.to*GAP-jump.yf)*g2);if(g2>=1){fl=jump.to;jump=null;cy=fl*GAP;stun=.35;}}
-        else{cy=fl*GAP+GAP*f+Math.sin(f*Math.PI)*26;if(f>=1){const n=fl+1,[b1,b2]=plat(n);
-          if(cx>=b1+4&&cx<=b2-4){const p=P[n];fl=n;jump=null;cy=fl*GAP;A.add(5,[cx,0],true);snd(660+fl*12,.06,'square',.04);
+        else{cy=fl*GAP+GAP*f+Math.sin(f*Math.PI)*34;if(f>=1){const n=fl+1,[b1,b2]=plat(n);
+          if(cx>=b1-12&&cx<=b2+12){const p=P[n];fl=n;cx=Math.max(b1+12,Math.min(b2-12,cx));jump=null;cy=fl*GAP;A.add(5,[cx,0],true);snd(660+fl*12,.06,'square',.04);
             if(p.sp){const o=off(p);if(cx>=p.x1+o+p.sp[0]-6&&cx<=p.x1+o+p.sp[1]+6){A.miss(15,[cx,0]);A.msg('🌵 被刺到，掉下去了！');jump={fall:1,t:0,yf:fl*GAP,to:Math.max(0,fl-1)};}}
             if(p.top&&!won){won=true;A.hit(30,[cx,0]);A.msg('🏯 登頂成功！');A.after(500,()=>A.done());}}
           else{jump={fall:1,t:0,yf:cy,to:fl};A.msg('差一點！沒站上去');snd(200,.15,'sawtooth',.05);}}}}
@@ -1487,7 +1488,7 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[4
       const tgt=Math.max(0,cy-110);camY+=(tgt-camY)*Math.min(1,dt*6);const sy=wy=>Hh-40-(wy-camY);
       x.drawImage(bg,0,0);x.textAlign='center';x.textBaseline='middle';
       for(let i=0;i<P.length;i++){const yy=sy(i*GAP);if(yy<-30||yy>Hh+30)continue;const p=P[i],o=off(p),x1=p.x1+o,x2=p.x2+o;
-        x.fillStyle=p.top?'#b8862b':i===0?'#7b8a5a':'#9a9488';x.fillRect(x1,yy,x2-x1,12);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(x1,yy,x2-x1,3);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(x1,yy+10,x2-x1,3);
+        const nx=i===fl+1&&!jump&&cx>=x1-12&&cx<=x2+12;if(i===fl+1){x.save();x.shadowColor=nx?'#ffd54f':'rgba(0,0,0,0)';x.shadowBlur=nx?18:0;}x.fillStyle=nx?'#e0b03c':p.top?'#b8862b':p.g?'#7b8a5a':'#9a9488';x.fillRect(x1,yy,x2-x1,12);if(i===fl+1)x.restore();if(p.g){x.fillStyle='#7b8a5a';x.fillRect(0,yy+12,W,Hh);}if(nx&&A.lv<3){x.font='bold 14px sans-serif';x.fillStyle='#b5651d';x.fillText('👆 現在跳！',(x1+x2)/2,yy-30);}x.fillStyle='rgba(255,255,255,.35)';x.fillRect(x1,yy,x2-x1,3);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(x1,yy+10,x2-x1,3);
         if(p.mv){x.font='12px serif';x.fillText('↔',x1+8,yy+6);}
         if(p.sp){x.font='18px serif';for(let s=p.sp[0];s<p.sp[1];s+=13)x.fillText('🌵',x1+s+6,yy-8);}
         if(p.it){x.font='20px serif';x.fillText(p.it.k==='peach'?'🍑':'🪙',x1+p.it.o,yy-12);}
