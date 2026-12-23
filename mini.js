@@ -300,7 +300,7 @@ def({id:'guiju',name:'循規蹈矩',icon:'🧭',bg:'space',kind:'time',limit:()=
 /* 2 按圖索驥 */
 def({id:'antu',name:'按圖索驥',icon:'🐶',bg:'paper',kind:'time',limit:()=>30,bonus:5,par:[160,170,180],
   desc:'圖中藏著好幾隻指定的小動物，把牠們全部找出來！',how:lv=>'',
-  init(A){const AN=[['🐶','小狗',['🐺','🦊']],['🐱','小貓',['🐯','🦁']],['🐵','猴子',['🙈','🦍']],['🦁','獅子',['🐯','🐱']],['🐷','小豬',['🐗','🐽']],['🐼','熊貓',['🐻','🐨']],['🐰','兔子',['🐭','🐹']],['🐸','青蛙',['🐢','🐊']],['🐮','牛',['🐃','🦬']],['🐔','雞',['🐤','🐦']]];
+  init(A){const AN=[['🐶','小狗',['🐺','🦊']],['🐱','小貓',['🐯','🦁']],['🐵','猴子',['🙈','🦍']],['🦁','獅子',['🐯','🐱']],['🐷','小豬',['🐗','🐽']],['🐼','熊貓',['🐻','🐨']],['🐰','兔子',['🐭','🐹']],['🐸','青蛙',['🐢','🐊']],['🐮','牛',['🐃','🦬']],['🐔','雞',['🐤','🐦']],['🐨','無尾熊',['🐻','🐼']],['🦊','狐狸',['🐶','🐺']],['🐻','熊',['🐨','🐼']],['🐴','馬',['🦓','🦄']],['🐑','綿羊',['🐐','🦙']],['🐘','大象',['🦏','🦛']],['🐧','企鵝',['🐦','🦆']],['🦉','貓頭鷹',['🦅','🐦']],['🐢','烏龜',['🐊','🦎']],['🐟','魚',['🐠','🐡']],['🦒','長頸鹿',['🦌','🐪']],['🐿️','松鼠',['🐭','🐹']],['🦔','刺蝟',['🐭','🦡']],['🐬','海豚',['🐳','🦈']],['🦜','鸚鵡',['🐦','🦚']],['🐝','蜜蜂',['🐞','🦋']]];
     const nt=[1,2,3][A.lv-1],size=[5,6,7][A.lv-1];const tg=shuffleR(AN,A.R).slice(0,nt).map(t=>({e:t[0],n:t[1],look:t[2],c:A.lv===1?4+Math.floor(A.R()*3):2+Math.floor(A.R()*(A.lv===2?3:5)),f:0}));
     const tset=new Set(tg.map(t=>t.e));let pool=[...new Set(AN.flatMap(t=>[t[0],...t[2]]).concat(['🐧','🦉','🐤','🐨','🦒','🐘']))].filter(e=>!tset.has(e));
     if(A.lv===1){const lk=new Set(tg.flatMap(t=>t.look));pool=pool.filter(e=>!lk.has(e));}else pool=pool.concat(tg.flatMap(t=>t.look).filter(e=>!tset.has(e)));
@@ -319,7 +319,7 @@ def({id:'antu',name:'按圖索驥',icon:'🐶',bg:'paper',kind:'time',limit:()=>
 def({id:'mingcha',name:'明察秋毫',icon:'🔍',bg:'ink',kind:'time',limit:()=>40,bonus:4,par:[170,175,170],
   desc:'左右兩張圖有幾個地方不一樣，在右邊的圖點出不同的地方！',
   how:lv=>'點右圖中和左圖不一樣的格子。找到 +20、連續找到還有加分、點錯 -5。'+(lv>=2?'有的只是<b>變小</b>':'')+(lv>=3?'或<b>轉了方向</b>':'')+(lv>=2?'，要仔細看！🍂 落葉會暫時遮住左圖！':''),
-  init(A){const n=[4,5,6][A.lv-1],k=[3,4,5][A.lv-1];const P=['🌸','🍃','🏮','🐟','🌙','⛰️','🏯','🎐','🍵','📜','🐦','🌲','🦋','🍑','🎋','🪷'],FL=['🐟','🐦','🦋','📜','🍃','🌙'];
+  init(A){const n=[4,5,6][A.lv-1],k=[3,4,5][A.lv-1];const P=shuffleR(['🌸','🍃','🏮','🐟','🌙','⛰️','🏯','🎐','🍵','📜','🐦','🌲','🦋','🍑','🎋','🪷','🍄','🌻','🐢','🦚','🐇','🦌','🍇','🌰','🔔','🪁','🎑','⛵','🗻','🍁','🌵','🐝','🐞','🌈','☀️','⭐','🪕','🎎','🥮','🧧'],A.R).slice(0,18).concat(['🐟','🐦','🦋','📜','🍃','🌙']),FL=['🐟','🐦','🦋','📜','🍃','🌙'];
     const L=Array.from({length:n*n},()=>pickR(P,A.R)),diff=new Map();
     shuffleR([...Array(n*n).keys()],A.R).slice(0,k).forEach(i=>{const t=['swap'];if(A.lv>=2)t.push('small');if(A.lv>=3&&FL.includes(L[i]))t.push('flip','flip');diff.set(i,pickR(t,A.R));});
     let got=0,lastT=-9e9;A.tip(`👉 <b style="color:#c77800">右邊有框的圖</b>有 <b style="color:#d9342b">${k} 個</b>地方不一樣，點出來！`);
@@ -360,10 +360,10 @@ def({id:'pojing',name:'破鏡重圓',icon:'🧩',bg:'paper',kind:'time',limit:()
 /* 5 巧奪天工（拖曳積木） */
 def({id:'qiao',name:'巧奪天工',icon:'🧱',bg:'bamboo',kind:'time',limit:()=>45,bonus:4,par:[175,160,140],
   desc:'灰色是一個物品的陰影，把下面的積木拖到陰影上，剛好拼滿！',
-  how:lv=>'按住積木拖到格子上放開（綠框＝可以放）。第一次就放對 +15、放好 +10、放不下 -3；放好的積木可以再拖走。'+(lv>=2?'<b>點一下積木（不要拖）可以旋轉。</b>':'')+(lv>=3?'困難：🌀 怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''),
-  init(A){const n=[5,6,6][A.lv-1];let K=[2,3,4][A.lv-1];
-    const SH=[[[0,0],[0,1],[0,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]]];
-    const COL=['#ff8a65','#4fc3f7','#81c784','#ffd54f','#ba68c8'];
+  how:lv=>'按住積木拖到格子上放開（綠框＝可以放）。第一次就放對 +15、放好 +10、放不下 -3；放好的積木可以再拖走。'+(lv>=2?'<b>點一下積木（不要拖）可以旋轉。</b>下面會多出<b>用不到的積木</b>，要自己判斷！':'')+(lv>=3?'困難：🌀 怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''),
+  init(A){const BO=A.boost||0,n=Math.min(8,[5,6,7][A.lv-1]+Math.floor(BO/2));let K=Math.min(7,[2,3,4][A.lv-1]+BO);const ND=Math.min(3,[0,1,2][A.lv-1]+Math.floor(BO/2));
+    const SH=[[[0,0],[0,1],[0,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2],[2,1]],[[0,0],[0,1],[0,2],[1,0],[1,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1]],[[0,0],[0,1],[1,1],[1,2]]];
+    const COL=['#ff8a65','#4fc3f7','#81c784','#ffd54f','#ba68c8','#f06292','#4db6ac','#a1887f','#9575cd','#aed581'];
     const norm=c=>{const mr=Math.min(...c.map(p=>p[0])),mc=Math.min(...c.map(p=>p[1]));return c.map(([r,q])=>[r-mr,q-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);};
     const rot=c=>norm(c.map(([r,q])=>[q,-r]));
     let pieces=null,shadow=null;
@@ -375,7 +375,8 @@ def({id:'qiao',name:'巧奪天工',icon:'🧱',bg:'bamboo',kind:'time',limit:()=
           cells.forEach(([r,q])=>occ.add(r*n+q));ps.push({shape:shp,col:COL[k]});placed=true;}
         if(!placed)ok=false;}
       if(ok){pieces=ps;shadow=occ;}}
-    pieces.forEach(p=>{if(A.lv>=2)for(let t=1+Math.floor(A.R()*3);t>0;t--)p.shape=rot(p.shape);p.at=null;p.got=false;});
+    for(let k=0;k<ND;k++){let shp=norm(pickR(SH,A.R));pieces.push({shape:shp,col:COL[(pieces.length)%COL.length],decoy:true});}
+    pieces=shuffleR(pieces,A.R);pieces.forEach(p=>{if(A.lv>=2)for(let t=1+Math.floor(A.R()*3);t>0;t--)p.shape=rot(p.shape);p.at=null;p.got=false;});
     const board=mk('div',`display:grid;grid-template-columns:repeat(${n},1fr);gap:2px;width:min(${n*54}px,78vw);background:#c9a66b;padding:4px;border-radius:10px;touch-action:none`);
     const bc=[];for(let i=0;i<n*n;i++){const d=mk('div','aspect-ratio:1;border-radius:5px');board.appendChild(d);bc.push(d);}
     const tray=mk('div','display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:72px;align-items:center');
@@ -388,7 +389,7 @@ def({id:'qiao',name:'巧奪天工',icon:'🧱',bg:'bamboo',kind:'time',limit:()=
         if(pi!=null&&!shadow.has(i))d.style.outline='3px solid #d9534f';});
       if(hl)hl.cells.forEach(i=>{if(i>=0&&bc[i])bc[i].style.outline=`4px solid ${hl.ok?'#2e8b57':'#d9534f'}`;});
       const cov=[...shadow].filter(i=>m[i]!=null).length,extra=Object.keys(m).filter(i=>!shadow.has(+i)).length;A.info(`${cov} / ${shadow.size}`);
-      return pieces.every(p=>p.at)&&cov===shadow.size&&!extra;};
+      return pieces.filter(p=>!p.decoy).every(p=>p.at)&&cov===shadow.size&&!extra;};
     const pieceEl=(p,pi)=>{const [h,w]=dims(p);const t=mk('div');t.className='mgpiece';t.style.gridTemplateColumns=`repeat(${w},24px)`;t.style.gridTemplateRows=`repeat(${h},24px)`;
       for(let r=0;r<h;r++)for(let c=0;c<w;c++)t.appendChild(mk('div',`border-radius:4px;background:${p.shape.some(x=>x[0]===r&&x[1]===c)?p.col:'transparent'}`));
       t.addEventListener('pointerdown',e=>{if(A.ended)return;const rc=t.getBoundingClientRect();let cc=Math.floor((e.clientX-rc.left-9)/26),rr=Math.floor((e.clientY-rc.top-9)/26);
@@ -407,7 +408,7 @@ def({id:'qiao',name:'巧奪天工',icon:'🧱',bg:'bamboo',kind:'time',limit:()=
     const onMove=e=>{if(D)moveG(e);};
     const onUp=e=>{if(!D)return;const d=D,t=d.moved?target(e):null;D=null;d.ghost.remove();hl=null;const p=pieces[d.pi];
       if(!d.moved){if(!d.from&&A.lv>=2){p.shape=rot(p.shape);snd(700,.05,'triangle',.05);}drawAll();return;}
-      if(t&&t.ok){p.at=[t.r0,t.c0];if(!p.got){p.got=true;A.hit(p.fail?10:15,board);}else snd(660,.05,'triangle',.05);}
+      if(t&&t.ok){p.at=[t.r0,t.c0];if(p.decoy){A.msg('🤔 這塊好像用不到…');}else if(!p.got){p.got=true;A.hit(p.fail?10:15,board);}else snd(660,.05,'triangle',.05);}
       else if(t){p.fail=true;A.miss(3,board);flashBad(board);}
       drawAll();};
     board.addEventListener('pointerdown',e=>{if(A.ended)return;const i=bc.indexOf(e.target);if(i<0)return;const pi=occAt()[i];if(pi==null)return;const p=pieces[pi];
@@ -496,13 +497,14 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
         else if(r===MID){x.fillStyle='#cfc6b8';x.fillRect(0,y,W,cs);x.fillStyle='#b5aa98';x.fillRect(0,y,W,4);x.fillRect(0,y+cs-4,W,4);}
         else if(ln&&ln.river){x.fillStyle='#5fa9c8';x.fillRect(0,y,W,cs);x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=2;for(let c=((t*30*Math.sign(ln.v))%40+40)%40-40;c<W;c+=40){x.beginPath();x.moveTo(c,y+cs*.55);x.quadraticCurveTo(c+10,y+cs*.4,c+20,y+cs*.55);x.stroke();}}
         else{x.fillStyle=r%2?'#d7b98a':'#cfae7c';x.fillRect(0,y,W,cs);x.fillStyle='rgba(255,255,255,.45)';for(let c=(r*13)%40;c<W;c+=40)x.fillRect(c,y+cs/2-1,18,2);}}
+      if(night){x.fillStyle='rgba(20,30,80,.16)';x.fillRect(0,0,W,Hh);}
       x.textAlign='center';x.textBaseline='middle';x.font='16px serif';x.globalAlpha=.7;[[cs*1.5,0],[cs*3.5,0],[cs*5.5,ROWS-1],[cs*7.5,ROWS-1]].forEach(([dx,r])=>x.fillText(r?'🏮':'🌸',dx,r*cs+10));x.globalAlpha=1;
       lanes.filter(l=>l.river).forEach(l=>l.objs.forEach(o=>{const [a,b]=span(l,o);x.fillStyle='#8b5a2b';x.fillRect(a-cs*.45,l.row*cs+8,b-a+cs*.9,cs-16);x.fillStyle='#6b4423';for(let k=a-cs*.3;k<b+cs*.4;k+=14)x.fillRect(k,l.row*cs+8,3,cs-16);}));
       puddles.forEach(k=>{const c=k%C,r=Math.floor(k/C);x.fillStyle='rgba(90,150,200,.55)';x.beginPath();x.ellipse(c*cs+cs/2,r*cs+cs/2,cs*.42,cs*.26,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(c*cs+cs/2-6,r*cs+cs/2-3,6,3,0,0,7);x.fill();});
-      x.font='28px serif';blocked.forEach(c=>x.fillText(obsIc[c],c*cs+cs/2,MID*cs+cs/2));
+      if(night){x.shadowColor='#fff8d0';x.shadowBlur=12;}x.font='30px serif';blocked.forEach(c=>x.fillText(obsIc[c],c*cs+cs/2,MID*cs+cs/2));x.shadowBlur=0;
       x.font='24px serif';coins.forEach(k=>x.fillText('🪙',(k%C)*cs+cs/2,Math.floor(k/C)*cs+cs/2));if(tea){x.globalAlpha=tea.life<1.5?(Math.floor(t*10)%2?.4:1):1;x.fillText('🍵',tea.c*cs+cs/2,tea.r*cs+cs/2);x.globalAlpha=1;}
       x.font='28px serif';x.fillText('🏯',W-cs/2,goalRow()*cs+cs/2);x.font='20px serif';x.fillText('📜',cs/2,goalRow()*cs+cs/2);
-      if(night){x.fillStyle='rgba(20,30,80,.14)';x.fillRect(0,0,W,Hh);x.font='18px serif';for(let c=0;c<C;c+=2){x.save();x.shadowColor='#ffb300';x.shadowBlur=14;x.fillText('🏮',c*cs+cs/2,MID*cs+8);x.restore();}}
+      if(night){x.font='18px serif';for(let c=0;c<C;c+=2){x.save();x.shadowColor='#ffb300';x.shadowBlur=14;x.fillText('🏮',c*cs+cs/2,MID*cs+8);x.restore();}}
       x.font='32px serif';if(night){x.shadowColor='#fff8d0';x.shadowBlur=10;}
       lanes.filter(l=>!l.river).forEach(l=>{const ic=KIND[l.kind].ic;l.objs.forEach(o=>{for(let k=0;k<o.len;k++){x.save();x.translate(o.x-l.dir*k*cs,l.row*cs+cs/2);if(l.dir>0)x.scale(-1,1);x.fillText(l.kind==='horse'?(k?'🛒':'🐎'):ic[Math.min(k,ic.length-1)],0,0);x.restore();}});});
       x.shadowBlur=0;if(red){const ry=red.l.row*cs+cs/2;if(red.warn>0){if(Math.floor(t*8)%2){x.fillStyle='rgba(217,52,43,.25)';x.fillRect(0,red.l.row*cs,W,cs);x.font='26px serif';x.fillText('⚠️',red.l.dir>0?16:W-16,ry);x.font='bold 15px sans-serif';x.fillStyle='#b71c1c';x.fillText('赤兔馬！',red.l.dir>0?62:W-62,ry);}}
@@ -514,30 +516,35 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
 /* 8 大禹治水 */
 def({id:'dayu',name:'大禹治水',icon:'🌊',bg:'ink',kind:'time',limit:()=>45,bonus:4,par:[210,185,150],
   desc:'河道被堵住了！學大禹疏導河水，轉動水道讓水從左邊的🏔️流到右邊的🏘️。',
-  how:lv=>'點一格水道就會轉 90 度。水每多流到一格 +5、流過有🐟的水道 +15、流到村莊 +30。'+(lv>=3?'困難：🌊 洪水會把水道沖歪！':''),
-  init(A){const n=[4,5,6][A.lv-1],N=1,E=2,S=4,Wd=8,DIRS=[[N,-1,0],[E,0,1],[S,1,0],[Wd,0,-1]],OPP={1:4,2:8,4:1,8:2};
+  how:lv=>'點一格水道就會轉 90 度。水每多流到一格 +5、流過有🐟的水道 +15、流到村莊 +30。'+(lv>=2?'<b>普通起有兩個村莊 🏘️🏘️，兩個都要有水才過關！</b>有 ┳ 形的三通水道可以分流。':'')+(lv>=3?'困難：🌊 洪水會把水道沖歪！':''),
+  init(A){const BO=A.boost||0,n=Math.min(8,[5,6,7][A.lv-1]+Math.floor(BO/2)),TWO=A.lv>=2,N=1,E=2,S=4,Wd=8,DIRS=[[N,-1,0],[E,0,1],[S,1,0],[Wd,0,-1]],OPP={1:4,2:8,4:1,8:2};
     const rotB=b=>((b<<1)|(b>>3))&15;let path=null,sr=Math.floor(A.R()*n),er=Math.floor(A.R()*n);
     for(let t=0;t<300&&!path;t++){const vis=new Set([sr*n]),st=[[sr,0]];
       const dfs=(r,c)=>{if(r===er&&c===n-1)return true;for(const [,dr,dc] of shuffleR(DIRS,A.R)){const nr=r+dr,nc=c+dc;if(nr<0||nc<0||nr>=n||nc>=n||vis.has(nr*n+nc))continue;vis.add(nr*n+nc);st.push([nr,nc]);if(dfs(nr,nc))return true;st.pop();}return false;};
       if(dfs(sr,0)&&st.length>=n+1)path=st.slice();}
     if(!path)path=Array.from({length:n},(_,c)=>[sr,c]),er=sr;
+    let er2=-1,path2=null;
+    if(TWO){const inP=new Set(path.map(([r,c])=>r*n+c));for(let t=0;t<400&&!path2;t++){const bi=1+Math.floor(A.R()*(path.length-2));const [br,bc]=path[bi];const tr=Math.floor(A.R()*n);if(Math.abs(tr-er)<2)continue;
+        const vis=new Set([br*n+bc]),st=[[br,bc]];const dfs=(r,c)=>{if(r===tr&&c===n-1&&st.length>2)return true;for(const [,dr,dc] of shuffleR(DIRS,A.R)){const nr=r+dr,nc=c+dc;if(nr<0||nc<0||nr>=n||nc>=n||vis.has(nr*n+nc)||inP.has(nr*n+nc))continue;vis.add(nr*n+nc);st.push([nr,nc]);if(dfs(nr,nc))return true;st.pop();}return false;};
+        if(dfs(br,bc)){path2=st.slice();er2=tr;}}}
     const tiles=Array(n*n).fill(0),onPath=new Set();
-    path.forEach(([r,c],i)=>{let b=0;const pv=i?path[i-1]:[r,-1],nx=i<path.length-1?path[i+1]:[r,n];
-      [pv,nx].forEach(([pr2,pc2])=>{const d=DIRS.find(([,dr,dc])=>r+dr===pr2&&c+dc===pc2);b|=d[0];});tiles[r*n+c]=b;onPath.add(r*n+c);});
-    for(let i=0;i<n*n;i++)if(!onPath.has(i))tiles[i]=pickR([5,10,3,6,12,9],A.R);
+    const lay=(P,isFirst)=>P.forEach(([r,c],i)=>{const nb=[];if(i)nb.push(P[i-1]);else if(isFirst)nb.push([r,-1]);if(i<P.length-1)nb.push(P[i+1]);else nb.push([r,n]);
+      nb.forEach(([pr2,pc2])=>{const d=DIRS.find(([,dr,dc])=>r+dr===pr2&&c+dc===pc2);if(d)tiles[r*n+c]|=d[0];});onPath.add(r*n+c);});
+    lay(path,true);if(path2)lay(path2,false);
+    for(let i=0;i<n*n;i++)if(!onPath.has(i))tiles[i]=pickR(TWO?[5,10,3,6,12,9,7,11,13,14]:[5,10,3,6,12,9],A.R);
     for(let i=0;i<n*n;i++)for(let k=1+Math.floor(A.R()*3);k>0;k--)tiles[i]=rotB(tiles[i]);
     const flow=()=>{const wet=new Set();if(!(tiles[sr*n]&Wd))return {wet,ok:false};const q=[sr*n];wet.add(sr*n);
       while(q.length){const i=q.shift(),r=Math.floor(i/n),c=i%n;for(const [d,dr,dc] of DIRS){if(!(tiles[i]&d))continue;const nr=r+dr,nc=c+dc;if(nr<0||nc<0||nr>=n||nc>=n)continue;const j=nr*n+nc;if(wet.has(j)||!(tiles[j]&OPP[d]))continue;wet.add(j);q.push(j);}}
-      return {wet,ok:wet.has(er*n+n-1)&&!!(tiles[er*n+n-1]&E)};};
+      const o1=wet.has(er*n+n-1)&&!!(tiles[er*n+n-1]&E),o2=er2<0||(wet.has(er2*n+n-1)&&!!(tiles[er2*n+n-1]&E));return {wet,ok:o1&&o2,o1,o2};};
     const box=mk('div','display:flex;align-items:center;gap:4px');
-    const g=mk('div',`display:grid;grid-template-columns:repeat(${n},1fr);gap:2px;width:min(${n*56}px,70vw,46vh);background:#8d6e47;padding:3px;border-radius:8px`);
-    const side=(t,r)=>{const d=mk('div',`display:grid;grid-template-rows:repeat(${n},1fr);height:min(${n*56}px,70vw,46vh);font-size:26px;align-items:center`);for(let i=0;i<n;i++)d.appendChild(mk('div','',i===r?t:''));return d;};
-    box.append(side('🏔️',sr),g,side('🏘️',er));A.stage.appendChild(box);
+    const g=mk('div',`display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:2px;width:min(${n*50}px,calc(90vw - 90px),42vh);box-sizing:border-box;flex:none;background:#8d6e47;padding:3px;border-radius:8px`);
+    const side=(t,r,r2)=>{const d=mk('div',`display:grid;grid-template-rows:repeat(${n},minmax(0,1fr));gap:2px;padding:3px 0;box-sizing:border-box;align-self:stretch;width:${n>6?26:32}px;font-size:${n>6?20:26}px;align-items:center;text-align:center`);for(let i=0;i<n;i++)d.appendChild(mk('div','',i===r||i===r2?t:''));return d;};
+    box.append(side('🏔️',sr,-1),g,side('🏘️',er,er2));A.stage.appendChild(box);
     const svg=(b,wet)=>{const col=wet?'#2196f3':'#c8a06a',seg={1:'M50 50 L50 0',2:'M50 50 L100 50',4:'M50 50 L50 100',8:'M50 50 L0 50'};
-      return `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="${wet?'#e3f2fd':'#f5e6c8'}"/>${[1,2,4,8].filter(d=>b&d).map(d=>`<path d="${seg[d]}" stroke="${col}" stroke-width="26" stroke-linecap="round"/>`).join('')}<circle cx="50" cy="50" r="13" fill="${col}"/></svg>`;};
-    const fish=new Set(shuffleR([...onPath].filter(i=>i!==sr*n),A.R).slice(0,[2,3,3][A.lv-1])),gotF=new Set();let best=0;
-    const draw=()=>{const {wet,ok}=flow();g.innerHTML='';tiles.forEach((b,i)=>{const d=mk('div','aspect-ratio:1;cursor:pointer');d.innerHTML=svg(b,wet.has(i));d.style.position='relative';if(fish.has(i)&&!gotF.has(i))d.insertAdjacentHTML('beforeend','<span style="position:absolute;right:2px;top:0;font-size:18px">🐟</span>');d.onclick=()=>{if(A.ended)return;tiles[i]=rotB(tiles[i]);snd(600,.04,'triangle',.05);draw();};g.appendChild(d);});
-      fish.forEach(i=>{if(wet.has(i)&&!gotF.has(i)){gotF.add(i);A.hit(15,g.children[i]);g.children[i].lastChild.remove();}});const w=wet.size;if(w>best){if(best||w>1)A.hit(5*(w-best),g);best=w;}A.info(`💧 ${w} 格`);if(ok){A.add(30,g);A.done();}};draw();
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block"><rect width="100" height="100" fill="${wet?'#e3f2fd':'#f5e6c8'}"/>${[1,2,4,8].filter(d=>b&d).map(d=>`<path d="${seg[d]}" stroke="${col}" stroke-width="26" stroke-linecap="round"/>`).join('')}<circle cx="50" cy="50" r="13" fill="${col}"/></svg>`;};
+    const fish=new Set(shuffleR([...onPath].filter(i=>i!==sr*n),A.R).slice(0,[2,3,4][A.lv-1])),gotF=new Set();let best=0;
+    const draw=()=>{const {wet,ok}=flow();g.innerHTML='';tiles.forEach((b,i)=>{const d=mk('div','aspect-ratio:1;cursor:pointer;overflow:hidden;min-width:0');d.innerHTML=svg(b,wet.has(i));d.style.position='relative';if(fish.has(i)&&!gotF.has(i))d.insertAdjacentHTML('beforeend','<span style="position:absolute;right:2px;top:0;font-size:18px">🐟</span>');d.onclick=()=>{if(A.ended)return;tiles[i]=rotB(tiles[i]);snd(600,.04,'triangle',.05);draw();};g.appendChild(d);});
+      fish.forEach(i=>{if(wet.has(i)&&!gotF.has(i)){gotF.add(i);A.hit(15,g.children[i]);g.children[i].lastChild.remove();}});const w=wet.size;if(w>best){if(best||w>1)A.hit(5*(w-best),g);best=w;}const fl=flow();A.info(`💧 ${w} 格${er2>=0?`・🏘️ ${(fl.o1?1:0)+(fl.o2?1:0)}/2`:''}`);if(ok){A.add(er2>=0?60:30,g);A.done();}};draw();
     if(A.shake)every(A,9000,()=>A.shift('🌊 洪水來了！會沖歪一格水道',()=>{const i=Math.floor(A.R()*n*n);tiles[i]=rotB(tiles[i]);draw();const d=g.children[i];if(d){d.style.outline='4px solid #d9342b';A.after(1500,()=>{if(g.children[i])g.children[i].style.outline='';});}}),8000);}});
 
 /* 9 一觸即發 */
@@ -711,7 +718,7 @@ def({id:'wenru',name:'穩如泰山',icon:'⛰️',bg:'ink',kind:'score',limit:()
 def({id:'lianlian',name:'珠聯璧合',icon:'🀄',bg:'bamboo',kind:'time',limit:()=>45,bonus:3,par:[150,200,240],
   desc:'連連看！找出兩個一樣的圖案，用最多轉兩個彎的線連起來就能消掉。',
   how:lv=>'先點一個，再點另一個一樣的；中間的路線不能被擋住，最多轉兩個彎。消一對 +10、⭐ 金色那一對 +30、連不起來 -5。'+(lv>=3?'困難：🔀 會突然洗牌！':''),
-  init(A){const RR=[4,5,6][A.lv-1],CC=[6,6,8][A.lv-1],N=RR*CC,P=['🏮','📜','🖌️','🍵','🌸','🎋','🐟','🌙','⛰️','🏯','🎐','🦋','🍑','🪷','🥮','🐉','🎎','🪭','🍡','🎍','🐼','🌾','🪕','🧧'];
+  init(A){const RR=[4,5,6][A.lv-1],CC=[6,6,8][A.lv-1],N=RR*CC,P=['🏮','📜','🖌️','🍵','🌸','🎋','🐟','🌙','⛰️','🏯','🎐','🦋','🍑','🪷','🥮','🐉','🎎','🪭','🍡','🎍','🐼','🌾','🪕','🧧','🐢','🦚','🐓','🐇','🐒','🦌','🐎','🐂','🍄','🌰','🍇','🍉','🌻','🌵','🍁','🌈','☀️','⭐','🔔','🪁','🎑','🏹','🛶','⛵','🗻','🌋'];
     const kinds=shuffleR(P,A.R).slice(0,Math.min(P.length,[8,10,14][A.lv-1]));const vals=[];for(let i=0;i<N/2;i++){const k=kinds[i%kinds.length];vals.push(k,k);}
     let B=shuffleR(vals,A.R);const goldK=pickR(kinds,A.R);let goldLeft=true,sel=-1;
     const wrap=mk('div','position:relative');const g=mk('div',`display:grid;grid-template-columns:repeat(${CC},1fr);gap:3px;width:min(${CC*56}px,90vw);padding:22px;background:rgba(255,255,255,.35);border-radius:14px`);
@@ -775,10 +782,10 @@ const LEG={
   antu:lv=>[['找對','+15'],['⭐ 金色','+30'],['點錯','-1.5 秒']],
   mingcha:lv=>[['找到','+20'],['⚡ 4 秒內再找到','+30'],['點錯','-1.5 秒']],
   pojing:lv=>[['多拼對一塊','+5'],['拼好一整排','+10'],['提早完成','+剩秒×4']],
-  qiao:lv=>[['一次放對','+15'],['放好','+10'],['放不下','-3']],
+  qiao:lv=>[['一次放對','+15'],['放好','+10'],['放不下','-3']].concat(lv>=2?[['🤔 多餘零件','不用放']]:[]),
   ganlin:lv=>[['💧 小','+5'],['💧 大','+20'],['🌟','+40'],['💩','-8'],['🍂','-5'],['🪨 小','-15'],['🪨 大','-30']],
   chema:lv=>[['前進一排','+10'],['🪙','+15'],['走到對面','+50'],['🍵','車馬變慢'],['被撞／落水','-10']],
-  dayu:lv=>[['水多流一格','+5'],['🐟','+15'],['🏘️ 流到村莊','+30']],
+  dayu:lv=>[['水多流一格','+5'],['🐟','+15'],['🏘️ 流到村莊','+30']].concat(lv>=2?[['🏘️🏘️ 兩村都到','+60']]:[]),
   yichu:lv=>[['越快越高','+100'],['⭐ 金鼓','×2'],[lv>=2?'太早／黃色假鼓':'太早','-30']],
   baibu:lv=>[['🎯 大','+10'],['🎯 小','+20'],['⭐','+40'],['🕊️','-20'],['🦅','-10']],
   guomu:lv=>[['點對','+5'],['⭐ 金色那下','+20'],['整串完成','+10×長度'],['點錯','結束']],
@@ -817,10 +824,10 @@ const HOW={
   antu:lv=>`照上面寫的，找出${cK('指定的小動物')}（每局隨機，${lv>=2?cR(lv>=3?'同時找 3 種':'同時找 2 種')+'，每種隻數不一樣':'猴子、獅子、熊貓…都有可能'}）。找對 ${cG('+15')}、${cY('金色那隻')} ${cG('+30')}、點錯${cR('扣 1.5 秒')}（亂點時間會很快用完）。🌫️ 起霧會遮住一些格子。${lv>=2?'有'+cK('長得很像')+'的動物，看清楚！':''}${SHK?cR('🌀 影響盤面')+'：動物會換位置！':''}`,
   mingcha:lv=>`左邊是${cK('原本的圖')}（只看不點），在${cY('右邊有框的圖')}點出不一樣的地方。找到 ${cG('+20')}、4 秒內再找到 ${cG('+30')}、點錯${cR('扣 1.5 秒')}（亂點時間會很快用完）。${lv>=2?'有的只是'+cK('變小')+(lv>=3?'或'+cK('轉方向'):'')+'，要仔細看！🍂 落葉會暫時遮住左圖。':''}`,
   pojing:lv=>`先點一塊、再點另一塊，兩塊就會${cK('交換')}，把畫拼回原樣（右邊有原圖）。每多拼對一塊 ${cG('+5')}、拼好一整排 ${cG('+10')}。${lv<3?'圖塊左上角有小數字可以參考。':'這一關'+cR('沒有數字')+'！'+(SHK?cR('🌀 影響盤面')+'：地震會震亂兩塊。':'')}`,
-  qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}`,
+  qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}${lv>=2?cR('下面會多出用不到的積木')+'，要自己判斷哪塊不要放！':''}`,
   ganlin:lv=>`按${cK('左右鍵（A／D）')}、下面的按鈕，或在畫面上左右滑動，用水桶接東西。${cB('💧 小水滴')} ${cG('+5')}、${cB('💧 大水滴')} ${cG('+20')}、${cY('🌟')} ${cG('+40')}；🐦 鳥屎 💩 ${cR('-8')}、🍂 落葉 ${cR('-5')}（${cK('只扣分不會暈')}）；🪨 小石頭 ${cR('-15')}（暈 0.5 秒）、🪨 大石頭 ${cR('-30')}（暈 1 秒）。暈完會有 ${cG('1 秒無敵')}（角色閃爍，石頭打不到）。${cR('⚠️ 落石雨')}來時要小心！`,
   chema:lv=>`按${cK('方向鍵（WASD）')}或箭頭一次走一格，走到對面的 🏯。往前走到新的一排 ${cG('+10')}、撿到 ${cY('🪙')} ${cG('+15')}、走到對面 ${cG('+50')}；被撞到 ${cR('-10')} 並退回起點（過了${cK('分隔島')}就退回分隔島）。路上有 🐎 馬車、🐂 牛車（慢但很長）${lv>=2?'、🐪 駱駝、🐗 山豬（很快）':''}；撿到 🍵 熱茶，車馬會慢下來一陣子。${lv>=2?cK('🌊 河道')+'要踩著 🪵 浮木過河，掉進水裡或被沖出畫面也算被撞！'+cR('⚠️ 赤兔馬')+'會飛快衝出來！':''}${lv>=3?'要來回兩趟，'+cK('🌙 回程天黑')+'，車馬更快、方向也會換！':''}${lv>=2?'路上的 '+cB('💧 水漬')+'踩到會滑一下、停一會兒。':''}`,
-  dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}`,
+  dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}${lv>=2?cR('普通起有兩個村莊 🏘️🏘️')+'，兩個都要有水才過關！有 ┳ 形'+cK('三通水道')+'可以分流。':''}`,
   yichu:lv=>`鼓出現${cR('紅色')}、寫著「敲！」的瞬間，${cK('敲紅色的地方')}（點畫面，或按空白鍵／G／手把Ⓐ）。越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 N 下')}」要快速敲那麼多下（2～${[3,4,5][lv-1]} 下）。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鍵盤：方向鍵對應上下左右，中心按空白鍵、外圍按方向鍵），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
   baibu:lv=>`${cK('點箭靶')}射擊。🎯 大靶 ${cG('+10')}、🎯 小靶 ${cG('+20')}、${cY('⭐ 金靶')} ${cG('+40')}；射到鴿子 🕊️ ${cR('-20')}、射到老鷹 🦅 ${cR('-10')}。🦅 老鷹會從旁邊飛過，把箭靶叼走！${lv>=2?'箭靶會'+cK('移動')+'！':''}`,
   guomu:lv=>`先${cK('看格子亮燈的順序')}（會先倒數 3、2、1），再照順序點一次。每點對一下 ${cG('+5')}、${cY('金色亮燈')}那一下 ${cG('+20')}、整串完成 ${cG('+10×長度')}；${cR('點錯就結束')}。${lv>=2?cR('灰色虛線')+'閃一下的是干擾，不要記！':''}`,
@@ -865,7 +872,7 @@ def({id:'niannian',name:'念念不忘',icon:'🃏',bg:'space',kind:'time',limit:
   how:lv=>`一開始所有牌會${cK('打開幾秒')}，趕快記住位置！之後每次翻兩張：${cK('一樣')}就留著 ${cG('+15')}，${cY('⭐ 金色')}那一對 ${cG('+30')}；不一樣會蓋回去 ${cR('-3')}。${lv>=3?cB('👁️ 透視牌')+'：翻到會讓所有牌亮一下 '+cG('+5')+'。':''}`,
   tip:lv=>'🃏 翻兩張一樣的牌',
   legend:lv=>[['配對','+15'],['⭐ 金色','+30'],['翻錯','-3'],...(lv>=3?[['👁️ 透視','+5']]:[])],
-  init(A){const [C,Rw]=[[4,3],[4,4],[5,4]][A.lv-1],N=C*Rw,P=['🏮','📜','🖌️','🍵','🌸','🎋','🐟','🌙','⛰️','🏯','🎐','🦋'];
+  init(A){const [C,Rw]=[[4,3],[4,4],[5,4]][A.lv-1],N=C*Rw,P=['🏮','📜','🖌️','🍵','🌸','🎋','🐟','🌙','⛰️','🏯','🎐','🦋','🍑','🪷','🥮','🐉','🎎','🪭','🍡','🎍','🐼','🌾','🪕','🧧','🐢','🦚','🐓','🐇','🐒','🦌','🐎','🐂','🍄','🌰','🍇','🍉','🌻','🌵','🍁','🌈','☀️','⭐','🔔','🪁','🎑','🏹','🛶','⛵','🗻','🌋'];
     const np=Math.floor(N/2)-(A.lv>=3?1:0),kinds=shuffleR(P,A.R).slice(0,np);let cards=[];kinds.forEach(k=>cards.push(k,k));if(A.lv>=3)cards.push('👁️','👁️');
     cards=shuffleR(cards,A.R);const gold=kinds[0],st=cards.map(()=>({open:true,done:false}));let busy=true,first=-1,left=np;
     const els=cards.map((e,i)=>{const c=cell('',C>4?'26px':'30px');c.onclick=()=>flip(i);return c;});
@@ -907,8 +914,8 @@ def({id:'dangji',name:'當機立斷',icon:'⚖️',bg:'sea',kind:'score',limit:(
   legend:lv=>[['對','+10'],['⭐ 金色','+20'],['錯','-3 秒']],
   init(A){const CN=['','一','二','三','四','五','六','七','八','九'];const num=(f)=>()=>{const k=pickR([1,2,3,4,6,7,8,9],A.R);return {t:A.lv>=3&&A.R()<.4?CN[k]:String(k),s:f(k)};};
     const pk=(L,R)=>()=>{const s=A.R()<.5?0:1;return {t:pickR(s?R:L,A.R),s};};
-    const RULES=[{l:'單數',r:'雙數',g:num(k=>k%2?0:1)},{l:'小於 5',r:'大於 5',g:num(k=>k<5?0:1)},{l:'🐾 動物',r:'🌿 植物',g:pk(['🐶','🐱','🐼','🐵','🐰','🐯','🐸','🐷'],['🌳','🌸','🌵','🍀','🌻','🎋','🌷','🍁'])},{l:'☁️ 天上',r:'🌊 水裡',g:pk(['🦅','🌙','⭐','☁️','🪁','🌈'],['🐟','🐳','🐙','🦀','🐢','🐠'])},{l:'🍎 吃的',r:'✏️ 用的',g:pk(['🍎','🍙','🥟','🍡','🍉','🥮'],['✏️','📏','✂️','🧹','🔑','🖌️'])}];
-    const avail=RULES.slice(0,[3,4,5][A.lv-1]);let rule=avail[0],cur=null,gold=false,lock=0,chg=0,SH=0;
+    const RULES=[{l:'單數',r:'雙數',g:num(k=>k%2?0:1)},{l:'小於 5',r:'大於 5',g:num(k=>k<5?0:1)},{l:'🐾 動物',r:'🌿 植物',g:pk(['🐶','🐱','🐼','🐵','🐰','🐯','🐸','🐷'],['🌳','🌸','🌵','🍀','🌻','🎋','🌷','🍁'])},{l:'☁️ 天上',r:'🌊 水裡',g:pk(['🦅','🌙','⭐','☁️','🪁','🌈'],['🐟','🐳','🐙','🦀','🐢','🐠'])},{l:'🍎 吃的',r:'✏️ 用的',g:pk(['🍎','🍙','🥟','🍡','🍉','🥮','🍞','🍗','🍜','🍰','🍓','🌽'],['✏️','📏','✂️','🧹','🔑','🖌️','🔨','📎','🪥','🧽','🪣','🔦'])},{l:'🔥 熱的',r:'❄️ 冷的',g:pk(['🔥','☀️','🌋','♨️','🍵','🍲','☕','🌶️'],['❄️','⛄','🧊','🍦','🐧','🏔️','🥶','🍧'])},{l:'🚗 地上跑',r:'✈️ 天上飛',g:pk(['🚗','🚌','🚂','🚲','🛵','🚜','🐎','🐆'],['✈️','🚁','🚀','🪂','🎈','🦅','🕊️','🛸'])},{l:'🍉 水果',r:'🥕 蔬菜',g:pk(['🍉','🍇','🍓','🍌','🍑','🍒','🍍','🥝'],['🥕','🥦','🌽','🥬','🍆','🥒','🧅','🥔'])},{l:'🌞 白天',r:'🌙 晚上',g:pk(['☀️','🌅','🐓','🌻','😎','🏖️','🌤️','🪁'],['🌙','⭐','🦉','🌌','😴','🏮','🌃','🦇'])}];
+    const avail=[RULES[0],...shuffleR(RULES.slice(1),A.R)].slice(0,[3,5,7][A.lv-1]+Math.min(3,A.boost||0));let rule=avail[0],cur=null,gold=false,lock=0,chg=0,SH=0;
     const ban=mk('div','display:flex;gap:10px;font-size:20px;font-weight:900');const bl=mk('div','background:#1e63c8;color:#fff;border-radius:12px;padding:4px 14px'),br=mk('div','background:#d9342b;color:#fff;border-radius:12px;padding:4px 14px');ban.append(bl,br);
     const item=mk('div','width:150px;height:150px;border-radius:50%;background:#fffdf7;border:5px solid #e2cfa6;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#3b2a1a');
     const row=mk('div','display:flex;gap:14px');const bL=mk('button');bL.className='mgbtn';bL.style.cssText='background:#1e63c8;box-shadow:0 4px 0 #134a99';const bR=mk('button');bR.className='mgbtn';bR.style.cssText='background:#d9342b;box-shadow:0 4px 0 #a32520';row.append(bL,bR);A.stage.append(ban,item,row);
@@ -1023,7 +1030,7 @@ def({id:'shuyi',name:'數一數二',icon:'🧮',bg:'paper',kind:'score',limit:()
   how:lv=>`東西只會出現${cK('幾秒鐘')}（${cR('右上角')}有這一局的倒數），${lv===1?'上面會先告訴你要數什麼':cR('看完才會問你要數哪一種，全部都要數！')}。答對 ${cG('+20')}、${cY('⭐ 金色回合')} ${cG('+40')}、答錯 ${cR('-10')}。${lv>=3?'東西還會'+cK('飄來飄去')+'！':''}鍵盤：⬅️⬆️⬇️➡️ 對應四個答案。`,
   tip:lv=>'🧮 數清楚再回答',
   legend:lv=>[['答對','+20'],['⭐ 金色回合','+40'],['答錯','-10']],
-  init(A){const SETS=[['🐟','🐢','🦀','🐙'],['🍎','🍊','🍋','🍇'],['🐶','🐱','🐰','🐼'],['⭐','🌙','☁️','🌸']];
+  init(A){const SETS=[['🐟','🐢','🦀','🐙'],['🍎','🍊','🍋','🍇'],['🐶','🐱','🐰','🐼'],['⭐','🌙','☁️','🌸'],['🚗','🚌','🚲','✈️'],['🌳','🌵','🍀','🌻'],['🍔','🍕','🍩','🍙'],['⚽','🏀','⚾','🎾'],['🐘','🦒','🦓','🦏'],['🐦','🦆','🦉','🦜'],['🎸','🥁','🎺','🎻'],['🏠','🏯','⛺','🏰'],['🔑','✂️','🔨','📎'],['🐝','🐞','🦋','🐌'],['🍓','🍒','🍑','🍌']];
     const area=mk('div','position:relative;width:330px;height:250px;border-radius:16px;border:3px solid #c9a66b;background:#fffdf7;overflow:hidden');const q=mk('div','font-size:20px;font-weight:900;min-height:1.5em;text-align:center');const opts=mk('div','display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:330px');
     A.stage.append(q,area,opts);let ans=null,ch=[],gold=false,phase='';
     const css2=document.createElement('style');css2.textContent='@keyframes mgdrift{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}100%{transform:translate(0,0)}}';A.stage.appendChild(css2);
@@ -1040,7 +1047,7 @@ def({id:'shuyi',name:'數一數二',icon:'🧮',bg:'paper',kind:'score',limit:()
     A.onKey=(k,dn)=>{if(!dn)return;const i={left:0,up:1,down:2,right:3}[k];if(i!=null)pick(i,opts.children[i]);};round();}});
 
 /* 26 字字珠璣（點字拼成語） */
-const IDIOMS=['循規蹈矩','按圖索驥','明察秋毫','破鏡重圓','巧奪天工','天降甘霖','車水馬龍','大禹治水','一觸即發','百步穿楊','過目不忘','井然有序','打草驚蛇','目不暇給','物以類聚','穩如泰山','珠聯璧合','天作之合','念念不忘','似曾相識','當機立斷','一箭雙鵰','如履薄冰','左右逢源','數一數二','字字珠璣','見縫插針','畫龍點睛','守株待兔','亡羊補牢','對牛彈琴','狐假虎威','鶴立雞群','杯弓蛇影','井底之蛙','胸有成竹','青出於藍','愚公移山','臥薪嘗膽','一鳴驚人','三顧茅廬','自相矛盾','刻舟求劍','半途而廢','温故知新','學而不厭','熟能生巧','聞雞起舞'];
+const IDIOMS=['循規蹈矩','按圖索驥','明察秋毫','破鏡重圓','巧奪天工','天降甘霖','車水馬龍','大禹治水','一觸即發','百步穿楊','過目不忘','井然有序','打草驚蛇','目不暇給','物以類聚','穩如泰山','珠聯璧合','天作之合','念念不忘','似曾相識','當機立斷','一箭雙鵰','如履薄冰','左右逢源','數一數二','字字珠璣','見縫插針','畫龍點睛','守株待兔','亡羊補牢','對牛彈琴','狐假虎威','鶴立雞群','杯弓蛇影','井底之蛙','胸有成竹','青出於藍','愚公移山','臥薪嘗膽','一鳴驚人','三顧茅廬','自相矛盾','刻舟求劍','半途而廢','温故知新','學而不厭','熟能生巧','聞雞起舞','一心一意','三心二意','一石二鳥','畫蛇添足','掩耳盜鈴','拔苗助長','精衛填海','破釜沉舟','四面楚歌','指鹿為馬','草船借箭','望梅止渴','九牛一毛','十全十美','百發百中','千鈞一髮','萬紫千紅','五顏六色','七上八下','心花怒放','興高采烈','歡天喜地','手舞足蹈','眉開眼笑','目不轉睛','津津有味','廢寢忘食','專心致志','持之以恆','鍥而不捨','滴水穿石','溫故知新','學以致用','舉一反三','不恥下問','因材施教','有教無類','名列前茅','金榜題名','一帆風順','馬到成功','步步高升','鵬程萬里','春暖花開','鳥語花香','山明水秀','風和日麗','秋高氣爽','冰天雪地','狂風暴雨','雪中送炭','錦上添花','同心協力','齊心協力','眾志成城','助人為樂','見義勇為','捨己為人','光明磊落','實事求是','腳踏實地'];
 def({id:'zizi',name:'字字珠璣',icon:'📝',bg:'paper',kind:'score',limit:()=>45,par:[170,150,130],cat:'puzzle',
   mean:'每個字都像珍珠美玉一樣珍貴，形容文章用字精美。',
   desc:'字被打散了！依照順序點出正確的四字成語。',
@@ -1293,16 +1300,16 @@ const BIHUA=[['口',3],['山',3],['女',3],['弓',3],['水',4],['火',4],['木',
 def({id:'bihua',name:'一筆一畫',icon:'🖌️',bg:'paper',kind:'score',limit:()=>45,par:[160,200,240],cat:'eye',
   mean:'寫字時每一筆每一畫都很工整，比喻做事認真、一絲不苟。',
   desc:'數一數這個字一共有幾畫，選出正確的筆畫數！',
-  how:lv=>`看大字，選出它的${cK('總筆畫數')}（鍵盤 ⬅️⬆️⬇️➡️ 對應四個答案）。${lv===2?'有時會出'+cK('兩個字')+'，要算'+cR('筆畫總和')+'！':lv>=3?'有時會出'+cK('兩、三個字')+'，要算'+cR('筆畫總和')+'！':''}答對 ${cG('+20')}、${cY('⭐ 金色字')} ${cG('+40')}；答錯 ${cR('-10')}。${lv===1?'都是'+cK('筆畫少的字')+'。':lv===2?'筆畫會'+cK('多一點')+'。':cR('會出現二、三十畫的難字')+'，選項也很接近！'}`,
+  how:lv=>`看大字，選出它的${cK('總筆畫數')}（鍵盤 ⬅️⬆️⬇️➡️ 對應四個答案）。${lv===2?'有時會出'+cK('兩個字')+'，要算'+cR('筆畫總和')+'！':lv>=3?'有時會出'+cK('兩到四個字')+'，要算'+cR('筆畫總和')+'！':''}答對 ${cG('+20')}、${cY('⭐ 金色字')} ${cG('+40')}；答錯 ${cR('-10')}。${lv===1?'都是'+cK('筆畫少的字')+'。':lv===2?'筆畫會'+cK('多一點')+'。':cR('會出現二、三十畫的難字')+'，選項也很接近！'}`,
   tip:lv=>'🖌️ 數數看有幾畫',
   legend:lv=>[['答對','+20'],['⭐ 金色字','+40'],['答錯','-10']],
   init(A){const hint=mk('div','font-size:17px;font-weight:700;min-height:1.5em;text-align:center;color:#6b4423');const big=mk('div',"width:200px;height:170px;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:900;border:3px solid #c9a66b;border-radius:18px;background:#fffdf7;font-family:'LXGW WenKai TC','Kaiti TC','BiauKai',serif");
     const opts=mk('div','display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:330px');const info=mk('div','min-height:2em;font-size:17px;text-align:center;color:#4a3520;width:330px;margin-top:4px');A.stage.append(hint,big,opts,info);
     let cur=null,ch=[],gold=false,used=[],phase='',multi=null;const pool=()=>BIHUA.filter(b=>A.lv===1?b[1]<=7:A.lv===2?b[1]>=5&&b[1]<=14:b[1]>=9);
     const round=()=>{if(A.ended)return;gold=A.R()<.2;phase='ask';multi=null;
-      if(A.lv>=2&&A.R()<(A.lv===2?.35:.5)){const n=A.lv===2?2:(A.R()<.5?2:3);const sm=BIHUA.filter(b=>b[1]<=(A.lv===2?9:14));const pick=shuffleR(sm,A.R).slice(0,n);multi=pick;cur=[pick.map(b=>b[0]).join(''),pick.reduce((a,b)=>a+b[1],0)];}
+      const BO=A.boost||0;if(A.lv>=2&&A.R()<(A.lv===2?.35:Math.min(.85,.5+BO*.15))){const n=A.lv===2?2:Math.min(4,(A.R()<.5?2:3)+(BO>=1?1:0));const sm=BIHUA.filter(b=>b[1]<=(A.lv===2?9:n>=4?10:14));const pick=shuffleR(sm,A.R).slice(0,n);multi=pick;cur=[pick.map(b=>b[0]).join(''),pick.reduce((a,b)=>a+b[1],0)];}
       else{const p=pool().filter(b=>!used.includes(b[0]));cur=pickR(p.length?p:pool(),A.R);used.push(cur[0]);}
-      big.style.fontSize=cur[0].length>2?'70px':cur[0].length>1?'92px':'130px';big.style.width=cur[0].length>1?'300px':'200px';
+      big.style.fontSize=cur[0].length>3?'58px':cur[0].length>2?'70px':cur[0].length>1?'92px':'130px';big.style.width=cur[0].length>1?'300px':'200px';
       big.textContent=cur[0];big.style.borderColor=gold?'#f0b429':'#c9a66b';big.style.color=gold?'#c98a00':'#2b2320';info.innerHTML='';hint.innerHTML=(gold?'⭐ 金色字・':'')+(multi?`這 ${multi.length} 個字的筆畫${cR('加起來')}共幾畫？`:'這個字共有幾畫？');
       const s=new Set([cur[1]]);const sp=multi?[-3,-2,-1,1,2,3]:A.lv>=3?[-2,-1,1,2]:[-3,-2,-1,1,2,3];let g2=0;while(s.size<4&&g2++<50){const d=cur[1]+pickR(sp,A.R);if(d>0)s.add(d);}
       ch=shuffleR([...s],A.R);opts.innerHTML='';ch.forEach((v,i)=>{const bt=mk('button');bt.className='mgbtn sec';bt.style.fontSize='24px';bt.textContent=`${['⬅️','⬆️','⬇️','➡️'][i]} ${v} 畫`;bt.onclick=()=>pickA(i,bt);opts.appendChild(bt);});};
@@ -1544,7 +1551,7 @@ def({id:'heli',name:'鶴立雞群',icon:'🦢',bg:'paper',kind:'score',limit:()=
   init(A){const CAT=[['🚗 車子',['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜']],['🌿 植物',['🌲','🌳','🌴','🌵','🌾','🌿','☘️','🍀','🌱','🎋','🍁','🌷','🌹','🌻','🌼','🌸']],
       ['🍜 食物',['🍔','🍟','🍕','🌭','🥪','🌮','🍜','🍝','🍣','🍙','🍚','🍛','🥟','🍩','🍪','🎂','🍰']],['🐼 動物',['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵']],
       ['✏️ 文具器物',['✏️','📏','📐','✂️','📎','🖊️','🖌️','🖍️','📒','📕','📚','🔑','🔒','🔨','🔧']],['🐟 水中生物',['🐟','🐠','🐡','🦈','🐙','🦑','🦐','🦀','🐳','🐬']],
-      ['🍎 水果',['🍎','🍊','🍋','🍇','🍉','🍓','🍑','🍒','🍍','🥝','🍌','🍐']],['⚽ 球類運動',['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸']]];
+      ['🍎 水果',['🍎','🍊','🍋','🍇','🍉','🍓','🍑','🍒','🍍','🥝','🍌','🍐']],['⚽ 球類運動',['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸']],['🎵 樂器',['🎸','🎹','🎺','🎻','🥁','🪕','🎷','🪈','🪇','🔔']],['👕 衣物',['👕','👖','👗','🧥','🧣','🧤','🧦','👟','👒','🎩','👘','🥾']],['✈️ 交通工具',['✈️','🚀','🚁','⛵','🚢','🚂','🚲','🛵','🛶','🚡']],['🌦️ 天氣',['☀️','🌤️','⛅','🌧️','⛈️','🌩️','❄️','🌈','🌪️','🌫️']],['🏠 建築',['🏠','🏯','🏰','⛩️','🏛️','🏢','🏫','🏥','🏦','⛪']],['🔧 工具',['🔨','🔧','🪛','🪚','⛏️','🪓','🧰','🔩','🪜','🧲']],['🍬 甜點',['🍬','🍭','🍫','🍩','🍪','🎂','🍰','🧁','🍮','🍦']]];
     const N=[4,5,6][A.lv-1],K=A.lv>=3?2:1;
     const head=mk('div','font-size:20px;font-weight:900;text-align:center;margin:4px 0;color:#5a2a0a');const grid=mk('div',`display:grid;grid-template-columns:repeat(${N},1fr);gap:6px;max-width:${N*66}px;margin:0 auto`);
     A.stage.append(head,grid);let lastCat=-1,found=0,shown=0;
