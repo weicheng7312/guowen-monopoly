@@ -43,15 +43,21 @@ if(Array.isArray(QZ_SUBS)&&!QZ_SUBS.includes(SUPP))QZ_SUBS.push(SUPP);
 if(typeof Q_SUB!=='undefined'&&Q_SUB.culture&&!Q_SUB.culture.includes(SUPP))Q_SUB.culture.push(SUPP);
 if(!QB_IC[SUPP])QB_IC[SUPP]='📎';
 /* 以題目內容記錄已出過的題：同一局不重複（跨題庫相同的題也算出過）；選的題庫出完了，先改出補充資料，補充資料也出完才重新輪 */
+const hk=q=>{const s=q[0]+'|'+q[1];let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
+let SEEN=new Set();try{SEEN=new Set(JSON.parse(localStorage.getItem('gwSeenQ')||'[]'));}catch(e){}
+let svT=null;const markSeen=q=>{SEEN.delete(hk(q));SEEN.add(hk(q));if(SEEN.size>6000){const a=[...SEEN];SEEN=new Set(a.slice(a.length-5000));}clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('gwSeenQ',JSON.stringify([...SEEN]));}catch(e){}},400);};
+window.__seenQ={size:()=>SEEN.size,clear:()=>{SEEN.clear();try{localStorage.removeItem('gwSeenQ');}catch(e){}}};
 pickQ=function(subs,S,flt){
   S=S||G;flt=flt||null;S.qused=S.qused||{};
   const bankOf=x=>x==='特色名產'?(S.spBank||QSP[S.key]||[].concat(...Object.values(QSP))):(QBANK[x]||[]);
   const key=q=>'t|'+q[0]+'|'+q[1];
   const avail=(s,f)=>bankOf(s).filter(q=>(!f||f(q))&&!S.qused[key(q)]);
   let s=null,list=null;
-  /* 依題目數平均抽：所有選到的題庫合在一起抽，題目多的題庫（如段考精選）比例才會對 */
+  /* 依題目數平均抽：所有選到的題庫合在一起抽；並跨局記憶出過的題（存在這台裝置），優先出還沒看過的 */
   const pool=[];subs.forEach(x=>avail(x,flt).forEach(q=>pool.push([x,q])));
-  if(pool.length){const it=pick(pool);S.qused[key(it[1])]=1;return {s:it[0],q:it[1]};}
+  if(pool.length){let fresh=pool.filter(it=>!SEEN.has(hk(it[1])));
+    if(!fresh.length){pool.forEach(it=>SEEN.delete(hk(it[1])));fresh=pool;}
+    const it=pick(fresh);S.qused[key(it[1])]=1;markSeen(it[1]);return {s:it[0],q:it[1]};}
   if(false){}
   else if(QBANK[SUPP]&&!subs.includes(SUPP)){list=avail(SUPP,flt);if(!list.length)list=avail(SUPP,null);if(list.length)s=SUPP;}
   if(!s){
