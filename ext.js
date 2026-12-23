@@ -61,6 +61,20 @@ pickQ=function(subs,S,flt){
 };
 }catch(e){console.error('補充資料題庫失敗',e);}})();
 
+/* ===== 指定課次：同一課名跨所有題庫一起出題（如〈背影〉含翰林第一冊、段考精選、第二冊精選） ===== */
+(function(){try{
+const norm=l=>String(l||'').replace(/^第[0-9０-９一二三四五六七八九十]+課/,'').trim();
+const books=()=>BOOK_SUBS.filter(b=>QBANK[b]);
+const expandLes=list=>{const want=new Set(list.map(k=>norm(k.slice(k.indexOf('|')+1))));const out=new Set(list);
+  books().forEach(b=>QBANK[b].forEach(q=>{if(q[6]&&want.has(norm(q[6])))out.add(b+'|'+q[6]);}));return [...out];};
+window.__expandLes=expandLes;
+const cnt=l=>{const n=norm(l);let c=0;books().forEach(b=>QBANK[b].forEach(q=>{if(q[6]&&norm(q[6])===n)c++;}));return c;};
+const _qz=qzPickQ;qzPickQ=function(sel){try{if(typeof QZ==='object'&&QZ&&QZ.les&&QZ.les.length&&QZ._lesX!==QZ.les){QZ.les=expandLes(QZ.les);QZ._lesX=QZ.les;}}catch(e){}return _qz(sel);};
+const _mp=monoPickQ;monoPickQ=function(T){try{const C=G&&G.qcfg;if(C&&C.les&&C.les.length&&C._lesX!==C.les){C.les=expandLes(C.les);C._lesX=C.les;}}catch(e){}return _mp(T);};
+/* 課次按鈕顯示該課在所有題庫的總題數 */
+const _lp=lessonPickerHTML;lessonPickerHTML=function(){let h=_lp();return h.replace(/(data-qle="[^"|]*\|([^"]*)"[^>]*>)([^<]*)<\/button>/g,(m,a,l,t)=>`${a}${t} <small style="opacity:.6">${cnt(l)}</small></button>`);};
+}catch(e){console.error('課次合併失敗',e);}})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
