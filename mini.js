@@ -945,19 +945,21 @@ def({id:'zuoyou',name:'左右逢源',icon:'🛤️',bg:'bamboo',kind:'score',lim
 def({id:'shuyi',name:'數一數二',icon:'🧮',bg:'paper',kind:'score',limit:()=>40,par:[140,130,120],cat:'eye',
   mean:'數起來是第一或第二，形容非常突出、名列前茅。',
   desc:'畫面上會出現一堆東西，趁消失前數清楚，再回答有幾個！',
-  how:lv=>`東西只會出現${cK('幾秒鐘')}，${lv===1?'上面會先告訴你要數什麼':cR('看完才會問你要數哪一種，全部都要數！')}。答對 ${cG('+20')}、${cY('⭐ 金色回合')} ${cG('+40')}、答錯 ${cR('-10')}。${lv>=3?'東西還會'+cK('飄來飄去')+'！':''}鍵盤：⬅️⬆️⬇️➡️ 對應四個答案。`,
+  how:lv=>`東西只會出現${cK('幾秒鐘')}（${cR('右上角')}有這一局的倒數），${lv===1?'上面會先告訴你要數什麼':cR('看完才會問你要數哪一種，全部都要數！')}。答對 ${cG('+20')}、${cY('⭐ 金色回合')} ${cG('+40')}、答錯 ${cR('-10')}。${lv>=3?'東西還會'+cK('飄來飄去')+'！':''}鍵盤：⬅️⬆️⬇️➡️ 對應四個答案。`,
   tip:lv=>'🧮 數清楚再回答',
   legend:lv=>[['答對','+20'],['⭐ 金色回合','+40'],['答錯','-10']],
   init(A){const SETS=[['🐟','🐢','🦀','🐙'],['🍎','🍊','🍋','🍇'],['🐶','🐱','🐰','🐼'],['⭐','🌙','☁️','🌸']];
     const area=mk('div','position:relative;width:330px;height:250px;border-radius:16px;border:3px solid #c9a66b;background:#fffdf7;overflow:hidden');const q=mk('div','font-size:20px;font-weight:900;min-height:1.5em;text-align:center');const opts=mk('div','display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:330px');
     A.stage.append(q,area,opts);let ans=null,ch=[],gold=false,phase='';
     const css2=document.createElement('style');css2.textContent='@keyframes mgdrift{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}100%{transform:translate(0,0)}}';A.stage.appendChild(css2);
-    const round=()=>{if(A.ended)return;const set=pickR(SETS,A.R),kinds=set.slice(0,[2,3,4][A.lv-1]),cnt={};kinds.forEach(k=>cnt[k]=[3,4,5][A.lv-1]+Math.floor(A.R()*[4,5,6][A.lv-1]));
+    let tok=0;const round=()=>{if(A.ended)return;const my=++tok;const set=pickR(SETS,A.R),kinds=set.slice(0,[2,3,4][A.lv-1]),cnt={};kinds.forEach(k=>cnt[k]=[3,4,5][A.lv-1]+Math.floor(A.R()*[4,5,6][A.lv-1]));
       const target=pickR(kinds,A.R);gold=A.R()<.2;area.innerHTML='';opts.innerHTML='';phase='show';area.style.borderColor=gold?'#f0b429':'#c9a66b';
       q.innerHTML=(gold?'⭐ ':'')+(A.lv===1?`數一數有幾個 <span style="font-size:26px">${target}</span>？`:'👀 全部都數清楚！');
       kinds.forEach(k=>{for(let i=0;i<cnt[k];i++){const e=mk('span',`position:absolute;left:${4+A.R()*84}%;top:${4+A.R()*80}%;font-size:${22+Math.floor(A.R()*14)}px;${A.lv>=3?`--dx:${Math.floor(A.R()*60-30)}px;--dy:${Math.floor(A.R()*40-20)}px;animation:mgdrift ${2+A.R()*2}s ease-in-out infinite`:''}`,k);area.appendChild(e);}});
-      A.after([4200,3600,3200][A.lv-1],()=>{if(A.ended)return;area.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;background:#e8d7b4">❓</div>';phase='ask';
-        q.innerHTML=`剛剛有幾個 <span style="font-size:28px">${target}</span>？`;ans=cnt[target];const s=new Set([ans]);while(s.size<4){const d=ans+pickR([-3,-2,-1,1,2,3],A.R);if(d>0)s.add(d);}ch=shuffleR([...s],A.R);
+      const dur=[5200,4600,4200][A.lv-1],t0=Date.now();const bd=mk('div','position:absolute;right:8px;top:6px;z-index:3;min-width:44px;height:44px;border-radius:50%;background:rgba(201,166,107,.92);color:#fff;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)');area.appendChild(bd);
+      let left=Math.ceil(dur/1000),gap=dur%1000||1000;const tk=()=>{if(A.ended||my!==tok||phase!=='show')return;bd.textContent=left;bd.style.background=left<=1?'rgba(214,69,65,.95)':'rgba(201,166,107,.92)';if(left>1){left--;const g=gap;gap=1000;A.after(g,tk);}};tk();
+      A.after(dur,()=>{if(A.ended||my!==tok)return;area.innerHTML=`<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#e8d7b4;text-align:center"><div style="font-size:46px">❓</div><div style="font-size:30px;font-weight:900;color:#5a3d1e;line-height:1.3">剛剛有幾個<br><span style="font-size:56px">${target}</span>？</div></div>`;phase='ask';
+        q.innerHTML=(gold?'⭐ 金色回合・':'')+'選出正確的數量';ans=cnt[target];const s=new Set([ans]);while(s.size<4){const d=ans+pickR([-3,-2,-1,1,2,3],A.R);if(d>0)s.add(d);}ch=shuffleR([...s],A.R);
         ch.forEach((v,i)=>{const b=mk('button');b.className='mgbtn sec';b.style.fontSize='24px';b.textContent=`${['⬅️','⬆️','⬇️','➡️'][i]} ${v}`;b.onclick=()=>pick(i,b);opts.appendChild(b);});});};
     const pick=(i,b)=>{if(phase!=='ask'||A.ended)return;phase='';if(ch[i]===ans){A.hit(gold?40:20,b||area);q.innerHTML=`⭕ 答對了！是 ${ans} 個`;}else{A.miss(10,b||area);flashBad(area);q.innerHTML=`❌ 答案是 ${ans} 個`;}A.after(1000,round);};
     A.onKey=(k,dn)=>{if(!dn)return;const i={left:0,up:1,down:2,right:3}[k];if(i!=null)pick(i,opts.children[i]);};round();}});

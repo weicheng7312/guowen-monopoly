@@ -98,6 +98,62 @@ if(box)box.addEventListener('click',e=>{const c=e.target.closest('[data-qle]');i
   setup.qles=setup.qles.filter(x=>norm(x.slice(x.indexOf('|')+1))!==n);if(!had)setup.qles.push(k);renderSetup();},true);
 }catch(e){console.error('課次選單合併失敗',e);}})();
 
+/* ===== 連線／多人：閒置自動操作（擲骰後 6 秒）＋擲骰前 3 分鐘限時 ===== */
+(function(){try{
+const IDLE=6,PRE=180,PREW=10;
+const st=document.createElement('style');st.textContent=`#idleCd{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:99990;pointer-events:none;display:none;text-align:center;font-weight:900;color:rgba(205,40,40,.9);text-shadow:0 4px 14px rgba(0,0,0,.35),0 0 2px #fff}#idleCd b{display:block;font-size:clamp(70px,20vw,170px);line-height:1}#idleCd small{display:inline-block;font-size:clamp(15px,3.6vw,22px);background:rgba(255,248,236,.92);color:#8a3b12;border-radius:14px;padding:4px 14px;text-shadow:none;margin-top:4px}#idleCd.pulse b{animation:idp .5s ease}@keyframes idp{0%{transform:scale(1.35)}100%{transform:scale(1)}}`;document.head.appendChild(st);
+const box=document.createElement('div');box.id='idleCd';box.innerHTML='<b></b><small></small>';document.body.appendChild(box);
+let shownN=null;
+const show=(n,lbl)=>{box.style.display='block';if(shownN!==n){box.querySelector('b').textContent=n;box.classList.remove('pulse');void box.offsetWidth;box.classList.add('pulse');shownN=n;try{if(n<=3&&typeof tone==='function')tone(880,.08,'square',.05);}catch(e){}}box.querySelector('small').textContent=lbl;};
+const hide=()=>{box.style.display='none';shownN=null;};
+const mgOn=()=>!!document.querySelector('#mgOv.on');
+const isNet=()=>typeof NET==='object'&&NET&&NET.role;
+const multi=()=>{if(!G||G.over||!G.players)return false;if(isNet())return true;return G.players.filter(p=>!p.cpu).length>=2;};
+const modalOn=()=>$('#modal').classList.contains('on');
+/* 電腦代為選擇：原則上不買不賣（優先取消／不要），岔路與步數隨機 */
+const autoPick=()=>{const mb=$('#mbox');if(!mb)return;
+  let el=mb.querySelector('[data-v="x"]:not([disabled])')||mb.querySelector('[data-v="n"]:not([disabled])')||mb.querySelector('.mbtns .btn.sec:not([disabled])');
+  if(!el){const ch=[...mb.querySelectorAll('.dirs [data-v]:not([disabled]),.numgrid [data-v]:not([disabled])')];if(ch.length)el=ch[Math.floor(Math.random()*ch.length)];}
+  if(!el)el=mb.querySelector('.mbtns [data-v]:not([disabled])')||mb.querySelector('[data-v]:not([disabled])');
+  if(el)el.click();else if(typeof MR==='function')MR('x');};
+/* 擲骰後的決定：主機替目前的真人玩家加上 idle6 標記（連線時標記會隨題目傳到玩家的裝置） */
+const _modal=modal;modal=function(o){try{if(o&&G&&!G.over&&multi()&&G.phase!=='action'&&!/quiz|idle6/.test(o.cls||'')&&!mgOn()){const p=curP();if(p&&!p.cpu)o=Object.assign({},o,{cls:(o.cls||'')+' idle6'});}}catch(e){}return _modal(o);};
+let last=Date.now();['pointerdown','pointermove','keydown','wheel','touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now();},{capture:true,passive:true}));
+let idleT=null;
+const _lm=localModal;localModal=function(o){const pr=_lm(o);
+  if(o&&/idle6/.test(o.cls||'')){clearInterval(idleT);last=Date.now();
+    idleT=setInterval(()=>{
+      if(!modalOn()||!/idle6/.test($('#mbox').className)){clearInterval(idleT);idleT=null;if(!preOn)hide();return;}
+      if(mgOn()){last=Date.now();hide();return;}
+      const el=(Date.now()-last)/1000;
+      if(el<IDLE){if(!preOn)hide();return;}
+      const n=Math.ceil(IDLE*2-el);
+      if(n<=0){clearInterval(idleT);idleT=null;hide();autoPick();return;}
+      show(n,'⏱️ 沒有動作，電腦將自動操作');
+    },200);}
+  return pr;};
+/* 擲骰前：每位真人玩家每次行動限時 3 分鐘，剩 10 秒倒數，時間到強制擲骰（由主機或單機執行） */
+let preOn=false,deadline=0,lastSent=null;
+const send=(o)=>{try{if(NET.role==='host'&&typeof netSend==='function')netSend(o);}catch(e){}};
+setInterval(()=>{
+  if(isNet()&&NET.role==='client')return;
+  const active=G&&!G.over&&multi()&&G.phase==='action'&&curP()&&!curP().cpu&&!mgOn();
+  if(!active){if(preOn){preOn=false;hide();if(lastSent!==null){send({t:'idlecd',n:null});lastSent=null;}}if(!(G&&G.phase==='action'))deadline=0;return;}
+  if(!deadline)deadline=Date.now()+PRE*1000;
+  preOn=true;const left=(deadline-Date.now())/1000;
+  if(left>PREW){if(lastSent!==null){send({t:'idlecd',n:null});lastSent=null;}if(!idleT)hide();return;}
+  const n=Math.max(0,Math.ceil(left));show(n,'🎲 時間快到了，將自動擲骰');
+  if(lastSent!==n){send({t:'idlecd',n,lbl:'🎲 時間快到了，將自動擲骰'});lastSent=n;}
+  if(left>0)return;
+  if(modalOn()&&MR)autoPick();
+  try{if(isNet()&&NET.pend)for(const [id,e] of NET.pend){clearTimeout(e.timer);NET.pend.delete(id);e.res(e.fallback);}send({t:'idlecd',n:null,close:1});lastSent=null;}catch(e){}
+  if(!G.uiBusy&&G.phase==='action'&&G.onRoll){G.phase='moving';deadline=0;preOn=false;hide();try{toast(`⏰ ${curP().name} 時間到，自動擲骰`);}catch(e){}if(typeof renderPanel==='function')renderPanel();G.onRoll();}
+},250);
+/* 連線玩家的裝置：顯示主機傳來的擲骰倒數，時間到關閉還開著的視窗 */
+if(typeof clientMsg==='function'){const _cm=clientMsg;clientMsg=function(m,peer){if(m&&m.t==='idlecd'){if(m.close&&modalOn()&&typeof closeModal==='function')closeModal();if(m.n==null){if(!idleT)hide();}else show(m.n,m.lbl||'');return;}return _cm(m,peer);};}
+window.__idle={IDLE,PRE,PREW,autoPick,setPre:s=>{deadline=Date.now()+s*1000;}};
+}catch(e){console.error('閒置自動操作失敗',e);}})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
