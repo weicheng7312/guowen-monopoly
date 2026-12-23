@@ -249,6 +249,20 @@ setInterval(()=>{try{
 }catch(e){}},400);
 })();
 
+/* ===== 答對／答錯提示：放大、正中間 ===== */
+(function(){
+if(typeof toast!=='function')return;
+const st=document.createElement('style');st.textContent='@keyframes ansIn{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}70%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}.ansPop{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:99980;min-width:min(78vw,360px);max-width:90vw;text-align:center;padding:18px 22px;border-radius:24px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:ansIn .35s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none;line-height:1.35}.ansPop.ok{background:#e9f8ee;border:5px solid #2e8b57;color:#1d6b3f}.ansPop.ng{background:#fdecea;border:5px solid #d9342b;color:#a52018}.ansPop .a1{font-size:min(10vw,44px)}.ansPop .a2{font-size:min(6vw,26px);margin-top:6px;color:#5a2a0a}';document.head.appendChild(st);
+const _t=toast;toast=function(msg,ms,nonet){const m=String(msg||'');const ok=/^✅\s*答對/.test(m),ng=/^❌\s*答錯/.test(m);
+  if(!ok&&!ng)return _t.apply(this,arguments);
+  try{if(!nonet&&typeof netFx==='function')netFx('toast',m);}catch(e){}
+  document.querySelectorAll('.ansPop').forEach(e=>e.remove());
+  const parts=m.split(/[，,]/),d=document.createElement('div');d.className='ansPop '+(ok?'ok':'ng');
+  const a1=document.createElement('div');a1.className='a1';a1.textContent=ok?'⭕ 答對！':'❌ 答錯';d.appendChild(a1);
+  const rest=ok?m.replace(/^✅\s*答對！?\s*/,''):parts.slice(1).join('，');if(rest){const a2=document.createElement('div');a2.className='a2';a2.textContent=rest;d.appendChild(a2);}
+  document.body.appendChild(d);const dur=Math.max(1600,(ms||2300)+300);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity='0';},dur);setTimeout(()=>d.remove(),dur+350);};
+})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
