@@ -303,7 +303,7 @@ def({id:'antu',name:'按圖索驥',icon:'🐶',bg:'paper',kind:'time',limit:()=>
     let gold=spots[Math.floor(A.R()*k0)];const total=tg.reduce((a,t)=>a+t.c,0);
     const tipf=()=>A.tip('🔍 找出：'+tg.map(t=>`<span style="font-size:20px">${t.e}</span><b style="color:${t.f>=t.c?'#1f8a4c':'#7a3b12'}">${t.n} ${t.f}/${t.c}</b>`).join('　'));tipf();
     const cells=content.map((_,i)=>{const c=cell(content[i],size>6?'24px':'');c.style.transform=`rotate(${Math.floor(A.R()*30-15)}deg)`;c.style.transition='filter .3s';
-      c.onclick=()=>{if(found.has(i)||A.ended)return;const t=tg.find(t=>t.e===content[i]);if(t&&t.f<t.c){found.add(i);t.f++;c.classList.remove('gold');c.classList.add('ok');A.hit(i===gold?30:15,c);tipf();A.info(`${found.size} / ${total}`);if(found.size>=total)A.done();}else{flashBad(c);A.miss(5,c);}};return c;});
+      c.onclick=()=>{if(found.has(i)||A.ended)return;const t=tg.find(t=>t.e===content[i]);if(t&&t.f<t.c){found.add(i);t.f++;c.classList.remove('gold');c.classList.add('ok');A.hit(i===gold?30:15,c);tipf();A.info(`${found.size} / ${total}`);if(found.size>=total)A.done();}else{flashBad(c);A.cut(1500,c);}};return c;});
     cells[gold].classList.add('gold');
     A.stage.appendChild(grid(size,cells,size>6?440:400));A.info(`0 / ${total}`);
     every(A,5000,()=>{const fog=shuffleR([...Array(N).keys()],A.R).slice(0,Math.floor(N*.35));fog.forEach(i=>cells[i].style.filter='blur(6px) grayscale(.6)');warnBox(A,'🌫️ 起霧了！',1600);A.after(1600,()=>fog.forEach(i=>cells[i].style.filter=''));},4000);
@@ -322,7 +322,7 @@ def({id:'mingcha',name:'明察秋毫',icon:'🔍',bg:'ink',kind:'time',limit:()=
     const g1=grid(n,L.map(x=>{const c=cell(x,fs);c.style.cursor='default';return c;}),W);g1.style.transition='opacity .3s';
     const g2=grid(n,L.map((x,i)=>{const t=diff.get(i);let e=x;if(t==='swap'){do{e=pickR(P,A.R);}while(e===x);}const c=cell(e,fs);
       if(t==='small')c.style.fontSize=(parseInt(fs)*.55)+'px';if(t==='flip')c.innerHTML=`<span style="display:inline-block;transform:scaleX(-1)">${x}</span>`;
-      c.onclick=()=>{if(c.dataset.ok||A.ended)return;if(diff.has(i)){c.dataset.ok=1;c.classList.add('ok');g1.children[i].classList.add('ok');got++;const quick=A.t()-lastT<4000;lastT=A.t();A.hit(quick?30:20,c);if(quick)A.msg('⚡ 眼明手快！');A.info(`${got} / ${k}`);if(got>=k)A.done();}else{flashBad(c);A.miss(5,c);}};return c;}),W);
+      c.onclick=()=>{if(c.dataset.ok||A.ended)return;if(diff.has(i)){c.dataset.ok=1;c.classList.add('ok');g1.children[i].classList.add('ok');got++;const quick=A.t()-lastT<4000;lastT=A.t();A.hit(quick?30:20,c);if(quick)A.msg('⚡ 眼明手快！');A.info(`${got} / ${k}`);if(got>=k)A.done();}else{flashBad(c);A.cut(1500,c);}};return c;}),W);
     g1.style.width=g2.style.width=W+'px';g2.style.outline='4px solid #f0b429';g2.style.borderRadius='10px';g2.style.outlineOffset='3px';
     const col=(lab,gg,c)=>{const d=mk('div','display:flex;flex-direction:column;align-items:center;gap:4px');d.appendChild(mk('div',`font-weight:900;font-size:15px;background:${c};color:#fff;border-radius:10px;padding:2px 12px`,lab));d.appendChild(gg);return d;};
     wrap.append(col('👀 原本的圖（只看不點）',g1,'#8d6e63'),col('👉 在這張圖點出不一樣的',g2,'#e0892a'));A.stage.appendChild(wrap);A.info(`0 / ${k}`);
@@ -635,7 +635,7 @@ def({id:'mubu',name:'目不暇給',icon:'🎨',bg:'space',kind:'score',limit:()=
       md.innerHTML=(gold?'⭐ ':'')+(mode==='ink'?'👀 看<b style="color:#d9342b">顏色</b>':'📖 看<b style="color:#1e63c8">字</b>');md.style.background=mode==='ink'?'':'#e3f2fd';drawB();};
     const drawB=()=>{row.innerHTML='';shuffleR(C,A.R).forEach(c=>{const b=mk('button');b.className='mgbtn';b.style.cssText=`background:${c[1]};box-shadow:0 4px 0 #0004;width:84px;height:62px;font-size:20px;color:#fff;text-shadow:0 1px 2px #000`;
         if(A.lv>=2){let lie;do{lie=pickR(C,A.R);}while(lie===c);b.textContent=lie[0];}else b.textContent='';
-        b.onclick=()=>{if(A.ended||lock>A.t())return;if(c===cur)A.hit(gold?25:10,b);else{A.miss(10,b);flashBad(card);lock=A.t()+350;}nextW();};row.appendChild(b);});};
+        b.onclick=()=>{if(A.ended||lock>A.t())return;if(c===cur)A.hit(gold?25:10,b);else{A.cut(2000,b);flashBad(card);lock=A.t()+350;}nextW();};row.appendChild(b);});};
     nextW();}});
 
 /* 15 物以類聚 */
@@ -643,7 +643,7 @@ def({id:'wuyi',name:'物以類聚',icon:'🧺',bg:'sea',kind:'score',limit:()=>1
   desc:'把中間出現的東西，放進正確的籃子！',
   how:lv=>(lv>=3?'三個籃子：按左／下／右鍵（A／S／D），或點籃子；困難：籃子會交換位置！':'按左／右鍵（A／D），或點左右的籃子。')+'放對 +10、⭐ 金色的 +25、放錯 -10。<b>💣 炸彈不能放進籃子</b>：按⬆️（W）或點炸彈丟掉 +10，放進籃子 -25。',
   init(A){const SETS=[[['📚 文房',['🖌️','📜','🪶','📖','🖋️','📝']],['🍡 點心',['🥮','🍡','🥟','🍵','🍙','🍰']]],[['🎵 樂器',['🪕','🥁','🎻','🎺','🎷','🪈']],['✏️ 文具',['✏️','📏','📐','📎','✂️','🖍️']]],[['☁️ 天上',['☁️','🌙','⭐','☀️','🌈','🪁','🦅']],['🌊 水裡',['🐟','🐳','🐙','🦀','🐢','🐠','🦑']],['🌳 地上',['🐘','🦒','🐇','🌳','🏯','🐄','🌻']]]];
-    let cats=SETS[A.lv-1].slice(),cur=null,cat=null,lock=0,cnt=0,gold=false;
+    let cats=SETS[A.lv-1].slice(),cur=null,cat=null,lock=0,cnt=0,gold=false,SH=0;
     const item=mk('div','font-size:80px;text-align:center;background:#fffdf7;border-radius:50%;width:124px;height:124px;display:flex;align-items:center;justify-content:center;border:4px solid #e2cfa6;cursor:pointer');
     const bwrap=mk('div','display:flex;gap:10px;justify-content:center;flex-wrap:wrap');
     const trash=mk('button','display:flex;align-items:center;justify-content:center;gap:10px;width:min(300px,80vw);height:62px;border-radius:18px;border:3px solid #8b1e1e;background:#fbe3df;color:#8b1e1e;font-size:22px;font-weight:900;cursor:pointer;transition:transform .15s');
@@ -651,9 +651,9 @@ def({id:'wuyi',name:'物以類聚',icon:'🧺',bg:'sea',kind:'score',limit:()=>1
     const sty=document.createElement('style');sty.textContent='@keyframes wyp{0%,100%{transform:scale(1);box-shadow:0 0 0 #d9342b}50%{transform:scale(1.06);box-shadow:0 0 18px #d9342b}}';
     A.stage.append(item,bwrap,trash,sty);
     const drawB=()=>{bwrap.innerHTML='';cats.forEach((c,i)=>{const b=mk('button');b.className='mgbtn sec';b.style.cssText='width:min(140px,28vw);height:120px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px';b.innerHTML=`<span style="font-size:40px">🧺</span>${esc(c[0])}<small style="opacity:.6">${['⬅️','⬇️','➡️'][cats.length===2?i*2:i]}</small>`;b.onclick=()=>put(c,b);bwrap.appendChild(b);});};
-    const nextI=()=>{if(A.R()<[.1,.14,.18][A.lv-1]){cat='bomb';cur='💣';gold=false;}else{cat=pickR(cats,A.R);cur=pickR(cat[1],A.R);gold=A.R()<.15;}item.textContent=cur;item.style.transform=`rotate(${A.R()*20-10}deg)`;item.style.borderColor=gold?'#f0b429':cat==='bomb'?'#d9342b':'#e2cfa6';item.style.boxShadow=gold?'0 0 20px #ffd54f':'';trash.style.animation=cat==='bomb'?'wyp .6s ease-in-out infinite':'';trash.style.background=cat==='bomb'?'#ffcfc8':'#fbe3df';};
-    const toss=(fromBtn)=>{if(A.ended||lock>A.t())return;if(cat==='bomb')A.hit(10,fromBtn===true?trash:item);else{A.miss(10,item);flashBad(item);lock=A.t()+350;}nextI();};
-    const put=(c,el)=>{if(A.ended||lock>A.t())return;if(cat==='bomb'){A.miss(25,el);flashBad(item);lock=A.t()+400;}else if(c===cat)A.hit(gold?25:10,el||item);else{A.miss(10,el||item);flashBad(item);lock=A.t()+350;}cnt++;if(A.shake&&cnt%6===0)A.shift('🔀 籃子要換位置了！',()=>{cats=shuffleR(cats,A.R);drawB();});nextI();};
+    const nextI=()=>{SH=Math.max(A.t(),lock);if(A.R()<[.1,.14,.18][A.lv-1]){cat='bomb';cur='💣';gold=false;}else{cat=pickR(cats,A.R);cur=pickR(cat[1],A.R);gold=A.R()<.15;}item.textContent=cur;item.style.transform=`rotate(${A.R()*20-10}deg)`;item.style.borderColor=gold?'#f0b429':cat==='bomb'?'#d9342b':'#e2cfa6';item.style.boxShadow=gold?'0 0 20px #ffd54f':'';trash.style.animation=cat==='bomb'?'wyp .6s ease-in-out infinite':'';trash.style.background=cat==='bomb'?'#ffcfc8':'#fbe3df';};
+    const toss=(fromBtn)=>{if(A.ended||lock>A.t())return;if(cat==='bomb')A.hit(10,fromBtn===true?trash:item);else{A.cut(2000,item);flashBad(item);lock=A.t()+350;}nextI();};
+    const put=(c,el)=>{if(A.ended||lock>A.t())return;if(cat==='bomb'){A.miss(25,el);flashBad(item);lock=A.t()+400;}else if(c===cat&&A.t()-SH>=280)A.hit(gold?25:10,el||item);else{A.cut(2000,el||item);if(A.t()-SH<280)A.msg('太快了！看清楚再放');flashBad(item);lock=A.t()+350;}cnt++;if(A.shake&&cnt%6===0)A.shift('🔀 籃子要換位置了！',()=>{cats=shuffleR(cats,A.R);drawB();});nextI();};
     item.onclick=toss;
     A.onKey=(k,dn)=>{if(!dn)return;if(k==='up'){toss();return;}const ix=cats.length===2?{left:0,right:1}[k]:{left:0,down:1,right:2}[k];if(ix!=null)put(cats[ix],bwrap.children[ix]);};drawB();nextI();}});
 
@@ -728,8 +728,8 @@ def({id:'peidui',name:'天作之合',icon:'🦴',bg:'paper',kind:'time',limit:lv
 /* ---------------- 每個遊戲上方的得分表 ---------------- */
 const LEG={
   guiju:lv=>[['按對','+10'],['⭐ 金箭頭','+20'],['按錯','-5'],...(lv>=3?[['🔴 紅箭頭','按相反']]:[]),['連續 5 次','+20']],
-  antu:lv=>[['找對','+15'],['⭐ 金色','+30'],['點錯','-5']],
-  mingcha:lv=>[['找到','+20'],['⚡ 4 秒內再找到','+30'],['點錯','-5']],
+  antu:lv=>[['找對','+15'],['⭐ 金色','+30'],['點錯','-1.5 秒']],
+  mingcha:lv=>[['找到','+20'],['⚡ 4 秒內再找到','+30'],['點錯','-1.5 秒']],
   pojing:lv=>[['多拼對一塊','+5'],['拼好一整排','+10'],['提早完成','+剩秒×4']],
   qiao:lv=>[['一次放對','+15'],['放好','+10'],['放不下','-3']],
   ganlin:lv=>[['💧 小','+5'],['💧 大','+20'],['🌟','+40'],['💩','-8'],['🍂','-5'],['🪨 小','-15'],['🪨 大','-30']],
@@ -740,8 +740,8 @@ const LEG={
   guomu:lv=>[['點對','+5'],['⭐ 金色那下','+20'],['整串完成','+10×長度'],['點錯','結束']],
   jingran:lv=>[['點對','+10'],['⭐ 金色','+25'],['點錯','-5']],
   dacao:lv=>[['🐍','+10'],['🐲','+30'],['🐇','-20'],['💣','-30']],
-  mubu:lv=>[['對','+10'],['⭐ 金框','+25'],['錯','-10']],
-  wuyi:lv=>[['放對','+10'],['⭐ 金色','+25'],['放錯','-10'],['💣 丟掉','+10'],['💣 放進籃子','-25']],
+  mubu:lv=>[['對','+10'],['⭐ 金框','+25'],['錯','-2 秒']],
+  wuyi:lv=>[['放對','+10'],['⭐ 金色','+25'],['放錯','-2 秒'],['💣 丟掉','+10'],['💣 放進籃子','-25']],
   wenru:lv=>[['☁️ 每 0.1 秒','+1'],['⭐','+20']],
   lianlian:lv=>[['消一對','+10'],['⭐ 金色','+30'],['連不起來','-5']],
   peidui:lv=>[['配對成功','+15'],['⭐ 金色','+30'],['配錯','-5']]};
@@ -770,8 +770,8 @@ const MEAN={
   peidui:'好像是上天安排的美好結合，多用來祝福婚姻美滿。'};
 const HOW={
   guiju:lv=>`按${cK('方向鍵（WASD）')}或下面的箭頭按鈕，照順序輸入。按對 ${cG('+10')}、${cY('金色箭頭')} ${cG('+20')}、按錯 ${cR('-5')}${lv>=2?'而且'+cR('倒退一格'):''}。${lv>=3?cR('紅色箭頭')+'要按'+cR('相反方向')+'！':''}💨 狂風會讓箭頭看不清楚。`,
-  antu:lv=>`照上面寫的，找出${cK('指定的小動物')}（每局隨機，${lv>=2?cR(lv>=3?'同時找 3 種':'同時找 2 種')+'，每種隻數不一樣':'猴子、獅子、熊貓…都有可能'}）。找對 ${cG('+15')}、${cY('金色那隻')} ${cG('+30')}、點錯 ${cR('-5')}。🌫️ 起霧會遮住一些格子。${lv>=2?'有'+cK('長得很像')+'的動物，看清楚！':''}${SHK?cR('🌀 影響盤面')+'：動物會換位置！':''}`,
-  mingcha:lv=>`左邊是${cK('原本的圖')}（只看不點），在${cY('右邊有框的圖')}點出不一樣的地方。找到 ${cG('+20')}、4 秒內再找到 ${cG('+30')}、點錯 ${cR('-5')}。${lv>=2?'有的只是'+cK('變小')+(lv>=3?'或'+cK('轉方向'):'')+'，要仔細看！🍂 落葉會暫時遮住左圖。':''}`,
+  antu:lv=>`照上面寫的，找出${cK('指定的小動物')}（每局隨機，${lv>=2?cR(lv>=3?'同時找 3 種':'同時找 2 種')+'，每種隻數不一樣':'猴子、獅子、熊貓…都有可能'}）。找對 ${cG('+15')}、${cY('金色那隻')} ${cG('+30')}、點錯${cR('扣 1.5 秒')}（亂點時間會很快用完）。🌫️ 起霧會遮住一些格子。${lv>=2?'有'+cK('長得很像')+'的動物，看清楚！':''}${SHK?cR('🌀 影響盤面')+'：動物會換位置！':''}`,
+  mingcha:lv=>`左邊是${cK('原本的圖')}（只看不點），在${cY('右邊有框的圖')}點出不一樣的地方。找到 ${cG('+20')}、4 秒內再找到 ${cG('+30')}、點錯${cR('扣 1.5 秒')}（亂點時間會很快用完）。${lv>=2?'有的只是'+cK('變小')+(lv>=3?'或'+cK('轉方向'):'')+'，要仔細看！🍂 落葉會暫時遮住左圖。':''}`,
   pojing:lv=>`先點一塊、再點另一塊，兩塊就會${cK('交換')}，把畫拼回原樣（右邊有原圖）。每多拼對一塊 ${cG('+5')}、拼好一整排 ${cG('+10')}。${lv<3?'圖塊左上角有小數字可以參考。':'這一關'+cR('沒有數字')+'！'+(SHK?cR('🌀 影響盤面')+'：地震會震亂兩塊。':'')}`,
   qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}`,
   ganlin:lv=>`按${cK('左右鍵（A／D）')}、下面的按鈕，或在畫面上左右滑動，用水桶接東西。${cB('💧 小水滴')} ${cG('+5')}、${cB('💧 大水滴')} ${cG('+20')}、${cY('🌟')} ${cG('+40')}；🐦 鳥屎 💩 ${cR('-8')}、🍂 落葉 ${cR('-5')}（${cK('只扣分不會暈')}）；🪨 小石頭 ${cR('-15')}（暈 0.5 秒）、🪨 大石頭 ${cR('-30')}（暈 1 秒）。暈完會有 ${cG('1 秒無敵')}（角色閃爍，石頭打不到）。${cR('⚠️ 落石雨')}來時要小心！`,
@@ -782,8 +782,8 @@ const HOW={
   guomu:lv=>`先${cK('看格子亮燈的順序')}（會先倒數 3、2、1），再照順序點一次。每點對一下 ${cG('+5')}、${cY('金色亮燈')}那一下 ${cG('+20')}、整串完成 ${cG('+10×長度')}；${cR('點錯就結束')}。${lv>=2?cR('灰色虛線')+'閃一下的是干擾，不要記！':''}`,
   jingran:lv=>`看上面寫的是${cB('⬆️ 由小到大')}還是${cR('⬇️ 由大到小')}，照順序點數字（每場隨機）。${['數字大小、顏色、方向都不一樣喔。','上面會寫這局要點'+cK('哪一種顏色')+'（黑、'+cR('紅')+'、'+cB('藍')+'、'+cG('綠')+'隨機），其他顏色的是假的；格子底色也會干擾你！','用'+cK('國字數字')+'，上面會寫這局要點'+cK('哪一種顏色')+'，其他顏色都是假的，底色也會干擾！'+(SHK?cR('🌀 影響盤面')+'：每點對 5 個，數字會換位置！':'')][lv-1]}點對 ${cG('+10')}、${cY('⭐ 金色')}數字 ${cG('+25')}、點錯 ${cR('-5')}。`,
   dacao:lv=>`${cK('點探出頭的蛇')}，越後面越快、越多！🐍 ${cG('+10')}、${cY('🐲 金龍')} ${cG('+30')}；敲到兔子 🐇 ${cR('-20')}、敲到炸彈 💣 ${cR('-30')}，而且${cR('整排草叢')}會被炸掉 1 秒。`,
-  mubu:lv=>`看「${cK('字的顏色')}」，不是看字！例如${cB('藍色')}寫的「紅」，要選${cB('藍色')}。按鈕每按一次會${cK('換位置')}。對 ${cG('+10')}、${cY('⭐ 金框')}的字 ${cG('+25')}、錯 ${cR('-10')}。${lv>=2?'按鈕上的字是'+cR('騙人')+'的！':''}${lv>=3?cR('困難')+'：上面寫「📖 看字」時，要改選'+cK('字的意思')+'！':''}`,
-  wuyi:lv=>`${lv>=3?'按'+cK('左／下／右鍵（A／S／D）'):'按'+cK('左／右鍵（A／D）')}，或點籃子，把中間的東西放進${cK('對的籃子')}。放對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+25')}、放錯 ${cR('-10')}。${cR('💣 炸彈')}不能放進籃子：按 ⬆️（W）、點最下面紅色的 ${cR('「💣 丟棄」')}或點炸彈本身丟掉 ${cG('+10')}，放進籃子 ${cR('-25')}。${(lv>=3?cR('困難')+'：三個籃子！':'')+(SHK?cR('🌀 影響盤面')+'：籃子會交換位置！':'')}`,
+  mubu:lv=>`看「${cK('字的顏色')}」，不是看字！例如${cB('藍色')}寫的「紅」，要選${cB('藍色')}。按鈕每按一次會${cK('換位置')}。對 ${cG('+10')}、${cY('⭐ 金框')}的字 ${cG('+25')}、錯${cR('扣 2 秒')}（不扣分）。${lv>=2?'按鈕上的字是'+cR('騙人')+'的！':''}${lv>=3?cR('困難')+'：上面寫「📖 看字」時，要改選'+cK('字的意思')+'！':''}`,
+  wuyi:lv=>`${lv>=3?'按'+cK('左／下／右鍵（A／S／D）'):'按'+cK('左／右鍵（A／D）')}，或點籃子，把中間的東西放進${cK('對的籃子')}。放對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+25')}、放錯${cR('扣 2 秒')}（不扣分）。${cR('💣 炸彈')}不能放進籃子：按 ⬆️（W）、點最下面紅色的 ${cR('「💣 丟棄」')}或點炸彈本身丟掉 ${cG('+10')}，放進籃子 ${cR('-25')}。${(lv>=3?cR('困難')+'：三個籃子！':'')+(SHK?cR('🌀 影響盤面')+'：籃子會交換位置！':'')}`,
   wenru:lv=>`${cK('按住')}空白鍵／G／手把Ⓐ，或按住畫面、下面的「按住」按鈕，角色會往上飄，放開會往下掉。待在${cK('☁️ 雲朵')}裡每 0.1 秒 ${cG('+1')}、碰到飛來的 ${cY('⭐')} ${cG('+20')}。${cR('💨 強風')}會把你吹走！`,
   lianlian:lv=>`先點一個、再點另一個${cK('一樣的圖案')}；中間的路線不能被擋住，${cK('最多轉兩個彎')}就能消掉。消一對 ${cG('+10')}、${cY('⭐ 金色')}那一對 ${cG('+30')}、連不起來 ${cR('-5')}。${SHK?cR('🌀 影響盤面')+'：🔀 會突然洗牌！':''}`,
   peidui:lv=>`先點上面一個，再點下面${cK('和它最配的')}（也可以先點下面）。配對成功 ${cG('+15')}、${cY('⭐ 金色')}那一對 ${cG('+30')}、配錯 ${cR('-5')}。${lv>=2?'下面有'+cR('多出來')+'的東西，不是每個都用得到！':''}${lv>=3?cR('困難')+'：下面的名字不見了，🌫️ 還會起霧！':''}`};
@@ -858,19 +858,19 @@ def({id:'sizeng',name:'似曾相識',icon:'🔁',bg:'paper',kind:'score',limit:(
 def({id:'dangji',name:'當機立斷',icon:'⚖️',bg:'sea',kind:'score',limit:()=>30,par:[170,150,130],cat:'react',
   mean:'抓住時機，立刻做出決定。',
   desc:'照上面的規則，把出現的東西分到左邊或右邊！規則會突然改變喔。',
-  how:lv=>`看上面的${cK('規則')}（例如：單數 ⬅️、雙數 ➡️），按 ⬅️／➡️（A／D）或點左右按鈕。對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+20')}、錯 ${cR('-10')}。${cR('⚠️ 規則換了')}的時候要馬上改過來！${lv>=3?'還會出現'+cK('國字數字')+'。':''}`,
+  how:lv=>`看上面的${cK('規則')}（例如：單數 ⬅️、雙數 ➡️），按 ⬅️／➡️（A／D）或點左右按鈕。對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+20')}、錯${cR('扣 3 秒')}（不扣分，亂按時間會很快用完）。${cR('⚠️ 規則換了')}的時候要馬上改過來！${lv>=3?'還會出現'+cK('國字數字')+'。':''}`,
   tip:lv=>'⚖️ 照規則分左右',
-  legend:lv=>[['對','+10'],['⭐ 金色','+20'],['錯','-10']],
+  legend:lv=>[['對','+10'],['⭐ 金色','+20'],['錯','-3 秒']],
   init(A){const CN=['','一','二','三','四','五','六','七','八','九'];const num=(f)=>()=>{const k=pickR([1,2,3,4,6,7,8,9],A.R);return {t:A.lv>=3&&A.R()<.4?CN[k]:String(k),s:f(k)};};
     const pk=(L,R)=>()=>{const s=A.R()<.5?0:1;return {t:pickR(s?R:L,A.R),s};};
     const RULES=[{l:'單數',r:'雙數',g:num(k=>k%2?0:1)},{l:'小於 5',r:'大於 5',g:num(k=>k<5?0:1)},{l:'🐾 動物',r:'🌿 植物',g:pk(['🐶','🐱','🐼','🐵','🐰','🐯','🐸','🐷'],['🌳','🌸','🌵','🍀','🌻','🎋','🌷','🍁'])},{l:'☁️ 天上',r:'🌊 水裡',g:pk(['🦅','🌙','⭐','☁️','🪁','🌈'],['🐟','🐳','🐙','🦀','🐢','🐠'])},{l:'🍎 吃的',r:'✏️ 用的',g:pk(['🍎','🍙','🥟','🍡','🍉','🥮'],['✏️','📏','✂️','🧹','🔑','🖌️'])}];
-    const avail=RULES.slice(0,[3,4,5][A.lv-1]);let rule=avail[0],cur=null,gold=false,lock=0,chg=0;
+    const avail=RULES.slice(0,[3,4,5][A.lv-1]);let rule=avail[0],cur=null,gold=false,lock=0,chg=0,SH=0;
     const ban=mk('div','display:flex;gap:10px;font-size:20px;font-weight:900');const bl=mk('div','background:#1e63c8;color:#fff;border-radius:12px;padding:4px 14px'),br=mk('div','background:#d9342b;color:#fff;border-radius:12px;padding:4px 14px');ban.append(bl,br);
     const item=mk('div','width:150px;height:150px;border-radius:50%;background:#fffdf7;border:5px solid #e2cfa6;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#3b2a1a');
     const row=mk('div','display:flex;gap:14px');const bL=mk('button');bL.className='mgbtn';bL.style.cssText='background:#1e63c8;box-shadow:0 4px 0 #134a99';const bR=mk('button');bR.className='mgbtn';bR.style.cssText='background:#d9342b;box-shadow:0 4px 0 #a32520';row.append(bL,bR);A.stage.append(ban,item,row);
     const setRule=r=>{rule=r;bl.textContent='⬅️ '+r.l;br.textContent=r.r+' ➡️';bL.textContent='⬅️ '+r.l;bR.textContent=r.r+' ➡️';A.tip(`⚖️ 規則：${cB('⬅️ '+r.l)}　${cR(r.r+' ➡️')}`);};
-    const next=()=>{cur=rule.g();gold=A.R()<.12;item.textContent=cur.t;item.style.borderColor=gold?'#f0b429':'#e2cfa6';item.style.boxShadow=gold?'0 0 18px #ffd54f':'';item.style.transform=`rotate(${Math.floor(A.R()*20-10)}deg)`;};
-    const ans=s=>{if(A.ended||!cur||lock>A.t())return;if(s===cur.s)A.hit(gold?20:10,item);else{A.miss(10,item);flashBad(item);lock=A.t()+300;}next();};
+    const next=()=>{cur=rule.g();SH=Math.max(A.t(),lock);gold=A.R()<.12;item.textContent=cur.t;item.style.borderColor=gold?'#f0b429':'#e2cfa6';item.style.boxShadow=gold?'0 0 18px #ffd54f':'';item.style.transform=`rotate(${Math.floor(A.R()*20-10)}deg)`;};
+    const ans=s=>{if(A.ended||!cur||lock>A.t())return;const fast=A.t()-SH<280;if(s===cur.s&&!fast)A.hit(gold?20:10,item);else{A.cut(3000,item);if(fast)A.msg('太快了！看清楚再按');flashBad(item);lock=A.t()+300;}next();};
     bL.onclick=()=>ans(0);bR.onclick=()=>ans(1);A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')ans(0);if(k==='right')ans(1);};
     setRule(pickR(avail,A.R));next();
     every(A,[8000,6500,5000][A.lv-1],()=>{const o=avail.filter(r=>r!==rule);setRule(pickR(o,A.R));warnBox(A,'⚠️ 規則換了！',1300);lock=A.t()+500;next();},[8000,6500,5000][A.lv-1]);}});
@@ -1039,9 +1039,9 @@ const CATS={react:['⚡','反應類'],eye:['👀','眼力類'],mem:['🧠','記�
 def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=>35,par:[260,300,340],cat:'react',
   mean:'作戰時第一次擊鼓最能振奮士氣，比喻趁著一開始的旺盛氣勢，一口氣把事情完成。',
   desc:'鼓點從右邊滑過來，到了左邊的圓圈時，按下對的鼓！',
-  how:lv=>`鼓點滑到左邊 ⭕ 圈裡時按下去：${cR('🔴 咚')}按 ⬅️（A）或左邊紅色按鈕、${cB('🔵 咔')}按 ➡️（D）或右邊藍色按鈕。抓得剛剛好「良」${cG('+20')}、差一點「可」${cG('+10')}；按錯顏色或漏掉 ${cR('-5')}。${lv>=2?cY('大鼓點')+'分數加倍！':''}${lv>=3?cK('節奏會忽快忽慢')+'！':''}`,
+  how:lv=>`鼓點滑到左邊 ⭕ 圈裡時按下去：${cR('🔴 咚')}按 ⬅️（A）或左邊紅色按鈕、${cB('🔵 咔')}按 ➡️（D）或右邊藍色按鈕。抓得剛剛好「良」${cG('+20')}、差一點「可」${cG('+10')}；按錯顏色或漏掉 ${cR('-5')}；沒有鼓點時亂敲（空打）${cR('-3')}。${lv>=2?cY('大鼓點')+'分數加倍！':''}${lv>=3?cK('節奏會忽快忽慢')+'！':''}`,
   tip:lv=>'🥁 鼓點到圈裡再按：🔴 咚 ⬅️、🔵 咔 ➡️',
-  legend:lv=>[['良','+20'],['可','+10'],['按錯／漏掉','-5']],
+  legend:lv=>[['良','+20'],['可','+10'],['按錯／漏掉','-5'],['空打','-3']],
   init(A){const W=360,Hh=170,hx=62,hy=86,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);
     const row=mk('div','display:grid;grid-template-columns:1fr 1fr;gap:10px;width:360px;margin-top:8px');const bR=mk('button','font-size:26px;padding:18px 0;border-radius:18px;border:3px solid #a3261c;background:#e0473b;color:#fff;font-weight:900','🔴 咚');const bB=mk('button','font-size:26px;padding:18px 0;border-radius:18px;border:3px solid #1d5f9b;background:#3a8ed8;color:#fff;font-weight:900','🔵 咔');row.append(bR,bB);A.stage.appendChild(row);
     const v=[170,200,230][A.lv-1],beat=[.62,.5,.42][A.lv-1],okW=.14,perW=.06;let t=0,next=1.2,flash=0,flashC='',judge='',jt=0,tempo=1,tmT=0;const notes=[];
@@ -1049,7 +1049,7 @@ def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=
       const r=A.R();next+=beat*(A.lv>=2&&r<.25?.5:r<.75?1:1.5)/(A.lv>=3?tempo:1);};
     const press=c=>{if(A.ended)return;flash=.12;flashC=c;if(c==='d'){snd(68,.32,'sine',.26);snd(120,.14,'triangle',.14);snd(55,.2,'sine',.12,.02);}else{snd(1650,.035,'square',.07);snd(2500,.03,'triangle',.06,.035);snd(900,.025,'square',.04,.01);}
       let best=null,bd=1e9;notes.forEach(n=>{if(n.done)return;const dt=(n.x-hx)/v;if(Math.abs(dt)<okW&&Math.abs(dt)<bd){bd=Math.abs(dt);best=n;}});
-      if(!best)return;best.done=true;if(best.c!==c){A.miss(5,[best.x,hy]);judge='✖ 打錯了';jt=.6;return;}
+      if(!best){A.miss(3,[hx,hy]);judge='✖ 空打';jt=.4;return;}best.done=true;if(best.c!==c){A.miss(5,[best.x,hy]);judge='✖ 打錯了';jt=.6;return;}
       const pt=(bd<perW?20:10)*(best.big?2:1);A.hit(pt,[hx,hy-30]);judge=bd<perW?'良！':'可';jt=.5;};
     bR.addEventListener('pointerdown',e=>{e.preventDefault();press('d');});bB.addEventListener('pointerdown',e=>{e.preventDefault();press('k');});
     A.onKey=(k,dn)=>{if(!dn)return;if(k==='left'||k==='up')press('d');if(k==='right'||k==='down')press('k');};
@@ -1666,6 +1666,9 @@ qzLoop=async function(){qCount=0;qLast=-9;SOLO=(typeof setup==='object'&&setup&&
     const v=await modal({local:true,title:'📖 自修（一個人玩）',cls:'wide',html:`<div class="zxwrap"><div style="font-size:14px;opacity:.75;text-align:center">點一種練習方式就開始</div>${card('study','📖','閉關苦讀','#8d5a2b','只答題，可以選題庫、題數、難度')}${card('gym','💪','強身體魄','#2e8b57','只玩小遊戲，可以選小遊戲、局數、難度')}${card('mix','⚔️','文武雙全','#5b4fb8','答題和小遊戲隨機穿插')}</div>`,buttons:[{t:'取消',v:0,cls:'sec'}]});
     if(!v)return;setup.solo=v;setup.qstyle=v==='gym'?'mg':'turn';window.__mgPick=true;qb.click();window.__mgPick=false;});qb.parentNode.appendChild(s);
   qb.addEventListener('click',()=>{if(!window.__mgPick){setup.solo=null;if(setup.qstyle==='mg')setup.qstyle='turn';}},true);
+  b.dataset.ttk='race';s.dataset.ttk='solo';
+  try{const P=qb.parentNode,mo=P.querySelector('[data-mode="mono"]'),mq=P.querySelector('[data-mode="mqmono"]'),first=P.querySelector('.tt-mode');const order=[mo,mq,qb,b,s].filter(Boolean);
+    order.forEach(el=>P.appendChild(el));[...P.children].filter(x=>!order.includes(x)).forEach(x=>P.appendChild(x));}catch(e){console.error(e);}
   const tm=qb.parentNode;tm.classList.add('mgttcol');const J={mono:'富',quiz:'智',mqmono:'答'};
   [...tm.querySelectorAll('.tt-mode')].forEach((b,i)=>{const t=b.textContent.trim(),m=t.match(/^(\S+)\s+(.+)$/);if(!m)return;const jc=J[b.dataset.mode]||(/搶/.test(t)?'搶':/修/.test(t)?'修':m[2][0]);
     b.innerHTML=`<span class="tt-ic" style="animation-delay:${i*.3}s">${m[1]}</span> ${[...m[2]].map(ch=>ch===jc?`<span class="tt-j" style="animation-delay:${i*.25}s">${ch}</span>`:ch).join('')}`;});
