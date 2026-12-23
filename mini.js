@@ -1385,7 +1385,118 @@ def({id:'xianxiang',name:'險象環生',icon:'🏹',bg:'bamboo',kind:'score',lim
       bul.forEach(b=>{if(b.kind==='cone'){x.font='18px serif';x.fillText('🌰',b.x,b.y);return;}const a=Math.atan2(b.vy,b.vx);x.save();x.translate(b.x,b.y);x.rotate(a);x.strokeStyle='#5a3d1e';x.lineWidth=2.5;x.beginPath();x.moveTo(-14,0);x.lineTo(8,0);x.stroke();x.fillStyle='#444';x.beginPath();x.moveTo(12,0);x.lineTo(5,-4);x.lineTo(5,4);x.fill();x.fillStyle='#c0392b';x.beginPath();x.moveTo(-14,0);x.lineTo(-19,-4);x.lineTo(-12,0);x.lineTo(-19,4);x.fill();x.restore();});
       x.globalAlpha=inv>0?(Math.floor(t*12)%2?.35:1):1;drawAv(x,A.img,px,py,40);x.globalAlpha=1;if(slow<1){x.font='14px sans-serif';x.fillStyle='#2f5a1a';x.fillText('🐢 好難走',px,py+28);}};}});
 
-const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react',dangji:'react',yijian:'react',antu:'eye',mingcha:'eye',jingran:'eye',shuyi:'eye',guomu:'mem',niannian:'mem',sizeng:'mem',pojing:'puzzle',qiao:'puzzle',dayu:'puzzle',lianlian:'puzzle',peidui:'puzzle',rulu:'puzzle',zizi:'puzzle',guiju:'ctrl',ganlin:'ctrl',chema:'ctrl',wenru:'ctrl',zuoyou:'ctrl',jianfeng:'ctrl',yigu:'react',gaoshan:'react',yiji:'react',shuowen:'puzzle',yaowen:'puzzle',bihua:'eye',shunshui:'ctrl',xianxiang:'ctrl'};
+/* 36 曲徑通幽（黑暗迷宮） */
+def({id:'qujing',name:'曲徑通幽',icon:'🏮',bg:'ink',kind:'time',limit:lv=>[60,70,80][lv-1],par:[140,160,180],cat:'ctrl',
+  mean:'彎彎曲曲的小路，通往幽靜深遠的地方。',
+  desc:'在庭園迷宮裡找到出口 🚪！燈會一下亮、一下暗，趁亮的時候記住路。',
+  how:lv=>`用${cK('方向鍵（WASD）')}、下面按鈕，或${cK('在迷宮上滑動／點角色旁邊')}走一格。走到 🚪 出口就過關（剩下的秒數會加分）。${cY('💡 燈亮時')}可以看到整個迷宮，${cK('🌑 變暗時')}只看得到身邊，要${cR('趁亮記路')}！🪙 銅錢 ${cG('+10')}、🏮 燈籠會讓燈多亮 4 秒。${lv>=2?'🐍 蛇會咬人 '+cR('-10')+'，還會停一下。':''}${lv>=3?'🕳️ 陷阱會把你'+cR('送回起點')+'！':''}`,
+  tip:lv=>'🏮 趁燈亮記路，走到 🚪 出口',
+  legend:lv=>[['🚪 出口','過關'],['🪙','+10'],['🏮','亮 4 秒'],...(lv>=2?[['🐍','-10']]:[]),...(lv>=3?[['🕳️','回起點']]:[])],
+  init(A){const CW=[6,7,8][A.lv-1],CH=[7,9,10][A.lv-1],C=CW*2+1,Rr=CH*2+1,cs=Math.floor(Math.min(330/C,420/Rr)),W=C*cs,Hh=Rr*cs;
+    const cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','up','down','right']);
+    const g=[];for(let r=0;r<Rr;r++){g.push(new Array(C).fill(1));}
+    const st=[[0,0]],seen=new Set(['0,0']);g[1][1]=0;
+    while(st.length){const [cx,cy]=st[st.length-1];const nb=shuffleR([[1,0],[-1,0],[0,1],[0,-1]],A.R).filter(([dx,dy])=>{const nx=cx+dx,ny=cy+dy;return nx>=0&&ny>=0&&nx<CW&&ny<CH&&!seen.has(nx+','+ny);});
+      if(!nb.length){st.pop();continue;}const [dx,dy]=nb[0],nx=cx+dx,ny=cy+dy;seen.add(nx+','+ny);g[cy*2+1+dy][cx*2+1+dx]=0;g[ny*2+1][nx*2+1]=0;st.push([nx,ny]);}
+    const loops=[0,4,7][A.lv-1];for(let k=0,tr=0;k<loops&&tr<200;tr++){const rx=1+Math.floor(A.R()*(C-2)),ry=1+Math.floor(A.R()*(Rr-2));if(g[ry][rx]!==1)continue;
+      if((g[ry][rx-1]===0&&g[ry][rx+1]===0&&g[ry-1][rx]===1&&g[ry+1][rx]===1)||(g[ry-1][rx]===0&&g[ry+1][rx]===0&&g[ry][rx-1]===1&&g[ry][rx+1]===1)){g[ry][rx]=0;k++;}}
+    const S=[1,1],E=[C-2,Rr-2];let px=1,py=1,dx0=1,dy0=1,stun=0,light=3.5,cyc=0,cd=0,lastK=null,won=false;
+    const LIT=[5,3.5,2.5][A.lv-1],DARK=[3,4.5,5.5][A.lv-1],RAD=[2.4,1.9,1.5][A.lv-1]*cs;
+    const items=new Map(),floor=[];for(let r=1;r<Rr-1;r++)for(let c=1;c<C-1;c++)if(g[r][c]===0&&!(r===S[1]&&c===S[0])&&!(r===E[1]&&c===E[0])&&(r+c>4))floor.push([c,r]);
+    const put=(ty,n)=>{for(let k=0;k<n&&floor.length;k++){const i=Math.floor(A.R()*floor.length);const [c,r]=floor.splice(i,1)[0];items.set(c+','+r,ty);}};
+    put('coin',[6,7,8][A.lv-1]);put('lamp',[1,2,2][A.lv-1]);put('snake',[0,2,3][A.lv-1]);put('hole',[0,0,2][A.lv-1]);
+    const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;{const b=bg.getContext('2d');b.fillStyle='#efe3c2';b.fillRect(0,0,W,Hh);
+      for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(g[r][c]!==1)continue;b.fillStyle=(r+c)%2?'#5f8a3a':'#6b9842';b.fillRect(c*cs,r*cs,cs,cs);b.fillStyle='rgba(255,255,255,.12)';b.fillRect(c*cs+2,r*cs+2,cs-4,3);}
+      b.font=`${cs*.8}px serif`;b.textAlign='center';b.textBaseline='middle';b.fillText('🚪',E[0]*cs+cs/2,E[1]*cs+cs/2);b.globalAlpha=.5;b.fillText('🏁',S[0]*cs+cs/2,S[1]*cs+cs/2);b.globalAlpha=1;}
+    const dk=document.createElement('canvas');dk.width=W;dk.height=Hh;const d=dk.getContext('2d');
+    const step=(ddx,ddy)=>{if(A.ended||won||stun>0)return;const nx=px+ddx,ny=py+ddy;if(g[ny]&&g[ny][nx]===0){px=nx;py=ny;snd(500,.03,'triangle',.03);
+        const k=px+','+py,it=items.get(k);if(it){items.delete(k);const at=[px*cs+cs/2,py*cs];
+          if(it==='coin')A.hit(10,at);else if(it==='lamp'){light=Math.max(light,4);cyc=0;A.msg('🏮 點亮燈籠！');snd(880,.2,'sine',.06);}
+          else if(it==='snake'){A.miss(10,at);stun=.8;snd(140,.2,'sawtooth',.07);}else if(it==='hole'){A.miss(10,at);A.msg('🕳️ 掉進陷阱，回到起點！');px=S[0];py=S[1];dx0=px;dy0=py;stun=.5;}}
+        if(px===E[0]&&py===E[1]){won=true;A.hit(30,[px*cs+cs/2,py*cs]);A.after(300,()=>A.done());}}else snd(160,.04,'square',.03);};
+    const DIR={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+    A.onKey=(k,dn)=>{if(!dn||!DIR[k])return;step(...DIR[k]);cd=.24;lastK=k;};
+    let sx=0,sy=0;cv.addEventListener('pointerdown',e=>{e.preventDefault();[sx,sy]=cvPos(cv,e);});
+    cv.addEventListener('pointerup',e=>{const [ex,ey]=cvPos(cv,e);let ddx=ex-sx,ddy=ey-sy;if(Math.hypot(ddx,ddy)<12){ddx=ex-(px*cs+cs/2);ddy=ey-(py*cs+cs/2);}
+      if(Math.abs(ddx)>Math.abs(ddy))step(Math.sign(ddx),0);else step(0,Math.sign(ddy));});
+    A.onTick=(dt)=>{if(stun>0)stun-=dt;cd-=dt;const hk=['left','right','up','down'].find(k=>IN.hold[k]);if(hk&&cd<=0){step(...DIR[hk]);cd=.13;}
+      let lit;if(light>0){light-=dt;lit=true;}else{cyc+=dt;const ph=cyc%(LIT+DARK);lit=ph>=DARK;}
+      dx0+=(px-dx0)*Math.min(1,dt*16);dy0+=(py-dy0)*Math.min(1,dt*16);
+      x.drawImage(bg,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`${cs*.72}px serif`;
+      items.forEach((ty,k)=>{const [c,r]=k.split(',').map(Number);x.fillText({coin:'🪙',lamp:'🏮',snake:'🐍',hole:'🕳️'}[ty],c*cs+cs/2,r*cs+cs/2);});
+      const ax=dx0*cs+cs/2,ay=dy0*cs+cs/2;x.globalAlpha=stun>0?.55:1;drawAv(x,A.img,ax,ay,cs*1.15);x.globalAlpha=1;
+      if(!lit){d.globalCompositeOperation='source-over';d.clearRect(0,0,W,Hh);d.fillStyle='rgba(12,10,24,.97)';d.fillRect(0,0,W,Hh);d.globalCompositeOperation='destination-out';
+        const gr=d.createRadialGradient(ax,ay,RAD*.35,ax,ay,RAD);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.beginPath();d.arc(ax,ay,RAD,0,7);d.fill();x.drawImage(dk,0,0);}
+      let left;if(light>0)left=light;else{const ph=cyc%(LIT+DARK);left=lit?LIT+DARK-ph:DARK-ph;}
+      x.font='bold 15px sans-serif';x.fillStyle=lit?'#7a3b12':'#ffd54f';x.fillText(`${light>0?'🏮 燈籠':lit?'💡 亮燈':'🌑 黑暗'} ${Math.ceil(left)}`,W/2,cs*.5);};}});
+
+/* 37 鶴立雞群（找出不一樣的） */
+def({id:'heli',name:'鶴立雞群',icon:'🦢',bg:'paper',kind:'score',limit:()=>30,par:[150,170,190],cat:'eye',
+  mean:'像一隻鶴站在雞群中，比喻一個人的才能或外表特別突出。',
+  desc:'一大堆同類的東西裡，混了不一樣的！快把它找出來。',
+  how:lv=>`畫面上都是同一類東西（例如都是車子、植物、食物），其中有${lv>=3?cR('兩個'):'一個'}${cK('不同類')}的，點它！找到 ${cG('+15')}，2 秒內找到再 ${cG('+10')}；點錯${cR('扣 1.5 秒')}（亂點時間很快用完）。找完會換下一盤。`,
+  tip:lv=>`🦢 找出${lv>=3?'兩個':'一個'}「不同類」的東西`,
+  legend:lv=>[['找到','+15'],['2 秒內','+10'],['點錯','-1.5 秒']],
+  init(A){const CAT=[['🚗 車子',['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜']],['🌿 植物',['🌲','🌳','🌴','🌵','🌾','🌿','☘️','🍀','🌱','🎋','🍁','🌷','🌹','🌻','🌼','🌸']],
+      ['🍜 食物',['🍔','🍟','🍕','🌭','🥪','🌮','🍜','🍝','🍣','🍙','🍚','🍛','🥟','🍩','🍪','🎂','🍰']],['🐼 動物',['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵']],
+      ['✏️ 文具器物',['✏️','📏','📐','✂️','📎','🖊️','🖌️','🖍️','📒','📕','📚','🔑','🔒','🔨','🔧']],['🐟 水中生物',['🐟','🐠','🐡','🦈','🐙','🦑','🦐','🦀','🐳','🐬']],
+      ['🍎 水果',['🍎','🍊','🍋','🍇','🍉','🍓','🍑','🍒','🍍','🥝','🍌','🍐']],['⚽ 球類運動',['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸']]];
+    const N=[4,5,6][A.lv-1],K=A.lv>=3?2:1;
+    const head=mk('div','font-size:20px;font-weight:900;text-align:center;margin:4px 0;color:#5a2a0a');const grid=mk('div',`display:grid;grid-template-columns:repeat(${N},1fr);gap:6px;max-width:${N*66}px;margin:0 auto`);
+    A.stage.append(head,grid);let lastCat=-1,found=0,shown=0;
+    const board=()=>{let ci;do{ci=Math.floor(A.R()*CAT.length);}while(ci===lastCat);lastCat=ci;const main=CAT[ci];let oi;do{oi=Math.floor(A.R()*CAT.length);}while(oi===ci);const odd=CAT[oi];
+      const cells=[];for(let i=0;i<N*N-K;i++)cells.push({e:pickR(main[1],A.R),odd:false});for(let i=0;i<K;i++)cells.push({e:pickR(odd[1],A.R),odd:true});
+      const arr=shuffleR(cells,A.R);found=0;shown=A.t();head.innerHTML=`都是「${main[0]}」？找出 <span style="color:#d9342b">${K}</span> 個不一樣的！`;grid.innerHTML='';
+      arr.forEach(c=>{const b=mk('button',`font-size:${[40,34,28][A.lv-1]}px;aspect-ratio:1;border-radius:12px;border:3px solid #e2cfa6;background:#fffdf7;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transform:rotate(${Math.floor(A.R()*16-8)}deg)`,c.e);
+        b.onclick=()=>{if(A.ended||b.dataset.ok)return;if(c.odd){b.dataset.ok=1;b.style.background='#d8f5e0';b.style.borderColor='#2e8b57';b.style.transform='scale(1.12)';const q=A.t()-shown<2000;A.hit(q?25:15,b);if(q)A.msg('⚡ 眼明手快！');found++;
+            if(found>=K)A.after(450,board);}else{flashBad(b);A.cut(1500,b);}};grid.appendChild(b);});};
+    board();}});
+
+/* 38 步步高升（跳台階） */
+def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[45,55,65][lv-1],par:[150,180,210],cat:'react',
+  mean:'一步一步往上升，比喻職位、地位不斷提高。',
+  desc:'角色會在石階上左右走來走去，看準時機往上跳，一路跳到山頂的亭子！',
+  how:lv=>`角色會自己${cK('左右走')}，按 ${cK('⬆️ 跳')}（空白鍵／⬆️）或點畫面往上跳。跳的時候在上一層石階的${cK('正上方')}才站得上去，沒對準會掉回來。每上一層 ${cG('+5')}、🪙 ${cG('+10')}、🍑 ${cG('+25')}，跳到 🏯 山頂就過關（剩下的秒數會加分）。${cK('越高走越快')}！${lv>=2?'🌵 尖刺 '+cR('-15')+'，還會掉下一層。':''}${lv>=3?cK('有的石階會左右移動')+'！':''}`,
+  tip:lv=>'🪜 看準上一層再跳，跳到 🏯 山頂',
+  legend:lv=>[['上一層','+5'],['🪙','+10'],['🍑','+25'],...(lv>=2?[['🌵','-15']]:[])],
+  init(A){const W=330,Hh=440,GAP=62,NF=[12,16,20][A.lv-1];const cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['a'],{aLabel:'⬆️ 跳',cls:''});
+    const P=[{x1:0,x2:W,mv:0}];const wr=[[110,160],[85,135],[70,120]][A.lv-1];
+    for(let i=1;i<=NF;i++){if(i===NF){P.push({x1:40,x2:W-40,mv:0,top:1});break;}const pr=P[i-1],w=wr[0]+A.R()*(wr[1]-wr[0]);let x1,tr=0;
+      do{x1=10+A.R()*(W-20-w);tr++;}while(tr<50&&(Math.min(x1+w,pr.x2)-Math.max(x1,pr.x1)<45));
+      const p={x1,x2:x1+w,mv:A.lv>=3&&i>2&&A.R()<.3?(A.R()<.5?1:-1):0,ph:A.R()*6};
+      if(A.lv>=2&&i>2&&A.R()<.35){const sw=26;const s1=A.R()<.5?x1+4:x1+w-4-sw;const ov1=Math.max(x1,pr.x1),ov2=Math.min(x1+w,pr.x2);const safe=(ov2-ov1)-Math.max(0,Math.min(ov2,s1+sw)-Math.max(ov1,s1));if(safe>=34)p.sp=[s1-x1,s1-x1+sw];}
+      const r=A.R();if(r<.45)p.it={k:r<.08?'peach':'coin',o:12+A.R()*(w-24)};P.push(p);}
+    const off=p=>p.mv?Math.sin(t*1.3+p.ph)*38*p.mv:0;
+    let fl=0,cx=W/2,dir=1,t=0,jump=null,stun=0,camY=0,won=false;
+    const plat=i=>{const p=P[i],o=off(p);return [Math.max(0,p.x1+o),Math.min(W,p.x2+o)];};
+    const doJump=()=>{if(A.ended||won||jump||stun>0)return;jump={t:0,from:fl};snd(520,.08,'triangle',.06);snd(780,.08,'triangle',.04,.05);};
+    A.onKey=(k,dn)=>{if(dn&&(k==='a'||k==='up'))doJump();};cv.addEventListener('pointerdown',e=>{e.preventDefault();doJump();});
+    const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#cfe3ec');gr.addColorStop(1,'#f3ead4');b.fillStyle=gr;b.fillRect(0,0,W,Hh);
+      b.fillStyle='rgba(120,130,120,.25)';b.beginPath();b.moveTo(0,Hh);b.lineTo(60,250);b.lineTo(130,330);b.lineTo(210,200);b.lineTo(W,320);b.lineTo(W,Hh);b.fill();}
+    A.onTick=(dt)=>{t+=dt;if(stun>0)stun-=dt;const sp=([80,100,118][A.lv-1]+fl*3.2)*(stun>0?0:1);
+      let [a1,a2]=plat(fl);if(P[fl].mv&&!jump){const o2=off(P[fl]);cx+=(o2-(P[fl]._o||o2));}P[fl]._o=off(P[fl]);
+      cx+=dir*sp*dt;if(!jump){if(cx>a2-12){cx=a2-12;dir=-1;}if(cx<a1+12){cx=a1+12;dir=1;}}else{if(cx>W-12){cx=W-12;dir=-1;}if(cx<12){cx=12;dir=1;}}
+      let cy=fl*GAP;if(jump){jump.t+=dt;const D=.42,f=Math.min(1,jump.t/D);
+        if(jump.fall){const g2=Math.min(1,jump.t/.28);cy=(jump.yf+(jump.to*GAP-jump.yf)*g2);if(g2>=1){fl=jump.to;jump=null;cy=fl*GAP;stun=.35;}}
+        else{cy=fl*GAP+GAP*f+Math.sin(f*Math.PI)*26;if(f>=1){const n=fl+1,[b1,b2]=plat(n);
+          if(cx>=b1+4&&cx<=b2-4){const p=P[n];fl=n;jump=null;cy=fl*GAP;A.add(5,[cx,0],true);snd(660+fl*12,.06,'square',.04);
+            if(p.sp){const o=off(p);if(cx>=p.x1+o+p.sp[0]-6&&cx<=p.x1+o+p.sp[1]+6){A.miss(15,[cx,0]);A.msg('🌵 被刺到，掉下去了！');jump={fall:1,t:0,yf:fl*GAP,to:Math.max(0,fl-1)};}}
+            if(p.top&&!won){won=true;A.hit(30,[cx,0]);A.msg('🏯 登頂成功！');A.after(500,()=>A.done());}}
+          else{jump={fall:1,t:0,yf:cy,to:fl};A.msg('差一點！沒站上去');snd(200,.15,'sawtooth',.05);}}}}
+      if(!jump||jump.fall){const p=P[fl];if(p.it){const o=off(p);if(Math.abs(p.x1+o+p.it.o-cx)<18){A.hit(p.it.k==='peach'?25:10,[cx,0]);p.it=null;}}}
+      const tgt=Math.max(0,cy-110);camY+=(tgt-camY)*Math.min(1,dt*6);const sy=wy=>Hh-40-(wy-camY);
+      x.drawImage(bg,0,0);x.textAlign='center';x.textBaseline='middle';
+      for(let i=0;i<P.length;i++){const yy=sy(i*GAP);if(yy<-30||yy>Hh+30)continue;const p=P[i],o=off(p),x1=p.x1+o,x2=p.x2+o;
+        x.fillStyle=p.top?'#b8862b':i===0?'#7b8a5a':'#9a9488';x.fillRect(x1,yy,x2-x1,12);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(x1,yy,x2-x1,3);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(x1,yy+10,x2-x1,3);
+        if(p.mv){x.font='12px serif';x.fillText('↔',x1+8,yy+6);}
+        if(p.sp){x.font='18px serif';for(let s=p.sp[0];s<p.sp[1];s+=13)x.fillText('🌵',x1+s+6,yy-8);}
+        if(p.it){x.font='20px serif';x.fillText(p.it.k==='peach'?'🍑':'🪙',x1+p.it.o,yy-12);}
+        if(p.top){x.font='40px serif';x.fillText('🏯',(x1+x2)/2,yy-26);}
+        if(i>0&&!p.top){x.font='bold 11px sans-serif';x.fillStyle='rgba(90,42,10,.5)';x.fillText(i,x2+10>W?x1-10:x2+10,yy+6);}}
+      x.globalAlpha=stun>0?.6:1;drawAv(x,A.img,cx,sy(cy)-20,42);x.globalAlpha=1;
+      x.font='bold 16px sans-serif';x.fillStyle='#5a2a0a';x.fillText(`🪜 ${fl} / ${NF} 層`,W/2,16);};}});
+
+const CATOF={yichu:'react',baibu:'react',dacao:'react',mubu:'react',wuyi:'react',dangji:'react',yijian:'react',antu:'eye',mingcha:'eye',jingran:'eye',shuyi:'eye',guomu:'mem',niannian:'mem',sizeng:'mem',pojing:'puzzle',qiao:'puzzle',dayu:'puzzle',lianlian:'puzzle',peidui:'puzzle',rulu:'puzzle',zizi:'puzzle',guiju:'ctrl',ganlin:'ctrl',chema:'ctrl',wenru:'ctrl',zuoyou:'ctrl',jianfeng:'ctrl',yigu:'react',gaoshan:'react',yiji:'react',shuowen:'puzzle',yaowen:'puzzle',bihua:'eye',shunshui:'ctrl',xianxiang:'ctrl',qujing:'ctrl',heli:'eye',bubu:'react'};
 GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
 GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));
 {const gm=GAMES.find(g=>g.id==='guomu');if(gm)gm.limit=()=>60;}
@@ -1441,7 +1552,7 @@ async function play(g,lv,seed,who,opt){
       streak:0,
       hit:(n,at)=>{A.add(n,at);A.streak++;if(A.streak%5===0){const b=20;score+=b;H.sc.textContent='🏅 '+score;const r=H.b.getBoundingClientRect();popAt(r.right-110,r.top+30,`🔥 連續 ${A.streak} 次 +${b}`,'bn');snd(1175,.12,'triangle',.07);}},
       miss:(n,at)=>{A.add(-Math.abs(n),at);A.streak=0;},
-      cut:(ms,at)=>{if(ended)return;A.streak=0;if(HP){hurt(at);return;}t0-=ms;const [x,y]=pos(at);popAt(x,y,`⏱️ -${Math.round(ms/1000)} 秒`,'dn');snd(180,.15,'square',.07);},
+      cut:(ms,at)=>{if(ended)return;A.streak=0;if(HP){hurt(at);return;}t0-=ms;const [x,y]=pos(at);popAt(x,y,`⏱️ -${ms%1000?(ms/1000).toFixed(1):ms/1000} 秒`,'dn');snd(180,.15,'square',.07);},
       block:0,
       shift:(txt,fn,ms)=>{ms=ms||1000;A.block=A.t()+ms;const o=mk('div');o.className='mgtr';o.innerHTML=`<div>${txt}</div><small>（畫面變化中，先停手）</small>`;ov.querySelector('.mgp').appendChild(o);
         snd(220,.2,'sawtooth',.06);A.after(ms*.4,()=>{try{fn();}catch(e){console.error(e);}});A.after(ms,()=>o.remove());const cl=A.cleanup;A.cleanup=()=>{o.remove();cl&&cl();};}};

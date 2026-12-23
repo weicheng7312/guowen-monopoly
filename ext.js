@@ -263,6 +263,25 @@ const _t=toast;toast=function(msg,ms,nonet){const m=String(msg||'');const ok=/^�
   document.body.appendChild(d);const dur=Math.max(1600,(ms||2300)+300);setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity='0';},dur);setTimeout(()=>d.remove(),dur+350);};
 })();
 
+/* ===== 地圖選擇：🎲 隨機（預設） ===== */
+(function(){
+if(typeof renderSetup!=='function'||typeof startGame!=='function')return;
+const grid=document.getElementById('mapGrid');if(!grid)return;
+const isMono=()=>typeof MODE!=='undefined'&&MODE!=='quiz';
+const pool=()=>Object.entries(MAPS).filter(([k,m])=>!m.hidden||UNLOCK[m.hidden]).map(([k])=>k);
+const _rs=renderSetup;renderSetup=function(){if(setup&&setup.mapRand===undefined)setup.mapRand=true;const r=_rs.apply(this,arguments);
+  try{if(isMono()){if(setup.mapRand)grid.querySelectorAll('.mapc.on').forEach(e=>e.classList.remove('on'));
+    const c=document.createElement('div');c.className='mapc'+(setup.mapRand?' on':'');c.dataset.rnd='1';
+    c.innerHTML='<div style="font-size:64px;line-height:1.35;margin:6px 0">🎲</div><b>隨機</b><small>每次開局隨機抽一張地圖</small><br><small>✨ 系統預設，開局才揭曉</small>';grid.insertBefore(c,grid.firstChild);}}catch(e){console.error(e);}
+  return r;};
+grid.addEventListener('click',e=>{if(!isMono())return;if(e.target.closest('[data-rnd]')){e.stopImmediatePropagation();setup.mapRand=true;try{sfx.pick&&sfx.pick();}catch(_){}renderSetup();return;}
+  if(e.target.closest('[data-m]'))setup.mapRand=false;},true);
+const _sg=startGame;startGame=function(){try{if(isMono()&&setup.mapRand){const P=pool();if(P.length){setup.map=P[Math.floor(Math.random()*P.length)];setTimeout(()=>{try{toast(`🎲 隨機地圖：${MAPS[setup.map].name}`,2600);}catch(e){}},900);}}}catch(e){}return _sg.apply(this,arguments);};
+})();
+/* 答對／答錯大卡片：玩家一操作就關掉 */
+(function(){const kill=()=>{document.querySelectorAll('.ansPop').forEach(e=>e.remove());};
+  ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>{if(document.querySelector('.ansPop'))setTimeout(kill,0);},true));})();
+
 /* ===== 鍵盤／手把操作 ===== */
 (function(){
 const KN={el:null,on:false,last:0};
