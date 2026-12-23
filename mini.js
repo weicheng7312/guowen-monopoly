@@ -1102,7 +1102,7 @@ try{if(typeof SONGS==='object'){SONGS.mini2={bpm:170,lead:['sawtooth','square'],
 let LASTSONG='';
 try{if(typeof SONGS==='object'&&!SONGS.mini)SONGS.mini={bpm:156,lead:['square','triangle'],pad:'arp',dv:1.15,ch:'G Em C D G Em C D',dr:'khskkhss',
   mel:'G5 . E5 G5 A5 . G5 E5 | D5 . E5 . G5 - - . | C5 . E5 G5 A5 . C6 A5 | G5 - E5 - D5 - - . | E5 G5 A5 . G5 E5 D5 . | E5 . G5 . A5 - G5 . | C6 . A5 G5 E5 . D5 . | G5 - - - G4 - - .'};}catch(e){}
-function mgc(){if(typeof setup!=='object'||!setup)return {...MGDEF};if(!setup.mgc){let s=null;try{s=JSON.parse(localStorage.getItem('gwMg2')||'null');}catch(e){}setup.mgc=Object.assign({...MGDEF},s&&typeof s==='object'?s:{});if(!Array.isArray(setup.mgc.sel))setup.mgc.sel=[];}return setup.mgc;}
+function mgc(){if(typeof setup!=='object'||!setup)return {...MGDEF};if(setup.mgc&&!Array.isArray(setup.mgc.sel)){setup.mgc=Object.assign({...MGDEF},setup.mgc);setup.mgc.sel=[];}if(!setup.mgc){let s=null;try{s=JSON.parse(localStorage.getItem('gwMg2')||'null');}catch(e){}setup.mgc=Object.assign({...MGDEF},s&&typeof s==='object'?s:{});if(!Array.isArray(setup.mgc.sel))setup.mgc.sel=[];}return setup.mgc;}
 function saveMg(){try{localStorage.setItem('gwMg2',JSON.stringify(mgc()));}catch(e){}}
 function cfg(){const c=mgc();return {ask:!!+c.ask,shake:!!+c.shake,baixi:c.baixi==null?true:!!+c.baixi,arena:!!+c.arena,every:+c.every||0,qe:+c.qe||0,p:(+c.p||0)/100,lv:+c.lv||0,mix:(+c.mix||50)/100,sel:(c.sel||[]).filter(id=>GAMES.some(g=>g.id===id))};}
 const ROWS=[
@@ -1400,4 +1400,69 @@ gameSong=function(){try{
 }catch(e){}return _gs.apply(this,arguments);};
 window.__mgMusicUpdate=function(){try{if(typeof MUS!=='object'||MUS.pick)return;const s=document.querySelector('.screen.on');if(!s||s.id!=='game'||!G)return;musicPlay(gameSong());}catch(e){}};
 try{if(Array.isArray(SONG_LIST)){SONG_LIST.push(['map_'+'taipei','🏯 長安曲'],['map_taichung','🏛️ 洛陽曲'],['map_kaohsiung','⛵ 揚州曲'],['map_penghu','🌊 洞庭曲'],['map_nantou','⛰️ 巴蜀曲'],['map_hsinchu','🏮 汴京曲'],['st_mid','🔥 過半衝刺曲'],['st_end','⏰ 最後關頭曲'],['st_danger','🚨 危機曲'],['god_good','😇 神明保佑曲'],['god_bad','👻 衰神附身曲'],['mini','🎪 小遊戲曲 1'],['mini2','🎪 小遊戲曲 2'],['mini3','🎪 小遊戲曲 3'],['mini4','🎪 小遊戲曲 4']);}}catch(e){}
+})();
+
+/* ================================================================
+   大富翁：野生動物＋叢林（兩版共用）
+   ================================================================ */
+(function(){
+if(typeof CT!=='object'||typeof resolveCell!=='function'||typeof renderTokens!=='function')return;
+const $q=s=>document.querySelector(s);
+const BEAST={dog:{i:'🐕',n:'野狗',d:1,t:'被野狗追著咬了一口'},snake:{i:'🐍',n:'毒蛇',d:2,t:'被草叢裡的毒蛇咬到了'},bear:{i:'🐻',n:'黑熊',d:3,t:'遇到黑熊，被一掌拍倒！'}};
+const W={easy:[.7,.25,.05],mid:[.6,.3,.1],hard:[.45,.35,.2]};
+const SPAWN={easy:[.35,0],mid:[.5,.15],hard:[.65,.3]},JUNGLE={easy:.4,mid:.55,hard:.7};
+const on=()=>{try{return !setup.mgc||setup.mgc.beast==null||!!+setup.mgc.beast;}catch(e){return true;}};
+const dk=()=>(G&&W[G.diff])?G.diff:'mid';
+const pickType=()=>{const w=W[dk()],r=Math.random();return r<w[0]?'dog':r<w[0]+w[1]?'snake':'bear';};
+CT.jungle={n:'叢林',i:'🌲',c:'#9ccf8a',d:'草木茂密的叢林：走進去可能遇到野狗、毒蛇，甚至黑熊（難度越高越危險）'};
+const css=document.createElement('style');css.textContent=`.beastt{position:absolute;transform:translate(-50%,-60%);z-index:4;pointer-events:none;animation:godf 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #ff5a3c) drop-shadow(0 0 2px #fff)}
+#evOpts .bstrow{grid-column:1/-1}`;document.head.appendChild(css);
+/* 地圖上畫出動物 */
+const _rb=renderTokens;
+renderTokens=function(){const r=_rb.apply(this,arguments);try{document.querySelectorAll('#toks .beastt').forEach(e=>e.remove());if(G&&G.beasts&&G.nodes){const cs=G.cs||30;
+  G.beasts.forEach(b=>{const n=G.nodes[b.pos];if(!n)return;const d=document.createElement('div');d.className='beastt';d.textContent=BEAST[b.k].i;d.style.cssText=`left:${(n.x+1.5)*cs}px;top:${(n.y+1.5)*cs}px;font-size:${cs*.6}px`;$q('#toks').appendChild(d);});}}catch(e){}return r;};
+/* 連線同步 */
+if(typeof netSend==='function'){const _ns=netSend;netSend=function(o){try{if(o&&o.t==='st'&&G)o.BE=G.beasts||[];}catch(e){}return _ns.apply(this,arguments);};}
+if(typeof clientMsg==='function'){const _cm=clientMsg;clientMsg=function(m){const r=_cm.apply(this,arguments);try{if(m&&m.t==='st'&&G&&Array.isArray(m.BE)){G.beasts=m.BE.filter(b=>b&&BEAST[b.k]&&Number.isInteger(b.pos));renderTokens();}}catch(e){}return r;};}
+/* 叢林格：關掉野生動物時換成金礦 */
+const _ac=assignCells;
+assignCells=function(){const r=_ac.apply(this,arguments);try{if(G&&G.nodes){G.beasts=[];if(!on())G.nodes.forEach(n=>{if(n.type==='jungle'){n.type='gold';n.amount=rnd(5,20)*100;}});}}catch(e){}return r;};
+/* 每回合：動物離開／出現 */
+const _rs=roundStart;
+roundStart=async function(){const r=await _rs.apply(this,arguments);try{if(G&&!G.client){G.beasts=(G.beasts||[]).filter(b=>{if(b.until<G.round){log(`${BEAST[b.k].i} ${BEAST[b.k].n}離開了`);return false;}return true;});
+  if(on()&&G.round>1){const [p1,p2]=SPAWN[dk()];let n=(Math.random()<p1?1:0)+(Math.random()<p2?1:0);
+    while(n-->0&&G.beasts.length<4){const free=G.nodes.filter(x=>x.id!==G.startId&&!G.players.some(p=>p.pos===x.id)&&!G.beasts.some(b=>b.pos===x.id)&&!(G.gods||[]).some(g=>g.pos===x.id));if(!free.length)break;
+      const k=pickType(),c=pick(free),k2=rnd(2,3);G.beasts.push({k,pos:c.id,until:G.round+k2-1});log(`${BEAST[k].i} ${label(c)} 出現了${BEAST[k].n}！（${k2} 回合）`);try{toast(`${BEAST[k].i} ${label(c)} 出現${BEAST[k].n}了，小心！`,2200);}catch(e){}}}
+  renderTokens();try{netState&&netState(true);}catch(e){}}}catch(e){console.error(e);}return r;};
+/* 被動物攻擊 */
+async function attack(p,k,why){const B=BEAST[k];let dead=false,txt='';
+  if(k==='bear'){dead=hurt(p,B.d,true);txt=dead?'生命值歸零了…':'生命值 -3，還要就醫休養 1 回合';if(!dead){p.rest=(p.rest||0)+1;}}
+  else{hurt(p,B.d,false);txt=`生命值 -${B.d}（最低剩 1）`;}
+  log(`${B.i} ${p.name} ${why}遇到${B.n}：${txt}`);renderAll();try{(k==='bear'?sfx.badfx:sfx.hurt)();}catch(e){}
+  await notify(p,B.i,`遇到${B.n}！`,`${B.t}${k==='bear'?'':''}`,txt,[B.i,'💥','🤕'],k==='bear'?'#f3d6c8':'#e9e2d0','bad');return dead;}
+const _rc=resolveCell;
+resolveCell=async function(p){try{if(G&&G.nodes&&!G.client){
+  const bi=(G.beasts||[]).findIndex(b=>b.pos===p.pos);
+  if(bi>=0){const b=G.beasts[bi];G.beasts.splice(bi,1);renderTokens();const dead=await attack(p,b.k,'在路上');if(dead)return;}
+  const c=G.nodes[p.pos];
+  if(c&&c.type==='jungle'){if(!on())return notify(p,'🌲','叢林','今天叢林很安靜，平安走過');
+    if(Math.random()<JUNGLE[dk()]){await attack(p,pickType(),'在叢林裡');return;}
+    return notify(p,'🌲','穿過叢林',`${p.name} 小心翼翼地穿過叢林，什麼都沒遇到`,'',['🌲','🍃','😮‍💨'],'#dcefd2','good');}
+}}catch(e){console.error(e);}return _rc.apply(this,arguments);};
+/* 設定：事件區新增「🐾 野生動物」 */
+const _rsu=renderSetup;
+renderSetup=function(){const r=_rsu.apply(this,arguments);try{const eo=$q('#evOpts');if(eo&&!eo.querySelector('.bstrow')){const v=on();const d=document.createElement('div');d.className='cr bstrow';
+  d.innerHTML=`<b>🐾 野生動物・🌲 叢林</b><button class="opt sm ${v?'on':''}" data-bst="1">有</button><button class="opt sm ${!v?'on':''}" data-bst="0">沒有</button>`;
+  const n=document.createElement('div');n.style.cssText='width:100%;font-size:12.5px;opacity:.7;margin:-2px 0 4px';n.textContent='路上會隨機出現野狗（-1）、毒蛇（-2）、黑熊（-3、可能歸零，還要就醫休養 1 回合），幾回合後離開；踩到叢林也可能遇到。難度越高越常出現。';
+  eo.appendChild(d);eo.appendChild(n);}}catch(e){}return r;};
+const se=$q('#secEvent');if(se)se.addEventListener('click',e=>{const b=e.target.closest('[data-bst]');if(!b)return;e.stopPropagation();try{if(setup.mgc)setup.mgc.beast=+b.dataset.bst;const s=JSON.parse(localStorage.getItem('gwMg2')||'{}');s.beast=+b.dataset.bst;localStorage.setItem('gwMg2',JSON.stringify(s));}catch(_){}renderSetup();},true);
+/* 說明 */
+window.__beastHelp=()=>`<div style="font-size:19px;font-weight:900;background:#e6d6c4;border-radius:10px;padding:4px 10px;margin-top:10px">🐾 野生動物・🌲 叢林</div><div style="font-size:14px;line-height:1.6;padding:4px 2px">路上會隨機出現野生動物，停留 2～3 回合後離開；停在那一格就會被攻擊。走進 🌲 叢林也可能遇到（易 40%、中 55%、難 70%）。難度越高越常出現，黑熊也越多。</div>`+
+  Object.values(BEAST).map(b=>`<div style="padding:5px 2px;border-bottom:1px dashed #e2cfa6"><b>${b.i} ${b.n}</b> <span style="color:#d9342b;font-size:12px">生命值 -${b.d}</span><div style="font-size:14px">${b.n==='黑熊'?'唯一可能一次歸零的動物，沒倒下也要就醫休養 1 回合；出現機率低（「難」比較常見）':b.n==='野狗'?'最常出現，最低剩 1 不會歸零':'中等機率，最低剩 1 不會歸零'}</div></div>`).join('');
+const box=$q('#mbox');
+if(box)new MutationObserver(()=>{const r=box.querySelector('.rules');if(r&&!r.querySelector('.bstHelp')&&!(typeof MODE!=='undefined'&&MODE==='quiz')){const d=document.createElement('div');d.className='bstHelp';
+  d.innerHTML='<h4>🐾 野生動物・🌲 叢林</h4><ul><li>路上會隨機出現 🐕 野狗（生命值 -1）、🐍 毒蛇（-2）、🐻 黑熊（-3），停留 2～3 回合後離開，停在那一格就會被攻擊。</li><li>野狗、毒蛇最低剩 1；黑熊是唯一可能一次歸零的動物，沒倒下也要就醫休養 1 回合。</li><li>走進 🌲 叢林可能遇到上面的動物（易 40%、中 55%、難 70%）。難度越高動物越常出現、黑熊越多。設定「事件」裡可以關掉。</li></ul>';
+  const k=[...r.querySelectorAll('h4')].find(h=>/鍵盤與手把/.test(h.textContent));r.insertBefore(d,k||null);}
+  const eh=[...box.querySelectorAll('div')].find(x=>/✨ 神蹟降臨（每回合突發）/.test(x.textContent)&&x.children.length===0);if(eh&&!box.querySelector('.bstEv')){const w=document.createElement('div');w.className='bstEv';w.innerHTML=window.__beastHelp();eh.parentNode.appendChild(w);}
+}).observe(box,{childList:true,subtree:true});
 })();
