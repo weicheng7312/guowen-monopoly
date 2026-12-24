@@ -361,7 +361,7 @@ def({id:'pojing',name:'破鏡重圓',icon:'🧩',bg:'paper',kind:'time',limit:()
 def({id:'qiao',name:'巧奪天工',icon:'🧱',bg:'bamboo',kind:'time',limit:()=>45,bonus:4,par:[175,160,140],
   desc:'灰色是一個物品的陰影，把下面的積木拖到陰影上，剛好拼滿！',
   how:lv=>'按住積木拖到格子上放開（綠框＝可以放）。第一次就放對 +15、放好 +10、放不下 -3；放好的積木可以再拖走。'+(lv>=2?'<b>點一下積木（不要拖）可以旋轉。</b>下面會多出<b>用不到的積木</b>，要自己判斷！':'')+(lv>=3?'困難：🌀 怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''),
-  init(A){const BO=A.boost||0,n=Math.min(8,[5,6,7][A.lv-1]+Math.floor(BO/2));let K=Math.min(7,[2,3,4][A.lv-1]+BO);const ND=Math.min(3,[0,1,2][A.lv-1]+Math.floor(BO/2));
+  init(A){const BO=A.boost||0,n=Math.min(8,[5,6,7][A.lv-1]+Math.floor(BO/2));let K=Math.min(7,[2,3,4][A.lv-1]+BO);const ND=Math.min(3,(A.lv>=3?1:0)+BO);
     const SH=[[[0,0],[0,1],[0,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2],[2,1]],[[0,0],[0,1],[0,2],[1,0],[1,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1]],[[0,0],[0,1],[1,1],[1,2]]];
     const COL=['#ff8a65','#4fc3f7','#81c784','#ffd54f','#ba68c8','#f06292','#4db6ac','#a1887f','#9575cd','#aed581'];
     const norm=c=>{const mr=Math.min(...c.map(p=>p[0])),mc=Math.min(...c.map(p=>p[1]));return c.map(([r,q])=>[r-mr,q-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);};
@@ -516,8 +516,8 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
 /* 8 大禹治水 */
 def({id:'dayu',name:'大禹治水',icon:'🌊',bg:'ink',kind:'time',limit:()=>45,bonus:4,par:[210,185,150],
   desc:'河道被堵住了！學大禹疏導河水，轉動水道讓水從左邊的🏔️流到右邊的🏘️。',
-  how:lv=>'點一格水道就會轉 90 度。水每多流到一格 +5、流過有🐟的水道 +15、流到村莊 +30。'+(lv>=2?'<b>普通起有兩個村莊 🏘️🏘️，兩個都要有水才過關！</b>有 ┳ 形的三通水道可以分流。':'')+(lv>=3?'困難：🌊 洪水會把水道沖歪！':''),
-  init(A){const BO=A.boost||0,n=Math.min(8,[5,6,7][A.lv-1]+Math.floor(BO/2)),TWO=A.lv>=2,N=1,E=2,S=4,Wd=8,DIRS=[[N,-1,0],[E,0,1],[S,1,0],[Wd,0,-1]],OPP={1:4,2:8,4:1,8:2};
+  how:lv=>'點一格水道就會轉 90 度。水每多流到一格 +5、流過有🐟的水道 +15、流到村莊 +30。'+'<b>💜 極難（分數模式）會有兩個村莊 🏘️🏘️</b>，兩個都要有水才過關，有 ┳ 形三通水道可以分流。'+(lv>=3?'困難：🌊 洪水會把水道沖歪！':''),
+  init(A){const BO=A.boost||0,n=Math.min(8,[5,6,7][A.lv-1]+Math.floor(BO/2)),TWO=BO>=1,N=1,E=2,S=4,Wd=8,DIRS=[[N,-1,0],[E,0,1],[S,1,0],[Wd,0,-1]],OPP={1:4,2:8,4:1,8:2};
     const rotB=b=>((b<<1)|(b>>3))&15;let path=null,sr=Math.floor(A.R()*n),er=Math.floor(A.R()*n);
     for(let t=0;t<300&&!path;t++){const vis=new Set([sr*n]),st=[[sr,0]];
       const dfs=(r,c)=>{if(r===er&&c===n-1)return true;for(const [,dr,dc] of shuffleR(DIRS,A.R)){const nr=r+dr,nc=c+dc;if(nr<0||nc<0||nr>=n||nc>=n||vis.has(nr*n+nc))continue;vis.add(nr*n+nc);st.push([nr,nc]);if(dfs(nr,nc))return true;st.pop();}return false;};
@@ -752,11 +752,11 @@ def({id:'peidui',name:'天作之合',icon:'🦴',bg:'paper',kind:'time',limit:lv
       ['🤿','潛水','🐠','熱帶魚','🪸','珊瑚'],['⚽','足球','🥅','球門','🏟️','球場'],['🏀','籃球','⛹️','運球','🏆','獎盃'],['🏊','游泳','🥽','泳鏡','🏖️','海灘'],['⛷️','滑雪','🎿','雪板','🏔️','雪山'],['🚴','騎車','🚲','腳踏車','⛑️','安全帽'],['🏹','射箭','🎯','箭靶','🥇','金牌'],['⚾','棒球','🧤','手套','🧢','球帽'],['🏓','桌球','🏓','球拍','🥈','銀牌'],
       ['🚂','火車','🛤️','鐵軌','🚉','車站'],['🚌','公車','🚏','站牌','🎒','書包'],['🚕','計程車','🚦','紅綠燈','🛣️','公路'],['🚑','救護車','🩹','繃帶','🩺','聽診器'],['🛶','獨木舟','🏞️','河流','🦆','鴨子'],['🚢','輪船','🧭','指南針','🏝️','島嶼'],['🛸','飛碟','👽','外星人','🌌','星空'],
       ['🎈','氣球','🎪','馬戲團','🤡','小丑'],['🧸','泰迪熊','🛏️','床','😴','睡覺'],['📱','手機','🔋','電池','🔌','充電'],['☕','咖啡','🫘','咖啡豆','🥐','可頌'],['🌱','種子','🌷','花苞','💐','花束'],['🎹','鋼琴','🎼','樂譜','🎤','唱歌'],['🎮','遊戲機','🕹️','搖桿','📺','電視'],['🧳','行李箱','🗺️','地圖','🏨','旅館'],['👶','嬰兒','🍼','奶瓶','🧷','別針']].filter(t=>t[0]!==t[2]);
-    const BO=A.boost||0,TRIM=A.lv>=3;const lab=t=>mk('div','font-weight:900;font-size:14px;color:#7a3b12;margin-top:2px',t);
+    const BO=A.boost||0,TRIM=BO>=1;const lab=t=>mk('div','font-weight:900;font-size:14px;color:#7a3b12;margin-top:2px',t);
     const card=(o,show,gold)=>{const b=mk('div','background:#fffdf7;border:3px solid #e2cfa6;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:3px 2px;min-height:66px;box-shadow:0 3px 0 #e2cfa6;transition:transform .1s,opacity .3s');
       b.innerHTML=`<span style="font-size:30px;line-height:1.1">${o.e}</span>${show?`<small style="font-size:12px;font-weight:700">${esc(o.n)}</small>`:''}`;if(gold){b.style.borderColor='#f0b429';b.style.boxShadow='0 0 10px #f0b429';}return b;};
     const ok=x=>{x.dataset.ok=1;x.style.opacity='.35';x.style.background='#d8f2df';x.style.borderColor='#2e8b57';x.style.boxShadow='';};
-    if(!TRIM){const np=Math.min(10,[6,8][A.lv-1]+BO),nd=[0,2][A.lv-1];const ps=shuffleR(PAIRS,A.R),use=ps.slice(0,np),dec=ps.slice(np,np+nd);const gold=Math.floor(A.R()*np);
+    if(!TRIM){const np=Math.min(10,[6,8,10][A.lv-1]),nd=[0,2,3][A.lv-1];const ps=shuffleR(PAIRS,A.R),use=ps.slice(0,np),dec=ps.slice(np,np+nd);const gold=Math.floor(A.R()*np);
       const top=use.map((p,i)=>({i,e:p[0],n:p[1]})),bot=shuffleR(use.map((p,i)=>({i,e:p[2],n:p[3]})).concat(dec.map(p=>({i:-1,e:p[2],n:p[3]}))),A.R);let sT=-1,sB=-1,left=np;
       const gt=grid(Math.min(5,np),[],Math.min(5,np)*86),gb=grid(Math.min(5,bot.length),[],Math.min(5,bot.length)*86);
       const tE=top.map(o=>{const b=card(o,true,o.i===gold);b.onclick=()=>pick(true,o.i,b);gt.appendChild(b);return b;}),bE=bot.map((o,k)=>{const b=card(o,true,o.i===gold);b.onclick=()=>pick(false,k,b);gb.appendChild(b);return b;});
@@ -782,10 +782,10 @@ const LEG={
   antu:lv=>[['找對','+15'],['⭐ 金色','+30'],['點錯','-1.5 秒']],
   mingcha:lv=>[['找到','+20'],['⚡ 4 秒內再找到','+30'],['點錯','-1.5 秒']],
   pojing:lv=>[['多拼對一塊','+5'],['拼好一整排','+10'],['提早完成','+剩秒×4']],
-  qiao:lv=>[['一次放對','+15'],['放好','+10'],['放不下','-3']].concat(lv>=2?[['🤔 多餘零件','不用放']]:[]),
+  qiao:lv=>[['一次放對','+15'],['放好','+10'],['放不下','-3']].concat(lv>=3?[['🤔 多餘零件','不用放']]:[]),
   ganlin:lv=>[['💧 小','+5'],['💧 大','+20'],['🌟','+40'],['💩','-8'],['🍂','-5'],['🪨 小','-15'],['🪨 大','-30']],
   chema:lv=>[['前進一排','+10'],['🪙','+15'],['走到對面','+50'],['🍵','車馬變慢'],['被撞／落水','-10']],
-  dayu:lv=>[['水多流一格','+5'],['🐟','+15'],['🏘️ 流到村莊','+30']].concat(lv>=2?[['🏘️🏘️ 兩村都到','+60']]:[]),
+  dayu:lv=>[['水多流一格','+5'],['🐟','+15'],['🏘️ 流到村莊','+30']].concat(lv>=3?[['💜 極難兩村都到','+60']]:[]),
   yichu:lv=>[['越快越高','+100'],['⭐ 金鼓','×2'],[lv>=2?'太早／黃色假鼓':'太早','-30']],
   baibu:lv=>[['🎯 大','+10'],['🎯 小','+20'],['⭐','+40'],['🕊️','-20'],['🦅','-10']],
   guomu:lv=>[['點對','+5'],['⭐ 金色那下','+20'],['整串完成','+10×長度'],['點錯','結束']],
@@ -795,7 +795,7 @@ const LEG={
   wuyi:lv=>[['放對','+10'],['⭐ 金色','+25'],['放錯','-2 秒'],['太慢','-1.5 秒'],[['💣🗑️💩','💣🗑️💩☠️','💣🗑️💩☠️🧪🦠'][lv-1]+' 丟掉','+10'],['垃圾放進籃子','-25']],
   wenru:lv=>[['☁️ 每 0.1 秒','+1'],['⭐','+20'],['🌙 月亮','+30'],['🐦 小鳥','-10'],['🦅 老鷹','-15'],['☁️ 飛來的雲','卡住']],
   lianlian:lv=>[['消一對','+10'],['⭐ 金色','+30'],['連不起來','-5']],
-  peidui:lv=>lv>=3?[['三個一組','+20'],['⭐ 金色','+40'],['配錯','-5']]:[['配對成功','+15'],['⭐ 金色','+30'],['配錯','-5']]};
+  peidui:lv=>[['配對成功','+15'],['⭐ 金色','+30'],['配錯','-5']].concat(lv>=3?[['💜 極難三個一組','+20']]:[])};
 GAMES.forEach(g=>{if(LEG[g.id])g.legend=LEG[g.id];});
 
 /* ---------------- 成語解釋、玩法（關鍵字上色）、上方提示 ---------------- */
@@ -824,10 +824,10 @@ const HOW={
   antu:lv=>`照上面寫的，找出${cK('指定的小動物')}（每局隨機，${lv>=2?cR(lv>=3?'同時找 3 種':'同時找 2 種')+'，每種隻數不一樣':'猴子、獅子、熊貓…都有可能'}）。找對 ${cG('+15')}、${cY('金色那隻')} ${cG('+30')}、點錯${cR('扣 1.5 秒')}（亂點時間會很快用完）。🌫️ 起霧會遮住一些格子。${lv>=2?'有'+cK('長得很像')+'的動物，看清楚！':''}${SHK?cR('🌀 影響盤面')+'：動物會換位置！':''}`,
   mingcha:lv=>`左邊是${cK('原本的圖')}（只看不點），在${cY('右邊有框的圖')}點出不一樣的地方。找到 ${cG('+20')}、4 秒內再找到 ${cG('+30')}、點錯${cR('扣 1.5 秒')}（亂點時間會很快用完）。${lv>=2?'有的只是'+cK('變小')+(lv>=3?'或'+cK('轉方向'):'')+'，要仔細看！🍂 落葉會暫時遮住左圖。':''}`,
   pojing:lv=>`先點一塊、再點另一塊，兩塊就會${cK('交換')}，把畫拼回原樣（右邊有原圖）。每多拼對一塊 ${cG('+5')}、拼好一整排 ${cG('+10')}。${lv<3?'圖塊左上角有小數字可以參考。':'這一關'+cR('沒有數字')+'！'+(SHK?cR('🌀 影響盤面')+'：地震會震亂兩塊。':'')}`,
-  qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}${lv>=2?cR('下面會多出用不到的積木')+'，要自己判斷哪塊不要放！':''}`,
+  qiao:lv=>`按住積木${cK('拖到灰色陰影上')}放開（${cG('綠框')}＝可以放、${cR('紅框')}＝放不下）。第一次就放對 ${cG('+15')}、放好 ${cG('+10')}、放不下 ${cR('-3')}；放好的積木可以再拖走。${lv>=2?cK('點一下積木')+'（不要拖）可以旋轉。':''}${SHK?cR('🌀 影響盤面')+'：怪風會吹轉積木、🐦 小鳥會叼走放好的積木！':''}${lv>=3?cR('困難起會多出用不到的積木')+'，要自己判斷哪塊不要放！':''}`,
   ganlin:lv=>`按${cK('左右鍵（A／D）')}、下面的按鈕，或在畫面上左右滑動，用水桶接東西。${cB('💧 小水滴')} ${cG('+5')}、${cB('💧 大水滴')} ${cG('+20')}、${cY('🌟')} ${cG('+40')}；🐦 鳥屎 💩 ${cR('-8')}、🍂 落葉 ${cR('-5')}（${cK('只扣分不會暈')}）；🪨 小石頭 ${cR('-15')}（暈 0.5 秒）、🪨 大石頭 ${cR('-30')}（暈 1 秒）。暈完會有 ${cG('1 秒無敵')}（角色閃爍，石頭打不到）。${cR('⚠️ 落石雨')}來時要小心！`,
   chema:lv=>`按${cK('方向鍵（WASD）')}或箭頭一次走一格，走到對面的 🏯。往前走到新的一排 ${cG('+10')}、撿到 ${cY('🪙')} ${cG('+15')}、走到對面 ${cG('+50')}；被撞到 ${cR('-10')} 並退回起點（過了${cK('分隔島')}就退回分隔島）。路上有 🐎 馬車、🐂 牛車（慢但很長）${lv>=2?'、🐪 駱駝、🐗 山豬（很快）':''}；撿到 🍵 熱茶，車馬會慢下來一陣子。${lv>=2?cK('🌊 河道')+'要踩著 🪵 浮木過河，掉進水裡或被沖出畫面也算被撞！'+cR('⚠️ 赤兔馬')+'會飛快衝出來！':''}${lv>=3?'要來回兩趟，'+cK('🌙 回程天黑')+'，車馬更快、方向也會換！':''}${lv>=2?'路上的 '+cB('💧 水漬')+'踩到會滑一下、停一會兒。':''}`,
-  dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}${lv>=2?cR('普通起有兩個村莊 🏘️🏘️')+'，兩個都要有水才過關！有 ┳ 形'+cK('三通水道')+'可以分流。':''}`,
+  dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}'💜 '+cR('極難（分數模式）有兩個村莊 🏘️🏘️')+'，兩個都要有水才過關，有 ┳ 形'+cK('三通水道')+'可以分流。'`,
   yichu:lv=>`鼓出現${cR('紅色')}、寫著「敲！」的瞬間，${cK('敲紅色的地方')}（點畫面，或按空白鍵／G／手把Ⓐ）。越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 N 下')}」要快速敲那麼多下（2～${[3,4,5][lv-1]} 下）。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鍵盤：方向鍵對應上下左右，中心按空白鍵、外圍按方向鍵），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
   baibu:lv=>`${cK('點箭靶')}射擊。🎯 大靶 ${cG('+10')}、🎯 小靶 ${cG('+20')}、${cY('⭐ 金靶')} ${cG('+40')}；射到鴿子 🕊️ ${cR('-20')}、射到老鷹 🦅 ${cR('-10')}。🦅 老鷹會從旁邊飛過，把箭靶叼走！${lv>=2?'箭靶會'+cK('移動')+'！':''}`,
   guomu:lv=>`先${cK('看格子亮燈的順序')}（會先倒數 3、2、1），再照順序點一次。每點對一下 ${cG('+5')}、${cY('金色亮燈')}那一下 ${cG('+20')}、整串完成 ${cG('+10×長度')}；${cR('點錯就結束')}。${lv>=2?cR('灰色虛線')+'閃一下的是干擾，不要記！':''}`,
@@ -837,7 +837,7 @@ const HOW={
   wuyi:lv=>`${lv>=3?'按'+cK('左／下／右鍵（A／S／D）'):'按'+cK('左／右鍵（A／D）')}，或點籃子，把中間的東西放進${cK('對的籃子')}。放對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+25')}、放錯${cR('扣 2 秒')}（不扣分）。${cR('不要的東西')}（${['💣🗑️💩','💣🗑️💩☠️','💣🗑️💩☠️🧪🦠'][lv-1]}）不能放進籃子：按 ⬆️（W）、點最下面紅色的 ${cR('「🗑️ 丟棄」')}或點那個東西丟掉 ${cG('+10')}，放進籃子 ${cR('-25')}。東西下面的${cK('時間條')}跑完還沒放就${cR('扣 1.5 秒')}，${cK('越後面換得越快')}！有些東西${cK('很像')}（🛸🎈天上、🦭🏄水裡、🐓🦤地上），要看清楚！${(lv>=3?cR('困難')+'：三個籃子！':'')+(SHK?cR('🌀 影響盤面')+'：籃子會交換位置！':'')}`,
   wenru:lv=>`${cK('按住')}空白鍵／G／手把Ⓐ，或按住畫面、下面的「按住」按鈕，角色會往上飄，放開會往下掉。待在${cK('☁️ 雲朵')}裡每 0.1 秒 ${cG('+1')}、碰到飛來的 ${cY('⭐')} ${cG('+20')}。${cR('💨 強風')}會把你吹走！${'隨時都可以'+cK('連按')+'（一直快速按）快速往上飛，颳風時連按更有力！兩邊會飛來 🐦 小鳥（快，'+cR('-10')+'）、🦅 老鷹（大，'+cR('-15')+'），☁️ 雲朵碰到會'+cK('卡住')+'一下，🌙 月亮 '+cG('+30')+'。'}`,
   lianlian:lv=>`先點一個、再點另一個${cK('一樣的圖案')}；中間的路線不能被擋住，${cK('最多轉兩個彎')}就能消掉。消一對 ${cG('+10')}、${cY('⭐ 金色')}那一對 ${cG('+30')}、連不起來 ${cR('-5')}。${SHK?cR('🌀 影響盤面')+'：🔀 會突然洗牌！':''}`,
-  peidui:lv=>lv>=3?`${cR('困難是三個一組！')}從 ①②③ 三排各點一個，${cK('三個要有關係')}（例如 🐔 母雞 → 🥚 蛋 → 🐣 小雞）。配對成功 ${cG('+20')}、${cY('⭐ 金色')}那一組 ${cG('+40')}、配錯 ${cR('-5')}。第 ③ 排會 🌫️ 起霧！`:`先點上面一個，再點下面${cK('和它最配的')}（也可以先點下面）。配對成功 ${cG('+15')}、${cY('⭐ 金色')}那一對 ${cG('+30')}、配錯 ${cR('-5')}。${lv>=2?'下面有'+cR('多出來')+'的東西，不是每個都用得到！':''}`};
+  peidui:lv=>`先點上面一個，再點下面${cK('和它最配的')}（也可以先點下面）。配對成功 ${cG('+15')}、${cY('⭐ 金色')}那一對 ${cG('+30')}、配錯 ${cR('-5')}。${lv>=2?'下面有'+cR('多出來')+'的東西，不是每個都用得到！':''}${lv>=3?'💜 '+cR('極難（分數模式）會變成三個一組')+'：':''}${lv>=3?`從 ①②③ 三排各點一個，${cK('三個要有關係')}（例如 🐔 母雞 → 🥚 蛋 → 🐣 小雞）。配對成功 ${cG('+20')}、${cY('⭐ 金色')}那一組 ${cG('+40')}、配錯 ${cR('-5')}。第 ③ 排會 🌫️ 起霧！`:''}`};
 const TIP={
   guiju:lv=>`🧭 照順序按箭頭${lv>=3?'・'+cR('紅色')+'按相反方向':''}`,
   antu:lv=>'🔍 把上面寫的小動物全部找出來',
@@ -1653,10 +1653,10 @@ GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.c
 function resText(g,r){if(!r)return '😴 沒有參加';if(r.hp)return `🏅 ${r.score||0} 分・${g.kind==='time'?`過了 ${r.stg||0} 關`:`撐了 ${Math.round((r.ms||0)/1000)} 秒`}`;return `🏅 ${r.score||0} 分`+(r.quit?'（跳出）':r.ok&&g.kind==='time'?`・✅ ${(r.ms/1000).toFixed(1)} 秒完成`:'');}
 function resVal(g,r){if(!r)return 0;const s=r.score||0;if(s<=0)return 0;return s*1000+(r.ok?Math.max(0,999-Math.floor((r.ms||0)/100)):0);}
 async function play(g,lv,seed,who,opt){
-  opt=opt||{};const R=mulberry(seed>>>0);const HP=opt.hp|0,LV0=lv;let lim0=g.limit(lv)*1000;const lim=HP?1e12:lim0;const shake=opt.shake!=null?!!opt.shake:cfg().shake;SHK=shake;const cid=opt.char,img=avImg(cid);
+  opt=opt||{};const R=mulberry(seed>>>0);const HP=opt.hp|0;if(lv>3&&!HP)lv=3;const LV0=lv;lv=Math.min(3,lv);let lim0=g.limit(lv)*1000;const lim=HP?1e12:lim0;const shake=opt.shake!=null?!!opt.shake:cfg().shake;SHK=shake;const cid=opt.char,img=avImg(cid);
   CUR={g,lv,who};setBg(g.bg);ovShow(true);H.x.innerHTML='';
-  setHead(`${g.icon} ${g.name}`,HP?`${lvLab(lv,0)}　❤️×${HP}・不限時`:`${lvLab(lv,0)}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');setBar(1);
-  H.b.innerHTML=`<div class="mgintro"><div class="big">${g.icon}</div><h3>${esc(g.name)}</h3><div class="mglv lv${lv}">難度：${lvLab(lv,0)} ${LVN[lv]}${HP?'<small>（每 2 關升一級，困難之後會更難）</small>':''}</div>${g.mean?`<div class="idiom">📜 <b>${esc(g.name)}</b>：${g.mean}</div>`:''}<div class="how mgguide">${guideHTML(g,lv,HP?'':g.kind==='time'?'全部完成後，剩下的秒數還會加分':'時間內分數越高越好')}</div>${shotsHTML(g)}${HP?`<div class="lim" style="line-height:1.5">🎯 分數模式：有 <b style="color:#d9342b">${'❤️'.repeat(HP)}</b> ${HP} 條命・<b>不限時間</b><br><small style="font-size:15px">做錯、被打到、漏掉就少 1 條命（命用完就結束）・${g.kind==='time'?'完成一關會接著下一關 '+cG('+'+(20+10*lv)):'撐越久越難'}${g.hpSoft?`・這款要錯 ${g.hpSoft} 次才少 1 命`:''}${g.hpTimed?`・每關限時 ${lim0/1000} 秒，時間到少 1 命並換一張新迷宮`:''}${g.cat==='ctrl'?'・每得 500 分補 1 命（最多 5 命）':''}・太久沒得分也會少命</small></div>`:`<div class="lim">⏱️ 限時 <b style="color:#d9342b">${lim/1000} 秒</b></div>`}${who||cid?`<div style="font-size:20px;font-weight:800">${cid?avHTML(cid,54):''} ${who?'輪到：'+esc(who):''}</div>`:''}</div>`;
+  setHead(`${g.icon} ${g.name}`,HP?`${lvLab(lv,Math.max(0,LV0-3))}　❤️×${HP}・不限時`:`${lvLab(lv,0)}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');setBar(1);
+  H.b.innerHTML=`<div class="mgintro"><div class="big">${g.icon}</div><h3>${esc(g.name)}</h3><div class="mglv lv${lv}">難度：${lvLab(lv,Math.max(0,LV0-3))} ${LV0>3?'':LVN[lv]}${HP?'<small>（每 2 關升一級，困難之後進入極難，越來越難）</small>':''}</div>${g.mean?`<div class="idiom">📜 <b>${esc(g.name)}</b>：${g.mean}</div>`:''}<div class="how mgguide">${guideHTML(g,lv,HP?'':g.kind==='time'?'全部完成後，剩下的秒數還會加分':'時間內分數越高越好')}</div>${shotsHTML(g)}${HP?`<div class="lim" style="line-height:1.5">🎯 分數模式：有 <b style="color:#d9342b">${'❤️'.repeat(HP)}</b> ${HP} 條命・<b>不限時間</b><br><small style="font-size:15px">做錯、被打到、漏掉就少 1 條命（命用完就結束）・${g.kind==='time'?'完成一關會接著下一關 '+cG('+'+(20+10*lv)):'撐越久越難'}${g.hpSoft?`・這款要錯 ${g.hpSoft} 次才少 1 命`:''}${g.hpTimed?`・每關限時 ${lim0/1000} 秒，時間到少 1 命並換一張新迷宮`:''}${g.cat==='ctrl'?'・每得 500 分補 1 命（最多 5 命）':''}・太久沒得分也會少命</small></div>`:`<div class="lim">⏱️ 限時 <b style="color:#d9342b">${lim/1000} 秒</b></div>`}${who||cid?`<div style="font-size:20px;font-weight:800">${cid?avHTML(cid,54):''} ${who?'輪到：'+esc(who):''}</div>`:''}</div>`;
   H.f.innerHTML='';
   window.MG_PAD=true;
   await new Promise(res=>{
@@ -1678,7 +1678,7 @@ async function play(g,lv,seed,who,opt){
     const pos=at=>{if(at&&at.getBoundingClientRect){const r=at.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/3];}
       if(Array.isArray(at)&&A.cv){const r=A.cv.getBoundingClientRect();return [r.left+at[0]*r.width/A.cv.width,r.top+at[1]*r.height/A.cv.height];}
       const r=H.b.getBoundingClientRect();return [r.left+r.width/2,r.top+60];};
-    const A={boost:0,stage:inner,scale:1,shake,lv,R,char:cid,img,ended:false,onKey:null,onTick:null,cleanup:null,cv:null,
+    const A={boost:Math.max(0,LV0-3),stage:inner,scale:1,shake,lv,R,char:cid,img,ended:false,onKey:null,onTick:null,cleanup:null,cv:null,
       t:()=>mgNow()-t0,
       info:t=>{H.i.textContent=t;},
       msg:t=>{let m=inner.querySelector('.mgmsg.live');if(!m){m=mk('div');m.className='mgmsg live';inner.style.position='relative';inner.prepend(m);}m.textContent=t;m.style.opacity=t?'1':'0';clearTimeout(m._t);if(t)m._t=setTimeout(()=>{m.style.opacity='0';},2200);},tip:()=>{},
@@ -1764,7 +1764,7 @@ function legHTML(g,lv){return `<div class="lgrow"><span class="lgtip">${g.tip?g.
     const n=Math.round(+(window.__gymR||MC.gymR));window.__gymR=null;if(r!=='ok')return;MC.gymR=Math.max(1,Math.min(99,n||10));MC.gymEach=0;}else{MC.gymR=+v;MC.gymEach=0;}
   saveMg();try{sfx.pick&&sfx.pick();}catch(_){}renderSetup();},true);})();
 (function(){const st=document.createElement('style');st.textContent='#mgOv .mgmsg.live{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;min-height:0;background:rgba(255,248,230,.92);color:#5a3d22;text-shadow:none;border:2px solid #e2c27a;border-radius:999px;padding:2px 14px;font-size:17px;transition:opacity .3s;box-shadow:0 3px 8px rgba(0,0,0,.15)}#mgOv .mgpz .bt{display:flex;flex-direction:column;align-items:stretch;gap:10px;max-width:320px;margin:12px auto 0}#mgOv .mgpz .bt .mgbtn{width:100%!important;font-size:21px!important;padding:12px 8px!important;margin:0!important;min-height:0}';document.head.appendChild(st);})();
-function lvLab(lv,b){return ['','🟢 簡單','🟡 普通','🔴 困難'][lv]+(b?` ＋${b}`:'');}
+function lvLab(lv,b){return b?'🟣 極難'+(b>1?` ＋${b-1}`:''):['','🟢 簡單','🟡 普通','🔴 困難'][lv];}
 (function(){const st=document.createElement('style');st.textContent='#mgOv .mglv{display:inline-block;margin:4px auto 8px;padding:4px 16px;border-radius:999px;font-size:20px;font-weight:900;border:3px solid}#mgOv .mglv small{display:block;font-size:13px;font-weight:700}#mgOv .mglv.lv1{background:#e7f6ea;color:#1d6b3f;border-color:#2e8b57}#mgOv .mglv.lv2{background:#fff4d6;color:#8a5a00;border-color:#e0a800}#mgOv .mglv.lv3{background:#fdeaea;color:#a52018;border-color:#d9342b}';document.head.appendChild(st);})();
 function evCard(evn,g){return new Promise(res=>{try{musicStop();}catch(e){}
   try{snd(98,1.3,'sine',.22);snd(147,1,'triangle',.08);[523,659,784,1047].forEach((f,i)=>{snd(f,.22,'triangle',.11,.12+i*.11);snd(f*2,.12,'square',.025,.12+i*.11);});snd(1047,.6,'triangle',.1,.6);snd(1568,.5,'sine',.05,.62);}catch(e){}
@@ -1790,7 +1790,7 @@ const ROWS=[
   {k:'p',t:'🎲 隨機發生',m:['mono','quiz'],o:[[0,'不會'],[5,'偶爾'],[10,'有時'],[20,'常常']]},
   {k:'mix',t:'⚔️ 小遊戲比例',m:['mix'],o:[[25,'少'],[50,'一半'],[75,'多']]},
   {k:'shake',t:'🌀 影響盤面',m:['mono','quiz','mg','mix'],o:[[0,'不會'],[1,'會']],note:'地震、小鳥叼走、換位置、洗牌…會改變盤面的干擾（煙霧、變淡這種只影響視線的一直都有）'},
-  {k:'lv',t:'⭐ 小遊戲難度',m:['mono','quiz','mg','mix'],o:[[0,'自動'],[1,'⭐ 簡單'],[2,'⭐⭐ 普通'],[3,'⭐⭐⭐ 困難']]}];
+  {k:'lv',t:'⭐ 小遊戲難度',m:['mono','quiz','mg','mix'],o:[[0,'自動'],[1,'⭐ 簡單'],[2,'⭐⭐ 普通'],[3,'⭐⭐⭐ 困難'],[4,'💜 極難（限分數模式）']]}];
 const curMode=()=>typeof MODE!=='undefined'&&MODE==='quiz'?(setup.solo==='gym'?'mg':setup.solo==='mix'?'mix':setup.solo==='study'?'study':setup.qstyle==='mg'?'mg':'quiz'):'mono';
 const sect=document.createElement('div');sect.className='sect';sect.id='secMG';
 (function(){const ev=$q('#secEvent')||$q('#secDiff');if(ev&&ev.parentNode)ev.parentNode.insertBefore(sect,ev.nextSibling);})();
