@@ -267,13 +267,24 @@ const ENCY={
  ikkyu:{w:[['詩和書法','留下許多詩作與墨寶']],k:['日本室町時代禪僧','一休宗純'],f:['卡通《聰明的一休》就是以他為主角。','有名的機智故事：看到「此橋不能過」，他就從橋的正中間走過去——因為不走「橋端（橋邊）」。']},
  basho:{w:[['「古池や　蛙飛びこむ　水の音」','古老的池塘，青蛙跳進水裡的聲音'],['《奧之細道》','一邊旅行一邊寫的俳句遊記']],k:['日本江戶時代','俳聖','俳句'],f:['俳句只有 5、7、5 三句十七個音，是世界上最短的詩之一。','筆名「芭蕉」，來自他住處門前種的芭蕉樹。']},
  shadow:{w:[['〈逍遙遊〉','大鵬鳥「水擊三千里，摶扶搖而上者九萬里」'],['〈秋水〉','「井底之蛙」的寓言出自這裡'],['〈養生主〉','「庖丁解牛」，熟能生巧、順其自然']],k:['道家','與老子並稱「老莊」','寓言'],f:['「莊周夢蝶」：夢見自己變成蝴蝶，醒來分不清是自己夢到蝴蝶，還是蝴蝶夢到自己。','和好朋友惠施在橋上辯論：「子非魚，安知魚之樂？」','他的文章充滿想像力，很多成語都出自《莊子》。']}};
-function encyCard(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[],f:[]},d=ld(),dn=d.done&&d.done[cid]&&STORY[cid];
+async function replay(cid,v){const S=STORY[cid],nm=stName(cid);
+  if(v==='rp_open')await scene(S.intro,{bg:'open',cid,title:'📜 '+nm,song:S.song});
+  else if(v==='rp_end')await scene(S.ending,{bg:'end2',cid,title:'🏆 結局',song:'champ',full:true});
+  else{const g=S.stages[+v.slice(2)];await scene(g.pre,{bg:g.map,cid,title:g.title,song:S.song});}
+  try{musicPlay('home');}catch(e){}}
+async function encyCard(cid){for(;;){const v=await encyModal(cid);if(v&&String(v).startsWith('rp')){await replay(cid,String(v));continue;}return v;}}
+function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[],f:[]},d=ld(),dn=d.done&&d.done[cid]&&STORY[cid];
+  const rbtn=(v,t)=>`<button class="btn sm" data-v="${v}" style="margin:3px;font-size:14px;padding:6px 10px">${t}</button>`;
+  const NUM=['一','二','三','四'];
   return modal({local:true,cls:'wide',title:`📚 ${c.name}`,html:`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div style="width:86px;flex:none">${avatar(cid)}</div><div><div style="font-size:21px;font-weight:900;color:#7a3b12">${c.name}<small style="font-size:14px;margin-left:6px">${c.ttl||''}</small></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${E.k.map(k=>`<span style="background:#fff3dc;border:2px solid #e2c27a;border-radius:10px;padding:0 8px;font-size:13px;font-weight:800;color:#7a3b12">${k}</span>`).join('')}</div></div></div>
    <div class="stlate" style="max-height:56vh;overflow:auto">
     <div style="font-weight:900;color:#7a3b12">👤 人物介紹</div><p style="margin:2px 0 8px">${c.intro||''}</p>
     ${E.w.length?`<div style="font-weight:900;color:#7a3b12">📜 著名作品 <small style="color:#b3261e">（常考）</small></div><ul style="margin:2px 0 8px;padding-left:20px">${E.w.map(([t,x])=>`<li><b>${t}</b>：${x}</li>`).join('')}</ul>`:''}
     <div style="font-weight:900;color:#7a3b12">💡 小趣聞</div><ul style="margin:2px 0 8px;padding-left:20px">${E.f.map(x=>`<li>${x}</li>`).join('')}</ul>
-    ${dn?`<div style="font-weight:900;color:#7a3b12">🌟 ${STORY[cid].late.t} <small>（故事模式全破解鎖）</small></div>${STORY[cid].late.x.map(p=>`<p style="margin:2px 0">${p}</p>`).join('')}`:STORY[cid]?`<div style="opacity:.6;font-size:14px">🔒 完成故事模式，就能看到「晚年介紹」</div>`:''}
+    ${dn?`<div style="font-weight:900;color:#7a3b12">🌟 ${STORY[cid].late.t} <small>（故事模式全破解鎖）</small></div>${STORY[cid].late.x.map(p=>`<p style="margin:2px 0">${p}</p>`).join('')}
+     <div style="font-weight:900;color:#7a3b12;margin-top:10px">🏆 全破紀念</div>
+     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="width:110px;flex:none;background:linear-gradient(#ffcf8a,#fff3dc);border-radius:14px;padding:6px;border:3px solid #e2c98f">${fullBody(cid)}</div>
+      <div style="flex:1;min-width:150px"><div style="font-size:14px;margin-bottom:4px">🎬 回顧劇情（點一下重看）</div>${rbtn('rp_open','🎬 開場')}${STORY[cid].stages.map((g,i)=>rbtn('rp'+i,`📖 故事${NUM[i]}・${MAPS[g.map].name}`)).join('')}${rbtn('rp_end','🏆 結局')}</div></div>`:STORY[cid]?`<div style="opacity:.6;font-size:14px">🔒 完成故事模式，就能看到「晚年介紹」、全破紀念圖和劇情回顧</div>`:''}
    </div>`,buttons:[{t:'關閉',v:1}]});}
 function encyPage(){const d=ld();MODE='mono';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 人物圖鑑</h1><div class="sub">點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹</div></div>
