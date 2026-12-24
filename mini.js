@@ -1813,7 +1813,7 @@ function cpuRes(g,lv,R){const par=g.par[lv-1],k={easy:.8,mid:1,hard:1.12}[(typeo
 /* ================================================================
    設定：頻率、難度、出現哪些小遊戲（大富翁／機智問答／競賽搶答共用）
    ================================================================ */
-const MGDEF={ask:0,shake:0,arena:1,baixi:1,every:3,qe:5,p:5,lv:0,mix:50,sel:[]};
+const MGDEF={on:1,ask:0,shake:0,arena:1,baixi:1,every:3,qe:5,p:5,lv:0,mix:50,sel:[]};
 const SOLOG=['pojing','qiao','dayu','lianlian','chema','rulu'];let EVT=false,SOLO=null;
 /* 競賽題開場：短號角＋大字卡（約 1.5 秒） */
 function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 圖解說明（點圖片放大看文字）</div><div class="row">${[['① 畫面'],['② 怎麼玩'],['③ 加扣分']].map(([t],k)=>`<figure><img src="mgimg/${g.id}_${k+1}.webp?v=4" alt="${t}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;}
@@ -1855,8 +1855,10 @@ try{if(typeof SONGS==='object'&&!SONGS.mini)SONGS.mini={bpm:156,lead:['square','
   mel:'G5 . E5 G5 A5 . G5 E5 | D5 . E5 . G5 - - . | C5 . E5 G5 A5 . C6 A5 | G5 - E5 - D5 - - . | E5 G5 A5 . G5 E5 D5 . | E5 . G5 . A5 - G5 . | C6 . A5 G5 E5 . D5 . | G5 - - - G4 - - .'};}catch(e){}
 function mgc(){if(typeof setup!=='object'||!setup)return {...MGDEF};if(setup.mgc&&!Array.isArray(setup.mgc.sel)){setup.mgc=Object.assign({...MGDEF},setup.mgc);setup.mgc.sel=[];}if(!setup.mgc){let s=null;try{s=JSON.parse(localStorage.getItem('gwMg2')||'null');}catch(e){}setup.mgc=Object.assign({...MGDEF},s&&typeof s==='object'?s:{});if(!Array.isArray(setup.mgc.sel))setup.mgc.sel=[];}return setup.mgc;}
 function saveMg(){try{localStorage.setItem('gwMg2',JSON.stringify(mgc()));}catch(e){}}
-function cfg(){const c=mgc();return {ask:!!+c.ask,shake:!!+c.shake,baixi:c.baixi==null?true:!!+c.baixi,arena:!!+c.arena,every:+c.every||0,qe:+c.qe||0,p:(+c.p||0)/100,lv:+c.lv||0,mix:(+c.mix||50)/100,sel:(c.sel||[]).filter(id=>GAMES.some(g=>g.id===id))};}
+function cfg(){const c=mgc(),r=_cfg0(c);if(+c.on===0&&!(typeof MODE!=='undefined'&&MODE==='quiz')){r.arena=false;r.baixi=false;r.every=0;r.p=0;}return r;}
+function _cfg0(c){return {ask:!!+c.ask,shake:!!+c.shake,baixi:c.baixi==null?true:!!+c.baixi,arena:!!+c.arena,every:+c.every||0,qe:+c.qe||0,p:(+c.p||0)/100,lv:+c.lv||0,mix:(+c.mix||50)/100,sel:(c.sel||[]).filter(id=>GAMES.some(g=>g.id===id))};}
 const ROWS=[
+  {k:'on',t:'🎪 小遊戲',m:['mono'],o:[[1,'✅ 開（預設）'],[0,'🚫 關']],note:'關掉後，大富翁裡不會出現任何小遊戲（擂臺格、百戲場也不會出現）。'},
   {k:'ask',t:'❓ 競賽答題',m:['mono'],o:[[0,'不用答題'],[1,'第一名搶答']],note:'不用答題：小遊戲前 3 名直接拿獎金（自己的小遊戲分數 ×10 兩）。第一名搶答：拿完獎金後，第一名還可以搶答一題，答對再拿銀兩＋道具。'},
   {k:'arena',t:'🎪 擂臺格',m:['mono'],o:[[1,'有'],[0,'沒有']]},
   {k:'baixi',t:'🤹 百戲場',m:['mono'],o:[[1,'有'],[0,'沒有']]},
@@ -1867,14 +1869,14 @@ const ROWS=[
   {k:'shake',t:'🌀 影響盤面',m:['mono','quiz','mg','mix'],o:[[0,'不會'],[1,'會']],note:'地震、小鳥叼走、換位置、洗牌…會改變盤面的干擾（煙霧、變淡這種只影響視線的一直都有）'},
   {k:'lv',t:'⭐ 小遊戲難度',m:['mono','quiz','mg','mix'],o:[[0,'自動（預設）'],[1,'⭐ 簡單'],[2,'⭐⭐ 普通'],[3,'⭐⭐⭐ 困難']]}];
 const curMode=()=>typeof MODE!=='undefined'&&MODE==='quiz'?(setup.solo==='gym'?'mg':setup.solo==='mix'?'mix':setup.solo==='study'?'study':setup.qstyle==='mg'?'mg':'quiz'):'mono';
-const sect=document.createElement('div');sect.className='sect';sect.id='secMG';
+const sect=document.createElement('div');sect.className='sect';sect.id='secMG';{const st=document.createElement('style');st.textContent='#secMG.mgoff>:not(h2):not(.mgon){display:none!important}';document.head.appendChild(st);}
 (function(){const ev=$q('#secEvent')||$q('#secDiff');if(ev&&ev.parentNode)ev.parentNode.insertBefore(sect,ev.nextSibling);})();
 const xhOK=()=>{try{return typeof UNLOCK==='object'&&UNLOCK&&!!UNLOCK.mg;}catch(e){return false;}};
 function drawOpts(){const c=mgc(),md=curMode(),eff=c.sel.length?c.sel:GAMES.map(g=>g.id);
-  sect.style.display=md==='study'?'none':'';
-  sect.innerHTML=`<h2>🎪 ${md==='mg'||md==='mix'?'小遊戲':'競賽搶答題'} <button class="mgch" data-help="1" style="font-size:15px;vertical-align:middle">📖 遊戲說明</button> <small>${md==='mg'||md==='mix'?'選擇要玩的小遊戲（可以多選，不選＝全部隨機）':md==='mono'?'遊戲中出現小遊戲，前 3 名把自己的小遊戲分數換成獎金（分數 ×10 兩）；打開「競賽答題」第一名還可以搶答':'遊戲中出現小遊戲，第一名可以搶答，答對有獎勵、答錯不扣分'}</small></h2>`+
+  sect.style.display=md==='study'?'none':'';sect.classList.toggle('mgoff',md==='mono'&&+c.on===0);
+  sect.innerHTML=`<h2>🎪 ${md==='mg'||md==='mix'?'小遊戲':md==='mono'?'小遊戲（競賽搶答）':'競賽搶答題'} <button class="mgch" data-help="1" style="font-size:15px;vertical-align:middle">📖 遊戲說明</button> <small>${md==='mg'||md==='mix'?'選擇要玩的小遊戲（可以多選，不選＝全部隨機）':md==='mono'?'遊戲中出現小遊戲，前 3 名把自己的小遊戲分數換成獎金（分數 ×10 兩）；打開「競賽答題」第一名還可以搶答':'遊戲中出現小遊戲，第一名可以搶答，答對有獎勵、答錯不扣分'}</small></h2>`+
    (md!=='mg'&&md!=='mix'?`<div class="mgrow"><b>⚡ 快速設定</b><button class="mgch" data-pre="off">🚫 全部關閉</button><button class="mgch" data-pre="std">⭐ 標準</button><button class="mgch" data-pre="high">🔥 經常</button></div>`:'')+
-   ROWS.filter(r=>r.m.includes(md)).map(r=>`<div class="mgrow"><b>${r.t}</b>${(r.k==='lv'&&md!=='mono'&&xhOK()?[...r.o,[4,'💜 極難']]:r.o).map(([v,n])=>`<button class="mgch ${+c[r.k]===v?'on':''}" data-k="${r.k}" data-v="${v}">${n}</button>`).join('')}${r.note?`<span class="mgnote">${r.note}</span>`:''}</div>`).join('')+
+   ROWS.filter(r=>r.m.includes(md)&&!(md==='mono'&&+c.on===0&&r.k!=='on')).map(r=>`<div class="mgrow${r.k==='on'?' mgon':''}"><b>${r.t}</b>${(r.k==='lv'&&md!=='mono'&&xhOK()?[...r.o,[4,'💜 極難']]:r.o).map(([v,n])=>`<button class="mgch ${+c[r.k]===v?'on':''}" data-k="${r.k}" data-v="${v}">${n}</button>`).join('')}${r.note?`<span class="mgnote">${r.note}</span>`:''}</div>`).join('')+
    `<div class="mgrow" style="margin-bottom:0"><b>🎮 出現哪些小遊戲</b><button class="mgch ${c.sel.length?'':'on'}" data-g="*">🎲 全部隨機</button><button class="mgch ${c.sel.length===GAMES.length?'on':''}" data-g="**">✅ 全部遊戲</button><span class="mgnote">${c.sel.length===GAMES.length?`全部 ${GAMES.length} 種都勾了，點掉不想玩的`:c.sel.length?`已選 ${c.sel.length} 種，從裡面隨機出題`:`全部 ${GAMES.length} 種隨機出題`}</span></div>`+
    Object.entries(CATS).map(([ck,[ci,cn]])=>`<div class="mgcat">${ci} ${cn}</div><div class="mggames">${GAMES.filter(g=>g.cat===ck).map(g=>`<button class="mgch ${c.sel.includes(g.id)?'on':''}" data-g="${g.id}" title="${esc(g.desc)}">${g.icon} ${g.name}${SOLOG.includes(g.id)?' <small style="opacity:.7">🤹</small>':''}</button>`).join('')}</div>`).join('')+
    (md==='mono'||md==='quiz'?`<div class="mgnote">🤹＝比較久的闖關遊戲，${md==='mono'?'只在「🤹 百戲場」一個人玩，不會出現在大家一起比的競賽搶答':'不會出現在大家一起比的競賽搶答'}（除非你自己勾選）。</div>`:'');}
