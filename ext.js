@@ -295,10 +295,11 @@ st.textContent=`.kfocus{outline:4px solid #ff7a00!important;outline-offset:3px!i
 .cell.kfocus{z-index:30}
 .khint{display:none;position:absolute;top:-8px;right:-6px;background:#3b2a1a;color:#fff;font-size:11px;line-height:1;padding:3px 5px;border-radius:7px;font-weight:700;pointer-events:none;z-index:6}
 body.kbd .khint{display:block}.qzk,.qzo{position:relative}
-#kpad{position:fixed;left:10px;bottom:10px;z-index:80;background:rgba(59,42,26,.88);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;display:none;line-height:1.5;pointer-events:none;max-width:60vw}
+#kpad{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(255,248,236,.9);border-top:1px solid #e2cfa6;color:#6a3a14;font-size:clamp(10px,1.25vw,13px);letter-spacing:.5px;padding:3px 10px;display:none;line-height:1.6;pointer-events:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.kbd{padding-bottom:22px}body.kbd:has(#title.on) #kpad{display:none}body.kbd:has(#title.on){padding-bottom:0}body.kbd #title .tt-snd{bottom:68px}#kpadT{position:absolute;left:0;right:0;bottom:40px;z-index:3;text-align:center;font-size:clamp(9px,1.2vw,13px);letter-spacing:.3px;color:#6a3a14;text-shadow:0 1px 0 #fff,0 0 4px #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;display:none;pointer-events:none}body.kbd #kpadT{display:block}
 body.kbd #kpad{display:block}`;
 document.head.appendChild(st);
 const tip=document.createElement('div');tip.id='kpad';document.body.appendChild(tip);
+{const t=document.querySelector('#title .tt-credit');if(t){const k=document.createElement('div');k.id='kpadT';k.textContent='🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 按鍵1 · Y／Ⓨ 按鍵2 · U・J／LB・RB 翻頁 · Enter／START 開始・暫停';t.parentNode.insertBefore(k,t);}}
 const vis=el=>{if(!el||el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const cs=getComputedStyle(el);return cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity!==0&&!el.closest('[aria-hidden="true"]');};
 const SEL='button,input,select,[data-c],[data-v],[data-mode],[data-det],.opt,.mapcard,[onclick]';
 function root(){
@@ -429,7 +430,7 @@ function isBuzz(){return !!document.querySelector('.qzk[data-p]');}
 function tipText(){
   if(DE.on)return '暗號輸入中：⬆️⬇️ 換數字　⬅️➡️ 換位置　G／Ⓐ 確定　H／Ⓑ 跳出（也可以直接打數字）';
   if(isBuzz())return '搶答：每位玩家用自己的按鍵（按鍵標在答案上），手把 1～4 號各自用 Ⓐ Ⓑ Ⓧ Ⓨ 作答、LB 用技能';
-  return 'WASD／方向鍵 移動　G／Ⓐ 確定　H／Ⓑ 取消　T／Ⓧ 按鍵1　Y／Ⓨ 按鍵2　U・J／LB・RB 翻頁　Enter／START 開始・暫停　1～4 選答案';
+  return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 按鍵1 · Y／Ⓨ 按鍵2 · U・J／LB・RB 翻頁 · Enter／START 開始・暫停 · 1～4 選答案';
 }
 function wake(){if(!KN.on){KN.on=true;document.body.classList.add('kbd');decorate();}tip.textContent=tipText();ensure();}
 function sleepK(){KN.on=false;document.body.classList.remove('kbd');if(KN.el)KN.el.classList.remove('kfocus');KN.el=null;}
