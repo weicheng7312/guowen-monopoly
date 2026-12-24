@@ -152,11 +152,11 @@ ${C('🌐','多人連線','網站版','房主開房，朋友掃 QR Code 就能�
 
 /* ---------- 3. 地圖 ---------- */
 function pgMaps(){let M={};try{M=MAPS;}catch(e){}const DN={easy:'易',mid:'中',hard:'難'};
-return `<h3>🗺️ 地圖</h3><div class="gdl">每張地圖的形狀和特色都不一樣，名勝格子會介紹當地的名勝古蹟。</div><div class="gdg">${Object.keys(M).map(k=>{const m=M[k];
+return `<h3>🗺️ 地圖</h3><div class="gdl">每張地圖的形狀和特色都不一樣，名勝格子會介紹當地的名勝古蹟。</div><div class="gdg">${Object.keys(M).filter(k=>{const m=M[k];return !m.hidden||(typeof UNLOCK==='object'&&UNLOCK[m.hidden]);}).map(k=>{const m=M[k];
   return `<div class="gdc"><div class="gdct"><span class="gdic">🏯</span>${esc(m.name)}<span class="gdtag">${esc(m.shape||'')}</span></div>
   <div class="gdcd">✨ ${esc(m.feat||'')}${m.diff?`<br>⭐ 建議難度：${DN[m.diff]||m.diff}`:''}${m.night?`<br>🏮 夜市：${esc(m.night)}`:''}</div>
   ${m.spots&&m.spots.length?`<div class="gdcd" style="font-size:13px;opacity:.85">🏞️ 名勝：${m.spots.slice(0,8).map(esc).join('、')}${m.spots.length>8?'…':''}</div>`:''}</div>`;}).join('')}</div>
-<div class="gdn">🗺️ 地圖大小可以選「小・中・大」；遊戲中按 ${K('M')}／${K('SELECT')} 可以進入看地圖模式，逐格看說明。</div>`;}
+${Object.values(M).some(m=>m.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[m.hidden]))?'<div class="gdn">❓ 還有隱藏地圖，在地圖選單輸入 4 位數暗號就會出現。</div>':''}<div class="gdn">🗺️ 地圖大小可以選「小・中・大」；遊戲中按 ${K('M')}／${K('SELECT')} 可以進入看地圖模式，逐格看說明。</div>`;}
 
 /* ---------- 4. 道具 ---------- */
 function pgItems(){let I={};try{I=ITEMS;}catch(e){}const G0=[['food','🍗 食物','補血或讓別人扣血'],['goods','🧰 物品','各種實用的工具'],['book','📚 書籍','文人的法寶'],['fun','🎐 娛樂','好玩又有用'],['plan','🗡️ 三十六計','高價的計策，效果強；每張都有意思和典故'],['charm','🧧 符咒','跟神明有關，寺廟可以拿到']];
