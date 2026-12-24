@@ -177,11 +177,11 @@ function vcStop(){if(VC.down)vcCancel();VC.on=false;IN.cur=false;cancelAnimation
 function vcKey(k,dn){if(k==='a'){vcShow();if(dn)vcPress();else vcRelease();return true;}if(k==='b'){if(dn)vcCancel();return true;}if(['up','down','left','right','x','y'].includes(k)){if(dn)vcShow();return true;}return false;}
 document.addEventListener('mousemove',e=>{if(e.isTrusted&&VC.shown&&(Math.abs(e.movementX)+Math.abs(e.movementY))>3){VC.shown=false;vcPlace();}},true);
 function mgFire(k,dn){if(navBox()){if(dn)navKey(k);IN.hold[k]=false;return;}IN.hold[k]=dn;IN.fn&&IN.fn(k,dn);}
-window.addEventListener('keydown',e=>{if(!window.MG_PAD)return;const k=KEYMAP[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat&&navBox())return;if(!IN.hold[k]||navBox())mgFire(k,true);},true);
-window.addEventListener('keyup',e=>{if(!window.MG_PAD)return;const k=KEYMAP[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();mgFire(k,false);},true);
+window.addEventListener('keydown',e=>{if(!window.MG_PAD||window.GD_PAD)return;const k=KEYMAP[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat&&navBox())return;if(!IN.hold[k]||navBox())mgFire(k,true);},true);
+window.addEventListener('keyup',e=>{if(!window.MG_PAD||window.GD_PAD)return;const k=KEYMAP[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();mgFire(k,false);},true);
 const GP={};
 (function gpoll(){
-  if(window.MG_PAD&&navigator.getGamepads){
+  if(window.MG_PAD&&!window.GD_PAD&&navigator.getGamepads){
     const raw=IN.raw||IN.cur||!!navBox();
     const gs=[...navigator.getGamepads()].filter(Boolean);
     gs.forEach((g,gi)=>{const B=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5));const ax=g.axes[0]||0,ay=g.axes[1]||0;
@@ -1877,7 +1877,7 @@ async function play(g,lv,seed,who,opt){
   });
 }
 KEYMAP.Enter='pause';KEYMAP.Escape='pause';KEYMAP.p='pause';KEYMAP.P='pause';
-(function gpPause(){let was=false;(function f(){if(window.MG_PAD&&navigator.getGamepads){const st=[...navigator.getGamepads()].some(g=>g&&g.buttons[9]&&g.buttons[9].pressed);if(st&&!was)mgFire('pause',true);was=st;}requestAnimationFrame(f);})();})();
+(function gpPause(){let was=false;(function f(){if(window.MG_PAD&&!window.GD_PAD&&navigator.getGamepads){const st=[...navigator.getGamepads()].some(g=>g&&g.buttons[9]&&g.buttons[9].pressed);if(st&&!was)mgFire('pause',true);was=st;}requestAnimationFrame(f);})();})();
 function cpuRes(g,lv,R){const par=g.par[lv-1],k={easy:.8,mid:1,hard:1.12}[(typeof G==='object'&&G&&G.diff)||(typeof QZ==='object'&&QZ&&QZ.diff)]||1;
   const s=Math.round(par*k*(.4+R()*.55));return {ok:g.kind==='score'||R()<.6,ms:Math.round(g.limit(lv)*1000*(.5+R()*.5)),score:s};}
 

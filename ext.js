@@ -439,7 +439,7 @@ function sleepK(){KN.on=false;document.body.classList.remove('kbd');if(KN.el)KN.
 document.addEventListener('pointerdown',e=>{if(e.isTrusted&&e.pointerType!=='')sleepK();},true);
 document.addEventListener('mousemove',e=>{if(KN.on&&Date.now()-KN.last>800&&(Math.abs(e.movementX)+Math.abs(e.movementY))>6)sleepK();});
 document.addEventListener('keydown',e=>{
-  if(window.MG_PAD||window.ST_PAD)return;
+  if(window.MG_PAD||window.ST_PAD||window.GD_PAD)return;
   const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const k=e.key,kl=k.length===1?k.toLowerCase():k;KN.last=Date.now();
   if(DE.on&&a!==DE.el)deEnd();
@@ -504,7 +504,7 @@ function pressed(gi,bi,v){const key=gi+':'+bi,was=prev[key];prev[key]=v;return v
 function dirRepeat(gi,d,v){const key=gi+'d'+d,now=performance.now();if(!v){delete rep[key];return false;}
   if(!rep[key]){rep[key]=now+380;return true;}if(now>=rep[key]){rep[key]=now+140;return true;}return false;}
 function poll(){
-  if(window.MG_PAD||window.ST_PAD){requestAnimationFrame(poll);return;}
+  if(window.MG_PAD||window.ST_PAD||window.GD_PAD){requestAnimationFrame(poll);return;}
   const gps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
   if(gps.length){
     const buzz=isBuzz(),hs=buzz?humans():[];
