@@ -317,17 +317,32 @@ const ov=document.createElement('div');ov.id='stOv';document.body.appendChild(ov
 /* 故事模式用的整頁畫面 */
 const pg=document.createElement('section');pg.id='story';pg.className='screen';(document.querySelector('#title')||document.body).parentNode.appendChild(pg);
 
+/* 劇情結束後，等手把按鍵都放開才把控制交回主畫面，避免同一下按鍵被主畫面再按一次 */
+function stRelease(){const t0=Date.now();const f=()=>{const any=(navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]).some(g=>g.buttons.some(b=>b&&(b.pressed||b.value>.5)));if(any&&Date.now()-t0<3000){requestAnimationFrame(f);return;}setTimeout(()=>{if(!ov.classList.contains('on'))window.ST_PAD=false;},80);};f();}
 /* 播放一段劇情：pages=[{t,x}]，點一下換下一頁 */
 function scene(pages,{bg='open',cid=null,title='',song=null,full=false}={}){return new Promise(res=>{
   if(song)try{musicPlay(song);}catch(e){}
-  let i=0;ov.classList.add('on');ov.style.background=GR[bg]||'#40597a';ov.innerHTML=`<div class="bg">${scSVG(bg)}</div>${title?`<div class="ttl">${title}</div>`:''}${full&&cid?`<div class="fb">${fullBody(cid)}</div>`:''}<button class="skip">略過 ⏭</button><div class="dlg"></div>`;
+  let i=0;ov.classList.add('on');ov.style.background=GR[bg]||'#40597a';ov.innerHTML=`<div class="bg">${scSVG(bg)}</div>${title?`<div class="ttl">${title}</div>`:''}${full&&cid?`<div class="fb">${fullBody(cid)}</div>`:''}<button class="skip">略過 ⏭ <small>Enter／START</small></button><div class="dlg"></div>`;
   const dlg=ov.querySelector('.dlg');
-  const draw=()=>{const p=pages[i];dlg.innerHTML=`<div class="pt">${cid&&!full?`<div class="face">${avatar(cid)}</div>`:''}<span class="nm">${p.t}</span></div><div class="box"><span class="pg">${i+1} / ${pages.length}</span><div class="tx">${p.x}</div><div class="nx">${i<pages.length-1?'點一下繼續 ▶':'點一下開始 ▶'}</div></div>`;};
+  const draw=()=>{const p=pages[i];dlg.innerHTML=`<div class="pt">${cid&&!full?`<div class="face">${avatar(cid)}</div>`:''}<span class="nm">${p.t}</span></div><div class="box"><span class="pg">${i+1} / ${pages.length}</span><div class="tx">${p.x}</div><div class="nx">${i<pages.length-1?'點一下／G／Ⓐ 繼續 ▶':'點一下／G／Ⓐ 開始 ▶'}</div></div>`;};
   ov.querySelector('.skip').onclick=e=>{e.stopPropagation();done();};
-  const done=()=>{ov.classList.remove('on');ov.onclick=null;document.removeEventListener('keydown',kd,true);res();};
-  const nxt=()=>{try{sfx.click&&sfx.click();}catch(e){}if(++i>=pages.length)done();else draw();};
-  const kd=e=>{if(['Enter',' ','g','G','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();nxt();}};
-  ov.onclick=nxt;document.addEventListener('keydown',kd,true);draw();});}
+  let fin=false,raf=0;const gp={};
+  const done=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);ov.classList.remove('on');ov.onclick=null;document.removeEventListener('keydown',kd,true);stRelease();res();};
+  const nxt=()=>{if(fin)return;try{sfx.click&&sfx.click();}catch(e){}if(++i>=pages.length)done();else draw();};
+  const prv=()=>{if(fin||i<=0)return;i--;draw();};
+  /* 鍵盤：G／空白鍵／→ 下一頁、← 上一頁、Enter 略過；手把：Ⓐ 下一頁、Ⓑ／十字鍵← 上一頁、START 略過 */
+  const kd=e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
+    if(k==='Enter'||k==='Escape'){e.preventDefault();e.stopPropagation();done();}
+    else if(['g',' ','ArrowRight','ArrowDown','d','s'].includes(k)){e.preventDefault();e.stopPropagation();nxt();}
+    else if(['h','ArrowLeft','ArrowUp','a','w','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();prv();}};
+  const poll=()=>{if(fin)return;raf=requestAnimationFrame(poll);const gs=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+    gs.forEach((g,gi)=>{const B=n=>!!(g.buttons[n]&&(g.buttons[n].pressed||g.buttons[n].value>.5));const ax=g.axes[0]||0;
+      const st={n:B(0)||B(15)||ax>.6,p:B(1)||B(14)||ax<-.6,s:B(9)};
+      for(const k in st){const key=gi+k,was=gp[key];gp[key]=st[k];if(st[k]&&was===false){if(k==='n')nxt();else if(k==='p')prv();else done();}}});};
+  window.ST_PAD=true;ov.onclick=nxt;document.addEventListener('keydown',kd,true);draw();
+  /* 先記住目前按住的鍵，放開再按才算，避免上一個畫面按的鍵直接跳頁 */
+  (navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]).forEach((g,gi)=>{['n','p','s'].forEach(k=>gp[gi+k]=true);});
+  setTimeout(()=>{if(!fin)poll();},250);});}
 
 /* ---------- 加成與錦囊 ---------- */
 const RETRY=[null,{m:5000,it:1,sk:0},{m:7000,it:2,sk:0},{m:9000,it:3,sk:1}];

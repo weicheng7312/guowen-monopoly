@@ -331,7 +331,18 @@ function ensure(){const L=items();if(!KN.el||!L.includes(KN.el)||!document.body.
   const scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'');let n=null;
   if(KN.key&&scr===KN.scr){n=L.find(e=>keyOf(e)===KN.key);if(!n&&KN.pos){let bd=1e9;for(const e of L){const [x,y]=ctr(e),d=Math.hypot(x-KN.pos[0],y-KN.pos[1]);if(d<bd){bd=d;n=e;}}}}
   setF(n||prefer(L)||null);}else KN.el.classList.add('kfocus');return L;}
+/* 暗號輸入（4 格）：Ⓐ／G 開始輸入 → 上下換數字、左右換格 → Ⓐ／G 確定，Ⓑ／H 跳出 */
+const isCode=e=>!!(e&&e.tagName==='INPUT'&&e.maxLength===4);
+const DE={on:false,col:0,el:null};const DCH='0123456789?';
+(function(){const st=document.createElement('style');st.textContent='input.kedit{outline:4px solid #ffb300!important;outline-offset:2px;background:#fff8e1!important;letter-spacing:6px;caret-color:transparent}';document.head.appendChild(st);})();
+function deShow(){const e=DE.el;if(!e)return;try{e.focus();e.setSelectionRange(DE.col,DE.col+1);}catch(_){}tip.textContent=tipText();}
+function deStart(e){DE.on=true;DE.el=e;DE.col=0;if(e.value.length<4)e.value=(e.value+'0000').slice(0,4);e.classList.add('kedit');deShow();}
+function deEnd(){DE.on=false;if(DE.el){DE.el.classList.remove('kedit');try{DE.el.blur();}catch(_){}}tip.textContent=tipText();}
+function deSet(ch){const v=DE.el.value.padEnd(4,'0').split('');v[DE.col]=ch;DE.el.value=v.join('');}
+function deMove(dx,dy){if(dx)DE.col=(DE.col+dx+4)%4;else{const c=DE.el.value[DE.col];const i=Math.max(0,DCH.indexOf(c));deSet(DCH[(i-dy+DCH.length)%DCH.length]);}deShow();}
+function deOK(){const e=DE.el;deEnd();const b=e.parentElement&&e.parentElement.querySelector('button');if(b)b.click();else e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}
 function move(dx,dy){
+  if(DE.on){deMove(dx,dy);return;}
   const L=ensure();if(!KN.el)return;
   const [x,y]=ctr(KN.el);let best=null,bs=1e9;
   for(const e of L){if(e===KN.el)continue;const [ex,ey]=ctr(e),vx=ex-x,vy=ey-y;
@@ -341,6 +352,7 @@ function move(dx,dy){
 }
 function activate(){
   const L=ensure();const e=KN.el;if(!e)return;
+  if(isCode(e)){if(DE.on)deOK();else deStart(e);return;}
   if(e.tagName==='INPUT'){const b=e.parentElement.querySelector('button');if(b)b.click();return;}
   if(e.classList.contains('pickable')&&G&&G.picking){G.picking(+e.dataset.id);return;}
   ['pointerdown','mousedown'].forEach(t=>{try{e.dispatchEvent(new MouseEvent(t,{bubbles:true}));}catch(_){}});
@@ -349,7 +361,7 @@ function activate(){
   [80,450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
 }
 const BACKRE=/取消|關閉|繼續玩|返回|知道了|好的|不要|不用|算了|繼續走|離開這|✖|×|先不|不買|不賣|放棄|OK|確定/;
-function back(){[450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
+function back(){if(DE.on){deEnd();return;}[450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
   const m=$('#modal');
   if(m.classList.contains('on')){const bs=[...m.querySelectorAll('button')].filter(vis);let b=null;for(const re of [/繼續玩/,/取消/,/關閉/,/返回/,/知道了/,/不要|不用|算了|先不|不買|不賣|放棄|繼續走/,/離開|結束|完成/]){b=bs.find(x=>re.test(x.textContent));if(b)break;}if(!b&&bs.length===1)b=bs[0];if(b)b.click();return;}
   if($('#pickbar').classList.contains('on')){$('#pickCancel').click();return;}
@@ -415,6 +427,7 @@ function decorate(){
 new MutationObserver(()=>{if(document.body.classList.contains('kbd')){decorate();const t=tipText();if(tip.textContent!==t)tip.textContent=t;}}).observe(document.body,{childList:true,subtree:true});
 function isBuzz(){return !!document.querySelector('.qzk[data-p]');}
 function tipText(){
+  if(DE.on)return '暗號輸入中：⬆️⬇️ 換數字　⬅️➡️ 換位置　G／Ⓐ 確定　H／Ⓑ 跳出（也可以直接打數字）';
   if(isBuzz())return '搶答：每位玩家用自己的按鍵（按鍵標在答案上），手把 1～4 號各自用 Ⓐ Ⓑ Ⓧ Ⓨ 作答、LB 用技能';
   return 'WASD／方向鍵 移動　G／Ⓐ 確定　H／Ⓑ 取消　T／Ⓧ 按鍵1　Y／Ⓨ 按鍵2　U・J／LB・RB 翻頁　Enter／START 開始・暫停　1～4 選答案';
 }
@@ -423,10 +436,19 @@ function sleepK(){KN.on=false;document.body.classList.remove('kbd');if(KN.el)KN.
 document.addEventListener('pointerdown',e=>{if(e.isTrusted&&e.pointerType!=='')sleepK();},true);
 document.addEventListener('mousemove',e=>{if(KN.on&&Date.now()-KN.last>800&&(Math.abs(e.movementX)+Math.abs(e.movementY))>6)sleepK();});
 document.addEventListener('keydown',e=>{
-  if(window.MG_PAD)return;
+  if(window.MG_PAD||window.ST_PAD)return;
   const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const k=e.key,kl=k.length===1?k.toLowerCase():k;KN.last=Date.now();
-  if(typing&&!['ArrowUp','ArrowDown','Escape','Tab','Enter'].includes(k))return;
+  if(DE.on&&a!==DE.el)deEnd();
+  if(DE.on){e.preventDefault();e.stopPropagation();
+    if(/^[0-9?]$/.test(k)){deSet(k);DE.col=Math.min(3,DE.col+1);deShow();return;}
+    const D={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[kl];
+    if(D){deMove(...D);return;}
+    if(kl==='g'||k==='Enter'||k===' '){deOK();return;}
+    if(kl==='h'||k==='Escape'||k==='Backspace'||k==='Tab'){deEnd();return;}
+    return;}
+  if(typing&&isCode(a)&&(kl==='g'||kl==='h')){e.preventDefault();wake();if(kl==='g'){KN.el!==a&&setF(a);deStart(a);}else{try{a.blur();}catch(_){}}return;}
+  if(typing&&!['ArrowUp','ArrowDown','Escape','Tab','Enter'].includes(k)&&!(isCode(a)&&['ArrowLeft','ArrowRight','w','a','s','d'].includes(kl)))return;
   if(typing&&k==='Enter')return;
   if(PZ.on){e.preventDefault();if(k==='Enter'||kl==='g'||k===' ')activate();else if(kl==='h'||k==='Escape')resume();else{const D={ArrowUp:-1,w:-1,ArrowDown:1,s:1}[k.length===1?kl:k];if(D){wake();move(0,D);}}return;}
   // 搶答：各玩家自己的按鍵優先
@@ -450,7 +472,7 @@ function pressed(gi,bi,v){const key=gi+':'+bi,was=prev[key];prev[key]=v;return v
 function dirRepeat(gi,d,v){const key=gi+'d'+d,now=performance.now();if(!v){delete rep[key];return false;}
   if(!rep[key]){rep[key]=now+380;return true;}if(now>=rep[key]){rep[key]=now+140;return true;}return false;}
 function poll(){
-  if(window.MG_PAD){requestAnimationFrame(poll);return;}
+  if(window.MG_PAD||window.ST_PAD){requestAnimationFrame(poll);return;}
   const gps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
   if(gps.length){
     const buzz=isBuzz(),hs=buzz?humans():[];
