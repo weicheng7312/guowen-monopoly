@@ -1868,7 +1868,7 @@ async function askAnswer(p,q,opts){
   if(v==='__to'){closeModal();if(p.remote&&isNet()){for(const [id,e] of NET.pend)if(e.peer===p.remote){clearTimeout(e.timer);NET.pend.delete(id);}netSend({t:'mgclose'},p.remote);}}
   ov.style.zIndex='';if(EVT)window.MG_PAD=true;return v==='__to'||v==null?-1:+v;
 }
-async function runEvent(ctx){
+async function runEvent(ctx){if(ctx&&ctx.mode==='mono')SOLO=null;
   const g0=GAME,QM=ctx.mode==='quiz',players=(ctx.only||(QM?QZ.players.filter(p=>!p.out):G.players)).slice();if(!players.length)return;
   const g=chooseGame(ctx.pool||(SOLO||(QM&&QZ.style==='mg'&&QZ.players.filter(p=>!p.cpu).length<=1)?'':'group'));
   let lv=ctx.lv||cfg().lv;if(!lv){if(QM)lv={easy:1,mid:2,hard:3}[QZ.diff]||1+Math.floor(Math.random()*3);else lv=Math.min(3,1+Math.floor(3*(G.round-1)/Math.max(1,G.rounds)));}
@@ -1881,7 +1881,7 @@ async function runEvent(ctx){
     const res={},remotes=players.filter(p=>p.remote&&!p.cpu&&isNet());
     if(remotes.length){MGW[id]={};bcast({t:'mg',id,g:g.id,lv,sh:cfg().shake?1:0,seed:base,players:remotes.map(p=>[p.remote,p.idx,p.name,p.char&&p.char.id])});}
     const locals=players.filter(p=>!p.cpu&&!p.remote);
-    for(const p of locals){if(g0!==GAME)return;res[p.idx]=await play(g,lv,base+p.idx*7919,locals.length>1||remotes.length?p.name:'',{char:p.char&&p.char.id,shake:cfg().shake,hp:(SOLO==='gym'||(QM&&isVS()))&&+mgc().hp?3:0});}
+    for(const p of locals){if(g0!==GAME)return;res[p.idx]=await play(g,lv,base+p.idx*7919,locals.length>1||remotes.length?p.name:'',{char:p.char&&p.char.id,shake:cfg().shake,hp:QM&&(SOLO==='gym'||isVS())&&+mgc().hp?3:0});}
     const R=mulberry(base^0x5bd1e995);players.filter(p=>p.cpu).forEach(p=>res[p.idx]=cpuRes(g,lv,R));
     if(remotes.length){CUR={g,lv,who:''};ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}`,'','');H.f.innerHTML='';H.sc.textContent='';
       const wb=()=>{H.b.innerHTML=`<div class="mgmsg">⏳ 等待連線玩家完成…<br><small>${remotes.map(p=>`${esc(p.name)} ${(MGW[id]||{})[p.remote]?'✅':'🎮'}`).join('　')}</small></div>`;};
