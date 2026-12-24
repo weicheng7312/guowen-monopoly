@@ -162,8 +162,11 @@ function mk(tag,css,html){const e=document.createElement(tag);if(css)e.style.css
 function grid(cols,cells,size){const g=document.createElement('div');g.className='mggrid';g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;g.style.width=`min(${size||460}px,92vw)`;cells.forEach(c=>g.appendChild(c));return g;}
 function cell(txt,fs){const c=document.createElement('div');c.className='mgcell';c.textContent=txt;if(fs)c.style.fontSize=fs;return c;}
 function flashBad(el){if(!el)return;el.classList.remove('bad','mgshake');void el.offsetWidth;el.classList.add(el.classList.contains('mgcell')?'bad':'mgshake');}
-function canvasFit(cv,w,h){cv.width=w;cv.height=h;cv.className='mgcanvas';cv.style.width=`min(${w}px,92vw)`;return cv.getContext('2d');}
-function cvPos(cv,e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+/* 表情符號用 fillText 畫時會吃到 fillStyle 的透明度，造成圖示變淡：一律用不透明色畫 */
+(function(){try{const P=CanvasRenderingContext2D.prototype;if(P.__emo)return;P.__emo=1;const o=P.fillText,re=/\p{Extended_Pictographic}/u;
+  P.fillText=function(t){if(typeof this.fillStyle==='string'&&/^rgba/.test(this.fillStyle)&&re.test(String(t))){const f=this.fillStyle;this.fillStyle='#000';try{return o.apply(this,arguments);}finally{this.fillStyle=f;}}return o.apply(this,arguments);};}catch(e){}})();
+function canvasFit(cv,w,h){const k=Math.max(1,Math.min(3,Math.ceil((window.devicePixelRatio||1)*1.45)));cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv._lw=w;cv._lh=h;cv.className='mgcanvas';cv.style.width=`min(${w}px,92vw)`;const c=cv.getContext('2d');c.scale(k,k);c.imageSmoothingQuality='high';return c;}
+function cvPos(cv,e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*(cv._lw||cv.width)/r.width,(e.clientY-r.top)*(cv._lh||cv.height)/r.height];}
 function popAt(cx,cy,txt,cls){const r=H.b.getBoundingClientRect();const d=document.createElement('div');d.className='mgpop '+cls;d.textContent=txt;
   d.style.left=(cx-r.left+H.b.scrollLeft)+'px';d.style.top=(cy-r.top+H.b.scrollTop)+'px';H.b.appendChild(d);setTimeout(()=>d.remove(),950);}
 
@@ -514,7 +517,7 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
       if(red){const ry=red.l.row*cs+cs/2;if(red.warn>0){if(Math.floor(t*8)%2){x.fillStyle='rgba(217,52,43,.25)';x.fillRect(0,red.l.row*cs,W,cs);x.font='26px serif';x.fillText('⚠️',red.l.dir>0?16:W-16,ry);x.font='bold 15px sans-serif';x.fillStyle='#b71c1c';x.fillText('赤兔馬！',red.l.dir>0?62:W-62,ry);}}
         else{x.fillStyle='rgba(229,57,53,.45)';x.beginPath();x.ellipse(red.x,ry,26,15,0,0,7);x.fill();x.font='32px serif';x.save();x.translate(red.x,ry);if(red.l.dir>0)x.scale(-1,1);x.fillText('🐎',0,0);x.restore();}}
       if(slowT>0){x.fillStyle='rgba(120,200,140,.15)';x.fillRect(0,0,W,Hh);}
-      if(turnW>0){const on=Math.floor(t*6)%2;x.fillStyle=`rgba(255,152,0,${on?.25:.1})`;x.fillRect(0,0,W,Hh);x.font='bold 22px sans-serif';lanes.forEach(l=>{x.globalAlpha=.85;x.fillStyle='#e65100';for(let c=cs;c<W;c+=cs*3)x.fillText(l.dir>0?'⬅️':'➡️',c,l.row*cs+cs/2);x.globalAlpha=1;});x.fillStyle='rgba(255,255,255,.93)';x.fillRect(W/2-150,Hh/2-58,300,96);x.strokeStyle='#e65100';x.lineWidth=5;x.strokeRect(W/2-150,Hh/2-58,300,96);x.font='bold 22px sans-serif';x.fillStyle='#bf360c';x.fillText('⚠️ 動物要掉頭了！',W/2,Hh/2-30);x.font='bold 38px sans-serif';x.fillText(String(Math.ceil(turnW)),W/2,Hh/2+12);}
+      if(turnW>0){const on=Math.floor(t*6)%2;x.fillStyle=`rgba(255,152,0,${on?.25:.1})`;x.fillRect(0,0,W,Hh);x.font='bold 22px sans-serif';lanes.forEach(l=>{x.globalAlpha=.85;x.fillStyle='#e65100';for(let c=cs;c<W;c+=cs*3)x.fillText(l.dir>0?'⬅️':'➡️',c,l.row*cs+cs/2);x.globalAlpha=1;});const ty=pr<ROWS/2?Hh-60:42;x.fillStyle='rgba(255,255,255,.28)';x.fillRect(W/2-150,ty-30,300,60);x.strokeStyle='rgba(230,81,0,.8)';x.lineWidth=3;x.strokeRect(W/2-150,ty-30,300,60);x.lineJoin='round';x.font='bold 24px sans-serif';x.strokeStyle='#fff';x.lineWidth=5;const tw=`⚠️ 動物要掉頭了！ ${Math.ceil(turnW)}`;x.strokeText(tw,W/2,ty);x.fillStyle='#bf360c';x.fillText(tw,W/2,ty);}
       x.globalAlpha=flash>0?.5:1;drawAv(x,A.img,px,pr*cs+cs/2,38);x.globalAlpha=1;if(flash>0){x.font='22px serif';x.fillText(splash>0?'💦':'💫',px,pr*cs+6);}if(stuck>0){x.font='18px serif';x.fillText('💧',px+16,pr*cs+8);}
       A.info(`${night?'🌙 ':''}${trips} / ${need} 趟${slowT>0?'・🍵 慢':''}`);};}});
 
@@ -1743,7 +1746,7 @@ async function play(g,lv,seed,who,opt){
     let ended=false,score=0,raf=0;let t0=mgNow();let last=t0;const timers=[];let hp=HP,softN=0,nextHeal=500,hurtAt=-9e9,lastGain=0,stg=0,dead=0,stg0=mgNow(),restarting=false;
     const scTxt=()=>'🏅 '+score+(HP?'　'+'❤️'.repeat(Math.max(0,hp))+'🤍'.repeat(Math.max(0,HP-hp)):'');
     const pos=at=>{if(at&&at.getBoundingClientRect){const r=at.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/3];}
-      if(Array.isArray(at)&&A.cv){const r=A.cv.getBoundingClientRect();return [r.left+at[0]*r.width/A.cv.width,r.top+at[1]*r.height/A.cv.height];}
+      if(Array.isArray(at)&&A.cv){const r=A.cv.getBoundingClientRect();return [r.left+at[0]*r.width/(A.cv._lw||A.cv.width),r.top+at[1]*r.height/(A.cv._lh||A.cv.height)];}
       const r=H.b.getBoundingClientRect();return [r.left+r.width/2,r.top+60];};
     const A={boost:Math.max(0,LV0-3),stage:inner,scale:1,shake,lv,R,char:cid,img,ended:false,onKey:null,onTick:null,cleanup:null,cv:null,
       t:()=>mgNow()-t0,
@@ -1808,7 +1811,7 @@ function cpuRes(g,lv,R){const par=g.par[lv-1],k={easy:.8,mid:1,hard:1.12}[(typeo
 const MGDEF={ask:0,shake:0,arena:1,baixi:1,every:3,qe:5,p:5,lv:0,mix:50,sel:[]};
 const SOLOG=['pojing','qiao','dayu','lianlian','chema','rulu'];let EVT=false,SOLO=null;
 /* 競賽題開場：短號角＋大字卡（約 1.5 秒） */
-function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 圖解說明（點圖片放大看文字）</div><div class="row">${[['① 畫面'],['② 怎麼玩'],['③ 加扣分']].map(([t],k)=>`<figure><img src="mgimg/${g.id}_${k+1}.webp?v=3" alt="${t}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;}
+function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 圖解說明（點圖片放大看文字）</div><div class="row">${[['① 畫面'],['② 怎麼玩'],['③ 加扣分']].map(([t],k)=>`<figure><img src="mgimg/${g.id}_${k+1}.webp?v=4" alt="${t}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;}
 (function(){const st=document.createElement('style');st.textContent='#mgOv .mgshots{margin:8px 0 4px;text-align:center}#mgOv .mgshots .cap{font-size:15px;font-weight:800;color:#7a3b12;margin-bottom:4px}#mgOv .mgshots .row{display:flex;gap:6px;justify-content:center}#mgOv .mgshots figure{margin:0;width:31%;max-width:150px;display:flex;flex-direction:column;align-items:center}.mgshots figcaption{font-size:13px;font-weight:800;color:#7a3b12;margin-top:2px}.mgshots img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:3px solid #e2cfa6;background:#f3e7cc;cursor:zoom-in}#mgZoom{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;cursor:zoom-out}#mgZoom img{max-width:94vw;max-height:84vh;border-radius:14px;border:4px solid #f3e7cc}#mgZoom .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800}';document.head.appendChild(st);
   document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#mgOv .mgshots img');if(!im)return;e.stopPropagation();const z=document.createElement('div');z.id='mgZoom';const ims=[...im.closest('.row').querySelectorAll('img')];let k=ims.indexOf(im);
     const show=()=>{z.innerHTML=`<img src="${ims[k].getAttribute('src')}"><div class="hint">${k+1} / ${ims.length}・點一下看下一張，最後一張點了就關閉</div>`;};show();z.onclick=ev=>{ev.stopPropagation();k++;if(k>=ims.length)z.remove();else show();};document.body.appendChild(z);},true);})();
