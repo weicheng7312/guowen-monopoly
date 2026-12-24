@@ -274,7 +274,7 @@ async function replay(cid,v){const S=STORY[cid],nm=stName(cid);
   try{musicPlay('home');}catch(e){}}
 async function encyCard(cid){for(;;){const v=await encyModal(cid);if(v&&String(v).startsWith('rp')){await replay(cid,String(v));continue;}return v;}}
 function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[],f:[]},d=ld(),dn=d.done&&d.done[cid]&&STORY[cid];
-  const rbtn=(v,t)=>`<button class="btn sm" data-v="${v}" style="margin:3px;font-size:14px;padding:6px 10px">${t}</button>`;
+  const rbtn=(v,t)=>`<button class="btn sec" data-v="${v}" style="width:100%;text-align:left;font-size:15px;padding:8px 14px;margin:0">${t}<span style="float:right;opacity:.6">▶</span></button>`;
   const NUM=['一','二','三','四'];
   return modal({local:true,cls:'wide',title:`📚 ${c.name}`,html:`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div style="width:86px;flex:none">${avatar(cid)}</div><div><div style="font-size:21px;font-weight:900;color:#7a3b12">${c.name}<small style="font-size:14px;margin-left:6px">${c.ttl||''}</small></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${E.k.map(k=>`<span style="background:#fff3dc;border:2px solid #e2c27a;border-radius:10px;padding:0 8px;font-size:13px;font-weight:800;color:#7a3b12">${k}</span>`).join('')}</div></div></div>
    <div class="stlate" style="max-height:56vh;overflow:auto">
@@ -282,9 +282,8 @@ function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[
     ${E.w.length?`<div style="font-weight:900;color:#7a3b12">📜 著名作品 <small style="color:#b3261e">（常考）</small></div><ul style="margin:2px 0 8px;padding-left:20px">${E.w.map(([t,x])=>`<li><b>${t}</b>：${x}</li>`).join('')}</ul>`:''}
     <div style="font-weight:900;color:#7a3b12">💡 小趣聞</div><ul style="margin:2px 0 8px;padding-left:20px">${E.f.map(x=>`<li>${x}</li>`).join('')}</ul>
     ${dn?`<div style="font-weight:900;color:#7a3b12">🌟 ${STORY[cid].late.t} <small>（故事模式全破解鎖）</small></div>${STORY[cid].late.x.map(p=>`<p style="margin:2px 0">${p}</p>`).join('')}
-     <div style="font-weight:900;color:#7a3b12;margin-top:10px">🏆 全破紀念</div>
-     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="width:110px;flex:none;background:linear-gradient(#ffcf8a,#fff3dc);border-radius:14px;padding:6px;border:3px solid #e2c98f">${fullBody(cid)}</div>
-      <div style="flex:1;min-width:150px"><div style="font-size:14px;margin-bottom:4px">🎬 回顧劇情（點一下重看）</div>${rbtn('rp_open','🎬 開場')}${STORY[cid].stages.map((g,i)=>rbtn('rp'+i,`📖 故事${NUM[i]}・${MAPS[g.map].name}`)).join('')}${rbtn('rp_end','🏆 結局')}</div></div>`:STORY[cid]?`<div style="opacity:.6;font-size:14px">🔒 完成故事模式，就能看到「晚年介紹」、全破紀念圖和劇情回顧</div>`:''}
+     <div style="font-weight:900;color:#7a3b12;margin-top:10px">🎬 回顧劇情 <small style="font-weight:600">（點一下重看）</small></div>
+     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${rbtn('rp_open','🎬 開場・人物介紹')}${STORY[cid].stages.map((g,i)=>rbtn('rp'+i,`📖 故事${NUM[i]}・${MAPS[g.map].name}`)).join('')}${rbtn('rp_end','🏆 結局')}</div>`:STORY[cid]?`<div style="opacity:.6;font-size:14px">🔒 完成故事模式，就能看到「晚年介紹」和劇情回顧</div>`:''}
    </div>`,buttons:[{t:'關閉',v:1}]});}
 function encyPage(){const d=ld();MODE='mono';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 人物圖鑑</h1><div class="sub">點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹</div></div>
