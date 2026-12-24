@@ -156,9 +156,8 @@ function padBtns(keys,opt){
 }
 
 /* 方向鍵和下方「暫停／跳出…」離太近：剛按完方向鍵 0.8 秒內，或手指不是從那顆按鈕按下去的，都不算按到下方按鈕 */
-(function(){let downOn=null;const sel='#mgOv .mgx button';
-  document.addEventListener('pointerdown',e=>{downOn=e.target.closest&&e.target.closest(sel);if(downOn&&Date.now()-(window.__mgPadT||0)<800){downOn=null;}},true);
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(sel);if(!b)return;if(e.detail===0)return;if(b!==downOn||Date.now()-(window.__mgPadT||0)<800){e.stopImmediatePropagation();e.preventDefault();}downOn=null;},true);
+(function(){const sel='#mgOv .mgx button';
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(sel);if(!b||e.detail===0)return;if(Date.now()-(window.__mgPadT||0)<700){e.stopImmediatePropagation();e.preventDefault();}},true);
   const st=document.createElement('style');st.textContent='#mgOv .mgf:not(:empty){padding-bottom:14px!important;margin-bottom:6px;border-bottom:2px dashed #e2cfa6}#mgOv .mgx{margin-top:4px;flex-wrap:wrap!important;align-items:stretch!important}#mgOv .mgx .tx{flex:1 1 100%!important;max-height:2.9em}#mgOv .mgx .bs{flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important;gap:5px!important}#mgOv .mgx .bs button{white-space:nowrap}';document.head.appendChild(st);})();
 /* ---------------- 小工具 ---------------- */
 function shuffleR(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
