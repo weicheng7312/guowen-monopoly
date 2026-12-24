@@ -205,7 +205,7 @@ function padBtns(keys,opt){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(sel);if(!b||e.detail===0)return;if(Date.now()-(window.__mgPadT||0)<700){e.stopImmediatePropagation();e.preventDefault();}},true);
   const st=document.createElement('style');st.textContent='#mgOv .mgf:not(:empty){padding-bottom:14px!important;margin-bottom:6px;border-bottom:2px dashed #e2cfa6}#mgOv .mgx{margin-top:4px;flex-wrap:wrap!important;align-items:stretch!important}#mgOv .mgx .tx{flex:1 1 100%!important;max-height:2.9em}#mgOv .mgx .bs{flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important;gap:5px!important}#mgOv .mgx .bs button{white-space:nowrap}';document.head.appendChild(st);})();
 (function(){const st=document.createElement('style');st.textContent='body:has(#mgOv.on) #kpad{display:none!important}#mgOv button.mgkf{outline:4px solid #ffb300!important;outline-offset:3px;box-shadow:0 0 0 7px rgba(255,179,0,.25)!important}#mgOv img.mgkf{outline:5px solid #ff8f00!important;outline-offset:2px;transform:scale(1.07);transition:transform .15s;box-shadow:0 0 0 9px rgba(255,143,0,.3),0 8px 18px rgba(0,0,0,.3)!important;position:relative;z-index:2}#mgOv figure:has(img.mgkf) figcaption,#mgOv figure:has(img.mgkf)+*{color:#e65100!important}#mgOv figure:has(img.mgkf) figcaption::before{content:"👉 "}';document.head.appendChild(st);})();
-(function(){const st=document.createElement('style');st.textContent='#mgOv.big .mgp{width:min(1040px,100%);height:100%}';document.head.appendChild(st);})();
+(function(){const st=document.createElement('style');st.textContent='#mgOv.big .mgp{width:min(1400px,100%);height:100%}#mgOv.big .mgb{padding:6px}@media (min-width:900px) and (min-aspect-ratio:5/4){#mgOv.big .mgp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto}#mgOv.big .mgh,#mgOv.big .mgbar,#mgOv.big .mgtop,#mgOv.big .mgx{grid-column:1/3}#mgOv.big .mgh{grid-row:1}#mgOv.big .mgbar{grid-row:2}#mgOv.big .mgtop{grid-row:3}#mgOv.big .mgb{grid-row:4;grid-column:1}#mgOv.big .mgf{grid-row:4;grid-column:2;flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;max-width:230px;border-top:0!important;border-left:2px dashed #e2cfa6;padding:10px!important;margin:0!important;border-bottom:0!important}#mgOv.big .mgf:empty{display:none}#mgOv.big .mgx{grid-row:5}}';document.head.appendChild(st);})();
 /* ---------------- 小工具 ---------------- */
 function shuffleR(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pickR(a,R){return a[Math.floor(R()*a.length)];}
@@ -609,7 +609,7 @@ def({id:'dayu',name:'大禹治水',icon:'🌊',bg:'ink',kind:'time',limit:()=>45
 
 /* 9 一觸即發 */
 def({id:'yichu',name:'一觸即發',icon:'🥁',bg:'paper',kind:'score',limit:()=>25,par:[360,330,310],
-  desc:'鼓的某個地方變紅、出現「敲！」的瞬間，用最快的速度敲<b style="color:#d9342b">紅色的地方</b>！',
+  desc:'鼓的某個地方變紅、出現「敲！」的瞬間，用最快的速度敲紅色的地方！',
   how:lv=>'',
   init(A){const R=5;let k=0,state='wait',gold=false,ty='full',side='',need=1,got=0;const wrap=mk('div','display:flex;flex-direction:column;align-items:center;gap:6px');
     const av=mk('div','',avHTML(A.char,64));const drum=mk('div','width:min(250px,62vw);aspect-ratio:1;cursor:pointer;user-select:none;position:relative;touch-action:none');
@@ -902,7 +902,7 @@ const HOW={
   ganlin:lv=>`按${cK('左右鍵（A／D）')}、下面的按鈕，或在畫面上左右滑動，用水桶接東西。${cB('💧 小水滴')} ${cG('+5')}、${cB('💧 大水滴')} ${cG('+20')}、${cY('🌟')} ${cG('+40')}；🐦 鳥屎 💩 ${cR('-8')}、🍂 落葉 ${cR('-5')}（${cK('只扣分不會暈')}）；🪨 小石頭 ${cR('-15')}（暈 0.5 秒）、🪨 大石頭 ${cR('-30')}（暈 1 秒）。暈完會有 ${cG('1 秒無敵')}（角色閃爍，石頭打不到）。${cR('⚠️ 落石雨')}來時要小心！`,
   chema:lv=>`按${cK('方向鍵（WASD）')}或箭頭一次走一格，走到對面的 🏯。往前走到新的一排 ${cG('+10')}、撿到 ${cY('🪙')} ${cG('+15')}、走到對面 ${cG('+50')}；被撞到 ${cR('-10')} 並退回起點（過了${cK('分隔島')}就退回分隔島）。路上有 🐎 馬車、🐂 牛車（慢但很長）${lv>=2?'、🐪 駱駝、🐗 山豬（很快）':''}；撿到 🍵 熱茶，車馬會慢下來一陣子。${lv>=2?cK('🌊 河道')+'要踩著 🪵 浮木過河，掉進水裡或被沖出畫面也算被撞！'+cR('⚠️ 赤兔馬')+'會飛快衝出來！':''}${lv>=3?'要來回兩趟，'+cK('🌙 回程天黑')+'，車馬更快、方向也會換！':''}${lv>=2?'路上的 '+cB('💧 水漬')+'踩到會滑一下、停一會兒。':''}分隔島的 🌳 樹、路上的 🪨 石頭都過不去（石頭不擋動物）；🗿 石像也過不去，但跑來的動物撞到石像就會消失，可以躲在石像後面！每隔一陣子${cR('所有動物會掉頭')}，掉頭前畫面會${cK('倒數 3 秒')}並標出新的方向。`,
   dayu:lv=>`${cK('點一格水道')}就會轉 90 度，讓水從左邊的 🏔️ 流到右邊的 🏘️（${cB('藍色')}＝有水）。水每多流到一格 ${cG('+5')}、流過 ${cY('🐟')} ${cG('+15')}、流到村莊 ${cG('+30')}。${SHK?cR('🌀 影響盤面')+'：🌊 洪水會沖歪水道！':''}'💜 '+cR('極難（分數模式）有兩個村莊 🏘️🏘️')+'，兩個都要有水才過關，有 ┳ 形'+cK('三通水道')+'可以分流。'`,
-  yichu:lv=>`鼓出現${cR('紅色')}、寫著「敲！」的瞬間，${cK('敲紅色的地方')}（點畫面，或按空白鍵／G／手把Ⓐ）。越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 N 下')}」要快速敲那麼多下（2～${[3,4,5][lv-1]} 下）。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鼓面上會標按鍵：方向鍵對應上下左右，中心按 G／Ⓐ、外圍按 H／Ⓑ），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
+  yichu:lv=>`${lv>=2?`鼓面變紅時敲紅色的地方（點畫面，或按鼓面上標的鍵：方向鍵、中心 ${cK('G')}、外圍 ${cK('H')}）。`:`鼓變紅、出現「敲！」時馬上敲（點畫面，或按 ${cK('G')}／空白鍵／手把Ⓐ）。`}越快分數越高（最多 ${cG('+100')}），${cY('⭐ 金鼓')}分數${cG('加倍')}；寫「${cR('連敲 N 下')}」要快速敲那麼多下（2～${[3,4,5][lv-1]} 下）。太早敲 ${cR('-30')}。${lv>=2?'只有'+cR('半邊')+'或'+cR('中心／外圍')+'變紅時要敲那裡（鼓面上會標按鍵：方向鍵對應上下左右，中心按 G／Ⓐ、外圍按 H／Ⓑ），敲錯 '+cR('-20')+'；'+cY('黃色')+'「等一下」是假的，不能敲！':''}${lv>=3?cR('困難')+'：還會有'+cR('角落')+'變紅（鍵盤按那個角落的任一方向）。':''}`,
   baibu:lv=>`${cK('點箭靶')}射擊。🎯 大靶 ${cG('+10')}、🎯 小靶 ${cG('+20')}、${cY('⭐ 金靶')} ${cG('+40')}；射到鴿子 🕊️ ${cR('-20')}、射到老鷹 🦅 ${cR('-10')}。🦅 老鷹會從旁邊飛過，把箭靶叼走！${lv>=2?'箭靶會'+cK('移動')+'！':''}`,
   guomu:lv=>`先${cK('看格子亮燈的順序')}（會先倒數 3、2、1；亮燈顏色${cY('黃')}、${cR('紅')}輪流，第 1 下黃、第 2 下紅…，同一格亮兩次也看得出來），再照順序點一次。每點對一下 ${cG('+5')}、出現 ${cY('⭐')} 的那一下 ${cG('+20')}、整串完成 ${cG('+10×長度')}；${cR('點錯就結束')}。${lv>=2?cR('灰色虛線')+'閃一下的是干擾，不要記！':''}`,
   jingran:lv=>`看上面寫的是${cB('⬆️ 由小到大')}還是${cR('⬇️ 由大到小')}，照順序點數字（每場隨機）。${['數字大小、顏色、方向都不一樣喔。','上面會寫這局要點'+cK('哪一種顏色')+'（黑、'+cR('紅')+'、'+cB('藍')+'、'+cG('綠')+'隨機），其他顏色的是假的；格子底色也會干擾你！','用'+cK('國字數字')+'，上面會寫這局要點'+cK('哪一種顏色')+'，其他顏色都是假的，底色也會干擾！'+(SHK?cR('🌀 影響盤面')+'：每點對 5 個，數字會換位置！':'')][lv-1]}點對 ${cG('+10')}、${cY('⭐ 金色')}數字 ${cG('+25')}、點錯 ${cR('-5')}。`,
@@ -1011,7 +1011,7 @@ def({id:'yijian',name:'一箭雙鵰',icon:'🏹',bg:'ink',kind:'score',limit:()=
   tip:lv=>'🏹 W 放箭、按住 G 加速，一箭多鵰分數加倍',
   legend:lv=>[['🐦','+10'],['🦚','+30'],['一箭雙鵰','×2'],['一箭三鵰','×3'],['四隻以上','×4'],['🕊️','-20']],
   init(A){const W=380,Hh=430,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['up','a'],{cls:'',aLabel:'⏩ 加速（按住 G）'});try{const bb=H.f.querySelectorAll('button');if(bb[0])bb[0].textContent='🏹 放箭（W）';}catch(e){}
-    let t=0,acc=0,cd=0,wind=0,ph=0;const birds=[],arrows=[];const bs=[1.1,1.35,1.6][A.lv-1];
+    let t=0,acc=0,cd=0,wind=0,ph=0;const CLD=[...Array(5)].map((_,k)=>({x:A.R()*W,y:24+k*40+A.R()*16,w:26+A.R()*22,v:(8+A.R()*14)*(A.R()<.5?1:-1),a:.45+A.R()*.25}));const birds=[],arrows=[];const bs=[1.1,1.35,1.6][A.lv-1];
     const shoot=()=>{if(A.ended||cd>0)return;cd=.35;arrows.push({x:bx(),y:Hh-70,hits:0,sum:0,bon:0});snd(520,.05,'triangle',.05);};
     const bx=()=>W/2+Math.sin(ph)*(W/2-34);
     cv.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});A.onKey=(k,dn)=>{if(dn&&k==='up')shoot();};
@@ -1021,7 +1021,7 @@ def({id:'yijian',name:'一箭雙鵰',icon:'🏹',bg:'ink',kind:'score',limit:()=
       birds.forEach(b=>b.x+=b.v*dt);for(let i=birds.length-1;i>=0;i--)if(birds[i].x<-40||birds[i].x>W+40)birds.splice(i,1);
       arrows.forEach(a=>{a.y-=560*dt;a.x+=wind*dt;for(let i=birds.length-1;i>=0;i--){const b=birds[i];if(Math.abs(b.x-a.x)<20&&Math.abs(b.y-a.y)<18){birds.splice(i,1);if(b.ty==='d'){A.miss(20,[b.x,b.y]);}else{const pt=b.ty==='g'?30:10;A.hit(pt,[b.x,b.y]);a.hits++;a.sum+=pt;if(a.hits>=2){const m=Math.min(4,a.hits),want=a.sum*(m-1),d=want-a.bon;a.bon=want;if(d>0)A.add(d,[b.x,b.y-26]);const CN=['','一','雙','三','四','五','六','七','八','九','十'];warnBox(A,`🎯 一箭${CN[a.hits]||a.hits}鵰！分數 ×${m}`,1200);}}}}});
       for(let i=arrows.length-1;i>=0;i--)if(arrows[i].y<-20)arrows.splice(i,1);
-      const gr=x.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#cfe6f7');gr.addColorStop(1,'#f3ead8');x.fillStyle=gr;x.fillRect(0,0,W,Hh);
+      const gr=x.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#cfe6f7');gr.addColorStop(1,'#f3ead8');x.fillStyle=gr;x.fillRect(0,0,W,Hh);CLD.forEach(c=>{c.x+=c.v*dt;if(c.x>W+70)c.x=-70;if(c.x<-70)c.x=W+70;x.globalAlpha=c.a;x.fillStyle='#fff';x.beginPath();x.ellipse(c.x,c.y,c.w,c.w*.42,0,0,7);x.ellipse(c.x-c.w*.5,c.y+5,c.w*.6,c.w*.32,0,0,7);x.ellipse(c.x+c.w*.55,c.y+6,c.w*.5,c.w*.28,0,0,7);x.fill();x.globalAlpha=1;});
       x.fillStyle='rgba(95,107,102,.35)';x.beginPath();x.moveTo(0,Hh);x.lineTo(60,Hh-120);x.lineTo(130,Hh-70);x.lineTo(220,Hh-150);x.lineTo(300,Hh-80);x.lineTo(W,Hh-120);x.lineTo(W,Hh);x.fill();
       x.fillStyle='#8fbf7a';x.fillRect(0,Hh-36,W,36);
       if(wind){x.strokeStyle='rgba(60,100,150,.45)';x.lineWidth=2;for(let i=0;i<4;i++){const yy=40+i*60,xx=((t*wind*2+i*90)%W+W)%W;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+Math.sign(wind)*24,yy);x.stroke();}}
@@ -1855,7 +1855,7 @@ async function play(g,lv,seed,who,opt){
         H.f.innerHTML='';t0=mgNow();last=t0;stg0=t0;lastGain=t0;A._rem=null;restarting=false;A.ended=false;
         try{g.init(A);}catch(e){console.error(e);finish(true,'end');return;}if(!A.onKey&&!['ganlin','xianxiang'].includes(g.id))vcStart();else vcStop();fit();requestAnimationFrame(fit);},1300);}
     let lastFit=0;const fit=()=>{if(ended)return;outer.style.width='';outer.style.height='';inner.style.transform='';inner.style.width='';
-      const w=Math.max(inner.scrollWidth,inner.offsetWidth,1),h=Math.max(inner.scrollHeight,inner.offsetHeight,1),aw=H.b.clientWidth-14,ah=H.b.clientHeight-14,s=Math.max(.3,Math.min(A.cv?2.4:1,aw/w,ah/h));
+      const w=Math.max(inner.scrollWidth,inner.offsetWidth,1),h=Math.max(inner.scrollHeight,inner.offsetHeight,1),aw=H.b.clientWidth-14,ah=H.b.clientHeight-14,s=Math.max(.3,Math.min(A.cv?2.6:1.8,aw/w,ah/h));
       inner.style.width=w+'px';inner.style.transformOrigin='0 0';inner.style.transform=`scale(${s})`;outer.style.width=(w*s)+'px';outer.style.height=(h*s)+'px';A.scale=s;};A.fit=fit;
     const onRs=()=>fit();window.addEventListener('resize',onRs);
     function finish(ok,why){if(ended)return;IN.useB=false;vcStop();ov.classList.remove('big');window.__noBgm=0;window.removeEventListener('resize',onRs);ended=true;A.ended=true;cancelAnimationFrame(raf);IN.fn=null;IN.hold={};CUR.quit=null;CUR.A=null;try{A.cleanup&&A.cleanup();}catch(e){}
