@@ -1,5 +1,5 @@
 /* ================================================================
-   國文大富翁・📖 遊戲說明（操作說明／模式／地圖／道具／地形／小遊戲／檔案保存）
+   國文大富翁・📋 遊戲說明（操作說明／模式／地圖／道具／地形／小遊戲／檔案保存）
    入口：標題畫面最下方、大富翁暫停頁、小遊戲暫停頁
    ================================================================ */
 (function(){
@@ -49,7 +49,7 @@ css.textContent=`
 #gdOv .gdd{background:#fff;border:2px solid #e8d7b4;border-radius:16px;padding:12px 14px;line-height:1.75;font-size:15px}
 #gdOv .gdbk{font:inherit;font-size:15px;font-weight:800;border:2px solid #c9a66b;background:#fff;border-radius:14px;padding:5px 12px;cursor:pointer;color:#5a3d22;margin-bottom:8px}
 #gdOv .gdf{padding:5px 12px;font-size:12px;text-align:center;color:#7a5a3a;background:#f6e6c4;border-top:2px solid #e2cfa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ttGuide{background:#5b7a3a!important;box-shadow:0 5px 0 #3c5424,0 8px 20px rgba(0,0,0,.18)!important}
+#ttGuide{background:#4f6b7a!important;box-shadow:0 5px 0 #33495a,0 8px 20px rgba(0,0,0,.18)!important}#ttStory{background:#a23a5a!important;box-shadow:0 5px 0 #6e2340,0 8px 20px rgba(0,0,0,.18)!important}#ttEncy{background:#5b4a9a!important;box-shadow:0 5px 0 #3c2f6e,0 8px 20px rgba(0,0,0,.18)!important}
 .jiBox{margin-top:8px;text-align:left;font-size:14px;line-height:1.6;background:#fff6e3;border:2px solid #f0d39a;border-radius:12px;padding:6px 10px;color:#5a3d22}.jiBox b{color:#b5522e}.jiNo{display:inline-block;font-size:12px;font-weight:800;background:#7a3b12;color:#fff;border-radius:99px;padding:0 8px;margin-right:2px}.jiS{margin-top:4px;font-size:13px;border-top:1px dashed #f0d39a;padding-top:4px}.jiS b{color:#7a3b12}
 #efx .ebox{max-width:min(520px,90vw)}#efx.ji.on{animation-duration:7s!important}
 #gdOv .gdfx{font-size:13.5px;background:#effaf1;border:1.5px solid #9fd8b6;border-radius:10px;padding:3px 9px;color:#1f6640}
@@ -292,7 +292,7 @@ function pgMini(){const GS=(window.MG&&MG.GAMES)||[];
 /* ---------- 視窗與分頁 ---------- */
 const TABS=[['modes','🎮 模式',pgModes],['maps','🗺️ 地圖',pgMaps],['items','🎒 道具',pgItems],['terr','🧱 地形',pgTerrain],['events','🎲 事件',pgEvents],['mini','🕹️ 小遊戲',pgMini],['keys','⌨️ 操作說明',pgKeys],['save','💾 檔案保存',pgSave]];
 const ov=document.createElement('div');ov.id='gdOv';
-ov.innerHTML=`<div class="gdp"><div class="gdh"><h2>📖 遊戲說明</h2><button class="gdx" data-gclose="1">✖ 關閉（H）</button></div><div class="gdt">${TABS.map(t=>`<button data-gtab="${t[0]}">${t[1]}</button>`).join('')}<small>U／J・LB／RB 換分頁</small></div><div class="gdb"></div><div class="gdf">⬆️⬇️⬅️➡️ 選擇 · G／Ⓐ 打開 · H／Ⓑ 返回 · T／Y 捲動 · U／J・LB／RB 換分頁</div></div>`;
+ov.innerHTML=`<div class="gdp"><div class="gdh"><h2>📋 遊戲說明</h2><button class="gdx" data-gclose="1">✖ 關閉（H）</button></div><div class="gdt">${TABS.map(t=>`<button data-gtab="${t[0]}">${t[1]}</button>`).join('')}<small>U／J・LB／RB 換分頁</small></div><div class="gdb"></div><div class="gdf">⬆️⬇️⬅️➡️ 選擇 · G／Ⓐ 打開 · H／Ⓑ 返回 · T／Y 捲動 · U／J・LB／RB 換分頁</div></div>`;
 document.body.appendChild(ov);
 const body=ov.querySelector('.gdb');let TAB='keys',KF=null,onClose=null,prevPad={mg:false,st:false};
 function render(scrollTo){const t=TABS.find(x=>x[0]===TAB)||TABS[0];ov.querySelectorAll('[data-gtab]').forEach(b=>b.classList.toggle('on',b.dataset.gtab===TAB));
@@ -346,13 +346,13 @@ const GP={},RP={};
 
 /* ---------- 入口 ---------- */
 function addTitle(){const box=document.querySelector('#title .tt-modes');if(!box)return;{const g=document.getElementById('ttGuide');if(g){if(box.lastElementChild!==g)box.appendChild(g);return;}}
-  const b=document.createElement('button');b.className='tt-mode';b.id='ttGuide';b.innerHTML='<span class="tt-ic">📖</span> 遊戲說明';b.onclick=e=>{e.stopPropagation();open('modes');};box.appendChild(b);}
+  const b=document.createElement('button');b.className='tt-mode';b.id='ttGuide';b.innerHTML='<span class="tt-ic">📋</span> 遊戲說明';b.onclick=e=>{e.stopPropagation();open('modes');};box.appendChild(b);}
 function addKPause(){const pb=document.querySelector('#kpause .pbox');if(!pb||document.getElementById('pzGuide'))return;
-  const b=document.createElement('button');b.className='btn sec';b.id='pzGuide';b.textContent='📖 遊戲說明';b.onclick=e=>{e.stopPropagation();open('keys','gk-mono',()=>{try{const g=document.getElementById('pzGo');if(g&&window.KN)KN.el=null;}catch(_){}});};
+  const b=document.createElement('button');b.className='btn sec';b.id='pzGuide';b.textContent='📋 遊戲說明';b.onclick=e=>{e.stopPropagation();open('keys','gk-mono',()=>{try{const g=document.getElementById('pzGo');if(g&&window.KN)KN.el=null;}catch(_){}});};
   const lv=document.getElementById('pzLeave');pb.insertBefore(b,lv||null);}
 /* 小遊戲暫停頁：每次打開暫停都會重畫，所以用監看的方式補上按鈕 */
 function addMgPause(){const pz=document.querySelector('#mgOv .mgpz.on:not(.mghelp) .pzcol');if(!pz||pz.querySelector('[data-pzguide]'))return;
-  const b=document.createElement('button');b.className='mgbtn sec pzb';b.dataset.pzguide='1';b.textContent='📖 遊戲說明（操作按鍵）';b.onclick=e=>{e.stopPropagation();open('keys','gk-mg');};
+  const b=document.createElement('button');b.className='mgbtn sec pzb';b.dataset.pzguide='1';b.textContent='📋 遊戲說明（操作按鍵）';b.onclick=e=>{e.stopPropagation();open('keys','gk-mg');};
   const go=pz.querySelector('[data-pz="go"]');if(go&&go.nextSibling)pz.insertBefore(b,go.nextSibling);else pz.appendChild(b);}
 setInterval(()=>{try{addTitle();addKPause();addMgPause();}catch(e){}},500);
 /* ---------- 遊戲中：三十六計加註意思和典故 ---------- */
