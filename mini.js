@@ -1631,13 +1631,24 @@ GAMES.forEach(g=>{g.cat=CATOF[g.id]||g.cat||'puzzle';});
   yijian:lv=>[['💨 風','把箭吹歪']],antu:lv=>[['🌫️ 霧','遮住格子']],mingcha:lv=>[['🍂 落葉','遮住左圖']],peidui:lv=>lv>=3?[['🌫️ 霧','遮住']]:[],
   guiju:lv=>[['💨 狂風','看不清楚']],wenru:lv=>[['💨 強風','把你吹走']],ganlin:lv=>[['🐦 鳥','會丟 💩']],
   zuoyou:lv=>[...(lv>=2?[['🔀 岔路','選一邊'],['🚧 死路','-20']]:[]),...(lv>=3?[['🔄','左右顛倒']]:[])],
-  jianfeng:lv=>lv>=3?[['🔄','突然反轉']]:[],shunshui:lv=>[['🦐 大蝦','突然往下衝'],...(lv>=2?[['⚫ 大黑魚','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[]),...(lv>=3?[['🌊 急流','變快'],['大浮木','-15']]:[])]};
+  jianfeng:lv=>lv>=3?[['🔄','突然反轉']]:[],shunshui:lv=>[['🦐 大蝦','突然往下衝'],...(lv>=2?[['⚫ 大黑魚（黑色魚影）','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[]),...(lv>=3?[['🌊 急流','變快'],['大浮木','-15']]:[])]};
   Object.keys(X).forEach(id=>{const g=GAMES.find(x=>x.id===id);if(!g||!g.legend)return;const o=g.legend;g.legend=lv=>[...o(lv),...X[id](lv)];});
   const S=(id,f)=>{const g=GAMES.find(x=>x.id===id);if(g)g.legend=f;};
   S('chema',lv=>[['🪙','+15'],['🏯 走到對面','+50'],['🍵 熱茶','車馬變慢'],['🐎🐂'+(lv>=2?'🐪🐗🐐🐃':'🐐')+' 撞到','-10'],...(lv>=2?[['🌊 落水','-10'],['💧 水漬','停一下'],['⚠️ 赤兔馬','超快']]:[]),...(lv>=3?[['🌙 回程','更快']]:[])]);
   S('xianxiang',lv=>[['每撐 1 秒','+3'],['🍑','+20'],['🪙','+10'],['🏹🌰 打中','-10'],['🪨 石頭','擋路擋箭'],['🌿 荊棘','變慢'],...(lv>=3?[['🏯 箭樓','環射']]:[])]);
   S('rulu',lv=>[['🪙','+15'],['⭐ 金幣','+30'],['🚪 出口','+30'],['卡住重來','-10']]);
 })();
+(function(){const X2={
+  yigu:lv=>[['🐇／🐢','節奏變快／變慢']],
+  yiji:lv=>[...(lv>=2?[['🐢 慢球','晚一點揮'],['🌀 旋轉球','會轉彎']]:[]),...(lv>=3?[['⚡ 疾球','要更早揮']]:[])],
+  rulu:lv=>[['🌊🐟 河水','不能走'],['💧 碎冰','走過就碎，不能再踩']],
+  bubu:lv=>[['🧱 蹬牆','碰牆時小跳反彈']],
+  zuoyou:lv=>lv>=2?[['🚫 封路','只剩一條路，快換過去']]:[],
+  shunshui:lv=>lv>=2?[['🚫 封閉水道','只剩一條，快換過去']]:[],
+  chema:lv=>[['🌳🪨🗿 路障','中間那排擋路']],
+  dacao:lv=>[['🌿 草叢','東西會從這裡冒出來'],['💨','被炸過，暫時空著']],
+  qujing:lv=>[['🏁','起點']]};
+  Object.keys(X2).forEach(id=>{const g=GAMES.find(x=>x.id===id);if(!g||!g.legend)return;const o=g.legend;g.legend=lv=>[...o(lv),...X2[id](lv)];});})();
 {const q=GAMES.find(x=>x.id==='qujing');if(q)q.hpTimed=1;}
 ['yigu','gaoshan'].forEach(id=>{const g=GAMES.find(x=>x.id===id);if(g){g.noBgm=1;g.hpSoft=4;}});
 GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));
@@ -1741,7 +1752,7 @@ function cpuRes(g,lv,R){const par=g.par[lv-1],k={easy:.8,mid:1,hard:1.12}[(typeo
 const MGDEF={ask:0,shake:0,arena:1,baixi:1,every:3,qe:5,p:5,lv:0,mix:50,sel:[]};
 const SOLOG=['pojing','qiao','dayu','lianlian','chema','rulu'];let EVT=false,SOLO=null;
 /* 競賽題開場：短號角＋大字卡（約 1.5 秒） */
-function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 圖解說明（點圖片放大看文字）</div><div class="row">${[['① 畫面'],['② 怎麼玩'],['③ 加扣分']].map(([t],k)=>`<figure><img src="mgimg/${g.id}_${k+1}.webp?v=2" alt="${t}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;}
+function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 圖解說明（點圖片放大看文字）</div><div class="row">${[['① 畫面'],['② 怎麼玩'],['③ 加扣分']].map(([t],k)=>`<figure><img src="mgimg/${g.id}_${k+1}.webp?v=3" alt="${t}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;}
 (function(){const st=document.createElement('style');st.textContent='#mgOv .mgshots{margin:8px 0 4px;text-align:center}#mgOv .mgshots .cap{font-size:15px;font-weight:800;color:#7a3b12;margin-bottom:4px}#mgOv .mgshots .row{display:flex;gap:6px;justify-content:center}#mgOv .mgshots figure{margin:0;width:31%;max-width:150px;display:flex;flex-direction:column;align-items:center}.mgshots figcaption{font-size:13px;font-weight:800;color:#7a3b12;margin-top:2px}.mgshots img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:3px solid #e2cfa6;background:#f3e7cc;cursor:zoom-in}#mgZoom{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;cursor:zoom-out}#mgZoom img{max-width:94vw;max-height:84vh;border-radius:14px;border:4px solid #f3e7cc}#mgZoom .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800}';document.head.appendChild(st);
   document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#mgOv .mgshots img');if(!im)return;e.stopPropagation();const z=document.createElement('div');z.id='mgZoom';const ims=[...im.closest('.row').querySelectorAll('img')];let k=ims.indexOf(im);
     const show=()=>{z.innerHTML=`<img src="${ims[k].getAttribute('src')}"><div class="hint">${k+1} / ${ims.length}・點一下看下一張，最後一張點了就關閉</div>`;};show();z.onclick=ev=>{ev.stopPropagation();k++;if(k>=ims.length)z.remove();else show();};document.body.appendChild(z);},true);})();
