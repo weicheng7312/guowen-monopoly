@@ -428,8 +428,10 @@ function decorate(){
 new MutationObserver(()=>{if(document.body.classList.contains('kbd')){decorate();const t=tipText();if(tip.textContent!==t)tip.textContent=t;}}).observe(document.body,{childList:true,subtree:true});
 function isBuzz(){return !!document.querySelector('.qzk[data-p]');}
 function tipText(){
+  if(MAPM.on){const i=mapInfo(MAPM.id);return `🗺️ 看地圖：${i}　｜　⬆️⬇️⬅️➡️ 選格子 · G／Ⓐ 說明 · T／Y 縮放 · Enter／START 全圖 · H／Ⓑ／M 離開`;}
   if(DE.on)return '暗號輸入中：⬆️⬇️ 換數字　⬅️➡️ 換位置　G／Ⓐ 確定　H／Ⓑ 跳出（也可以直接打數字）';
   if(isBuzz())return '搶答：每位玩家用自己的按鍵（按鍵標在答案上），手把 1～4 號各自用 Ⓐ Ⓑ Ⓧ Ⓨ 作答、LB 用技能';
+  {const s=document.querySelector('.screen.on');if(s&&s.id==='game')return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 道具 · Y／Ⓨ 技能 · M／SELECT 看地圖 · 右搖桿 捲地圖 · Enter／START 暫停';}
   return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 按鍵1 · Y／Ⓨ 按鍵2 · U・J／LB・RB 翻頁 · Enter／START 開始・暫停 · 1～4 選答案';
 }
 function wake(){if(!KN.on){KN.on=true;document.body.classList.add('kbd');decorate();}tip.textContent=tipText();ensure();}
@@ -452,6 +454,8 @@ document.addEventListener('keydown',e=>{
   if(typing&&!['ArrowUp','ArrowDown','Escape','Tab','Enter'].includes(k)&&!(isCode(a)&&['ArrowLeft','ArrowRight','w','a','s','d'].includes(kl)))return;
   if(typing&&k==='Enter')return;
   if(PZ.on){e.preventDefault();if(k==='Enter'||kl==='g'||k===' ')activate();else if(kl==='h'||k==='Escape')resume();else{const D={ArrowUp:-1,w:-1,ArrowDown:1,s:1}[k.length===1?kl:k];if(D){wake();move(0,D);}}return;}
+  if(kl==='m'&&!typing&&(MAPM.on||mapOK())){e.preventDefault();if(MAPM.on)mapOff();else mapOn();return;}
+  if(MAPM.on&&!$('#modal').classList.contains('on')){const MK={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',g:'a',' ':'a',h:'b',Escape:'b',Backspace:'b',t:'x',y:'y',Enter:'start'}[k.length===1?kl:k];if(MK&&mapKey(MK)){e.preventDefault();return;}}
   // 搶答：各玩家自己的按鍵優先
   if(isBuzz()){const hs=humans();for(let h=0;h<hs.length;h++){const o=(BZK[h]||[]).indexOf(kl);if(o>=0){e.preventDefault();wake();buzzKey(hs[h].idx,o);return;}if(BZS[h]===kl){e.preventDefault();wake();const b=document.querySelector(`.qzsk2[data-sk="${hs[h].idx}"]`);if(b)b.click();return;}}}
   if(/^[1-4]$/.test(k)&&quizAnswer(+k-1)){e.preventDefault();wake();return;}
@@ -467,6 +471,33 @@ document.addEventListener('keydown',e=>{
   if(kl==='j'){e.preventDefault();wake();page(1);return;}
   if(kl==='i'){e.preventDefault();wake();info();return;}
 });
+/* ===== 看地圖模式：M／手把 SELECT 進出；十字鍵選格子、G／Ⓐ 看說明、T／Ⓧ 縮小、Y／Ⓨ 放大、Enter／START 全圖、H／Ⓑ 離開 ===== */
+const MAPM={on:false,id:null};
+(function(){const st=document.createElement('style');st.textContent='#cells .cell.kmap{outline:5px solid #ff8f00!important;outline-offset:2px;box-shadow:0 0 0 9px rgba(255,143,0,.35),0 0 22px 6px rgba(255,200,0,.6)!important;z-index:6;position:relative}body.kmapOn #boardWrap{box-shadow:inset 0 0 0 4px #ff8f00}';document.head.appendChild(st);})();
+function mapOK(){const s=document.querySelector('.screen.on');return !!(s&&s.id==='game'&&typeof G==='object'&&G&&G.nodes&&!$('#modal').classList.contains('on')&&!$('#pickbar').classList.contains('on')&&!PZ.on);}
+function mapCell(id){return document.querySelector(`#cells .cell[data-id="${id}"]`);}
+function mapInfo(id){try{const n=G.nodes[id];if(!n)return '';const ct=CT[n.type]||{};let s=`${ct.i||''} ${label(n)}：${ct.d||''}`;
+  if(n.type==='land'){const o=G.players.find(p=>p.slot===n.owner||p===n.owner);s+=n.owner!=null?`（主人：${o?o.name:'有人'}）`:`（${fmt(n.price||0)} 兩）`;}
+  if(n.type==='gold'&&n.amount)s+=`（${fmt(n.amount)} 兩）`;
+  const BZ={dog:'🐕 野狗',snake:'🐍 毒蛇',bear:'🐻 黑熊'};(G.beasts||[]).filter(b=>b.pos===id).forEach(b=>s+=`・⚠️ ${BZ[b.k]||'野生動物'}`);
+  if(G.barriers&&G.barriers.has(id))s+='・🚧 禁行令';const ps=G.players.filter(p=>p.pos===id&&!p.out).map(p=>p.name);if(ps.length)s+=`・👤 ${ps.join('、')}`;
+  return s;}catch(e){return '';}}
+function mapSet(id){document.querySelectorAll('#cells .cell.kmap').forEach(e=>e.classList.remove('kmap'));MAPM.id=id;const e=mapCell(id);if(e){e.classList.add('kmap');try{e.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});}catch(_){}}tip.textContent=tipText();}
+function mapOn(){if(!mapOK())return;MAPM.on=true;document.body.classList.add('kmapOn');if(KN.el)KN.el.classList.remove('kfocus');const p=G.players[G.cur];mapSet(p?p.pos:G.startId);wake();try{sfx.click&&sfx.click();}catch(_){}}
+function mapOff(){if(!MAPM.on)return;MAPM.on=false;document.body.classList.remove('kmapOn');document.querySelectorAll('#cells .cell.kmap').forEach(e=>e.classList.remove('kmap'));tip.textContent=tipText();ensure();}
+function mapMove(dx,dy){const cur=mapCell(MAPM.id);if(!cur){mapOn();return;}const r0=cur.getBoundingClientRect(),x0=r0.left+r0.width/2,y0=r0.top+r0.height/2;let best=null,bs=1e9;
+  document.querySelectorAll('#cells .cell[data-id]').forEach(e=>{if(e===cur)return;const r=e.getBoundingClientRect(),vx=r.left+r.width/2-x0,vy=r.top+r.height/2-y0,main=dx?vx*dx:vy*dy,side=dx?Math.abs(vy):Math.abs(vx);if(main<=4||side>main*2.5+20)return;const sc=main+side*2.2;if(sc<bs){bs=sc;best=e;}});
+  if(best)mapSet(+best.dataset.id);}
+function mapKey(k){/* k: up/down/left/right/a/b/x/y/start/m */
+  if(!mapOK()){mapOff();return false;}
+  const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[k];if(D){mapMove(...D);return true;}
+  if(k==='a'){if(typeof showCellInfo==='function'&&MAPM.id!=null)showCellInfo(MAPM.id);return true;}
+  if(k==='b'||k==='m'){mapOff();return true;}
+  if(k==='x'){const b=$('#zoomOut');if(b)b.click();setTimeout(()=>mapSet(MAPM.id),250);return true;}
+  if(k==='y'){const b=$('#zoomIn');if(b)b.click();setTimeout(()=>mapSet(MAPM.id),250);return true;}
+  if(k==='start'){const b=$('#panoBtn');if(b)b.click();return true;}
+  return true;}
+setInterval(()=>{if(MAPM.on&&!(document.querySelector('.screen.on')||{}).id==='game')mapOff();if(MAPM.on){const s=document.querySelector('.screen.on');if(!s||s.id!=='game')mapOff();}},500);
 /* 手把 */
 const prev={};let rep={};
 function pressed(gi,bi,v){const key=gi+':'+bi,was=prev[key];prev[key]=v;return v&&!was;}
@@ -487,6 +518,13 @@ function poll(){
         if(pressed(gi,9,B(9))){wake();start();}
         return;
       }
+      /* 右搖桿：隨時捲動地圖 */
+      {const rx=g.axes[2]||0,ry=g.axes[3]||0,bw=$('#boardWrap');if(bw&&(Math.abs(rx)>.25||Math.abs(ry)>.25)){const sp=16;bw.scrollBy(Math.abs(rx)>.25?rx*sp:0,Math.abs(ry)>.25?ry*sp:0);}}
+      const selP=pressed(gi,8,B(8));if(selP&&!PZ.on&&(MAPM.on||mapOK())){wake();if(MAPM.on)mapOff();else mapOn();return;}
+      if(MAPM.on&&!$('#modal').classList.contains('on')){
+        [['up',B(12)||ay<-.6],['down',B(13)||ay>.6],['left',B(14)||ax<-.6],['right',B(15)||ax>.6]].forEach(([k,v],i)=>{if(dirRepeat(gi,i,v))mapKey(k);});
+        if(pressed(gi,0,B(0)))mapKey('a');if(pressed(gi,1,B(1)))mapKey('b');if(pressed(gi,2,B(2)))mapKey('x');if(pressed(gi,3,B(3)))mapKey('y');if(pressed(gi,9,B(9)))mapKey('start');
+        return;}
       const dirs=[[0,-1,B(12)||ay<-.6],[0,1,B(13)||ay>.6],[-1,0,B(14)||ax<-.6],[1,0,B(15)||ax>.6]];
       dirs.forEach(([dx,dy,v],i)=>{if(dirRepeat(gi,i,v)){if(!KN.on)wake();else move(dx,dy);}});
       if(pressed(gi,0,B(0))){if(!KN.on)wake();else activate();}
@@ -496,7 +534,7 @@ function poll(){
       if(pressed(gi,4,B(4))){wake();if(!PZ.on)page(-1);}
       if(pressed(gi,5,B(5))){wake();if(!PZ.on)page(1);}
       if(pressed(gi,9,B(9))){wake();start();}
-      if(pressed(gi,8,B(8))){wake();PZ.on?resume():back();}
+      if(selP){wake();PZ.on?resume():back();}
     });
   }
   requestAnimationFrame(poll);

@@ -1742,7 +1742,7 @@ function renderPanel(){
   if(!G)return;netState();
   $('#roundInfo').innerHTML=`第 <b>${Math.min(G.round,G.rounds)}</b> / ${G.rounds} 回合 <small>・${G.M.name}（${SIZES[G.size||'m'].n}・${G.cust?'自訂':DIFFN[G.diff]}）</small>`;
   $('#players').innerHTML=G.players.map(p=>{
-    const st=[];if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🔭 望月鏡');if(p.amuletUntil>=G.round)st.push('🧿 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');
+    const st=[];if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🔭 望月鏡');if(p.amuletUntil>=G.round)st.push('🧿 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');if(p.staff)st.push('🏏 哨棒');
     const items=Object.entries(p.items).filter(([k,v])=>v>0).map(([k,v])=>ITEMS[k].icon+(v>1?v:'')).join('');
     return `<div class="pc ${p.idx===G.cur?'on':''}" style="--pc:${p.color}">
       <div class="pav" data-i="${p.idx}">${avatar(p.char.id)}<svg class="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30"/></svg></div>
@@ -2503,7 +2503,7 @@ $('#actbox').addEventListener('click',e=>{
 function showDetail(p){
   const L=myLands(p),toll=n=>Math.round(n.price*(1+1.5*n.level)/4/100)*100;
   const ks=Object.keys(p.items).filter(k=>p.items[k]>0);
-  const st=[];if(p.rest)st.push(`😴 休息 ${p.rest} 回合`);if(p.noItem)st.push('🚫 下回合禁用道具');if(p.noSkill)st.push('📡 下回合禁用技能');if(p.halfNext)st.push('🐢 下次移動減半');if(p.nextMod)st.push(`👟 下次移動 ${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次走 ${p.fixedSteps} 步`);if(p.stay)st.push('🧺 下回合停留原地');if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身中（${GODS[p.god.k].d}，到第${p.god.until}回合）`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push(`🔭 望月鏡（到第${p.scopeUntil}回合）`);if(p.amuletUntil>=G.round)st.push(`🧿 平安符（到第${p.amuletUntil}回合）`);if(p.crystalUntil>=G.round)st.push(`💎 玉珮（到第${p.crystalUntil}回合）`);
+  const st=[];if(p.rest)st.push(`😴 休息 ${p.rest} 回合`);if(p.noItem)st.push('🚫 下回合禁用道具');if(p.noSkill)st.push('📡 下回合禁用技能');if(p.halfNext)st.push('🐢 下次移動減半');if(p.nextMod)st.push(`👟 下次移動 ${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次走 ${p.fixedSteps} 步`);if(p.stay)st.push('🧺 下回合停留原地');if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身中（${GODS[p.god.k].d}，到第${p.god.until}回合）`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push(`🔭 望月鏡（到第${p.scopeUntil}回合）`);if(p.amuletUntil>=G.round)st.push(`🧿 平安符（到第${p.amuletUntil}回合）`);if(p.crystalUntil>=G.round)st.push(`💎 玉珮（到第${p.crystalUntil}回合）`);if(p.staff)st.push('🏏 哨棒（擋一次野生動物）');
   const html=`<div style="display:flex;align-items:center;gap:12px"><div style="width:64px;height:64px">${avatar(p.char.id)}</div><div><b style="font-size:19px;color:${p.color}">P${p.slot+1} ${p.name}</b> ${p.cpu?'🤖':'🙋'}<br><small>💰 ${fmt(p.money)} ・ ❤️ ${p.hp}/25 ・ ✨ ${p.skill}/5 ・ 🎲 1-${p.move}</small><br><small>總資產 <b>${fmt(total(p))}</b>（地產 ${fmt(landVal(p))}）</small></div></div>
     <div class="dsec">🚩 土地與房子（${L.length} 塊）</div>
     ${L.length?`<table class="dt"><tr><th>地點</th><th>房子</th><th>過路費</th><th>價值</th></tr>${L.map(n=>`<tr><td>${n.name}</td><td>${n.level?'🏠'.repeat(n.level):'空地'}</td><td>${fmt(toll(n))}</td><td>${fmt(n.price*(1+1.5*n.level))}</td></tr>`).join('')}</table>`:'<small style="opacity:.6">還沒有土地</small>'}
@@ -3344,7 +3344,7 @@ function saveData(){
 }
 function autoSave(){
   try{const d=saveData();if(!d)return false;LAST_SAVE=JSON.stringify(d);localStorage.setItem(SAVE_KEY,LAST_SAVE);
-    const cp=G.players[G.cur];localStorage.setItem(SAVE_META,JSON.stringify({ts:d.ts,map:G.M.name,round:G.round,rounds:G.rounds,cur:cp?cp.name:'',ps:G.players.map(p=>p.name+(p.cpu?'🤖':''))}));return true;}
+    const cp=G.players[G.cur];localStorage.setItem(SAVE_META,JSON.stringify({ts:d.ts,map:G.M.name,round:G.round,rounds:G.rounds,cur:cp?cp.name:'',ps:G.players.map(p=>p.name+(p.cpu?'🤖':'')),st:G.story?{cid:G.story.cid,stage:G.story.stage,name:((CHARS.find(c=>c.id===G.story.cid)||{}).name||'')}:null}));return true;}
   catch(e){return false;}
 }
 function delSave(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_META);}catch(e){}LAST_SAVE=null;}
@@ -3355,12 +3355,12 @@ $('#saveBtn').onclick=()=>{
   if(ok){sfx.coin();toast('💾 已存檔！（記錄到這一回合開始時的進度，每輪到一位玩家也會自動存檔）',2600,true);}
   else toast('😢 這個瀏覽器不能存檔（可能是私密瀏覽模式）',2600,true);
 };
-function ttLoadUI(){const b=$('#ttLoad');if(!b)return;const m=saveMeta();b.style.display=m?'':'none';if(m)b.textContent=`📂 繼續遊戲（${m.map}・第 ${m.round}/${m.rounds} 回合）`;}
+function ttLoadUI(){const b=$('#ttLoad');if(!b)return;const m=saveMeta();b.style.display=m?'':'none';if(m)b.textContent=`📂 繼續遊戲（${m.st?`📜 第 ${m.st.stage+1} 關・`:''}${m.map}・第 ${m.round}/${m.rounds} 回合）`;}
 setInterval(ttLoadUI,800);ttLoadUI();
 $('#ttLoad').onclick=async e=>{
   e.stopPropagation();ac();const m=saveMeta();if(!m){ttLoadUI();return;}
   const t=new Date(m.ts),ts=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-  const v=await modal({local:true,title:'📂 繼續上次的遊戲',html:`<div style="text-align:center;line-height:1.8">🗺️ 地圖：<b>${m.map}</b><br>⏳ 第 <b>${m.round}</b> / ${m.rounds} 回合・輪到 <b>${m.cur}</b><br>👥 ${m.ps.join('、')}<br><small>💾 存檔時間：${ts}</small></div>`,
+  const v=await modal({local:true,title:'📂 繼續上次的遊戲',html:`<div style="text-align:center;line-height:1.8">${m.st?`📜 故事模式・<b>${m.st.name}</b>　第 <b>${m.st.stage+1}</b> / 4 關<br>`:''}🗺️ 地圖：<b>${m.map}</b><br>⏳ 第 <b>${m.round}</b> / ${m.rounds} 回合・輪到 <b>${m.cur}</b><br>👥 ${m.ps.join('、')}<br><small>💾 存檔時間：${ts}</small></div>`,
     buttons:[{t:'▶️ 繼續玩',v:'go',cls:'green'},{t:'🗑️ 刪除存檔',v:'del',cls:'sec'},{t:'取消',v:'x',cls:'sec'}]});
   if(v==='del'){const c=await modal({local:true,title:'🗑️ 確定刪除存檔？',html:'<div style="text-align:center">刪除後就不能再接著玩了喔！</div>',buttons:[{t:'刪除',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(c==='y'){delSave();ttLoadUI();toast('🗑️ 存檔已刪除');}return;}
   if(v==='go')loadSave();
@@ -3449,7 +3449,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261224zf"></script>
+<script src="net.js?v=20261224zg"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3458,8 +3458,8 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261224zf"></script>
-<script src="mini.js?v=20261224zf"></script>
-<script src="story.js?v=20261224zf"></script>
+<script src="ext.js?v=20261224zg"></script>
+<script src="mini.js?v=20261224zg"></script>
+<script src="story.js?v=20261224zg"></script>
 </body>
 </html>

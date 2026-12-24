@@ -2280,6 +2280,10 @@ roundStart=async function(){const r=await _rs.apply(this,arguments);try{if(G&&!G
   renderTokens();try{netState&&netState(true);}catch(e){}}}catch(e){console.error(e);}return r;};
 /* 被動物攻擊 */
 async function attack(p,k,why){const B=BEAST[k];let dead=false,txt='';
+  /* 🏏 哨棒：擋一次（電腦玩家身上有哨棒時自動拿出來用） */
+  if(p&&!p.staff&&p.cpu&&p.items&&p.items.staff>0){p.items.staff--;p.staff=1;}
+  if(p&&p.staff){p.staff=0;log(`🏏 ${p.name} ${why}遇到${B.n}，用哨棒把牠趕走了`);renderAll();try{sfx.good&&sfx.good();}catch(e){}
+    await notify(p,'🏏',`用哨棒趕走${B.n}！`,`${why}遇到 ${B.i} ${B.n}，${p.name} 揮著哨棒把牠趕跑了`,'沒有受傷（哨棒用掉了）',['🏏',B.i,'💨'],'#e6f4dc','good');return false;}
   if(k==='bear'){dead=hurt(p,B.d,true);txt=dead?'生命值歸零了…':'生命值 -3，還要就醫休養 1 回合';if(!dead){p.rest=(p.rest||0)+1;}}
   else{hurt(p,B.d,false);txt=`生命值 -${B.d}（最低剩 1）`;}
   log(`${B.i} ${p.name} ${why}遇到${B.n}：${txt}`);renderAll();try{(k==='bear'?sfx.badfx:sfx.hurt)();}catch(e){}
@@ -2309,4 +2313,27 @@ if(box)new MutationObserver(()=>{const r=box.querySelector('.rules');if(r&&!r.qu
   const k=[...r.querySelectorAll('h4')].find(h=>/鍵盤與手把/.test(h.textContent));r.insertBefore(d,k||null);}
   const eh=[...box.querySelectorAll('div')].find(x=>/✨ 神蹟降臨（每回合突發）/.test(x.textContent)&&x.children.length===0);if(eh&&!box.querySelector('.bstEv')){const w=document.createElement('div');w.className='bstEv';w.innerHTML=window.__beastHelp();eh.parentNode.appendChild(w);}
 }).observe(box,{childList:true,subtree:true});
+})();
+
+/* ================================================================
+   🏏 哨棒（擋一次野生動物）・⛲ 洗心泉（清除全身狀態）
+   ================================================================ */
+(function(){
+if(typeof ITEMS!=='object'||typeof CT!=='object')return;
+ITEMS.staff={name:'哨棒',cat:'goods',icon:'🏏',price:3000,desc:'帶著哨棒防身：下一次遇到野生動物（野狗、毒蛇、黑熊）不會受傷，還會把牠趕走（只擋一次）'};
+CT.spring={n:'洗心泉',i:'⛲',c:'#d4f1ee',d:'停在這格：身上所有狀態（好的、壞的）都會清除；附身的神不會離開'};
+try{['easy','mid','hard'].forEach(k=>{if(DIFFW[k])DIFFW[k].spring=1;});}catch(e){}
+/* 使用哨棒 */
+try{const _ai=applyItem;applyItem=function(p,k){if(k==='staff'&&p)p.staff=1;return _ai.apply(this,arguments);};}catch(e){}
+/* 洗心泉 */
+const STL=p=>{const L=[];if(p.rest)L.push(`😴 休息 ${p.rest} 回合`);if(p.noItem)L.push('🚫 禁用道具');if(p.noSkill)L.push('📡 禁用技能');if(p.noVeh)L.push('🐴 不能騎坐騎');if(p.halfNext)L.push('🐢 下次移動減半');
+  if(p.nextMod)L.push(`👟 下次移動 ${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)L.push(`📟 下次只能走 ${p.fixedSteps} 步`);if(p.stay)L.push('🧺 下回合停留原地');if(p.shield)L.push('📜 古文觀止（免傷）');
+  if(p.scopeUntil>=G.round)L.push('🔭 望月鏡');if(p.amuletUntil>=G.round)L.push('🧿 平安符');if(p.crystalUntil>=G.round)L.push('💎 玉珮');if(p.staff)L.push('🏏 哨棒');return L;};
+const _rc2=resolveCell;
+resolveCell=async function(p){const r=await _rc2.apply(this,arguments);try{const n=G&&G.nodes&&G.nodes[p.pos];if(n&&n.type==='spring'&&!G.client&&p.hp>0&&!p.out){
+  const L=STL(p);p.rest=0;p.noItem=0;p.noSkill=0;p.noVeh=0;p.halfNext=0;p.nextMod=0;p.fixedSteps=0;p.stay=0;p.shield=false;p.scopeUntil=0;p.amuletUntil=0;p.crystalUntil=0;p.staff=0;
+  try{if(p===curP()&&p.t){p.t.blocked=false;p.t.stay=false;p.t.skillBlocked=false;}}catch(e){}
+  log(`⛲ ${p.name} 在洗心泉洗去一身狀態${L.length?'：'+L.join('、'):'（身上本來就沒有狀態）'}`);renderAll();try{sfx.good&&sfx.good();}catch(e){}
+  await notify(p,'⛲','洗心泉',L.length?`泉水清涼，${p.name} 身上的狀態全部消除了：`:`${p.name} 身上本來就沒有任何狀態，洗洗臉精神好～`,L.length?L.join('、'):'（附身的神不會離開）',['⛲','💧','✨'],'#d4f1ee','good');}}catch(e){console.error(e);}
+  return r;};
 })();
