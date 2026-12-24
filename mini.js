@@ -436,7 +436,7 @@ def({id:'ganlin',name:'天降甘霖',icon:'💧',bg:'sea',kind:'score',limit:()=
     const T={ds:{ic:'💧',sz:20,pt:5},db:{ic:'💧',sz:38,pt:20},st:{ic:'🌟',sz:30,pt:40},rs:{ic:'🪨',sz:22,pt:-15,stun:.5},rb:{ic:'🪨',sz:42,pt:-30,stun:1},bp:{ic:'💩',sz:22,pt:-8},lf:{ic:'🍂',sz:24,pt:-5}};const birds=[];
     const sp=[150,180,210][A.lv-1],rockP=[.04,.055,.07][A.lv-1],junkP=[.08,.11,.14][A.lv-1],ev=[.3,.25,.21][A.lv-1];let px=W/2,tx=null,items=[],acc=0,stun=0,inv=0,t=0,storm=0;
     const spawn=ty=>{const c=pickR(clouds,A.R);items.push({x:Math.max(20,Math.min(W-20,c.x+22*c.s+(A.R()-.5)*70)),y:c.y+16,ty,v:(sp+t*4)*(.8+A.R()*.5)*(ty[0]==='r'?1.1:1)});};
-    cv.addEventListener('pointerdown',e=>{tx=cvPos(cv,e)[0];});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')tx=cvPos(cv,e)[0];});cv.addEventListener('pointerup',()=>tx=null);
+    cv.addEventListener('pointerdown',e=>{tx=cvPos(cv,e)[0];});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')tx=cvPos(cv,e)[0];});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>cv.addEventListener(ev,()=>tx=null));
     every(A,8000,()=>{warnBox(A,'⚠️ 落石雨！',1000);A.after(900,()=>{storm=1.2;});},6000);
     every(A,[3200,2600,2100][A.lv-1],()=>{const dir=A.R()<.5?1:-1;birds.push({x:dir>0?-30:W+30,y:40+A.R()*70,v:dir*(110+A.R()*60),drop:.4+A.R()*.8});},1500);
     A.onTick=(dt)=>{t+=dt;acc+=dt;if(storm>0){storm-=dt;if(A.R()<dt*[2,2.8,3.5][A.lv-1])spawn(A.R()<.5?'lf':A.R()<.3?'rb':'rs');}
@@ -444,7 +444,7 @@ def({id:'ganlin',name:'天降甘霖',icon:'💧',bg:'sea',kind:'score',limit:()=
       while(acc>ev){acc-=ev;const k=1+(A.R()<.25*A.lv?1:0)+(A.lv>=3&&A.R()<.2?1:0);
         for(let j=0;j<k;j++){const r=A.R();spawn(r<rockP?(A.R()<.35?'rb':'rs'):r<rockP+junkP?'lf':r<rockP+junkP+.05?'st':A.R()<.3?'db':'ds');}}
       clouds.forEach(c=>{c.x+=c.v*dt;if(c.x<-60)c.x=W+10;if(c.x>W+10)c.x=-60;});
-      if(stun>0){stun-=dt;if(stun<=0)inv=1;}else{if(inv>0)inv-=dt;let dir=(IN.hold.right?1:0)-(IN.hold.left?1:0);if(tx!=null&&!dir)dir=Math.abs(tx-px)>6?Math.sign(tx-px):0;px=Math.max(28,Math.min(W-28,px+dir*300*dt));}
+      if(stun>0){stun-=dt;if(stun<=0)inv=1;}else{if(inv>0)inv-=dt;let dir=(IN.hold.right?1:0)-(IN.hold.left?1:0);if(dir)tx=null;if(tx!=null&&!dir)dir=Math.abs(tx-px)>6?Math.sign(tx-px):0;px=Math.max(28,Math.min(W-28,px+dir*300*dt));}
       items.forEach(it=>it.y+=it.v*dt);
       items=items.filter(it=>{const d=T[it.ty];if(it.y>Hh-100&&it.y<Hh-36&&Math.abs(it.x-px)<28+d.sz/3){if(d.stun&&(stun>0||inv>0))return true;if(d.stun){A.miss(-d.pt,[it.x,it.y]);stun=Math.max(stun,d.stun);snd(140,.25,'sawtooth',.08);}else if(d.pt<0){A.miss(-d.pt,[it.x,it.y]);snd(220,.08,'triangle',.05);}else A.hit(d.pt,[it.x,it.y]);return false;}return it.y<Hh+30;});
       x.drawImage(bg,0,0);clouds.forEach(c=>cloud(c,storm>0));x.textAlign='center';x.textBaseline='middle';x.font='28px serif';birds.forEach(bd=>{x.save();x.translate(bd.x,bd.y);if(bd.v>0)x.scale(-1,1);x.fillText('🐦',0,0);x.restore();});
