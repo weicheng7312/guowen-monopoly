@@ -463,7 +463,7 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
   init(A){const C=9,cs=42,LP=[2,3,3][A.lv-1],ROWS=LP*2+3,W=C*cs,Hh=ROWS*cs,MID=LP+1,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','up','down','right']);
     const BO=A.boost||0,nb=Math.min(6,[2,3,4][A.lv-1]+BO);let blocked=new Set(),obsIc={};const puddles=new Set();let stuck=0;
     const KIND={horse:{ic:['🐎','🛒'],vm:1},ox:{ic:['🐂','🛒','🛒'],vm:.45},camel:{ic:['🐪','🐪'],vm:.8},boar:{ic:['🐗'],vm:1.45},goat:{ic:['🐐','🐐'],vm:1.1},buffalo:{ic:['🐃','🛒'],vm:.55}};
-    const need=A.lv>=3?2:1;let pr=ROWS-1,pc=Math.floor(C/2),px=pc*cs+cs/2,trips=0,flash=0,ck=ROWS-1,far=0,red=null,redT=[0,0,6,4.5][A.lv],t=0,night=0,slowT=0,splash=0;const coins=new Set();let tea=null;const poof=[];
+    const need=A.lv>=3?2:1;let pr=ROWS-1,pc=Math.floor(C/2),px=pc*cs+cs/2,trips=0,flash=0,ck=ROWS-1,far=0,red=null,redT=[0,0,6,4.5][A.lv],t=0,night=0,slowT=0,splash=0;const coins=new Set();let tea=null;const poof=[];let cmsg=null;const say=txt=>{cmsg={txt,t:2.2};};
     let road=new Map();const mkBlocked=()=>{blocked=new Set();obsIc={};shuffleR([...Array(C).keys()],A.R).filter(c=>c!==pc).slice(0,nb).forEach(c=>{blocked.add(c);obsIc[c]=pickR(['🌳','🌲','🌳'],A.R);});};
     const mkRoad=()=>{road=new Map();const rd=lanes.filter(l=>!l.river).map(l=>l.row);const per={};const put=(ty,n)=>{for(let i=0,tr=0;i<n&&tr<60;tr++){const r=pickR(rd,A.R),c=Math.floor(A.R()*C),k=r*C+c;if(road.has(k)||(per[r]||0)>=2||coins.has(k)||puddles.has(k))continue;per[r]=(per[r]||0)+1;road.set(k,ty);i++;}};put('moai',Math.min(4,[1,2,2][A.lv-1]+Math.floor(BO/2)));put('rock',Math.min(5,[1,2,3][A.lv-1]+Math.floor(BO/2)));};
     let lanes=[];const mkLanes=()=>{lanes=[];const rows=[];for(let r=1;r<ROWS-1;r++)if(r!==MID)rows.push(r);const nRiver=A.lv<2?0:(A.lv>=3&&BO>=1?2:1),rivers=shuffleR(rows.filter(r=>Math.abs(r-MID)>0),A.R).slice(0,nRiver);
@@ -478,19 +478,19 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
     const span=(l,o)=>{const head=o.x,tail=o.x-l.dir*(o.len-1)*cs;return [Math.min(head,tail),Math.max(head,tail)];};
     const hitAt=(l,o)=>{const [a,b]=span(l,o);return px>a-cs*.62&&px<b+cs*.62;};
     const onLog=l=>l.objs.some(o=>{const [a,b]=span(l,o);return px>a-cs*.5&&px<b+cs*.5;});
-    const hurt=(why)=>{A.miss(10,[px,pr*cs]);if(why)A.msg(why);pr=ck;pc=Math.max(0,Math.min(C-1,pc));px=pc*cs+cs/2;flash=.5;snd(160,.2,'square',.08);far=Math.min(far,dist(pr));};
+    const hurt=(why)=>{A.miss(10,[px,pr*cs]);if(why)say(why);pr=ck;pc=Math.max(0,Math.min(C-1,pc));px=pc*cs+cs/2;flash=.5;snd(160,.2,'square',.08);far=Math.min(far,dist(pr));};
     A.onKey=(k,dn)=>{if(!dn||A.ended||stuck>0)return;const m={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]}[k];if(!m)return;const nr=Math.max(0,Math.min(ROWS-1,pr+m[0])),nc=Math.max(0,Math.min(C-1,pc+m[1]));
-      if((nr===MID&&blocked.has(nc))||road.has(nr*C+nc)){flashBad(cv);if(road.get(nr*C+nc)==='moai')A.msg('🗿 石像擋住了！');return;}pr=nr;pc=nc;px=pc*cs+cs/2;snd(500,.03,'triangle',.04);
+      if((nr===MID&&blocked.has(nc))||road.has(nr*C+nc)){flashBad(cv);if(road.get(nr*C+nc)==='moai')say('🗿 石像擋住了！');return;}pr=nr;pc=nc;px=pc*cs+cs/2;snd(500,.03,'triangle',.04);
       if(pr===MID)ck=MID;
       if(coins.has(pr*C+pc)){coins.delete(pr*C+pc);A.hit(15,[px,pr*cs]);A.after(2500,addCoin);}
-      if(puddles.has(pr*C+pc)){stuck=.7;A.msg('💧 踩到水漬，滑了一下！');snd(260,.15,'sine',.06);}
-      if(tea&&tea.r===pr&&tea.c===pc){tea=null;slowT=3.5;A.msg('🍵 喝口茶，車馬都慢下來了！');snd(700,.25,'sine',.06);}
+      if(puddles.has(pr*C+pc)){stuck=.7;say('💧 踩到水漬，滑了一下！');snd(260,.15,'sine',.06);}
+      if(tea&&tea.r===pr&&tea.c===pc){tea=null;slowT=3.5;say('🍵 喝口茶，車馬都慢下來了！');snd(700,.25,'sine',.06);}
       const d=dist(pr);if(d>far){A.add(10*(d-far),[px,pr*cs]);far=d;}
       if(pr===goalRow()){trips++;A.add(50,[px,pr*cs+cs/2]);if(trips>=need){A.done();return;}ck=pr;far=0;
-        night=1;mkBlocked();mkLanes();mkPud();coins.clear();mkRoad();for(let i=0;i<3;i++)addCoin();A.msg('🌙 天黑了！回程車馬更快、方向也換了');snd(330,.4,'sine',.06);}};
+        night=1;mkBlocked();mkLanes();mkPud();coins.clear();mkRoad();for(let i=0;i<3;i++)addCoin();say('🌙 天黑了！回程車馬更快、方向也換了');snd(330,.4,'sine',.06);}};
     let turnW=0;every(A,[16000,13000,11000][A.lv-1]-(BO*1000),()=>{if(turnW>0)return;turnW=3;snd(523,.15,'square',.06);snd(523,.15,'square',.06,1);snd(523,.15,'square',.06,2);snd(784,.3,'square',.07,2.8);},[12000,10000,9000][A.lv-1]);
     every(A,8000,()=>{if(tea)return;const l=pickR(lanes.filter(l=>!l.river),A.R);tea={r:l.row,c:Math.floor(A.R()*C),life:6};},4000);
-    A.onTick=(dt)=>{t+=dt;if(turnW>0){turnW-=dt;if(turnW<=0){lanes.forEach(l=>{l.dir*=-1;l.v*=-1;});A.msg('🔄 動物全部掉頭了！');snd(300,.3,'sawtooth',.06);}}if(slowT>0)slowT-=dt;if(stuck>0)stuck-=dt;const sf=slowT>0?.4:1;if(tea){tea.life-=dt;if(tea.life<=0)tea=null;}
+    A.onTick=(dt)=>{t+=dt;if(turnW>0){turnW-=dt;if(turnW<=0){lanes.forEach(l=>{l.dir*=-1;l.v*=-1;});say('🔄 動物全部掉頭了！');snd(300,.3,'sawtooth',.06);}}if(slowT>0)slowT-=dt;if(stuck>0)stuck-=dt;const sf=slowT>0?.4:1;if(tea){tea.life-=dt;if(tea.life<=0)tea=null;}
       lanes.forEach(l=>l.objs.forEach(o=>{o.x+=l.v*dt*sf;if(o.x>W+cs*3)o.x-=W+cs*6;if(o.x<-cs*3)o.x+=W+cs*6;if(!l.river){const hc=Math.floor(o.x/cs);if(hc>=0&&hc<C&&road.get(l.row*C+hc)==='moai'&&Math.abs(o.x-(hc*cs+cs/2))<cs*.35){poof.push({x:hc*cs+cs/2,y:l.row*cs+cs/2,t:.5});o.x=l.dir>0?-cs*3+1:W+cs*3-1;}}}));poof.forEach(p=>p.t-=dt);for(let i=poof.length-1;i>=0;i--)if(poof[i].t<=0)poof.splice(i,1);
       if(redT&&!red&&t>redT){const l=pickR(lanes.filter(l=>!l.river),A.R);red={l,x:l.dir>0?-cs:W+cs,warn:1};redT=t+[0,0,6,4.5][A.lv]+A.R()*2;}
       if(red){if(red.warn>0)red.warn-=dt;else{red.x+=red.l.dir*560*dt*sf;const hc=Math.floor(red.x/cs);if(hc>=0&&hc<C&&road.get(red.l.row*C+hc)==='moai'){poof.push({x:hc*cs+cs/2,y:red.l.row*cs+cs/2,t:.5});red=null;}else if(red.x<-cs*2||red.x>W+cs*2)red=null;}}
@@ -517,9 +517,10 @@ def({id:'chema',name:'車水馬龍',icon:'🐎',bg:'paper',kind:'time',limit:()=
       if(red){const ry=red.l.row*cs+cs/2;if(red.warn>0){if(Math.floor(t*8)%2){x.fillStyle='rgba(217,52,43,.25)';x.fillRect(0,red.l.row*cs,W,cs);x.font='26px serif';x.fillText('⚠️',red.l.dir>0?16:W-16,ry);x.font='bold 15px sans-serif';x.fillStyle='#b71c1c';x.fillText('赤兔馬！',red.l.dir>0?62:W-62,ry);}}
         else{x.fillStyle='rgba(229,57,53,.45)';x.beginPath();x.ellipse(red.x,ry,26,15,0,0,7);x.fill();x.font='32px serif';x.save();x.translate(red.x,ry);if(red.l.dir>0)x.scale(-1,1);x.fillText('🐎',0,0);x.restore();}}
       if(slowT>0){x.fillStyle='rgba(120,200,140,.15)';x.fillRect(0,0,W,Hh);}
-      if(turnW>0){const on=Math.floor(t*6)%2;x.fillStyle=`rgba(255,152,0,${on?.25:.1})`;x.fillRect(0,0,W,Hh);x.font='bold 22px sans-serif';lanes.forEach(l=>{x.globalAlpha=.85;x.fillStyle='#e65100';for(let c=cs;c<W;c+=cs*3)x.fillText(l.dir>0?'⬅️':'➡️',c,l.row*cs+cs/2);x.globalAlpha=1;});const ty=pr<ROWS/2?Hh-60:42;x.fillStyle='rgba(255,255,255,.28)';x.fillRect(W/2-150,ty-30,300,60);x.strokeStyle='rgba(230,81,0,.8)';x.lineWidth=3;x.strokeRect(W/2-150,ty-30,300,60);x.lineJoin='round';x.font='bold 24px sans-serif';x.strokeStyle='#fff';x.lineWidth=5;const tw=`⚠️ 動物要掉頭了！ ${Math.ceil(turnW)}`;x.strokeText(tw,W/2,ty);x.fillStyle='#bf360c';x.fillText(tw,W/2,ty);}
+      if(turnW>0){const on=Math.floor(t*6)%2;x.fillStyle=`rgba(255,152,0,${on?.18:.06})`;x.fillRect(0,0,W,Hh);lanes.forEach(l=>{const nd=-l.dir,ex=nd>0?cs*.55:W-cs*.55,ry=l.row*cs+cs/2;x.fillStyle=on?'rgba(230,81,0,.85)':'rgba(230,81,0,.55)';x.beginPath();x.ellipse(ex,ry,cs*.5,cs*.36,0,0,7);x.fill();x.font='bold 22px sans-serif';x.fillStyle='#fff';x.fillText(nd>0?'➡':'⬅',ex,ry+1);});}
+      {const mt=turnW>0?`⚠️ 動物要掉頭了！ ${Math.ceil(turnW)}`:cmsg?cmsg.txt:'';if(cmsg){cmsg.t-=dt;if(cmsg.t<=0)cmsg=null;}if(mt){const my=MID*cs+cs/2;x.fillStyle=turnW>0?'rgba(255,243,224,.55)':'rgba(255,255,255,.45)';x.fillRect(0,MID*cs+3,W,cs-6);x.lineJoin='round';x.font='bold 19px sans-serif';x.strokeStyle='#fff';x.lineWidth=5;x.strokeText(mt,W/2,my);x.fillStyle=turnW>0?'#bf360c':'#5a3d22';x.fillText(mt,W/2,my);}}
       x.globalAlpha=flash>0?.5:1;drawAv(x,A.img,px,pr*cs+cs/2,38);x.globalAlpha=1;if(flash>0){x.font='22px serif';x.fillText(splash>0?'💦':'💫',px,pr*cs+6);}if(stuck>0){x.font='18px serif';x.fillText('💧',px+16,pr*cs+8);}
-      A.info(`${night?'🌙 ':''}${trips} / ${need} 趟${slowT>0?'・🍵 慢':''}`);};}});
+      A.info(`${night?'🌙':'☀️'} ${trips} / ${need} 趟`);};}});
 
 /* 8 大禹治水 */
 def({id:'dayu',name:'大禹治水',icon:'🌊',bg:'ink',kind:'time',limit:()=>45,bonus:4,par:[210,185,150],
