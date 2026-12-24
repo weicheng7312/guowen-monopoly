@@ -69,7 +69,7 @@ const css=document.createElement('style');css.textContent=`
 #stOv .dlg{position:absolute;left:0;right:0;bottom:3vh;display:flex;flex-direction:column;align-items:center}
 #stOv .box{position:relative;width:min(560px,94vw);background:rgba(255,250,238,.95);border:4px solid #c9a66b;border-radius:20px;padding:16px 16px 12px;box-shadow:0 8px 30px rgba(0,0,0,.35);animation:stIn .35s}
 #stOv .pt{align-self:center;width:min(560px,94vw);display:flex;align-items:flex-end;gap:8px;margin-bottom:-8px;position:relative;z-index:2}
-#stOv .pt .face{width:min(132px,32vw);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:stBob 2.4s ease-in-out infinite}
+#stOv .pt .face{width:min(92px,24vw);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:stBob 2.4s ease-in-out infinite}
 #stOv .pt .face svg{width:100%;height:auto;display:block}
 #stOv .pt .nm{background:#7a3b12;color:#fff;font-weight:900;border-radius:12px;padding:4px 14px;font-size:17px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #stOv .tx{font-size:18px;line-height:1.75;color:#4a2a10;min-height:5.2em}
@@ -80,7 +80,7 @@ const css=document.createElement('style');css.textContent=`
 #stOv .ttl{position:absolute;top:8vh;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.6);animation:stIn .5s}
 @keyframes stIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes stBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#story .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#story .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#story .char svg{width:64px;height:64px}#story .char .cst{font-size:11.5px}#story .char .csk{font-size:11px}
 #story .char{border-width:4px;background:linear-gradient(#fffdf7,#fff4dc);box-shadow:0 4px 0 #e2cfa6}
 #story .char.has{border-color:#d9a441;box-shadow:0 4px 0 #c38b2c,0 0 0 3px rgba(255,215,0,.25)}
 #story .char.lock{filter:grayscale(.85);opacity:.55;cursor:default}
@@ -208,7 +208,7 @@ function book(){const d=ld();
    <div class="sect"><div class="stgrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'',dn?'clr has':'')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join(''):'尚未完成'}</span></div>`;}).join('')}</div></div>
    <div class="bar-btns"><button class="btn sec" id="stBack2">⏮ 返回故事模式</button></div></div>`;
   show('story');
-  pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{const k=el.dataset.sc;if(d.done&&d.done[k]&&STORY[k])lateCard(k,d.done[k].stamps);else toast('還沒完成這位人物的故事喔');});
+  pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{const k=el.dataset.sc;if(d.done&&d.done[k]&&STORY[k])lateCard(k,d.done[k].stamps);else encyCard(k);});
   pg.querySelector('#stBack2').onclick=openStory;}
 async function beginStory(cid){const d=ld();
   if(d.cur&&d.cur.cid===cid){const v=await modal({local:true,title:'📜 繼續故事？',html:`<div style="text-align:center">${stName(cid)}的旅程進行到第 ${d.cur.stage+1} 站。</div>`,buttons:[{t:'▶ 繼續',v:'c'},{t:'🔄 從頭開始',v:'n',cls:'sec'}]});
@@ -218,6 +218,43 @@ async function beginStory(cid){const d=ld();
   await scene(S.intro,{bg:'open',cid,title:'📜 '+stName(cid),song:S.song});
   await stageIntro();}
 
+/* ---------- 📚 人物圖鑑（獨立模式）：介紹、著名作品（常考）、小趣聞 ---------- */
+const ENCY={
+ dad:{w:[['〈春望〉','「國破山河在，城春草木深」，寫安史之亂後長安的殘破'],['〈月夜憶舍弟〉','「露從今夜白，月是故鄉明」，思念弟弟'],['〈茅屋為秋風所破歌〉','「安得廣廈千萬間，大庇天下寒士俱歡顏」'],['〈聞官軍收河南河北〉','聽到勝利消息，歡喜得「漫卷詩書喜欲狂」']],k:['詩聖','詩史','現實主義','沉鬱頓挫'],f:['和李白是好朋友，寫了十多首詩想念李白。','「讀書破萬卷，下筆如有神」就是他說的。','他在成都住過的草堂，現在是有名的「杜甫草堂」。']},
+ mom:{w:[['〈如夢令〉','「昨夜雨疏風驟」「知否？知否？應是綠肥紅瘦」'],['〈聲聲慢〉','開頭「尋尋覓覓，冷冷清清」連用疊字'],['〈醉花陰〉','「莫道不消魂，簾捲西風，人比黃花瘦」'],['〈夏日絕句〉','「生當作人傑，死亦為鬼雄」，女詞人也有豪氣']],k:['婉約派','易安居士','《漱玉詞》'],f:['和丈夫趙明誠一起收藏古物、碑帖，是一對愛讀書的夫妻。','兩人喝茶時比賽誰記得哪句話在哪本書第幾頁，留下「賭書潑茶」的趣事。','父親李格非也是有名的文學家。']},
+ bro:{w:[['〈山居秋暝〉','「明月松間照，清泉石上流」'],['〈九月九日憶山東兄弟〉','「獨在異鄉為異客，每逢佳節倍思親」'],['〈送元二使安西〉','「勸君更盡一杯酒，西出陽關無故人」'],['〈鹿柴〉〈竹里館〉','短短二十字，寫出山林的寧靜']],k:['詩佛','山水田園詩','詩中有畫，畫中有詩（蘇軾評）'],f:['不只會寫詩，還精通音樂和繪畫。','他信佛，字「摩詰」就是從佛經裡的維摩詰居士來的。','他的山水畫影響很大，被後人推為文人畫的始祖。']},
+ kid:{w:[['〈記承天夜遊〉','國中課文，「何夜無月？何處無竹柏？但少閒人如吾兩人者耳」'],['〈水調歌頭〉','「但願人長久，千里共嬋娟」，中秋想念弟弟蘇轍'],['〈念奴嬌・赤壁懷古〉','「大江東去，浪淘盡，千古風流人物」'],['〈題西林壁〉','「不識廬山真面目，只緣身在此山中」']],k:['唐宋古文八大家','豪放派','三蘇（父蘇洵、弟蘇轍）'],f:['超級美食家，「東坡肉」據說跟他有關。','和弟弟蘇轍感情非常好，常常寫詩給對方。','在杭州當官時修築了湖上的長堤，就是今天西湖的「蘇堤」。']},
+ swallow:{w:[['〈靜夜思〉','「舉頭望明月，低頭思故鄉」'],['〈早發白帝城〉','「朝辭白帝彩雲間，千里江陵一日還」'],['〈黃鶴樓送孟浩然之廣陵〉','「故人西辭黃鶴樓，煙花三月下揚州」'],['〈贈汪倫〉','「桃花潭水深千尺，不及汪倫送我情」']],k:['詩仙','浪漫主義','與杜甫並稱「李杜」'],f:['相傳小時候看到老婆婆把鐵棒磨成針，從此用功讀書。','賀知章讀了他的詩，稱讚他是「謫仙人」。','非常愛喝酒，很多名作都是喝酒時寫的。']},
+ gorilla:{w:[['〈桃花源記〉','漁人誤入與世隔絕的桃花源，成語「世外桃源」由此而來'],['〈五柳先生傳〉','替自己寫的傳記，「好讀書，不求甚解」'],['〈飲酒〉','「采菊東籬下，悠然見南山」'],['〈歸去來辭〉','辭官回鄉的心情']],k:['田園詩人之宗','不為五斗米折腰','五柳先生'],f:['家門前種了五棵柳樹，所以自號「五柳先生」。','非常喜歡菊花，後人常說菊花是陶淵明的花。','「不求甚解」原本是說讀書重在會意，不是不認真喔！']},
+ fish:{w:[['〈賦得古原草送別〉','「野火燒不盡，春風吹又生」'],['〈琵琶行〉','「同是天涯淪落人，相逢何必曾相識」'],['〈賣炭翁〉','寫賣炭老人的辛苦，關心百姓'],['〈憶江南〉','「江南好，風景舊曾諳」']],k:['新樂府運動','「文章合為時而著，歌詩合為事而作」','與元稹並稱「元白」'],f:['相傳寫完詩會念給老婆婆聽，聽得懂才定稿。','年輕時去長安拜見顧況，顧況開玩笑說「長安米貴，居大不易」，讀了他的詩又改口稱讚。','杭州西湖的「白堤」跟他的名字連在一起。']},
+ pig:{w:[['《論語》','弟子記錄孔子言行的書，四書之一'],['「學而時習之，不亦說乎」','學了常常複習，是件快樂的事'],['「溫故而知新，可以為師矣」','複習舊知識能得到新體會'],['「己所不欲，勿施於人」','自己不想要的，不要加在別人身上']],k:['儒家創始人','至聖先師','有教無類、因材施教','仁、禮'],f:['相傳弟子三千人，其中特別傑出的有七十二位。','曾經帶著學生周遊列國十幾年。','聽到好音樂〈韶〉，陶醉得「三月不知肉味」。','台灣的教師節（9 月 28 日）就是孔子的生日。']},
+ shrimp:{w:[['〈出師表〉','「鞠躬盡瘁，死而後已」，表達對國家的忠心'],['〈誡子書〉','「非淡泊無以明志，非寧靜無以致遠」']],k:['三顧茅廬','隆中對','臥龍'],f:['劉備親自拜訪三次才請到他，就是「三顧茅廬」。','「草船借箭」「空城計」是小說《三國演義》裡的精彩故事。','傳說「木牛流馬」是他設計來運糧食的工具。']},
+ lion:{w:[['〈蘭亭集序〉','「天下第一行書」，記錄朋友在蘭亭聚會'],['〈快雪時晴帖〉','珍藏在臺北國立故宮博物院']],k:['書聖','行書','入木三分'],f:['非常愛鵝，曾經寫字跟人換鵝。','寫字筆力很深，字跡滲進木頭三分，成語「入木三分」就是這樣來的。','成語「東床快婿」說的就是他。']},
+ bro2:{w:[['〈離騷〉','中國最長的抒情詩之一，「路漫漫其修遠兮，吾將上下而求索」'],['〈橘頌〉','借讚美橘樹表達堅定的志向'],['〈九歌〉','祭神的樂歌，想像力豐富']],k:['《楚辭》','浪漫主義','愛國詩人'],f:['端午節划龍舟、吃粽子的習俗，就是為了紀念他。','他用很多香草美人來比喻品德高尚的人。','〈天問〉一口氣問了一百七十多個問題，問天地、問歷史。']},
+ kid2:{w:[['〈師說〉','「師者，所以傳道、受業、解惑也」'],['〈雜說四〉','「世有伯樂，然後有千里馬」'],['〈祭十二郎文〉','懷念姪子，被稱為祭文中的千古絕調']],k:['唐宋古文八大家之首','古文運動','與柳宗元並稱「韓柳」'],f:['成語「推敲」的故事裡，賈島騎驢撞上的大官就是韓愈。','蘇軾稱讚他「文起八代之衰」。','他一生大力提倡讀書和尊師重道。']},
+ tli:{w:[],k:['隱藏角色'],f:['在人物選單輸入暗號才會出現的神祕老師。','戴著眼鏡、側分長髮，是很現代的造型。']},
+ tchen:{w:[],k:['隱藏角色'],f:['在人物選單輸入暗號才會出現的神祕老師。','留著一頭長髮，不戴眼鏡。']},
+ colum:{w:[['1492 年的航行','橫越大西洋，抵達美洲附近的島嶼']],k:['航海家','大航海時代'],f:['他一直以為自己到了亞洲的印度，所以把當地人叫做「印第安人」。','相傳有人說航海很容易，他就請大家把雞蛋立起來，自己輕輕敲破蛋殼一端立好——「哥倫布立蛋」。']},
+ arist:{w:[['《詩學》','討論詩和戲劇的經典'],['《倫理學》《政治學》','談怎樣做一個好人、怎樣治理國家']],k:['古希臘哲學家','柏拉圖的學生','亞歷山大大帝的老師'],f:['喜歡一邊散步一邊上課，他的學派被稱為「逍遙學派」。','據說說過「吾愛吾師，吾更愛真理」。']},
+ caesar:{w:[['《高盧戰記》','親自記錄自己的征戰經過']],k:['古羅馬政治家、軍事家','「我來，我見，我征服」'],f:['英文的七月 July，就是用他的名字命名的。','他推行的曆法叫「儒略曆」，是今天曆法的前身。']},
+ ikkyu:{w:[['詩和書法','留下許多詩作與墨寶']],k:['日本室町時代禪僧','一休宗純'],f:['卡通《聰明的一休》就是以他為主角。','有名的機智故事：看到「此橋不能過」，他就從橋的正中間走過去——因為不走「橋端（橋邊）」。']},
+ basho:{w:[['「古池や　蛙飛びこむ　水の音」','古老的池塘，青蛙跳進水裡的聲音'],['《奧之細道》','一邊旅行一邊寫的俳句遊記']],k:['日本江戶時代','俳聖','俳句'],f:['俳句只有 5、7、5 三句十七個音，是世界上最短的詩之一。','筆名「芭蕉」，來自他住處門前種的芭蕉樹。']},
+ shadow:{w:[['〈逍遙遊〉','大鵬鳥「水擊三千里，摶扶搖而上者九萬里」'],['〈秋水〉','「井底之蛙」的寓言出自這裡'],['〈養生主〉','「庖丁解牛」，熟能生巧、順其自然']],k:['道家','與老子並稱「老莊」','寓言'],f:['「莊周夢蝶」：夢見自己變成蝴蝶，醒來分不清是自己夢到蝴蝶，還是蝴蝶夢到自己。','和好朋友惠施在橋上辯論：「子非魚，安知魚之樂？」','他的文章充滿想像力，很多成語都出自《莊子》。']}};
+function encyCard(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[],f:[]},d=ld(),dn=d.done&&d.done[cid]&&STORY[cid];
+  return modal({local:true,cls:'wide',title:`📚 ${c.name}`,html:`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div style="width:86px;flex:none">${avatar(cid)}</div><div><div style="font-size:21px;font-weight:900;color:#7a3b12">${c.name}<small style="font-size:14px;margin-left:6px">${c.ttl||''}</small></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${E.k.map(k=>`<span style="background:#fff3dc;border:2px solid #e2c27a;border-radius:10px;padding:0 8px;font-size:13px;font-weight:800;color:#7a3b12">${k}</span>`).join('')}</div></div></div>
+   <div class="stlate" style="max-height:56vh;overflow:auto">
+    <div style="font-weight:900;color:#7a3b12">👤 人物介紹</div><p style="margin:2px 0 8px">${c.intro||''}</p>
+    ${E.w.length?`<div style="font-weight:900;color:#7a3b12">📜 著名作品 <small style="color:#b3261e">（常考）</small></div><ul style="margin:2px 0 8px;padding-left:20px">${E.w.map(([t,x])=>`<li><b>${t}</b>：${x}</li>`).join('')}</ul>`:''}
+    <div style="font-weight:900;color:#7a3b12">💡 小趣聞</div><ul style="margin:2px 0 8px;padding-left:20px">${E.f.map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${dn?`<div style="font-weight:900;color:#7a3b12">🌟 ${STORY[cid].late.t} <small>（故事模式全破解鎖）</small></div>${STORY[cid].late.x.map(p=>`<p style="margin:2px 0">${p}</p>`).join('')}`:STORY[cid]?`<div style="opacity:.6;font-size:14px">🔒 完成故事模式，就能看到「晚年介紹」</div>`:''}
+   </div>`,buttons:[{t:'關閉',v:1}]});}
+function encyPage(){const d=ld();MODE='mono';
+  pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 人物圖鑑</h1><div class="sub">點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹</div></div>
+   <div class="sect"><div class="stgrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
+   ${CHARS.some(c=>c.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[c.hidden]))?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，在人物選單輸入暗號就會出現…</div>':''}</div>
+   <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;
+  show('story');pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}encyCard(el.dataset.sc);});
+  pg.querySelector('#stBack3').onclick=()=>show('title');}
 /* ---------- 接上遊戲 ---------- */
 try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,arguments);if(G&&G.story)setTimeout(afterGame,50);return r;};}catch(e){}
 /* 標題畫面：故事模式放第一個；單人模式加註「單人」 */
@@ -225,6 +262,8 @@ function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mo
   if(!b){b=document.createElement('button');b.className='tt-mode';b.id='ttStory';b.innerHTML='<span class="tt-ic">📜</span> 單人<span class="tt-j">故</span>事模式';
     b.onclick=e=>{e.stopPropagation();try{if(NET&&NET.role){toast('故事模式是單人遊玩，請先離開連線');return;}}catch(_){}try{sfx.confirm();}catch(_){}openStory();};}
   if(P.firstElementChild!==b)P.insertBefore(b,P.firstElementChild);
+  let e2=document.querySelector('#ttEncy');if(!e2){e2=document.createElement('button');e2.className='tt-mode';e2.id='ttEncy';e2.innerHTML='<span class="tt-ic">📚</span> 人物<span class="tt-j">圖</span>鑑';e2.onclick=e=>{e.stopPropagation();try{sfx.confirm();}catch(_){}encyPage();};}
+  const cont=[...P.children].find(x=>/繼續/.test(x.textContent));if(e2.nextElementSibling!==cont||e2.parentNode!==P){if(cont)P.insertBefore(e2,cont);else P.appendChild(e2);}
   P.querySelectorAll('.tt-mode').forEach(x=>{if(x.id!=='ttStory'&&/修/.test(x.textContent)&&!/單人/.test(x.textContent)){const ic=x.querySelector('.tt-ic');if(ic){ic.insertAdjacentText('afterend',' 單人');const n=ic.nextSibling&&ic.nextSibling.nextSibling;if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^\s+/,'');}else x.textContent=x.textContent.replace('自修','單人自修');}});}
 addBtn();[300,800,2000,4000].forEach(t=>setTimeout(addBtn,t));
 window.STORYMODE={open:openStory,data:STORY};
