@@ -480,7 +480,7 @@ function mapInfo(id){try{const n=G.nodes[id];if(!n)return '';const ct=CT[n.type]
   if(n.type==='land'){const o=G.players.find(p=>p.slot===n.owner||p===n.owner);s+=n.owner!=null?`（主人：${o?o.name:'有人'}）`:`（${fmt(n.price||0)} 兩）`;}
   if(n.type==='gold'&&n.amount)s+=`（${fmt(n.amount)} 兩）`;
   const BZ={dog:'🐕 野狗',snake:'🐍 毒蛇',bear:'🐻 黑熊'};(G.beasts||[]).filter(b=>b.pos===id).forEach(b=>s+=`・⚠️ ${BZ[b.k]||'野生動物'}`);
-  if(G.barriers&&G.barriers.has(id))s+='・🚧 禁行令';const ps=G.players.filter(p=>p.pos===id&&!p.out).map(p=>p.name);if(ps.length)s+=`・👤 ${ps.join('、')}`;
+  if(G.barriers&&G.barriers.has(id))s+='・⛔ 禁行令';const ps=G.players.filter(p=>p.pos===id&&!p.out).map(p=>p.name);if(ps.length)s+=`・👤 ${ps.join('、')}`;
   return s;}catch(e){return '';}}
 function mapSet(id){document.querySelectorAll('#cells .cell.kmap').forEach(e=>e.classList.remove('kmap'));MAPM.id=id;const e=mapCell(id);if(e){e.classList.add('kmap');try{e.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});}catch(_){}}tip.textContent=tipText();}
 function mapOn(){if(!mapOK())return;MAPM.on=true;document.body.classList.add('kmapOn');if(KN.el)KN.el.classList.remove('kfocus');const p=G.players[G.cur];mapSet(p?p.pos:G.startId);wake();try{sfx.click&&sfx.click();}catch(_){}}

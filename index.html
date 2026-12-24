@@ -657,7 +657,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
 <div id="cdov"><div class="cd1"></div><div class="cd2"></div></div>
 <div id="endov"><div class="et1">遊戲結束</div><div class="et2">🏆 正在計算總資產…</div></div>
 <div id="dice"><div class="dv">6</div><div class="dd"></div></div>
-<div id="pickbar"><span>🚧 點選地圖上要放禁行令的格子</span><button class="btn sec" id="pickCancel">取消</button></div>
+<div id="pickbar"><span>⛔ 點選地圖上要放禁行令的格子</span><button class="btn sec" id="pickCancel">取消</button></div>
 
 <script>
 'use strict';
@@ -1041,24 +1041,24 @@ const ITEMS={
   milk:{name:'人參',cat:'food',icon:'🌱',price:5000,desc:'生命值 +3'},
   sausage:{name:'臘腸',cat:'food',icon:'🌭',price:1500,desc:'指定玩家生命值 -1',target:1},
   fried:{name:'油炸糕',cat:'food',icon:'🍗',price:3000,desc:'指定玩家生命值 -2',target:1},
-  block:{name:'禁行令',cat:'goods',icon:'🚧',price:1000,desc:'擺上拒馬當禁行令，碰到的人停止移動'},
-  ticket:{name:'出使令',cat:'goods',icon:'🧾',price:1500,desc:'指定玩家出使遠方（暫停 1 回合）',target:1},
+  block:{name:'禁行令',cat:'goods',icon:'⛔',price:1000,desc:'擺上拒馬當禁行令，碰到的人停止移動'},
+  ticket:{name:'出使令',cat:'goods',icon:'🎌',price:1500,desc:'指定玩家出使遠方（暫停 1 回合）',target:1},
   greenbook:{name:'八股文',cat:'book',icon:'📗',price:4500,desc:'指定玩家生命值 -3',target:1},
   guwen:{name:'古文觀止',cat:'book',icon:'📜',price:5000,desc:'一回合內不會受到生命值傷害'},
   gossip:{name:'三人成虎',cat:'book',icon:'🗣️',price:3000,desc:'指定玩家技能 -1',target:1},
-  paper:{name:'邸報',cat:'book',icon:'🗞️',price:3000,desc:'自己技能 +1'},
+  paper:{name:'邸報',cat:'book',icon:'📃',price:3000,desc:'自己技能 +1'},
   glove:{name:'妙手空空',cat:'goods',icon:'🧤',price:3000,desc:'從指定玩家身上隨機拿走 1 個道具',target:1},
-  scope:{name:'望月鏡',cat:'goods',icon:'🔭',price:2000,desc:'2 回合內不會掉進坑洞、水坑'},
+  scope:{name:'望月鏡',cat:'goods',icon:'🪞',price:2000,desc:'2 回合內不會掉進坑洞、水坑'},
   tow:{name:'牛車',cat:'goods',icon:'🐂',price:1500,desc:'指定清除地圖上的一個禁行令'},
-  amulet:{name:'平安符',cat:'goods',icon:'🧿',price:2000,desc:'2 回合內其他玩家無法對你使用道具'},
+  amulet:{name:'平安符',cat:'goods',icon:'🧧',price:2000,desc:'2 回合內其他玩家無法對你使用道具'},
   crystal:{name:'玉珮',cat:'goods',icon:'💎',price:2000,desc:'2 回合內其他玩家無法對你使用技能'},
   jammer:{name:'定身咒',cat:'goods',icon:'✋',price:3000,desc:'指定玩家下回合不能使用道具和技能',target:1},
-  luck:{name:'改運石',cat:'goods',icon:'🪬',price:5000,desc:'清除身上所有道具、技能效果（可對自己或他人）',target:2},
+  luck:{name:'改運石',cat:'goods',icon:'🪨',price:5000,desc:'清除身上所有道具、技能效果（可對自己或他人）',target:2},
   picnic:{name:'草蓆',cat:'goods',icon:'🧺',price:2500,desc:'下回合停留原地不能移動（可對自己或他人）',target:2},
   hole:{name:'乾坤挪移',cat:'goods',icon:'🕳️',price:3000,desc:'與指定玩家互換位置',target:1},
   bighole:{name:'大乾坤挪移',cat:'goods',icon:'🌌',price:5000,desc:'與指定玩家互換位置，對方停留原地 1 回合',target:1},
   sendoff:{name:'送神符',cat:'charm',icon:'📜',price:2000,desc:'送走玩家身上的神（可對自己或他人）',target:2},
-  invite:{name:'請神符',cat:'charm',icon:'🧿',price:2000,desc:'把附近（前後 3 格內）的神吸引到指定玩家身上（可對自己或他人）',target:2},
+  invite:{name:'請神符',cat:'charm',icon:'🙏',price:2000,desc:'把附近（前後 3 格內）的神吸引到指定玩家身上（可對自己或他人）',target:2},
   summon:{name:'召喚符',cat:'charm',icon:'🔆',price:2000,desc:'隨機召喚一位神出現在地圖上'},
   expel:{name:'驅離符',cat:'charm',icon:'🧹',price:2000,desc:'隨機驅離地圖上的一位神'},
   steal:{name:'隔空取物',cat:'plan',icon:'🫳',price:4000,desc:'指定一位玩家，隔空取走他 1000～5000 兩銀子',target:1},
@@ -1069,8 +1069,8 @@ const ITEMS={
   tiger:{name:'調虎離山',cat:'plan',icon:'🐯',price:6000,desc:'【三十六計】把指定玩家引回起點',target:1},
   snake:{name:'打草驚蛇',cat:'plan',icon:'🐍',price:3000,desc:'【三十六計】驚動指定玩家，他下次移動力減半',target:1},
   ladder:{name:'上屋抽梯',cat:'plan',icon:'🪜',price:5000,desc:'【三十六計】指定玩家接下來 2 回合不能使用道具和技能',target:1},
-  beauty:{name:'美人計',cat:'plan',icon:'💃',price:4000,desc:'【三十六計】指定玩家看得入迷，下回合停留原地、技能 -1',target:1},
-  spy:{name:'反間計',cat:'plan',icon:'🕵️',price:4000,desc:'【三十六計】策反對手：指定玩家技能 -1，自己技能 +1',target:1},
+  beauty:{name:'美人計',cat:'plan',icon:'🌺',price:4000,desc:'【三十六計】指定玩家看得入迷，下回合停留原地、技能 -1',target:1},
+  spy:{name:'反間計',cat:'plan',icon:'🦊',price:4000,desc:'【三十六計】策反對手：指定玩家技能 -1，自己技能 +1',target:1},
   cicada:{name:'金蟬脫殼',cat:'plan',icon:'🐛',price:4500,desc:'【三十六計】清除自己身上所有不好的狀態，本回合不受其他玩家道具影響'},
   remote:{name:'指南車',cat:'fun',icon:'🧭',price:3000,desc:'本回合可以自己選步數'},
   pager:{name:'飛鴿傳書',cat:'fun',icon:'🕊️',price:5000,desc:'指定玩家下次走的步數',target:1},
@@ -1121,7 +1121,7 @@ const CT={
   concert:{n:'戲臺',i:'🎭',c:'#f3dcff',d:'看戲曲表演，技能 +1，花 1500 兩'},
   amuse:{n:'廟會',i:'🐉',c:'#ffe7f3',d:'看舞龍舞獅好開心，生命值 +1、下次移動力 +2'},
   lottery:{n:'投壺攤',i:'🏺',c:'#fff1c2',d:'玩投壺：投中贏 2000～6000 兩，或投不中輸 1000～2000 兩'},
-  garage:{n:'獸醫館',i:'🩺',c:'#e5e5ea',d:'坐騎生病了，下次移動不能使用坐騎'},
+  garage:{n:'獸醫館',i:'🌿',c:'#e5e5ea',d:'坐騎生病了，下次移動不能使用坐騎'},
   towyard:{n:'官府徵馬',i:'🪧',c:'#e2e4ec',d:'坐騎被官府徵用，接下來 2 次移動不能使用坐騎'},
   pawn:{n:'當鋪',i:'💍',c:'#f2e2ff',d:'可以用 8 折賣掉道具（路過也可以進去）'},
   school:{n:'私塾',i:'📖',c:'#e6f4ff',d:'先生隨堂考！從翰林第一、二冊、康軒第三、四冊課文出題，答對獲得獎學金'},
@@ -1456,13 +1456,13 @@ $('#rulesBtn').onclick=()=>MODE==='quiz'?modal({title:'📖 機智問答說明',
 <li>🎋 隱居 休息 1 回合｜🍶 酒樓 喝醉休息 1 回合、-2000 兩｜🌀 狂風 下回合停留原地｜👥 人潮擁擠 下次移動力 -3</li>
 <li>🪙 錢莊 收回放款賺 500～3000 兩，或被倒帳賠 500～1000 兩｜🏺 投壺攤 投中贏 2000～6000 兩，投不中輸 1000～2000 兩｜🏮 夜市 逛街花錢</li>
 <li>🎭 戲臺 看戲技能 +1、花 1500 兩｜🐉 廟會 生命值 +1、下次移動力 +2</li>
-<li>🩺 獸醫館 坐騎生病，下次移動不能用坐騎｜🪧 官府徵馬 坐騎被徵用，接下來 2 次移動不能用坐騎｜⚖️ 衙門 被搜出違禁品，隨機沒收 1 個道具</li>
+<li>🌿 獸醫館 坐騎生病，下次移動不能用坐騎｜🪧 官府徵馬 坐騎被徵用，接下來 2 次移動不能用坐騎｜⚖️ 衙門 被搜出違禁品，隨機沒收 1 個道具</li>
 <li>🕳️ 坑洞 生命值 -1｜💧 水坑 生命值 -2（這兩種可以讓生命值歸零；望月鏡可以閃過）</li>
 <li>🧺 雜貨鋪／📚 書肆／🎎 瓦舍／🌾 米糧行 隨機送道具或 1000 兩｜🏞️ 名勝 介紹名勝，隨機得到道具、紅包或花錢</li>
 <li>🔮 算命攤／🌸 園林 隨機發生事件（包含三十六計事件）｜🛕 寺廟 求到符咒，有神附身時可以請祂離開</li>
 <li>⛺ 帷幄 運籌帷幄，其他玩家全部暫停 2 回合（每張地圖只有少數幾格）</li>
 <li>🏇 驛站 可以騎驛馬到其他驛站｜⛵ 渡口 可以搭船到其他渡口</li></ul>
-<h4>🎒 道具</h4><ul><li>同一種道具最多 5 個，再拿到會自動換成等值的銀兩；市集也最多只能買到 5 個。</li><li>物品：香菇、蝦子、人參回血；臘腸、油炸糕扣別人血；禁行令拒馬、出使令、妙手空空、望月鏡、牛車、平安符、玉珮、定身咒、改運石、草蓆、乾坤挪移等。</li><li>書籍：八股文、古文觀止、三人成虎、邸報。娛樂：指南車、飛鴿傳書、行飛花令。</li><li>⚔️ 計策（市集可買，大多用來攻擊對手）：🫳隔空取物（偷 1000～5000 兩）、🚪關門捉賊（暫停 2 回合）、🐑順手牽羊（偷道具）、🗡️借刀殺人（生命值 -3）、🔥釜底抽薪（損失兩成銀兩）、🐯調虎離山（引回起點）、🐍打草驚蛇（下次移動減半）、🪜上屋抽梯（2 回合不能用道具技能）、💃美人計（停留原地、技能 -1）、🕵️反間計（偷 1 點技能）、🐛金蟬脫殼（解除自己的壞狀態）。</li><li>符咒只能在寺廟求到，不能買，只能在當鋪以 2000 兩賣出。</li></ul>
+<h4>🎒 道具</h4><ul><li>同一種道具最多 5 個，再拿到會自動換成等值的銀兩；市集也最多只能買到 5 個。</li><li>物品：香菇、蝦子、人參回血；臘腸、油炸糕扣別人血；禁行令拒馬、出使令、妙手空空、望月鏡、牛車、平安符、玉珮、定身咒、改運石、草蓆、乾坤挪移等。</li><li>書籍：八股文、古文觀止、三人成虎、邸報。娛樂：指南車、飛鴿傳書、行飛花令。</li><li>⚔️ 計策（市集可買，大多用來攻擊對手）：🫳隔空取物（偷 1000～5000 兩）、🚪關門捉賊（暫停 2 回合）、🐑順手牽羊（偷道具）、🗡️借刀殺人（生命值 -3）、🔥釜底抽薪（損失兩成銀兩）、🐯調虎離山（引回起點）、🐍打草驚蛇（下次移動減半）、🪜上屋抽梯（2 回合不能用道具技能）、🌺美人計（停留原地、技能 -1）、🦊反間計（偷 1 點技能）、🐛金蟬脫殼（解除自己的壞狀態）。</li><li>符咒只能在寺廟求到，不能買，只能在當鋪以 2000 兩賣出。</li></ul>
 <h4>📜 三十六計事件</h4>算命攤、園林可能抽到三十六計中的 26 計（瞞天過海、圍魏救趙、趁火打劫、聲東擊西、空城計、苦肉計、走為上計等），效果有加分、攻擊其他玩家或保護自己。另外 10 計是計策道具。
 <h4>🐎 坐騎</h4>毛驢 +1、駿馬 +2、馬車 +3、大鵬鳥 +5。馬市可購買，租馬行可以 4 折租 3 回合。
 <h4>📺 朝廷邸報與✨神蹟降臨</h4><ul><li>每回合開始前可能出現朝廷邸報：颶風（房子降一級）、淹水（通過每格耗 2 步）、道路坍塌（停留扣血，坑洞水坑傷害加倍）、颱風（淹水＋坍塌）、錢莊大豐收（大家得到銀兩）、錢莊倒閉潮（大家損失銀兩）。</li><li>神蹟降臨時神明會出現在地圖上停留 3 回合，走到神明所在格或左右各 1 格就會被附身 3 回合：😇福神、👻衰神、👴土地公、👸媽祖、🤑財神爺。</li></ul>
@@ -1679,7 +1679,7 @@ function cellHTML(n){
   let inner=`<div class="ci" style="font-size:${cs*(cs>=44?.42:.5)}px">${ic||(cs>=44?'':'<span style="opacity:.25;font-size:60%">●</span>')}</div>`;
   if(n.type==='gold'&&cs>=24)inner+=`<div class="cg" style="font-size:${Math.max(7.5,cs*.21)}px">${n.amount}</div>`;
   else if(cs>=44&&n.type!=='road')inner+=`<div class="cn" style="font-size:${Math.max(10,cs*.2)}px">${label(n)}</div>`;
-  if(G.barriers.has(n.id))ex+=`<div class="barr" style="font-size:${cs*.55}px">🚧</div>`;
+  if(G.barriers.has(n.id))ex+=`<div class="barr" style="font-size:${cs*.55}px">⛔</div>`;
   if(hzAt(n.id,'flood'))ex+=`<div class="hzf" style="font-size:${cs*.34}px">🌊</div>`;
   if(hzAt(n.id,'collapse'))ex+=`<div class="hzc" style="font-size:${cs*.34}px">💥</div>`;
   if(n.cluster)ex+=`<div class="clst"></div>`;
@@ -1742,7 +1742,7 @@ function renderPanel(){
   if(!G)return;netState();
   $('#roundInfo').innerHTML=`第 <b>${Math.min(G.round,G.rounds)}</b> / ${G.rounds} 回合 <small>・${G.M.name}（${SIZES[G.size||'m'].n}・${G.cust?'自訂':DIFFN[G.diff]}）</small>`;
   $('#players').innerHTML=G.players.map(p=>{
-    const st=[];if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🔭 望月鏡');if(p.amuletUntil>=G.round)st.push('🧿 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');if(p.staff)st.push('🏏 哨棒');
+    const st=[];if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🪞 望月鏡');if(p.amuletUntil>=G.round)st.push('🧧 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');if(p.staff)st.push('🏏 哨棒');
     const items=Object.entries(p.items).filter(([k,v])=>v>0).map(([k,v])=>ITEMS[k].icon+(v>1?v:'')).join('');
     return `<div class="pc ${p.idx===G.cur?'on':''}" style="--pc:${p.color}">
       <div class="pav" data-i="${p.idx}">${avatar(p.char.id)}<svg class="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30"/></svg></div>
@@ -1779,7 +1779,7 @@ function showPanorama(){
     if(n.level)s+=`<text x="${n.x*u+u/2}" y="${n.y*u+u*.75}" font-size="${u*.6}" text-anchor="middle" fill="#fff" pointer-events="none">${n.level}</text>`;});
   const HZ=(G.hazards||[]).filter(h=>h.until>=G.round),mk2=(n,ic,bg,r)=>`<circle cx="${n.x*u+u/2}" cy="${n.y*u+u/2}" r="${u*r}" fill="${bg}" stroke="#fff" stroke-width="1.2" pointer-events="none"/><text x="${n.x*u+u/2}" y="${n.y*u+u/2+u*r*.38}" font-size="${u*r*1.15}" text-anchor="middle" pointer-events="none">${ic}</text>`;
   HZ.forEach(h=>h.cells.forEach(id=>{s+=mk2(G.nodes[id],h.type==='flood'?'🌊':'💥',h.type==='flood'?'#9fd3f5':'#e7b48a',.75);}));
-  G.barriers.forEach(id=>{s+=mk2(G.nodes[id],'🚧','#ffd166',.75);});
+  G.barriers.forEach(id=>{s+=mk2(G.nodes[id],'⛔','#ffd166',.75);});
   const BZ={dog:['🐕','野狗'],snake:['🐍','毒蛇'],bear:['🐻','黑熊']};(G.beasts||[]).forEach(b=>{const n=G.nodes[b.pos];if(n&&BZ[b.k])s+=mk2(n,BZ[b.k][0],'#ffc9bd',.95);});
   (G.gods||[]).forEach(g=>{const n=G.nodes[g.pos],gd=GODS[g.k];s+=`<circle cx="${n.x*u+u/2}" cy="${n.y*u+u/2}" r="${u*1.05}" fill="${gd.good?'#fff3b0':'#d9c8f0'}" stroke="${gd.good?'#f0b429':'#7b5ea7'}" stroke-width="2" class="pgod" pointer-events="none"/><text x="${n.x*u+u/2}" y="${n.y*u+u/2+u*.42}" font-size="${u*1.2}" text-anchor="middle" pointer-events="none">${gd.i}</text>`;});
   const grp={};G.players.forEach(p=>(grp[p.pos]=grp[p.pos]||[]).push(p));
@@ -1788,7 +1788,7 @@ function showPanorama(){
   localModal({title:`🗺️ ${M.name}全景圖`,cls:'wide',html:`<svg viewBox="${-u} ${-u*1.5} ${(M.w+2)*u} ${(M.h+2.5)*u}" style="width:100%;max-height:58vh;background:#f3f9ee;border-radius:14px">${s}</svg><div style="font-size:13px;text-align:center;margin-top:6px">${leg}</div>${(()=>{const it=[];(G.gods||[]).forEach(g=>{const gd=GODS[g.k];it.push(`<span style="background:${gd.good?'#fff3b0':'#ece2f7'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${gd.i} <b>${gd.n}</b> 在 ${label(G.nodes[g.pos])}</span>`);});
     HZ.forEach(h=>it.push(`<span style="background:${h.type==='flood'?'#dff0fb':'#f6e3d3'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${h.type==='flood'?'🌊 <b>淹水</b>':'💥 <b>道路坍塌</b>'} ${h.cells.length} 格（到第 ${h.until} 回合）</span>`));
     const bc={};(G.beasts||[]).forEach(b=>{if(BZ[b.k])bc[b.k]=(bc[b.k]||0)+1;});Object.keys(bc).forEach(k=>it.push(`<span style="background:#ffe3dc;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${BZ[k][0]} <b>${BZ[k][1]}</b> ${bc[k]} 隻</span>`));
-    if(G.barriers.size)it.push(`<span style="background:#fff1c2;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">🚧 <b>路障</b> ${G.barriers.size} 個</span>`);
+    if(G.barriers.size)it.push(`<span style="background:#fff1c2;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">⛔ <b>路障</b> ${G.barriers.size} 個</span>`);
     return `<div style="font-size:13px;text-align:center;margin:6px 0 2px">${it.length?it.join(''):'<span style="opacity:.6">目前地圖上沒有神明或特殊事件</span>'}</div>`;})()}<div style="font-size:12px;text-align:center;opacity:.7">彩色方塊＝買下的地（數字為房子數）・黃框＝同質路段・圓形圖示＝神明／野生動物／淹水／坍塌／路障・點格子可以跳到那裡</div>`,buttons:[{t:'關閉',v:'x',cls:'sec'}]}).then(v=>{
     if(v==null||v==='x')return;const n=G.nodes[+v];if(!n)return;const w=$('#boardWrap'),b=$('#board'),cs=G.cs;
     w.scrollTo({left:b.offsetLeft+(n.x+1.5)*cs-w.clientWidth/2,top:b.offsetTop+(n.y+1.5)*cs-w.clientHeight/2,behavior:'smooth'});
@@ -1877,7 +1877,7 @@ async function computeSteps(p){
     desc=`🎯 自己選擇 ${s} 步`;await rollAnim(s,max,desc);
   }else{
     const d=rnd(1,p.move);s=d+vb+p.nextMod;
-    let parts=[`🎲${d}`];if(vb)parts.push(`${VEH[p.veh].icon}+${vb}`);else if(p.veh&&vehBonus(p))parts.push('🩺坐騎生病中');if(p.nextMod)parts.push(`👟${p.nextMod>0?'+':''}${p.nextMod}`);
+    let parts=[`🎲${d}`];if(vb)parts.push(`${VEH[p.veh].icon}+${vb}`);else if(p.veh&&vehBonus(p))parts.push('🌿坐騎生病中');if(p.nextMod)parts.push(`👟${p.nextMod>0?'+':''}${p.nextMod}`);
     for(let h=0;h<Math.min(2,p.halfNext||0);h++){s=Math.ceil(s/2);parts.push('÷2');}
     if(p.t.dbl){s*=2;parts.push('🎶×2');}
     s=Math.max(1,s);desc=parts.join(' ')+` ＝ ${s} 步`;
@@ -1907,7 +1907,7 @@ async function moveSteps(p,s){
     if(left>0&&SHOP_T.includes(G.nodes[nx].type)){renderTokens();await passShop(p,G.nodes[nx]);}
     if(left>0&&MODE==='mono'&&QUIZ_T.includes(G.nodes[nx].type)){renderTokens();await passQuiz(p,G.nodes[nx]);}
     if(left>0&&G.nodes[nx].type==='dock'){renderTokens();if(await stationCell(p,G.nodes[nx],'dock',true)){p.t.ferried=true;break;}}
-    if(G.barriers.has(nx)){G.barriers.delete(nx);sfx.block();log(`🚧 ${p.name} 撞到禁行令拒馬，停下來了！`);toast(`🚧 ${p.name} 撞到禁行令！`);renderBoard(false);await sleep(500);break;}
+    if(G.barriers.has(nx)){G.barriers.delete(nx);sfx.block();log(`⛔ ${p.name} 撞到禁行令拒馬，停下來了！`);toast(`⛔ ${p.name} 撞到禁行令！`);renderBoard(false);await sleep(500);break;}
   }
 }
 const SHOP_T=['dept','carshop','rental','pawn'];
@@ -1965,13 +1965,13 @@ function askNumber(title,min,max){
   let h='<div class="numgrid">';for(let i=min;i<=max;i++)h+=`<button data-v="${i}">${i}</button>`;h+='</div>';
   return modal({title,html:h});
 }
-const SCN={'🚛':['🚗','🚫','🅿️'],'⛺':['🌲','🔥','🌙'],'🚓':['👮','🚨','📦'],'🏨':['🛏️','💤','🌙'],'🏛️':['🖼️','🦖','🏺'],'⛰️':['🌲','☁️','🐦'],'🕳️':['💫','🤕','🚧'],'💧':['🌧️','💫','☔'],'🏮':['🍢','🧋','🦑'],'💰':['⛏️','✨','💎'],'📈':['💹','💵','🎉'],'📉':['📊','💸','😱'],'🍶':['🍺','🥴','🍢'],'🛕':['🙏','🕯️','✨'],'🌀':['🌧️','💨','🌊'],'🚥':['🚗','🚙','🚕'],'♨️':['🧖','💦','🍶'],'🎤':['🎶','🎸','✨'],'🎢':['🎡','🎠','🎈'],'🎰':['🎫','💰','🍀'],'🔧':['🚗','💨','🔩'],'🔭':['👀','✨','🕳️'],'💸':['🏠','💵','😢'],'🏥':['💊','🩹'],'🚉':['🚆','🎫'],'⛴️':['🌊','⚓'],'🧺':['🎁','🛒'],'📚':['🎁','📖'],'🎮':['🎁','🕹️'],'🛒':['🎁','🥕'],'🚩':['🏡','📝'],'🏠':['🔨','🧱'],'🏘️':['🏡','🌳'],'🏫':['📝','✏️','🎓'],'🏢':['📋','🚦','🌏'],'🎭':['🎨','📚','🎻']};
-Object.assign(SCN,{'🍵':['🛏️','💤','🌙'],'📜':['📚','🖌️','💡'],'🎋':['🌼','🏔️','🍃'],'⚖️':['🧑‍⚖️','📜','🔍'],'🪙':['💰','📒','🧮'],'👥':['🏮','🧺','🐎'],'🎭':['🎶','🪭','👏'],'🐉':['🦁','🏮','🥁'],'🏺':['🏹','🎯','🪙'],'🪧':['🐎','📜','🚫'],'🩺':['🐴','🌿','💊'],'⛺':['📜','🗺️','⚔️'],'💰':['⛏️','✨','🪙']});
+const SCN={'🚛':['🚗','🚫','🅿️'],'⛺':['🌲','🔥','🌙'],'🚓':['👮','🚨','📦'],'🏨':['🛏️','💤','🌙'],'🏛️':['🖼️','🦖','🏺'],'⛰️':['🌲','☁️','🐦'],'🕳️':['💫','🤕','⛔'],'💧':['🌧️','💫','☔'],'🏮':['🍢','🧋','🦑'],'💰':['⛏️','✨','💎'],'📈':['💹','💵','🎉'],'📉':['📊','💸','😱'],'🍶':['🍺','🥴','🍢'],'🛕':['🙏','🕯️','✨'],'🌀':['🌧️','💨','🌊'],'🚥':['🚗','🚙','🚕'],'♨️':['🧖','💦','🍶'],'🎤':['🎶','🎸','✨'],'🎢':['🎡','🎠','🎈'],'🎰':['🎫','💰','🍀'],'🔧':['🚗','💨','🔩'],'🪞':['👀','✨','🕳️'],'💸':['🏠','💵','😢'],'🏥':['💊','🩹'],'🚉':['🚆','🎫'],'⛴️':['🌊','⚓'],'🧺':['🎁','🛒'],'📚':['🎁','📖'],'🎮':['🎁','🕹️'],'🛒':['🎁','🥕'],'🚩':['🏡','📝'],'🏠':['🔨','🧱'],'🏘️':['🏡','🌳'],'🏫':['📝','✏️','🎓'],'🏢':['📋','🚦','🌏'],'🎭':['🎨','📚','🎻']};
+Object.assign(SCN,{'🍵':['🛏️','💤','🌙'],'📜':['📚','🖌️','💡'],'🎋':['🌼','🏔️','🍃'],'⚖️':['🧑‍⚖️','📜','🔍'],'🪙':['💰','📒','🧮'],'👥':['🏮','🧺','🐎'],'🎭':['🎶','🪭','👏'],'🐉':['🦁','🏮','🥁'],'🏺':['🏹','🎯','🪙'],'🪧':['🐎','📜','🚫'],'🌿':['🐴','🌿','💊'],'⛺':['📜','🗺️','⚔️'],'💰':['⛏️','✨','🪙']});
 function sceneHTML(p,icon,ex,bg){
   const pos=[[80,12],[88,58],[30,10],[70,74]];ex=ex||SCN[icon]||['✨','⭐'];
   return `<div class="scene" style="--sb:${bg||'#ffe8c4'}"><div class="sc-av">${avatar(p.char.id)}</div><div class="sc-main">${icon}</div>${ex.slice(0,4).map((e,i)=>`<span class="sc-ex" style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:${i*.3}s">${e}</span>`).join('')}</div>`;
 }
-const BAD_IC=new Set(['🪧','🕳️','💧','⚖️','🏮','📉','🍶','🌀','👥','🩺','💸','🎋','💥','🏥']);
+const BAD_IC=new Set(['🪧','🕳️','💧','⚖️','🏮','📉','🍶','🌀','👥','🌿','💸','🎋','💥','🏥']);
 async function notify(p,icon,title,text,extra='',ex=null,bg=null,mood=null){
   mood=mood||(BAD_IC.has(icon)?'bad':'good');
   if(!/錢不夠|沒有道具可以賣|蓋滿了/.test(text+extra))(mood==='bad'?sfx.badfx:sfx.good)();
@@ -1988,7 +1988,7 @@ const itemChance=()=>({easy:.65,mid:.5,hard:.35})[G.diff];
 async function resolveCell(p){
   const c=G.nodes[p.pos],T=c.type,M=G.mul;
   const col=hzAt(p.pos,'collapse');
-  if(col&&T!=='pothole'&&T!=='puddle'){hurt(p,1,false);renderAll();await notify(p,'💥','道路坍塌！','走到坍塌的路段，扭到腳了，生命值 -1','',['🪨','🚧','🤕'],'#e8d8c4','bad');}
+  if(col&&T!=='pothole'&&T!=='puddle'){hurt(p,1,false);renderAll();await notify(p,'💥','道路坍塌！','走到坍塌的路段，扭到腳了，生命值 -1','',['🪨','⛔','🤕'],'#e8d8c4','bad');}
   switch(T){
     case 'start':case 'road':return;
     case 'gold':{const v=gain(p,c.amount*M);return notify(p,'💰','得到銀兩！',`在${label(c)}挖到一袋銀兩`,`獲得 ${fmt(v)} 兩銀子`);}
@@ -1996,7 +1996,7 @@ async function resolveCell(p){
     case 'museum':heal(p,2);return notify(p,'📜','逛藏書閣','飽讀詩書、增廣見聞，生命值 +2');
     case 'mountain':heal(p,1);return notify(p,'⛰️','山區踏青','呼吸新鮮空氣，生命值 +1');
     case 'hospital':p.rest+=1;log(`🎋 ${p.name} 去山中隱居，休息一回合`);return notify(p,'🎋','去山中隱居！','學陶淵明隱居山林，採菊東籬下，休息一回合～');
-    case 'pothole':case 'puddle':if(p.scopeUntil>=G.round){log(`🔭 ${p.name} 用望月鏡看到${CT[T].n}，閃過了`);return notify(p,'🔭','望月鏡發揮作用！',`提早看到${CT[T].n}，安全閃過～`);}
+    case 'pothole':case 'puddle':if(p.scopeUntil>=G.round){log(`🪞 ${p.name} 用望月鏡看到${CT[T].n}，閃過了`);return notify(p,'🪞','望月鏡發揮作用！',`提早看到${CT[T].n}，安全閃過～`);}
     {const n=(T==='pothole'?1:2)*(col?2:1);const dead=hurt(p,n,true);renderAll();
       return notify(p,CT[T].i,T==='pothole'?'掉進坑洞！':'踩到水坑滑倒！',(col?'道路坍塌加上坑洞，傷害加倍！':'')+(T==='pothole'?`走路不看路，跌了一大跤，生命值 -${n}`:`下雨天路好滑，摔得好痛，生命值 -${n}`),dead?'😵 生命值歸零，倒下了！':'');}
     case 'night':{const v=lose(p,rnd(5,30)*100*M);log(`🏮 ${p.name} 在${label(c)}花了 ${fmt(v)} 兩`);return notify(p,'🏮',label(c),'太好逛了，忍不住一直買',`花了 ${fmt(v)} 兩`);}
@@ -2029,7 +2029,7 @@ async function resolveCell(p){
     case 'lottery':{if(Math.random()<.45){const v=gain(p,rnd(4,12)*500*M);return notify(p,'🏺','投壺投中了！','箭穩穩落進壺裡！',`獲得 ${fmt(v)} 兩`);}
       const v=lose(p,rnd(2,4)*500*M);log(`🏺 ${p.name} 投壺沒投中，花了 ${fmt(v)} 兩`);return notify(p,'🏺','投壺落空…','一支箭都沒投進壺裡',`花了 ${fmt(v)} 兩`);}
     case 'towyard':p.noVeh=Math.max(p.noVeh||0,2);log(`🪧 ${p.name} 的坐騎被官府徵用了`);return notify(p,'🪧','坐騎被官府徵用！',p.garage.length?'官府徵調馬匹運送軍糧，接下來 2 次移動不能使用坐騎':'沒有坐騎也被叫去官府幫忙餵馬，接下來 2 次移動不能使用坐騎');
-    case 'garage':p.noVeh=1;log(`🩺 ${p.name} 的坐騎生病了`);return notify(p,'🩺','獸醫館',p.garage.length?'坐騎生病了，留在獸醫館休養，下次移動只能用走的':'沒有坐騎也被拉去幫忙照顧生病的馬，下次移動只能用走的');
+    case 'garage':p.noVeh=1;log(`🌿 ${p.name} 的坐騎生病了`);return notify(p,'🌿','獸醫館',p.garage.length?'坐騎生病了，留在獸醫館休養，下次移動只能用走的':'沒有坐騎也被拉去幫忙照顧生病的馬，下次移動只能用走的');
     case 'park':
     case 'fortune':{
       sfx.event();const EL=G.evcfg&&G.evcfg.list?EVENTS.filter(e=>G.evcfg.list.includes(e.t)):[];const ev=pick(EL.length?EL:EVENTS);const r=ev.f(p)||'';const pre=T==='park'?'🌳 ':'🔮 ';log(`${pre}${p.name} ${T==='park'?'在園林':'占卜'}：${ev.t}`);renderAll();
@@ -2077,7 +2077,7 @@ const EVENTS=[
   {i:'📢',t:"聲東擊西",ex:["📢","👉","👈"],bg:"#fff0c4",d:'【三十六計】擾亂對手：其他玩家下次移動力 -2',f:p=>{G.players.forEach(o=>{if(o!==p)o.nextMod-=2;});}},
   {i:'✨',t:"無中生有",ex:["✨","🎩","📜"],bg:"#f3e8ff",d:'【三十六計】憑空變出一個計策道具',f:p=>{const k=pick(PLAN_ITEMS());addItem(p,k);return `獲得 ${ITEMS[k].icon} ${ITEMS[k].name}！`;}},
   {i:'🌙',t:"暗渡陳倉",ex:["🌙","🐎","🛤️"],bg:"#d9dcf5",d:'【三十六計】偷偷繞小路：下次移動力 +3',f:p=>{p.nextMod+=3;}},
-  {i:'🔭',t:"隔岸觀火",ex:["🔭","🔥","🌊"],bg:"#ffe8d6",d:'【三十六計】坐看對手內鬥：其他玩家生命值 -1',f:p=>{G.players.forEach(o=>{if(o!==p)hurt(o,1,false,3);});}},
+  {i:'🏯',t:"隔岸觀火",ex:["🏯","🔥","🌊"],bg:"#ffe8d6",d:'【三十六計】坐看對手內鬥：其他玩家生命值 -1',f:p=>{G.players.forEach(o=>{if(o!==p)hurt(o,1,false,3);});}},
   {i:'😊',t:"笑裡藏刀",ex:["😊","🗡️","💦"],bg:"#ffe3ea",d:'【三十六計】表面友好，暗中出手：隨機一位玩家生命值 -2',f:p=>{const os=G.players.filter(o=>o!==p);if(!os.length)return;const t=pick(os);hurt(t,2,false,3);return `${t.name} 中招了，生命值 -2`;}},
   {i:'🍑',t:"李代桃僵",ex:["🍑","🌳","💰"],bg:"#ffe6d6",d:'【三十六計】犧牲小利換大利：生命值 -1，獲得 3000 兩',f:p=>{hurt(p,1,false);gain(p,3000);}},
   {i:'👻',t:"借屍還魂",ex:["👻","✨","❤️"],bg:"#e8e8f6",d:'【三十六計】重新振作：生命值 +4',f:p=>{heal(p,4);}},
@@ -2137,7 +2137,7 @@ async function cartShop(p,title,E){
     const lines=Object.entries(cart).filter(([k,n])=>n>0);
     const html=`<div class="money-now">💰 ${fmt(p.money)} 兩 → 結帳後剩 <b>${fmt(left)}</b> 兩${p.t.half?'<span class="tagx">🧮 半價中</span>':''}</div>
       <div class="shop">${Object.entries(E).map(([k,e])=>{const n=cart[k]||0;const dis=n>=e.max||left<e.price;return `<button class="sitem ${n?'insel':''}" data-v="add:${k}" ${dis?'disabled':''}><span class="si">${e.icon}</span><b>${e.name}</b><small>${e.desc}</small><em>${fmt(e.price)} 兩</em><i>${e.note||''}${n?` ・ 已選 ${n}`:''}</i></button>`;}).join('')}</div>
-      <div class="cart"><b>🧺 購物籃</b>${lines.length?lines.map(([k,n])=>`<div class="cl"><span>${E[k].icon} ${E[k].name} ×${n}</span><span>${fmt(n*E[k].price)} 兩 <button class="cm" data-v="rm:${k}">－</button></span></div>`).join('')+`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl ct"><span>🧾 購買合計</span><span style="color:#c0392b">－${fmt(tot)} 兩</span></div><div class="cl ct"><span>👛 購買後剩</span><span style="color:${left<1000?'#c0392b':'#2e7d32'}">${fmt(left)} 兩</span></div>`:`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl" style="opacity:.6">點上面的商品放進購物籃，確定後才會付錢</div>`}</div>`;
+      <div class="cart"><b>🧺 購物籃</b>${lines.length?lines.map(([k,n])=>`<div class="cl"><span>${E[k].icon} ${E[k].name} ×${n}</span><span>${fmt(n*E[k].price)} 兩 <button class="cm" data-v="rm:${k}">－</button></span></div>`).join('')+`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl ct"><span>🎌 購買合計</span><span style="color:#c0392b">－${fmt(tot)} 兩</span></div><div class="cl ct"><span>👛 購買後剩</span><span style="color:${left<1000?'#c0392b':'#2e7d32'}">${fmt(left)} 兩</span></div>`:`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl" style="opacity:.6">點上面的商品放進購物籃，確定後才會付錢</div>`}</div>`;
     const v=await modal({title,html,cls:'wide',buttons:lines.length?[{t:`✅ 確定購買（${fmt(tot)} 兩・剩 ${fmt(left)}）`,v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]:[{t:'離開',v:'x',cls:'sec'}]});
     if(v==='x')return null;
     if(v==='ok')return lines;
@@ -2248,7 +2248,7 @@ async function checkGods(){
 const NEWS=[
   {k:'hurricane',w:1,i:'🌪️',t:'颶風來襲',ex:['🏚️','💨','🏠'],bg:'#dfe3ee',bad:1},
   {k:'flood',w:2,i:'🌊',t:'豪雨淹水',ex:['🌧️','🏠','🚣'],bg:'#cde6fb',bad:1},
-  {k:'collapse',w:2,i:'🚧',t:'道路坍塌',ex:['🪨','💥','🧱'],bg:'#eadccb',bad:1},
+  {k:'collapse',w:2,i:'⛔',t:'道路坍塌',ex:['🪨','💥','🧱'],bg:'#eadccb',bad:1},
   {k:'typhoon',w:1,i:'🌀',t:'強烈颱風',ex:['🌧️','🌊','🪨'],bg:'#d5dff0',bad:1},
   {k:'up',w:1.5,i:'🪙',t:'錢莊大豐收',ex:['🪙','🎉','💰'],bg:'#e2f6d8'},
   {k:'down',w:1.5,i:'📉',t:'錢莊倒閉潮',ex:['🪙','😱','💸'],bg:'#f6dede',bad:1},
@@ -2332,7 +2332,7 @@ function showEffect(o,nonet){if(!nonet)netFx('eff',{...o,user:o.user?o.user.idx:
 const itemSafe=t=>t.amuletUntil>=G.round||hasGod(t,'mazu'),skillSafe=t=>t.crystalUntil>=G.round||hasGod(t,'mazu');
 async function pickTarget(p,title,kind='item',self=false){
   const os=G.players.filter(o=>(self&&o===p)||o!==p&&!(kind==='item'?itemSafe(o):skillSafe(o)));
-  if(!os.length){await modal({title:'🙅 沒有可以指定的對象',html:`<div style="text-align:center">其他玩家都有${kind==='item'?'🧿 平安符':'💎 玉珮'}或 👸 媽祖保護中！</div>`,buttons:[{t:'好吧',v:1}]});return null;}
+  if(!os.length){await modal({title:'🙅 沒有可以指定的對象',html:`<div style="text-align:center">其他玩家都有${kind==='item'?'🧧 平安符':'💎 玉珮'}或 👸 媽祖保護中！</div>`,buttons:[{t:'好吧',v:1}]});return null;}
   const v=await modal({title,html:`<div class="tlist">${os.map(o=>`<button data-v="${o.idx}">${avatar(o.char.id)}<div><b style="color:${o.color}">P${o.slot+1} ${o.name}${o===p?'（自己）':''}</b><br><small>💰${fmt(o.money)} ・ ❤️${o.hp} ・ ✨${o.skill}</small></div></button>`).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});
   return v==='x'?null:G.players[+v];
 }
@@ -2341,7 +2341,7 @@ function pickCell(mode='block'){
   return localPick(mode);
 }
 function localPick(mode){
-  $('#pickbar span').textContent=mode==='tow'?'🛻 點選要清除的禁行令':'🚧 點選地圖上要放禁行令的格子';
+  $('#pickbar span').textContent=mode==='tow'?'🐂 點選要清除的禁行令':'⛔ 點選地圖上要放禁行令的格子';
   return new Promise(res=>{
     G.picking=id=>{G.picking=null;$('#pickbar').classList.remove('on');document.querySelectorAll('.cell.pickable').forEach(e=>e.classList.remove('pickable'));res(id);};
     $('#pickbar').classList.add('on');
@@ -2361,7 +2361,7 @@ function showCellInfo(id){
   if(n.type==='land')ex+=n.owner==null?`<div>🚩 空地售價 <b>${fmt(n.price)}</b> 兩，蓋房子每棟 ${fmt(n.price*1.5)} 兩</div>`:`<div>🏠 地主 <b style="color:${G.players[n.owner].color}">${G.players[n.owner].name}</b>・房子 ${n.level} 棟・過路費 <b>${fmt(Math.round(n.price*(1+1.5*n.level)/4/100)*100)}</b> 兩</div>`;
   if(n.type==='station'||n.type==='dock')ex+=`<div>${t.i} 可前往：${G.nodes.filter(x=>x.type===n.type&&x.id!==id).map(x=>x.name).join('、')}</div>`;
   if(n.cluster){const c=G.clusters.find(x=>x.name===n.cluster);ex+=`<div>${c?c.icon:'⭐'} 屬於「${n.cluster}」：這一段集中了同類型的格子，可以瞄準這裡停留</div>`;}
-  if(G.barriers.has(id))ex+='<div>🚧 這格有禁行令，走到這裡會被擋下來</div>';
+  if(G.barriers.has(id))ex+='<div>⛔ 這格有禁行令，走到這裡會被擋下來</div>';
   (G.hazards||[]).filter(h=>h.cells.includes(id)&&h.until>=G.round).forEach(h=>ex+=h.type==='flood'?`<div>🌊 淹水中（到第 ${h.until} 回合），通過每格耗 2 步</div>`:`<div>💥 道路坍塌（到第 ${h.until} 回合），停留生命值 -1，坑洞水坑傷害加倍</div>`);
   const gd=(G.gods||[]).find(g=>g.pos===id);
   if(gd){const d=GODS[gd.k];ex+=`<div class="cinfo-row"><span style="font-size:36px;line-height:1">${godIcon(gd.k)}</span><div><b>${d.n}</b> 在這裡（停留到第 ${gd.until} 回合）<br><small>${d.d}。走到這格或左右各 1 格就會被附身 3 回合</small></div></div>`;}
@@ -2377,7 +2377,7 @@ $('#cells').addEventListener('click',e=>{
   if(n.type==='gold')info+=`｜💰 ${fmt(n.amount*G.mul)} 兩`;
   if(n.type==='spot'&&SPOT_INFO[n.name])info+=`｜📖 ${SPOT_INFO[n.name][1]}`;
   if(n.type==='land')info+=n.owner==null?`｜售價 ${fmt(n.price)} 兩`:`｜地主：${G.players[n.owner].name}、房子 ${n.level} 棟、過路費 ${fmt(Math.round(n.price*(1+1.5*n.level)/4/100)*100)} 兩`;
-  if(G.barriers.has(id))info+='｜🚧 有禁行令';
+  if(G.barriers.has(id))info+='｜⛔ 有禁行令';
   (G.hazards||[]).filter(h=>h.cells.includes(id)&&h.until>=G.round).forEach(h=>info+=h.type==='flood'?`｜🌊 淹水中（到第${h.until}回合，通過每格耗 2 步）`:`｜💥 道路坍塌（到第${h.until}回合，停留生命值 -1）`);
   const gd=(G.gods||[]).find(g=>g.pos===id);if(gd)info+=`｜${GODS[gd.k].i} ${GODS[gd.k].n}在這裡（到第${gd.until}回合，所在格與左右各 1 格的人會被附身）`;
   $('#cellinfo').innerHTML=info;
@@ -2390,7 +2390,7 @@ function applyItem(p,k,t,extra){
     case 'mushroom':heal(p,1);break;case 'shrimp':heal(p,2);break;case 'milk':heal(p,3);break;
     case 'sausage':hurt(t,1,false,3);break;case 'fried':hurt(t,2,false,3);break;case 'greenbook':hurt(t,3,false,3);break;
     case 'block':G.barriers.add(extra);break;
-    case 'ticket':t.rest+=1;log(`🧾 ${t.name} 出使遠方去了，暫停 1 回合`);break;
+    case 'ticket':t.rest+=1;log(`🎌 ${t.name} 出使遠方去了，暫停 1 回合`);break;
     case 'guwen':p.shield=true;break;
     case 'gossip':addSkill(t,-1);break;
     case 'paper':addSkill(p,1);break;
@@ -2407,7 +2407,7 @@ function applyItem(p,k,t,extra){
     case 'tiger':t.pos=G.startId;t.prev=G.startPrev;log(`🐯 ${t.name} 被調虎離山，回到起點`);res=`${t.name} 被引回起點！`;break;
     case 'snake':t.halfNext=(t.halfNext||0)+1;log(`🐍 ${t.name} 被打草驚蛇，下次移動力減半`);res=`${t.name} 下次移動力減半`;break;
     case 'ladder':t.noItem=Math.max(t.noItem||0,2);t.noSkill=Math.max(t.noSkill||0,2);log(`🪜 ${t.name} 被上屋抽梯，2 回合不能用道具和技能`);res=`${t.name} 接下來 2 回合不能使用道具和技能`;break;
-    case 'beauty':t.stay=(t.stay||0)+1;addSkill(t,-1);log(`💃 ${t.name} 中了美人計，下回合停留原地`);res=`${t.name} 下回合停留原地、技能 -1`;break;
+    case 'beauty':t.stay=(t.stay||0)+1;addSkill(t,-1);log(`🌺 ${t.name} 中了美人計，下回合停留原地`);res=`${t.name} 下回合停留原地、技能 -1`;break;
     case 'spy':addSkill(t,-1);addSkill(p,1);res=`${t.name} 技能 -1，${p.name} 技能 +1`;break;
     case 'cicada':{const q=p;q.rest=0;q.noItem=0;q.noSkill=0;q.noVeh=0;q.halfNext=0;if(q.nextMod<0)q.nextMod=0;q.fixedSteps=0;q.stay=0;q.amuletUntil=Math.max(q.amuletUntil||0,G.round);q.t.blocked=false;q.t.stay=false;q.t.skillBlocked=false;log(`🐛 ${p.name} 金蟬脫殼，擺脫所有不好的狀態`);res='擺脫所有不好的狀態，本回合不受其他玩家道具影響';break;}
     case 'tow':G.barriers.delete(extra);log(`🐂 ${p.name} 用牛車清除了 ${label(G.nodes[extra])} 的禁行令`);break;
@@ -2421,7 +2421,7 @@ function applyItem(p,k,t,extra){
     case 'expel':{if(!(G.gods||[]).length){res='地圖上沒有神，沒有效果';break;}const g=pick(G.gods);G.gods=G.gods.filter(x=>x!==g);res=`把 ${GODS[g.k].i} ${GODS[g.k].n} 從地圖上趕走了`;log(`🧹 ${res}`);break;}
     case 'jammer':t.noItem=Math.max(t.noItem,1);t.noSkill=1;log(`✋ ${t.name} 被定身，下回合不能使用道具和技能`);res=`${t.name} 下回合不能使用道具和技能`;break;
     case 'luck':{const q=t||p;q.rest=0;q.noItem=0;q.noSkill=0;q.noVeh=0;q.halfNext=0;q.nextMod=0;q.fixedSteps=0;q.stay=0;q.shield=false;q.scopeUntil=0;q.amuletUntil=0;q.crystalUntil=0;
-      if(q===curP()){q.t.blocked=false;q.t.stay=false;q.t.skillBlocked=false;}log(`🪬 ${q.name} 身上的效果全部清除了`);res=`${q.name} 身上的道具、技能效果全部清除！`;break;}
+      if(q===curP()){q.t.blocked=false;q.t.stay=false;q.t.skillBlocked=false;}log(`🪨 ${q.name} 身上的效果全部清除了`);res=`${q.name} 身上的道具、技能效果全部清除！`;break;}
     case 'picnic':{const q=t||p;q.stay=(q.stay||0)+1;log(`🧺 ${q.name} 下回合要在原地野餐`);res=`${q.name} 下回合停留原地野餐`;break;}
     case 'hole':case 'bighole':{const a=[p.pos,p.prev];p.pos=t.pos;p.prev=t.prev;t.pos=a[0];t.prev=a[1];sfx.skill();
       if(k==='bighole')t.stay=(t.stay||0)+1;log(`${it.icon} ${p.name} 和 ${t.name} 互換位置${k==='bighole'?`，${t.name} 停留 1 回合`:''}`);
@@ -2470,7 +2470,7 @@ async function openItems(p){
   if(it.target){t=await pickTarget(p,`${it.icon} ${it.name}：要對誰使用？`,'item',it.target===2);if(!t)return;}
   if(v==='pager')extra=+(await askNumber(`📟 要 ${t.name} 下次走幾步？`,1,12));
   if(v==='block'){extra=await pickCell();if(extra==null)return;}
-  if(v==='tow'){if(!G.barriers.size)return modal({title:'🛻 牛車',html:'<div style="text-align:center">地圖上目前沒有禁行令喔！</div>',buttons:[{t:'好',v:1}]});extra=await pickCell('tow');if(extra==null)return;}
+  if(v==='tow'){if(!G.barriers.size)return modal({title:'🐂 牛車',html:'<div style="text-align:center">地圖上目前沒有禁行令喔！</div>',buttons:[{t:'好',v:1}]});extra=await pickCell('tow');if(extra==null)return;}
   applyItem(p,v,t,extra);
 }
 async function openSkill(p){
@@ -2503,7 +2503,7 @@ $('#actbox').addEventListener('click',e=>{
 function showDetail(p){
   const L=myLands(p),toll=n=>Math.round(n.price*(1+1.5*n.level)/4/100)*100;
   const ks=Object.keys(p.items).filter(k=>p.items[k]>0);
-  const st=[];if(p.rest)st.push(`😴 休息 ${p.rest} 回合`);if(p.noItem)st.push('🚫 下回合禁用道具');if(p.noSkill)st.push('📡 下回合禁用技能');if(p.halfNext)st.push('🐢 下次移動減半');if(p.nextMod)st.push(`👟 下次移動 ${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次走 ${p.fixedSteps} 步`);if(p.stay)st.push('🧺 下回合停留原地');if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身中（${GODS[p.god.k].d}，到第${p.god.until}回合）`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push(`🔭 望月鏡（到第${p.scopeUntil}回合）`);if(p.amuletUntil>=G.round)st.push(`🧿 平安符（到第${p.amuletUntil}回合）`);if(p.crystalUntil>=G.round)st.push(`💎 玉珮（到第${p.crystalUntil}回合）`);if(p.staff)st.push('🏏 哨棒（擋一次野生動物）');
+  const st=[];if(p.rest)st.push(`😴 休息 ${p.rest} 回合`);if(p.noItem)st.push('🚫 下回合禁用道具');if(p.noSkill)st.push('📡 下回合禁用技能');if(p.halfNext)st.push('🐢 下次移動減半');if(p.nextMod)st.push(`👟 下次移動 ${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次走 ${p.fixedSteps} 步`);if(p.stay)st.push('🧺 下回合停留原地');if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身中（${GODS[p.god.k].d}，到第${p.god.until}回合）`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push(`🪞 望月鏡（到第${p.scopeUntil}回合）`);if(p.amuletUntil>=G.round)st.push(`🧧 平安符（到第${p.amuletUntil}回合）`);if(p.crystalUntil>=G.round)st.push(`💎 玉珮（到第${p.crystalUntil}回合）`);if(p.staff)st.push('🏏 哨棒（擋一次野生動物）');
   const html=`<div style="display:flex;align-items:center;gap:12px"><div style="width:64px;height:64px">${avatar(p.char.id)}</div><div><b style="font-size:19px;color:${p.color}">P${p.slot+1} ${p.name}</b> ${p.cpu?'🤖':'🙋'}<br><small>💰 ${fmt(p.money)} ・ ❤️ ${p.hp}/25 ・ ✨ ${p.skill}/5 ・ 🎲 1-${p.move}</small><br><small>總資產 <b>${fmt(total(p))}</b>（地產 ${fmt(landVal(p))}）</small></div></div>
     <div class="dsec">🚩 土地與房子（${L.length} 塊）</div>
     ${L.length?`<table class="dt"><tr><th>地點</th><th>房子</th><th>過路費</th><th>價值</th></tr>${L.map(n=>`<tr><td>${n.name}</td><td>${n.level?'🏠'.repeat(n.level):'空地'}</td><td>${fmt(toll(n))}</td><td>${fmt(n.price*(1+1.5*n.level))}</td></tr>`).join('')}</table>`:'<small style="opacity:.6">還沒有土地</small>'}
@@ -2791,7 +2791,7 @@ function remoteModal(p,o){
 }
 function remotePick(p,mode){
   const ids=[...document.querySelectorAll('.cell')].map(e=>+e.dataset.id).filter(id=>mode==='tow'?G.barriers.has(id):(id!==G.startId&&!G.barriers.has(id)&&!G.players.some(q=>q.pos===id)));
-  return remoteModal(p,{title:mode==='tow'?'🛻 點選要清除的禁行令':'🚧 點選要放禁行令的格子',html:`<div style="text-align:center">在地圖上點亮的格子中選一格<br><button class="btn sec" data-v="x" style="margin-top:8px">取消</button></div>`,soft:true,hl:ids}).then(v=>v==='x'||v==null?null:+v);
+  return remoteModal(p,{title:mode==='tow'?'🐂 點選要清除的禁行令':'⛔ 點選要放禁行令的格子',html:`<div style="text-align:center">在地圖上點亮的格子中選一格<br><button class="btn sec" data-v="x" style="margin-top:8px">取消</button></div>`,soft:true,hl:ids}).then(v=>v==='x'||v==null?null:+v);
 }
 function peerLeft(peer){
   const li=lineup.findIndex(l=>l.remote===peer);if(li>=0&&!(G&&!G.over)){lineup.splice(li,1);renderHome();}
@@ -3450,7 +3450,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261224zi"></script>
+<script src="net.js?v=20261224zj"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3459,9 +3459,9 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261224zi"></script>
-<script src="mini.js?v=20261224zi"></script>
-<script src="story.js?v=20261224zi"></script>
-<script src="guide.js?v=20261224zi"></script>
+<script src="ext.js?v=20261224zj"></script>
+<script src="mini.js?v=20261224zj"></script>
+<script src="story.js?v=20261224zj"></script>
+<script src="guide.js?v=20261224zj"></script>
 </body>
 </html>

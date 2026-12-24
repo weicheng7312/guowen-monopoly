@@ -1226,7 +1226,7 @@ def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=
       if(flash>0){x.fillStyle=flashC==='d'?'rgba(224,71,59,.55)':flashC==='k'?'rgba(58,142,216,.55)':'rgba(242,183,5,.6)';x.beginPath();x.arc(hx,hy,34,0,7);x.fill();}
       notes.forEach(n=>{if(n.done)return;const r=(n.big?28:20)+(n.need>1?3:0);x.fillStyle=CL[n.c].fill;x.beginPath();x.arc(n.x,hy,r,0,7);x.fill();x.strokeStyle=n===held?'#ffd34d':'#fff';x.lineWidth=n===held?5:3;x.stroke();x.fillStyle='#fff';x.font=`900 ${n.big?24:20}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=3;const lab=String(n===held?n.need-n.got:n.need);x.strokeText(lab,n.x,hy+1);x.fillText(lab,n.x,hy+1);if(n===held){const f=Math.max(0,(n.dead-t)/(.18*n.need+.25));x.strokeStyle='#ffd34d';x.lineWidth=4;x.beginPath();x.arc(hx,hy,r+8,-Math.PI/2,-Math.PI/2+f*Math.PI*2);x.stroke();}});
       x.font='30px serif';x.textAlign='center';x.fillText('🥁',hx,hy+62);
-      if(jt>0){x.font='bold 22px sans-serif';x.fillStyle=judge.startsWith('良')?'#ffd34d':judge==='可'?'#9fe39f':'#ff8a80';x.fillText(judge,hx+70,hy-50);}
+      if(jt>0){x.font='bold 22px sans-serif';x.fillStyle=/^(良|可|連打)/.test(judge)?(judge.startsWith('良')?'#ffd34d':'#9fe39f'):'#ff8a80';x.fillText(judge,hx+70,hy-50);}
       if(A.lv>=3&&tempo!==1){x.font='bold 15px sans-serif';x.fillStyle='#ffd34d';x.textAlign='right';x.fillText(tempo>1?'🐇 變快了':'🐢 變慢了',W-10,18);}};}});
 
 /* 29 高山流水（彈琴） */
@@ -1253,7 +1253,7 @@ def({id:'gaoshan',name:'高山流水',icon:'🪕',bg:'paper',kind:'score',limit:
       if(A.lv>=3&&A.R()<.18){let c2=(col+1+Math.floor(A.R()*3))%C;tiles.push({c:c2,y:-th,gold:false,done:false});}};
     const tap=c=>{if(A.ended)return;flash[c]=.15;let best=null,bd=1e9;tiles.forEach(tl=>{if(tl.done||tl.c!==c)return;const d=Math.abs(tl.y+th/2-hy);if(d<th*.85&&d<bd){bd=d;best=tl;}});
       if(!best){A.miss(5,[c*cw+cw/2,hy]);snd(180,.06,'square',.04);return;}
-      best.done=true;mi=Math.max(0,Math.min(SC.length-1,mi+[-2,-1,1,2][Math.floor(A.R()*4)]));INS[c](SC[mi]);tips.push({x:c*cw+cw/2,y:hy-62,txt:['🎵琴','🎵琵琶','🎵笛','🔔鐘'][c],a:.5});
+      best.done=true;mi=Math.max(0,Math.min(SC.length-1,mi+[-2,-1,1,2][Math.floor(A.R()*4)]));INS[c](SC[mi]);tips.push({x:c*cw+cw/2,y:hy-62,txt:['🎵琴','🎵琵琶','🎵笛','🔔鐘'][c],a:.5,n:1});
       if(best.star){A.hit(40,[c*cw+cw/2,hy-20]);tips.push({x:c*cw+cw/2,y:hy-34,txt:'⭐ 流星！',a:.7});snd(1568,.15,'sine',.06);snd(2093,.2,'sine',.05,.08);return;}const pt=best.gold?30:bd<th*.35?15:10;A.hit(pt,[c*cw+cw/2,hy-20]);tips.push({x:c*cw+cw/2,y:hy-30,txt:bd<th*.35?'剛好！':'不錯',a:.6});};
     cv.addEventListener('pointerdown',e=>{e.preventDefault();const [px]=cvPos(cv,e);tap(Math.max(0,Math.min(C-1,Math.floor(px/cw))));});
     A.onKey=(k,dn)=>{if(!dn)return;const c={left:0,right:1,a:2,b:3}[k];if(c!=null)tap(c);};A.useB=true;IN.useB=true;
@@ -1276,7 +1276,7 @@ def({id:'gaoshan',name:'高山流水',icon:'🪕',bg:'paper',kind:'score',limit:
       tiles.forEach(tl=>{if(tl.done)return;const cx=tl.c*cw+cw/2,cy=tl.y+th/2,rot=Math.sin(t*2+tl.c)*.4;if(tl.star){const gr=x.createLinearGradient(cx,cy-110,cx,cy);gr.addColorStop(0,'rgba(255,230,120,0)');gr.addColorStop(1,'rgba(255,230,120,.75)');x.fillStyle=gr;x.fillRect(cx-9,cy-110,18,110);x.save();x.translate(cx,cy);x.rotate(t*8);x.shadowColor='#ffd54f';x.shadowBlur=22;x.font='34px serif';x.fillText('⭐',0,0);x.restore();return;}x.save();x.translate(cx,cy);x.rotate(rot);
         x.fillStyle=tl.gold?'rgba(240,180,41,.28)':'rgba(255,255,255,.55)';x.beginPath();x.arc(0,0,30,0,7);x.fill();x.font=tl.gold?'40px serif':'36px serif';x.fillText(tl.gold?'🌼':(tl.c%2?'🍃':'🌸'),0,1);x.restore();});
       x.font='bold 17px serif';['宮','商','角','徵'].forEach((k,c)=>{x.fillStyle='#fff3c4';x.fillText(k+['·琴','·琵','·笛','·鐘'][c],c*cw+cw/2,hy+40);x.font='bold 18px sans-serif';x.fillStyle='#4a2c1a';x.fillText(['⬅️','➡️','G','H'][c],c*cw+cw/2,hy+62);x.font='bold 17px serif';});
-      tips=tips.filter(tp=>{tp.a-=dt;tp.y-=30*dt;x.globalAlpha=Math.max(0,tp.a/.6);x.fillStyle='#8b1e1e';x.font='bold 18px serif';x.fillText(tp.txt,tp.x,tp.y);x.globalAlpha=1;return tp.a>0;});
+      tips=tips.filter(tp=>{tp.a-=dt;tp.y-=30*dt;x.globalAlpha=Math.max(0,tp.a/.6);x.fillStyle=tp.n?'#5a3d1e':tp.bad?'#c62828':'#1f8a4c';x.font='bold 18px serif';x.fillText(tp.txt,tp.x,tp.y);x.globalAlpha=1;return tp.a>0;});
       if(spd){x.fillStyle='#5a3d1e';x.font='bold 16px serif';x.textAlign='right';x.fillText(spd==='🐇 變快了！'?'🌊 水流變急了！':'🍃 水流變緩了',W-8,18);x.textAlign='center';}};}});
 
 /* 30 一擊即中（古風棒球） */
@@ -2320,15 +2320,24 @@ if(box)new MutationObserver(()=>{const r=box.querySelector('.rules');if(r&&!r.qu
    ================================================================ */
 (function(){
 if(typeof ITEMS!=='object'||typeof CT!=='object')return;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 ITEMS.staff={name:'哨棒',cat:'goods',icon:'🏏',price:3000,desc:'帶著哨棒防身：下一次遇到野生動物（野狗、毒蛇、黑熊）不會受傷，還會把牠趕走（只擋一次）'};
+ITEMS.rooster={name:'聞雞起舞',cat:'goods',icon:'🐓',price:1200,desc:'睡著（休息）時用：馬上醒來，不管還要休息幾回合都一次解除，這回合照常行動。輪到你休息時會自動詢問'};
 CT.spring={n:'洗心泉',i:'⛲',c:'#d4f1ee',d:'停在這格：身上所有狀態（好的、壞的）都會清除；附身的神不會離開'};
 try{['easy','mid','hard'].forEach(k=>{if(DIFFW[k])DIFFW[k].spring=1;});}catch(e){}
+/* 🐓 聞雞起舞：輪到自己但在休息時，詢問要不要用（電腦玩家自動用；被禁用道具時不能用） */
+try{const _pt=playTurn;playTurn=async function(){try{const p=curP();if(p&&!G.client&&p.rest>0&&p.items&&p.items.rooster>0&&!(p.noItem>0)){
+  let use=!!p.cpu;if(!p.cpu){use=await ask(p,'😴 你正在休息',`<div style="text-align:center;line-height:1.8">${esc(p.name)} 還要休息 <b>${p.rest}</b> 回合。<br>要使用 <b>🐓 聞雞起舞</b>（剩 ${p.items.rooster} 個）馬上醒來，這回合照常行動嗎？</div>`,'🐓 使用，起床！','繼續睡');}
+  if(use){p.items.rooster--;const n=p.rest;p.rest=0;log(`🐓 ${p.name} 聽到雞叫，聞雞起舞醒過來了（解除休息 ${n} 回合）`);try{sfx.item&&sfx.item();}catch(e){}
+    showEffect({icon:'🐓',kind:'道具',title:`${p.name} 使用「聞雞起舞」`,text:`精神飽滿醒過來了！解除休息 ${n} 回合，這回合照常行動`,color:'#3cc47c',user:p});renderAll();await sleep(1200);}}}catch(e){console.error(e);}
+  return _pt.apply(this,arguments);};}catch(e){}
+try{const _ai0=applyItem;applyItem=function(p,k){if(k==='rooster'&&p&&!(p.rest>0)){try{toast('🐓 聞雞起舞要在休息（睡著）時才能用；輪到你休息時會自動詢問',2600,true);}catch(e){}return;}return _ai0.apply(this,arguments);};}catch(e){}
 /* 使用哨棒 */
 try{const _ai=applyItem;applyItem=function(p,k){if(k==='staff'&&p)p.staff=1;return _ai.apply(this,arguments);};}catch(e){}
 /* 洗心泉 */
 const STL=p=>{const L=[];if(p.rest)L.push(`😴 休息 ${p.rest} 回合`);if(p.noItem)L.push('🚫 禁用道具');if(p.noSkill)L.push('📡 禁用技能');if(p.noVeh)L.push('🐴 不能騎坐騎');if(p.halfNext)L.push('🐢 下次移動減半');
   if(p.nextMod)L.push(`👟 下次移動 ${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)L.push(`📟 下次只能走 ${p.fixedSteps} 步`);if(p.stay)L.push('🧺 下回合停留原地');if(p.shield)L.push('📜 古文觀止（免傷）');
-  if(p.scopeUntil>=G.round)L.push('🔭 望月鏡');if(p.amuletUntil>=G.round)L.push('🧿 平安符');if(p.crystalUntil>=G.round)L.push('💎 玉珮');if(p.staff)L.push('🏏 哨棒');return L;};
+  if(p.scopeUntil>=G.round)L.push('🪞 望月鏡');if(p.amuletUntil>=G.round)L.push('🧧 平安符');if(p.crystalUntil>=G.round)L.push('💎 玉珮');if(p.staff)L.push('🏏 哨棒');return L;};
 const _rc2=resolveCell;
 resolveCell=async function(p){const r=await _rc2.apply(this,arguments);try{const n=G&&G.nodes&&G.nodes[p.pos];if(n&&n.type==='spring'&&!G.client&&p.hp>0&&!p.out){
   const L=STL(p);p.rest=0;p.noItem=0;p.noSkill=0;p.noVeh=0;p.halfNext=0;p.nextMod=0;p.fixedSteps=0;p.stay=0;p.shield=false;p.scopeUntil=0;p.amuletUntil=0;p.crystalUntil=0;p.staff=0;
