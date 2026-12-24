@@ -1790,7 +1790,7 @@ const ROWS=[
   {k:'p',t:'🎲 隨機發生',m:['mono','quiz'],o:[[0,'不會'],[5,'偶爾'],[10,'有時'],[20,'常常']]},
   {k:'mix',t:'⚔️ 小遊戲比例',m:['mix'],o:[[25,'少'],[50,'一半'],[75,'多']]},
   {k:'shake',t:'🌀 影響盤面',m:['mono','quiz','mg','mix'],o:[[0,'不會'],[1,'會']],note:'地震、小鳥叼走、換位置、洗牌…會改變盤面的干擾（煙霧、變淡這種只影響視線的一直都有）'},
-  {k:'lv',t:'⭐ 小遊戲難度',m:['mono','quiz','mg','mix'],o:[[0,'自動'],[1,'⭐ 簡單'],[2,'⭐⭐ 普通'],[3,'⭐⭐⭐ 困難'],[4,'💜 極難（限分數模式）']]}];
+  {k:'lv',t:'⭐ 小遊戲難度',m:['mono','quiz','mg','mix'],o:[[0,'自動'],[1,'⭐ 簡單'],[2,'⭐⭐ 普通'],[3,'⭐⭐⭐ 困難']]}];
 const curMode=()=>typeof MODE!=='undefined'&&MODE==='quiz'?(setup.solo==='gym'?'mg':setup.solo==='mix'?'mix':setup.solo==='study'?'study':setup.qstyle==='mg'?'mg':'quiz'):'mono';
 const sect=document.createElement('div');sect.className='sect';sect.id='secMG';
 (function(){const ev=$q('#secEvent')||$q('#secDiff');if(ev&&ev.parentNode)ev.parentNode.insertBefore(sect,ev.nextSibling);})();
@@ -1871,7 +1871,7 @@ async function askAnswer(p,q,opts){
 async function runEvent(ctx){if(ctx&&ctx.mode==='mono')SOLO=null;
   const g0=GAME,QM=ctx.mode==='quiz',players=(ctx.only||(QM?QZ.players.filter(p=>!p.out):G.players)).slice();if(!players.length)return;
   const g=chooseGame(ctx.pool||(SOLO||(QM&&QZ.style==='mg'&&QZ.players.filter(p=>!p.cpu).length<=1)?'':'group'));
-  let lv=ctx.lv||cfg().lv;if(!lv){if(QM)lv={easy:1,mid:2,hard:3}[QZ.diff]||1+Math.floor(Math.random()*3);else lv=Math.min(3,1+Math.floor(3*(G.round-1)/Math.max(1,G.rounds)));}
+  let lv=Math.min(3,ctx.lv||cfg().lv||0);if(!lv){if(QM)lv={easy:1,mid:2,hard:3}[QZ.diff]||1+Math.floor(Math.random()*3);else lv=Math.min(3,1+Math.floor(3*(G.round-1)/Math.max(1,G.rounds)));}
   const id=++SEQ,base=Math.floor(Math.random()*1e9);
   PAUSE.on=false;PAUSE.acc=0;pzShow();EVT=true;window.MG_PAD=true;const prevSong=(typeof MUS==='object'&&MUS&&MUS.cur)||null;
   try{
