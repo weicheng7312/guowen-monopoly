@@ -150,11 +150,16 @@ function padBtns(keys,opt){
   H.f.innerHTML='';
   keys.forEach(k=>{const b=document.createElement('button');b.className='mgbtn '+(opt&&opt.cls!=null?opt.cls:'dir');
     b.textContent={up:'⬆️',down:'⬇️',left:'⬅️',right:'➡️',a:(opt&&opt.aLabel)||'Ⓐ'}[k]||k;
-    const dn=e=>{e.preventDefault();IN.hold[k]=true;IN.fn&&IN.fn(k,true);},up=e=>{e.preventDefault();if(!IN.hold[k])return;IN.hold[k]=false;IN.fn&&IN.fn(k,false);};
+    const dn=e=>{e.preventDefault();window.__mgPadT=Date.now();IN.hold[k]=true;IN.fn&&IN.fn(k,true);},up=e=>{e.preventDefault();window.__mgPadT=Date.now();if(!IN.hold[k])return;IN.hold[k]=false;IN.fn&&IN.fn(k,false);};
     b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
     H.f.appendChild(b);});
 }
 
+/* 方向鍵和下方「暫停／跳出…」離太近：剛按完方向鍵 0.8 秒內，或手指不是從那顆按鈕按下去的，都不算按到下方按鈕 */
+(function(){let downOn=null;const sel='#mgOv .mgx button';
+  document.addEventListener('pointerdown',e=>{downOn=e.target.closest&&e.target.closest(sel);if(downOn&&Date.now()-(window.__mgPadT||0)<800){downOn=null;}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(sel);if(!b)return;if(e.detail===0)return;if(b!==downOn||Date.now()-(window.__mgPadT||0)<800){e.stopImmediatePropagation();e.preventDefault();}downOn=null;},true);
+  const st=document.createElement('style');st.textContent='#mgOv .mgf:not(:empty){padding-bottom:14px!important;margin-bottom:6px;border-bottom:2px dashed #e2cfa6}#mgOv .mgx{margin-top:4px}';document.head.appendChild(st);})();
 /* ---------------- 小工具 ---------------- */
 function shuffleR(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pickR(a,R){return a[Math.floor(R()*a.length)];}
