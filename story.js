@@ -62,6 +62,33 @@ const SC={
 const GR={open:'#40597a',nantou:'#7fb3d5',kaohsiung:'#8fc1d9',taipei:'#c9a66b',taichung:'#a7c58a',end:'#6b8fbf'};
 const scSVG=k=>{const [a,b,body]=SC[k]||SC.open;return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="stg_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#stg_${k})"/>${body()}</svg>`;};
 
+/* ---------- 結局：全身圖（衣角、腰帶會飄）＋會動的夕陽背景 ---------- */
+function fullBody(cid){const head=avatar(cid).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'').replace(/<g transform="translate\(84 80\)">[\s\S]*?<\/text><\/g>/,'');
+  const lb=cid==='swallow';
+  const sway=(cx,cy,a,dur)=>`<animateTransform attributeName="transform" type="rotate" values="${-a} ${cx} ${cy};${a} ${cx} ${cy};${-a} ${cx} ${cy}" dur="${dur}s" repeatCount="indefinite"/>`;
+  return `<svg viewBox="20 0 220 360" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="130" cy="352" rx="58" ry="8" fill="rgba(0,0,0,.2)"/>
+  ${lb?`<g transform="rotate(-22 170 250)"><rect x="166" y="190" width="7" height="120" rx="2" fill="#4a3226"/><rect x="158" y="188" width="23" height="6" rx="2" fill="#d4a017"/><rect x="167" y="168" width="5" height="22" rx="2" fill="#6b4226"/></g>`:''}
+  <path fill="#fff" stroke="#9fb6d6" stroke-width="3"><animate attributeName="d" dur="3.2s" repeatCount="indefinite" values="M92 150 Q130 140 168 150 L188 335 Q130 350 72 335Z;M92 150 Q130 140 168 150 L192 333 Q132 352 74 338Z;M92 150 Q130 140 168 150 L188 335 Q130 350 72 335Z"/></path>
+  <path d="M130 150 L118 335" stroke="#9fb6d6" stroke-width="2.5"/>
+  <path d="M108 150 L130 196 L152 150" fill="none" stroke="#3cb371" stroke-width="5"/>
+  <path fill="#9fb6d6"><animate attributeName="d" dur="3.2s" repeatCount="indefinite" values="M72 335 Q130 350 188 335 L190 342 Q130 358 70 342Z;M74 338 Q132 352 192 333 L195 340 Q133 360 73 345Z;M72 335 Q130 350 188 335 L190 342 Q130 358 70 342Z"/></path>
+  <ellipse cx="108" cy="347" rx="15" ry="7" fill="#2b2320"/><ellipse cx="152" cy="347" rx="15" ry="7" fill="#2b2320"/>
+  <rect x="88" y="214" width="96" height="14" rx="5" fill="#3cb371"/>
+  <g><path d="M150 226 l10 34 l-16 -4z" fill="#3cb371"/><path d="M142 226 l-4 30 l-10 -6z" fill="#2e9e5e"/>${sway(146,226,7,2.2)}</g><circle cx="138" cy="221" r="5" fill="#d4a017"/>
+  <g><path d="M96 158 Q58 170 46 214 Q60 226 76 214 Q84 188 104 180Z" fill="#fff" stroke="#9fb6d6" stroke-width="3"/><circle cx="54" cy="210" r="9" fill="#ffdcc0"/>
+   ${lb?`<g transform="translate(46 172)"><ellipse cx="0" cy="22" rx="16" ry="18" fill="#f0a640"/><circle r="10" fill="#f0a640"/><rect x="-3" y="-15" width="6" height="7" rx="2" fill="#8b4513"/><path d="M-9 8 Q0 13 9 8" stroke="#c0392b" stroke-width="3" fill="none"/><text x="0" y="29" font-size="14" text-anchor="middle" fill="#8b4513" font-weight="bold">酒</text></g>`:''}${sway(100,165,3,3.6)}</g>
+  <g><path d="M164 158 Q200 172 206 216 Q192 226 178 216 Q172 190 156 180Z" fill="#fff" stroke="#9fb6d6" stroke-width="3"/><circle cx="199" cy="214" r="9" fill="#ffdcc0"/>
+   <g transform="translate(196 222) rotate(18)"><rect x="-7" y="-2" width="14" height="50" rx="3" fill="#fff8dc" stroke="#c9a66b" stroke-width="2"/><rect x="-9" y="-5" width="18" height="6" rx="3" fill="#8b4513"/><rect x="-9" y="45" width="18" height="6" rx="3" fill="#8b4513"/></g>${sway(160,165,3,4)}</g>
+  <g transform="translate(62 34) scale(1.36)"><g>${head}<animateTransform attributeName="transform" type="rotate" values="-2 50 80;2 50 80;-2 50 80" dur="4s" repeatCount="indefinite"/></g></g></svg>`;}
+SC.end2=['#ff9e6b','#fff3dc',()=>`<defs><radialGradient id="stsun"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="170" r="90" fill="url(#stsun)"/><circle cx="200" cy="175" r="40" fill="#ffe08a"/>`
+  +cloud(130,60,1,70,.85)+cloud(270,40,.8,90,.8)+cloud(240,95,.6,60,.7)
+  +[0,1,2].map(i=>`<g><path d="M0 0 q6 -6 12 0 q6 -6 12 0" stroke="#6b3d22" stroke-width="2" fill="none" transform="translate(0 ${70+i*14})"/><animateTransform attributeName="transform" type="translate" from="-40 0" to="440 -30" dur="${16+i*3}s" begin="-${i*5}s" repeatCount="indefinite"/></g>`).join('')
+  +`<path d="M0 200 L90 150 L150 190 L210 140 L270 185 L330 150 L400 190 L400 300 L0 300Z" fill="#b06e4f" opacity=".55"/><path d="M0 228 L80 196 L160 226 L240 190 L320 226 L400 205 L400 300 L0 300Z" fill="#8a5a3c" opacity=".75"/>`
+  +[130,170,230,268].map((x,i)=>`<g><g transform="translate(${x} 0)"><ellipse rx="5" ry="6.5" fill="#ff6a3d"/><rect x="-3" y="-8" width="6" height="2" fill="#7a3b12"/><circle r="10" fill="#ffb347" opacity=".25"/></g><animateTransform attributeName="transform" type="translate" from="0 240" to="${(i%2?6:-6)} -20" dur="${12+i*2}s" begin="-${i*3}s" repeatCount="indefinite"/></g>`).join('')
+  +petals()+`<path d="M0 250 Q100 235 200 252 T400 245 L400 300 L0 300Z" fill="#6b8fbf"/>`
+  +[[150,258,16],[210,266,22],[250,256,12]].map(([x,y,w],i)=>`<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="#fff"><animate attributeName="opacity" values=".1;.8;.1" dur="${2+i}s" repeatCount="indefinite"/></rect>`).join('')+boat(268,30)];
+GR.end2='#6b8fbf';
 /* ---------- 樣式 ---------- */
 const css=document.createElement('style');css.textContent=`
 #stOv{position:fixed;inset:0;z-index:99990;display:none;background:#000;font-family:inherit}
@@ -77,12 +104,12 @@ const css=document.createElement('style');css.textContent=`
 #stOv .nx{text-align:right;font-size:13px;opacity:.7;margin-top:4px}
 #stOv .pg{position:absolute;top:8px;right:14px;font-size:13px;opacity:.6}
 #stOv .skip{position:absolute;top:12px;right:12px;z-index:3;background:rgba(255,255,255,.85);border:2px solid #c9a66b;border-radius:12px;padding:4px 12px;font-weight:800;color:#5a3d22}
+#stOv .fb{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(3vh + 168px);width:min(160px,38vw);animation:stBob 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}#stOv .fb svg{width:100%;height:auto;display:block}
 #stOv .ttl{position:absolute;top:8vh;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.6);animation:stIn .5s}
 @keyframes stIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes stBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#story .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#story .char svg{width:64px;height:64px}#story .char .cst{font-size:11.5px}#story .char .csk{font-size:11px}
-#story .char{border-width:4px;background:linear-gradient(#fffdf7,#fff4dc);box-shadow:0 4px 0 #e2cfa6}
-#story .char.has{border-color:#d9a441;box-shadow:0 4px 0 #c38b2c,0 0 0 3px rgba(255,215,0,.25)}
+
+#story .char.has{border-color:#d9a441}
 #story .char.lock{filter:grayscale(.85);opacity:.55;cursor:default}
 #story .char .stbadge{display:block;margin-top:4px;font-size:12.5px;font-weight:800;border-radius:10px;padding:2px 6px;background:#fff3dc;color:#7a3b12}
 #story .char.has .stbadge{background:#e7f6ea;color:#1d6b3f}
@@ -107,11 +134,11 @@ const ov=document.createElement('div');ov.id='stOv';document.body.appendChild(ov
 const pg=document.createElement('section');pg.id='story';pg.className='screen';(document.querySelector('#title')||document.body).parentNode.appendChild(pg);
 
 /* 播放一段劇情：pages=[{t,x}]，點一下換下一頁 */
-function scene(pages,{bg='open',cid=null,title='',song=null}={}){return new Promise(res=>{
+function scene(pages,{bg='open',cid=null,title='',song=null,full=false}={}){return new Promise(res=>{
   if(song)try{musicPlay(song);}catch(e){}
-  let i=0;ov.classList.add('on');ov.style.background=GR[bg]||'#40597a';ov.innerHTML=`<div class="bg">${scSVG(bg)}</div>${title?`<div class="ttl">${title}</div>`:''}<button class="skip">略過 ⏭</button><div class="dlg"></div>`;
+  let i=0;ov.classList.add('on');ov.style.background=GR[bg]||'#40597a';ov.innerHTML=`<div class="bg">${scSVG(bg)}</div>${title?`<div class="ttl">${title}</div>`:''}${full&&cid?`<div class="fb">${fullBody(cid)}</div>`:''}<button class="skip">略過 ⏭</button><div class="dlg"></div>`;
   const dlg=ov.querySelector('.dlg');
-  const draw=()=>{const p=pages[i];dlg.innerHTML=`<div class="pt">${cid?`<div class="face">${avatar(cid)}</div>`:''}<span class="nm">${p.t}</span></div><div class="box"><span class="pg">${i+1} / ${pages.length}</span><div class="tx">${p.x}</div><div class="nx">${i<pages.length-1?'點一下繼續 ▶':'點一下開始 ▶'}</div></div>`;};
+  const draw=()=>{const p=pages[i];dlg.innerHTML=`<div class="pt">${cid&&!full?`<div class="face">${avatar(cid)}</div>`:''}<span class="nm">${p.t}</span></div><div class="box"><span class="pg">${i+1} / ${pages.length}</span><div class="tx">${p.x}</div><div class="nx">${i<pages.length-1?'點一下繼續 ▶':'點一下開始 ▶'}</div></div>`;};
   ov.querySelector('.skip').onclick=e=>{e.stopPropagation();done();};
   const done=()=>{ov.classList.remove('on');ov.onclick=null;document.removeEventListener('keydown',kd,true);res();};
   const nxt=()=>{try{sfx.click&&sfx.click();}catch(e){}if(++i>=pages.length)done();else draw();};
@@ -182,7 +209,7 @@ function pickBag(opts,n,stamp){return new Promise(async res=>{const sel=new Set(
   box&&box.addEventListener('click',h,true);
   await p;box&&box.removeEventListener('click',h,true);if(!sel.size)opts.slice(0,n).forEach(k=>sel.add(k));res([...sel]);});}
 async function finish(){const d=ld(),st=d.cur,S=STORY[st.cid];closeModal();
-  await scene(S.ending,{bg:'end',cid:st.cid,title:'🏆 結局',song:'champ'});
+  await scene(S.ending,{bg:'end2',cid:st.cid,title:`🏆 結局<div style="margin-top:6px"><span style="background:rgba(255,255,255,.85);border-radius:12px;padding:2px 12px;font-size:20px;text-shadow:none">${(st.stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</span></div>`,song:'champ',full:true});
   d.done=d.done||{};d.done[st.cid]={stamps:st.stamps,ts:Date.now()};d.cur=null;sv(d);
   await lateCard(st.cid,st.stamps);book();}
 function lateCard(cid,stamps){const S=STORY[cid],c=CHARS.find(x=>x.id===cid);
@@ -193,7 +220,7 @@ const storyChars=()=>CHARS.filter(c=>!c.hidden||(typeof UNLOCK==='object'&&UNLOC
 const stCard=(c,extra,cls)=>`<div class="char ${cls}" data-sc="${c.id}">${extra||''}${avatar(c.id)}<div class="cname">${c.name}</div><div class="cttl">${c.ttl||''}</div><div class="cst">🎲1-${c.move}<br>❤️${c.hp} ✨${c.skill}<br>💰${fmt(c.money)}</div><span class="csk">${SKILLS[c.sk].icon} ${SKILLS[c.sk].name}</span>`;
 function openStory(){const d=ld();MODE='mono';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📜 單人故事模式</h1><div class="sub">選一位文學家，走完四站旅程（易 2 人 → 普 3 人 → 普 4 人 → 難 3 人），每站都要拿<b>第一名</b>才能前進</div></div>
-   <div class="sect"><h2>👤 選擇人物 <small>金框＝有故事可以玩</small></h2><div class="stgrid">${storyChars().map(c=>{const has=!!STORY[c.id],dn=d.done&&d.done[c.id],cur=d.cur&&d.cur.cid===c.id;
+   <div class="sect"><h2>👤 選擇人物 <small>金框＝有故事可以玩</small></h2><div class="chargrid">${storyChars().map(c=>{const has=!!STORY[c.id],dn=d.done&&d.done[c.id],cur=d.cur&&d.cur.cid===c.id;
      return stCard(c,dn?'<span class="trophy">🏆</span>':'',has?'has':'lock')+`<span class="stbadge">${has?(cur?`📍 進行到第 ${d.cur.stage+1} 站`:dn?'🏆 已全破・可重玩':'▶ 可以開始'):'🔒 故事製作中'}</span></div>`;}).join('')}</div></div>
    <div class="sect"><h2>🔐 暗號</h2><div class="code"><input id="stCode" maxlength="4" inputmode="text" placeholder="____"><button class="btn sec" id="stCodeBtn">輸入</button><span class="hint">輸入 4 位數字暗號，也許會有驚喜…</span></div></div>
    <div class="bar-btns"><button class="btn" id="stBook">📖 人物圖鑑</button><button class="btn sec" id="stBack">⏮ 返回標題</button></div></div>`;
@@ -205,7 +232,7 @@ function openStory(){const d=ld();MODE='mono';
   pg.querySelector('#stBook').onclick=book;pg.querySelector('#stBack').onclick=()=>show('title');}
 function book(){const d=ld();
   pg.innerHTML=`<div class="wrap book"><div class="logo"><h1 style="font-size:36px">📖 人物圖鑑</h1><div class="sub">完成故事模式的人物會亮起來，點一下看他的晚年介紹</div></div>
-   <div class="sect"><div class="stgrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'',dn?'clr has':'')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join(''):'尚未完成'}</span></div>`;}).join('')}</div></div>
+   <div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'',dn?'clr has':'')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join(''):'尚未完成'}</span></div>`;}).join('')}</div></div>
    <div class="bar-btns"><button class="btn sec" id="stBack2">⏮ 返回故事模式</button></div></div>`;
   show('story');
   pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{const k=el.dataset.sc;if(d.done&&d.done[k]&&STORY[k])lateCard(k,d.done[k].stamps);else encyCard(k);});
@@ -250,7 +277,7 @@ function encyCard(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[]
    </div>`,buttons:[{t:'關閉',v:1}]});}
 function encyPage(){const d=ld();MODE='mono';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 人物圖鑑</h1><div class="sub">點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹</div></div>
-   <div class="sect"><div class="stgrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
+   <div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
    ${CHARS.some(c=>c.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[c.hidden]))?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，在人物選單輸入暗號就會出現…</div>':''}</div>
    <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;
   show('story');pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}encyCard(el.dataset.sc);});
