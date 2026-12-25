@@ -2411,3 +2411,43 @@ resolveCell=async function(p){const r=await _rc2.apply(this,arguments);try{const
   await notify(p,'⛲','洗心泉',L.length?`泉水清涼，${p.name} 身上的狀態全部消除了：`:`${p.name} 身上本來就沒有任何狀態，洗洗臉精神好～`,L.length?L.join('、'):'（附身的神不會離開）',['⛲','💧','✨'],'#d4f1ee','good');}}catch(e){console.error(e);}
   return r;};
 })();
+
+/* ================================================================
+   操作型小遊戲：加分道具綠光／特殊金光、扣分道具黑紫煙（統一辨識）
+   ================================================================ */
+(function(){
+const GL={
+  ganlin:{'💧':'g','🌟':'s','💩':'b','🍂':'b','🪨':'b'},
+  chema:{'🪙':'g','🍵':'s'},
+  wenru:{'⭐':'s','🌙':'s','🐦':'b','🦅':'b'},
+  zuoyou:{'🪙':'g','💰':'g','😇':'s','🪨':'b','👻':'b'},
+  jianfeng:{'⭐':'s'},
+  shunshui:{'🛶':'s','🗿':'b'},
+  xianxiang:{'🍑':'s','🪙':'g','🌰':'b'},
+  qujing:{'🪙':'g','🏮':'s','🐯':'b','🐂':'b','🐍':'b'},
+  bubu:{'🪙':'g','🍑':'s','🖌️':'g','📚':'g','📜':'g'}
+};
+const COL={g:[60,190,90],s:[255,200,40],b:[70,30,100]};
+const SPR={};
+const spr=k=>{if(SPR[k])return SPR[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),[r,g,b]=COL[k],gr=x.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,`rgba(${r},${g},${b},.95)`);gr.addColorStop(.42,`rgba(${r},${g},${b},.8)`);gr.addColorStop(.7,`rgba(${r},${g},${b},.35)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return SPR[k]=c;};
+const P=CanvasRenderingContext2D.prototype,ORIG=P.fillText;
+let busy=false;
+P.fillText=function(t,x,y){
+  if(!busy){try{const cu=window.MG&&MG.cur&&MG.cur(),c=cu&&cu.g,m=c&&GL[c.id];if(m&&typeof t==='string'){const k=m[t.trim()];if(k){busy=true;try{halo(this,k,x,y);}finally{busy=false;}}}}catch(e){busy=false;}}
+  return ORIG.apply(this,arguments);};
+function halo(ctx,k,x,y){
+  const fs=+((ctx.font.match(/([\d.]+)px/)||[])[1])||20,al=ctx.textAlign,bl=ctx.textBaseline;
+  const cx=al==='left'||al==='start'?x+fs/2:al==='right'||al==='end'?x-fs/2:x;
+  const cy=bl==='middle'?y:bl==='top'||bl==='hanging'?y+fs/2:y-fs*.38;
+  const now=performance.now()/1000,pul=.72+.28*Math.sin(now*5.2),R=fs*(1.12+.12*Math.sin(now*5.2));
+  ctx.save();const ga=ctx.globalAlpha;ctx.globalAlpha=ga*pul;ctx.drawImage(spr(k),cx-R,cy-R,R*2,R*2);ctx.globalAlpha=ga;
+  if(k==='b'){for(let i=0;i<3;i++){const ph=(now/1.6+i/3)%1;ctx.globalAlpha=ga*.85*(1-ph);ctx.fillStyle='#3a1a5a';ctx.beginPath();ctx.arc(cx+(i-1)*fs*.32+Math.sin(ph*6+i)*fs*.08,cy-fs*.25-ph*fs*1.1,fs*.17*(1+ph*.9),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=ga;}
+  if(k==='s'){for(let i=0;i<3;i++){const ph=(now*1.1+i*.37)%1,a=Math.sin(ph*Math.PI),ang=i*2.1+now*.6,sx=cx+Math.cos(ang)*fs*.62,sy=cy+Math.sin(ang)*fs*.62,s=fs*.13*a;
+    ctx.globalAlpha=ga*a;ctx.fillStyle='#fff6b0';ctx.beginPath();ctx.moveTo(sx,sy-s*2);ctx.lineTo(sx+s*.5,sy-s*.5);ctx.lineTo(sx+s*2,sy);ctx.lineTo(sx+s*.5,sy+s*.5);ctx.lineTo(sx,sy+s*2);ctx.lineTo(sx-s*.5,sy+s*.5);ctx.lineTo(sx-s*2,sy);ctx.lineTo(sx-s*.5,sy-s*.5);ctx.closePath();ctx.fill();}ctx.globalAlpha=ga;}
+  if(k!=='s'&&fs>=14){const mr=Math.max(5,fs*.2),mx=cx+fs*.42,my=cy+fs*.38;ctx.fillStyle=k==='g'?'#2e8b57':'#3c1a5a';ctx.beginPath();ctx.arc(mx,my,mr,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(mr*1.7)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ORIG.call(ctx,k==='g'?'+':'−',mx,my+mr*.05);}
+  ctx.restore();}
+/* 循規蹈矩（DOM）：金箭頭加呼吸金光 */
+const st=document.createElement('style');st.textContent='@keyframes mgGoldPulse{0%,100%{box-shadow:0 0 6px 2px rgba(255,200,40,.55)}50%{box-shadow:0 0 16px 6px rgba(255,200,40,.95)}}.mgseq span.gold{animation:mgGoldPulse 1.2s ease-in-out infinite}';document.head.appendChild(st);
+})();
