@@ -166,7 +166,7 @@ return `<h3>🎒 大富翁道具</h3><div class="gdl">在市集、雜貨鋪、�
 
 /* ---------- 5. 地形 ---------- */
 function pgTerrain(){let C={},GD={};try{C=CT;}catch(e){}try{GD=GODS;}catch(e){}
-  const ks=Object.keys(C).filter(k=>k!=='road');
+  const UL=m=>{try{return !MAPS[m].hidden||UNLOCK[MAPS[m].hidden];}catch(e){return false;}};const ks=Object.keys(C).filter(k=>k!=='road'&&(!C[k].only||UL(C[k].only)));
   return `<h3>🧱 格子（地形）</h3><div class="gdl">停在格子上就會發生效果；有些格子「路過也可以進去」。</div><div class="gdg">${ks.map(k=>{const t=C[k];return `<div class="gdc"><div class="gdct"><span class="gdic">${t.i||'⬜'}</span>${esc(t.n)}<span class="gdsw" style="background:${t.c||'#eee'};margin-left:auto"></span></div><div class="gdcd">${esc(t.d)}</div></div>`;}).join('')}</div>
   `;}
 
@@ -188,6 +188,7 @@ function pgEvents(){let EV=[],GD={},BAD=new Set();try{EV=EVENTS;}catch(e){}try{G
   <h3>🐾 野生動物</h3><div class="gdg">
    ${C('🐕','野狗','停在牠的格子：生命值 -1。')}${C('🐍','毒蛇','停在牠的格子：生命值 -2。')}${C('🐻','黑熊','停在牠的格子：生命值 -3，還要就醫休養 1 回合。')}
    ${C('🌲','叢林','走進叢林可能遇到野生動物；難度越高越常出現。')}${C('🏏','哨棒','使用後，下一次遇到野生動物不會受傷，還會把牠趕走（只擋一次）。')}</div>
+  ${(()=>{const X=window.MAPX||{},SP=window.MAPX_SPR||{};return Object.keys(X).filter(m=>{try{return MAPS[m]&&(!MAPS[m].hidden||UNLOCK[MAPS[m].hidden]);}catch(e){return false;}}).map(m=>`<h3>🌏 ${esc(MAPS[m].name)}的特色 <small style="font-size:13px;opacity:.6;font-weight:400">只在這張地圖出現</small></h3><div class="gdg">${X[m].ev.map(e=>C(e[0],e[1],e[2])).join('')}${Object.keys(SP).filter(k=>SP[k].m===m).map(k=>C(SP[k].i,esc(SP[k].n),esc(SP[k].d),SP[k].good?'好':'小麻煩')).join('')}</div>`).join('');})()}
   <h3>🌊 地圖事件</h3><div class="gdg">
    ${C('🌊','洪水','部分路段淹水，幾回合後退去。')}${C('💥','坍塌','走到坍塌的路段會扭到腳，生命值 -1。')}${C('⛔','禁行令','有人擺了拒馬，碰到的人要停下來；牛車可以清除。')}</div>`;}
 

@@ -1791,6 +1791,55 @@ GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.c
   const unlockHidden=()=>{if(GAMES.includes(hg))return;HG.forEach(h=>GAMES.push(h));GAMES.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat));try{if(typeof renderSetup==='function'&&document.querySelector('#setup.on,#setup.screen.on'))renderSetup();}catch(e){}};
   window.__mgHidden=unlockHidden;setInterval(()=>{try{if(typeof UNLOCK==='object'&&UNLOCK&&UNLOCK.mg)unlockHidden();}catch(e){}},1000);}}
 
+/* 一蹴而就：阿茲特克球賽（蓄力踢球穿過石環） */
+def({id:'yicu',name:'一蹴而就',icon:'⚽',bg:'ink',kind:'score',limit:()=>35,par:[110,100,90],cat:'ctrl',
+  mean:'踢一腳就完成了；比喻事情很容易，一下子就能做好。',
+  desc:'古代阿茲特克人的球賽！牆上的石環會左右移動，看準時機蓄力把球踢上去，讓球穿過石環！',
+  how:lv=>`${cK('按住 G／空白鍵／手把Ⓐ')}（或按住畫面）蓄力，力量條會上下跑，${cK('放開')}就把球踢出去。力量要剛好停在${cG('綠色區')}，球才會飛到石環的高度；放開的時候也要看準石環的位置。穿過石環 ${cG('+10')}、正中心 ${cG('+20')}；太輕、太重或沒對準 ${cR('-5')}。${lv>=2?cB('💨 風')+'會把球吹偏，看上面的風向！':''}${lv>=3?cR('🧤 守門員')+'會左右擋球，石環也會忽高忽低！':''}`,
+  tip:lv=>'⚽ 按住蓄力，放開踢球，穿過石環！',
+  legend:lv=>[['穿過石環','+10'],['正中心','+20'],['沒進','-5'],...(lv>=3?[['被守門員擋','-5']]:[])],
+  init(A){const W=380,Hh=440,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);
+    padBtns(['a'],{cls:'',aLabel:'⚽ 按住蓄力・放開踢球（G）'});
+    const rr=[34,27,22][A.lv-1],rs=[.9,1.25,1.6][A.lv-1];let t=0,ph=0,ringY=96,ringYt=96,charging=false,pw=0,pd=1,ball=null,wind=0,cool=0,msg='',mt=0;
+    const keeper={x:W/2,v:110,on:A.lv>=3};const bx0=W/2,by0=Hh-62;
+    const ringX=()=>W/2+Math.sin(ph)*(W/2-rr-36);
+    const band=()=>{const d=(by0-ringY)/(by0-70);return [Math.max(.12,d-.09),Math.min(.98,d+.09)];};
+    const start=()=>{if(A.ended||ball||cool>0)return;charging=true;pw=0;pd=1;};
+    const kick=()=>{if(!charging)return;charging=false;const tgt=70+(1-pw)*(by0-70);ball={x:bx0,y:by0,sy:by0,ty:tgt,t:0,dur:.75,vx:wind*.55,done:false};snd(180,.08,'triangle',.18);snd(90,.12,'sine',.2);};
+    cv.addEventListener('pointerdown',e=>{e.preventDefault();start();});cv.addEventListener('pointerup',e=>{e.preventDefault();kick();});cv.addEventListener('pointercancel',()=>kick());
+    A.onKey=(k,dn)=>{if(k!=='a')return;if(dn)start();else kick();};
+    if(A.lv>=2)every(A,5500,()=>{wind=(A.R()-.5)*[0,90,140][A.lv-1];A.tip(`⚽ 風向：${wind<-15?'⬅️ 往左吹':wind>15?'往右吹 ➡️':'幾乎沒有風'}`);},2000);
+    if(A.lv>=3)every(A,4200,()=>{ringYt=80+A.R()*90;},3000);
+    const say=(s)=>{msg=s;mt=.9;};
+    A.onTick=(dt)=>{t+=dt;ph+=dt*rs;cool-=dt;mt-=dt;ringY+=(ringYt-ringY)*Math.min(1,dt*2);
+      if(keeper.on){keeper.x+=keeper.v*dt;if(keeper.x<60||keeper.x>W-60){keeper.v*=-1;keeper.x=Math.max(60,Math.min(W-60,keeper.x));}}
+      if(charging){pw+=pd*dt*[1.1,1.35,1.6][A.lv-1];if(pw>=1){pw=1;pd=-1;}if(pw<=0){pw=0;pd=1;}}
+      if(ball&&!ball.done){ball.t+=dt;const k=Math.min(1,ball.t/ball.dur),e=1-Math.pow(1-k,2);ball.y=ball.sy+(ball.ty-ball.sy)*e;ball.x+=ball.vx*dt;
+        if(keeper.on&&!ball.kept&&Math.abs(ball.y-(Hh*.55))<10&&Math.abs(ball.x-keeper.x)<30){ball.kept=true;ball.done=true;A.miss(5,[ball.x,ball.y]);say('🧤 被守門員擋下了！');snd(140,.1,'square',.08);cool=.5;}
+        if(k>=1&&!ball.done){ball.done=true;cool=.45;const [lo,hi]=band(),ok=pw>=lo&&pw<=hi,dx=Math.abs(ball.x-ringX());
+          if(ok&&dx<rr*.35){A.hit(20,[ball.x,ball.y]);say('🎯 正中心！');snd(880,.1,'triangle',.1);snd(1320,.12,'sine',.07,.08);}
+          else if(ok&&dx<rr*.9){A.hit(10,[ball.x,ball.y]);say('⭕ 穿過石環！');snd(660,.1,'triangle',.1);}
+          else{A.miss(5,[ball.x,ball.y]);say(!ok?(pw<lo?'太輕了…':'太用力了！'):'沒對準石環…');snd(200,.1,'sawtooth',.05);}}}
+      if(ball&&ball.done&&cool<=0)ball=null;
+      /* ---- 畫面 ---- */
+      const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#f8d9a8');g.addColorStop(1,'#f3ead8');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+      x.fillStyle='rgba(140,90,50,.18)';x.beginPath();x.moveTo(0,150);x.lineTo(60,90);x.lineTo(120,150);x.lineTo(190,70);x.lineTo(260,150);x.lineTo(320,100);x.lineTo(W,150);x.lineTo(W,170);x.lineTo(0,170);x.fill();
+      x.fillStyle='#c9a27a';x.fillRect(0,44,W,26);for(let i=0;i<W;i+=38){x.fillStyle='#b48a60';x.fillRect(i+2,48,34,18);}
+      x.fillStyle='#d8c08f';x.fillRect(0,170,W,Hh-170);x.fillStyle='rgba(120,80,40,.12)';for(let i=0;i<8;i++)x.fillRect(0,190+i*32,W,2);
+      x.fillStyle='#a8825a';x.fillRect(0,170,26,Hh-170);x.fillRect(W-26,170,26,Hh-170);
+      const rx=ringX();x.save();x.translate(rx,ringY);x.fillStyle='#7d6a58';x.beginPath();x.arc(0,0,rr+12,0,7);x.arc(0,0,rr,0,7,true);x.fill();x.strokeStyle='#5a4a3a';x.lineWidth=2;x.beginPath();x.arc(0,0,rr+12,0,7);x.stroke();x.beginPath();x.arc(0,0,rr,0,7);x.stroke();
+      x.strokeStyle='rgba(255,215,0,.55)';x.setLineDash([3,4]);x.beginPath();x.arc(0,0,rr*.35,0,7);x.stroke();x.setLineDash([]);x.restore();
+      if(keeper.on){x.font='30px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🧤',keeper.x,Hh*.55);x.fillStyle='rgba(0,0,0,.15)';x.beginPath();x.ellipse(keeper.x,Hh*.55+18,18,5,0,0,7);x.fill();}
+      drawAv(x,A.img,bx0,Hh-26,40);
+      if(ball){const s=1-(by0-ball.y)/(by0-40)*.45;x.fillStyle='#2b2118';x.beginPath();x.arc(ball.x,ball.y,13*s,0,7);x.fill();x.strokeStyle='#5a4636';x.lineWidth=2;x.stroke();}
+      else{x.fillStyle='#2b2118';x.beginPath();x.arc(bx0,by0,13,0,7);x.fill();}
+      /* 力量條 */
+      const bxp=W-20,top=190,bot=Hh-40,[lo,hi]=band();x.fillStyle='rgba(255,255,255,.8)';x.fillRect(bxp-9,top,18,bot-top);x.fillStyle='rgba(46,139,87,.55)';x.fillRect(bxp-9,bot-(bot-top)*hi,18,(bot-top)*(hi-lo));
+      if(charging||ball){x.fillStyle='#d9342b';x.fillRect(bxp-12,bot-(bot-top)*pw-2,24,4);}x.strokeStyle='#7a5a3a';x.lineWidth=2;x.strokeRect(bxp-9,top,18,bot-top);
+      if(mt>0){x.globalAlpha=Math.min(1,mt*2);x.fillStyle=/中心|穿過/.test(msg)?'#1f8a4c':'#c62828';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText(msg,W/2,Hh*.42);x.globalAlpha=1;}
+      if(!charging&&!ball&&t<4){x.fillStyle='rgba(74,44,26,.75)';x.font='bold 15px sans-serif';x.textAlign='center';x.fillText('按住蓄力，放開踢球！',W/2,Hh*.7);}
+    };}});
+
 /* ================================================================
    執行一個小遊戲
    ================================================================ */
@@ -2019,7 +2068,7 @@ async function askAnswer(p,q,opts){
 }
 async function runEvent(ctx){if(ctx&&ctx.mode==='mono')SOLO=null;
   const g0=GAME,QM=ctx.mode==='quiz',players=(ctx.only||(QM?QZ.players.filter(p=>!p.out):G.players)).slice();if(!players.length)return;
-  const g=chooseGame(ctx.pool||(SOLO||(QM&&QZ.style==='mg'&&QZ.players.filter(p=>!p.cpu).length<=1)?'':'group'));
+  const g=(ctx.gameId&&GAMES.find(x=>x.id===ctx.gameId))||chooseGame(ctx.pool||(SOLO||(QM&&QZ.style==='mg'&&QZ.players.filter(p=>!p.cpu).length<=1)?'':'group'));
   let lv=ctx.lv||cfg().lv||0;if(lv>3&&(ctx.mode==='mono'||!xhOK()))lv=3;if(!lv){if(QM)lv={easy:1,mid:2,hard:3}[QZ.diff]||1+Math.floor(Math.random()*3);else{const base={easy:1,mid:2,hard:3}[G&&G.diff]||2,r=Math.random();lv=r<.5?base:[1,2,3].filter(x=>x!==base)[r<.75?0:1];}}
   const id=++SEQ,base=Math.floor(Math.random()*1e9);
   PAUSE.on=false;PAUSE.acc=0;pzShow();EVT=true;window.MG_PAD=true;const prevSong=(typeof MUS==='object'&&MUS&&MUS.cur)||null;
