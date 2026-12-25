@@ -2155,7 +2155,7 @@ qzLoop=async function(){qCount=0;qLast=-9;SOLO=(typeof setup==='object'&&setup&&
   const s=document.createElement('button');s.className='tt-mode q';s.textContent='📖 自修';s.style.background='#5b7fb8';s.style.boxShadow='0 5px 0 #3f5f8f,0 8px 20px rgba(0,0,0,.18)';
   s.addEventListener('click',async e=>{e.stopPropagation();const card=(v,ic,t,c,d)=>`<button class="zxcard" data-v="${v}" style="--c:${c}"><span class="zxic">${ic}</span><span class="zxt">${[...t].map((ch,i)=>`<i style="animation-delay:${i*.12}s">${ch}</i>`).join('')}</span><span class="zxd">${d}</span></button>`;
     const v=await modal({local:true,title:'📖 自修（一個人玩）',cls:'wide',html:`<div class="zxwrap"><div style="font-size:14px;opacity:.75;text-align:center">點一種練習方式就開始</div>${card('study','📖','閉關苦讀','#8d5a2b','只答題，可以選題庫、題數、難度')}${card('gym','💪','強身體魄','#2e8b57','只玩小遊戲，可以選小遊戲、局數、難度')}${card('mix','⚔️','文武雙全','#5b4fb8','答題和小遊戲隨機穿插')}</div>`,buttons:[{t:'取消',v:0,cls:'sec'}]});
-    if(!v)return;setup.solo=v;setup.qstyle=v==='gym'?'mg':'turn';window.__mgPick=true;qb.click();window.__mgPick=false;});qb.parentNode.appendChild(s);
+    if(!v||v==='0')return;setup.solo=v;setup.qstyle=v==='gym'?'mg':'turn';window.__mgPick=true;qb.click();window.__mgPick=false;});qb.parentNode.appendChild(s);
   qb.addEventListener('click',()=>{if(!window.__mgPick){setup.solo=null;if(setup.qstyle==='mg')setup.qstyle='turn';}},true);
   b.dataset.ttk='race';s.dataset.ttk='solo';
   try{const P=qb.parentNode,mo=P.querySelector('[data-mode="mono"]'),mq=P.querySelector('[data-mode="mqmono"]'),first=P.querySelector('.tt-mode');const order=[mo,mq,qb,b,s].filter(Boolean);
