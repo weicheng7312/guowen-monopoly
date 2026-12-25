@@ -209,6 +209,16 @@ const _hm=hostMsg;hostMsg=function(m,peer){
   return r;};
 /* ---------- 房客：顯示畫面、轉送點擊 ---------- */
 function showOnly(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+/* 只更新有變的地方（不整塊重畫），避免動畫一直重播造成閃爍 */
+function morphKids(a,b){const ak=[...a.childNodes],bk=[...b.childNodes];
+  for(let i=0;i<bk.length;i++){const x=ak[i],y=bk[i];
+    if(!x){a.appendChild(y.cloneNode(true));continue;}
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){a.replaceChild(y.cloneNode(true),x);continue;}
+    if(x.nodeType===3||x.nodeType===8){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue;}
+    if(x.nodeType===1){[...x.attributes].forEach(at=>{if(!y.hasAttribute(at.name))x.removeAttribute(at.name);});[...y.attributes].forEach(at=>{if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);});morphKids(x,y);}}
+  for(let i=ak.length-1;i>=bk.length;i--)a.removeChild(ak[i]);}
+const QH={};
+function setHTML(sel,h){const el=$$(sel);if(!el)return;if(QH[sel]===h)return;QH[sel]=h;const t=document.createElement('div');t.innerHTML=h;morphKids(el,t);}
 const answered=new Map();let lastAsk=0;
 const _cm=clientMsg;clientMsg=function(m,peer){
   if(m&&(m.t==='qzv'||m.t==='qzov'||m.t==='qask'||m.t==='qzt')){if(NET.host&&peer!==NET.host)return;
@@ -221,12 +231,13 @@ const _cm=clientMsg;clientMsg=function(m,peer){
     if(!onS('quiz')){try{if(typeof closeModal==='function')closeModal();}catch(e){}showOnly('quiz');}
     $$('#quiz').classList.toggle('buzz',!!v.b);
     const mine=lineup.find(l=>l.remote===NET.me),myName=mine&&typeof CHARS!=='undefined'?(CHARS.find(c=>c.id===mine.id)||{}).name||'':'';
-    $$('#qzRound').innerHTML=clean(String(v.r||''))+(myName?` <span style="white-space:nowrap;background:#2e8b57;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px">🌐 你是 ${myName}</span>`:'');
-    $$('#qzPlayers').innerHTML=clean(String(v.p||''));$$('#qzStage').innerHTML=clean(String(v.s||''));$$('#qzLog').innerHTML=clean(String(v.l||''));$$('#qzEndBtn').style.display='none';
+    setHTML('#qzRound',clean(String(v.r||''))+(myName?` <span style="white-space:nowrap;background:#2e8b57;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px">🌐 你是 ${myName}</span>`:''));
+    setHTML('#qzPlayers',clean(String(v.p||'')));const stCh=QH['#qzStage']!==clean(String(v.s||''));setHTML('#qzStage',clean(String(v.s||'')));setHTML('#qzLog',clean(String(v.l||'')));$$('#qzEndBtn').style.display='none';
     const rm=Array.isArray(v.rm)?v.rm:[];
     $$('#qzStage').querySelectorAll('button').forEach(b=>{const d=b.closest('[data-p]')||b.closest('[data-pp]');let mineB;if(d){const i=+(d.dataset.p!=null?d.dataset.p:d.dataset.pp);mineB=rm[i]===NET.me;}else mineB=v.cur>=0&&rm[v.cur]===NET.me;
       if(!mineB){b.style.opacity='.4';b.style.pointerEvents='none';}});
-    if(v.cur>=0&&rm[v.cur]!==NET.me){const st=$$('#qzStage .qzcard');if(st&&!st.querySelector('.mpwatch')){const w=document.createElement('div');w.className='mpwatch';w.style.cssText='text-align:center;font-weight:700;color:#7a3b12;background:#fff3d6;border-radius:10px;padding:3px 8px;margin-bottom:6px';w.textContent='👀 觀戰中：等其他玩家作答';st.prepend(w);}}
+    {let w=document.getElementById('mpWatch');if(!w){w=document.createElement('div');w.id='mpWatch';w.style.cssText='text-align:center;font-weight:700;color:#7a3b12;background:#fff3d6;border-radius:10px;padding:3px 8px;margin:4px auto;max-width:560px';w.textContent='👀 觀戰中：等其他玩家作答';$$('#qzStage').parentNode.insertBefore(w,$$('#qzStage'));}
+     w.style.display=v.cur>=0&&rm[v.cur]!==NET.me?'':'none';}
     return;}
   return _cm.apply(this,arguments);};
 function pathOf(el,root){const p=[];while(el&&el!==root){const par=el.parentElement;if(!par)return null;p.unshift([...par.children].indexOf(el));el=par;}return el===root?p:null;}
@@ -234,7 +245,7 @@ $$('#qzStage').addEventListener('click',e=>{if(NET.role!=='client'||!QV.mirror)r
   const p=pathOf(b,$$('#qzStage'));if(!p)return;b.style.outline='4px solid #f0b429';netSend({t:'qzc',p});},true);
 $$('#qzLeave').addEventListener('click',async e=>{if(NET.role!=='client'||!QV.mirror)return;e.preventDefault();e.stopImmediatePropagation();
   const v=await localModal({title:'🚪 離開房間？',html:'<div style="text-align:center">離開後就不能回到這場比賽了（會改由電腦接手）。</div>',buttons:[{t:'離開',v:1},{t:'繼續看',v:0,cls:'sec'}]});if(v==1||v==='1')netQuit();},true);
-setInterval(()=>{if(QV.mirror&&(NET.role!=='client'||(!onS('quiz')&&!onS('over'))))QV.mirror=false;},800);
+setInterval(()=>{if(QV.mirror&&(NET.role!=='client'||(!onS('quiz')&&!onS('over')))){QV.mirror=false;for(const k in QH)delete QH[k];const w=document.getElementById('mpWatch');if(w)w.style.display='none';}},800);
 /* 題庫搶答也可以開房 */
 if(typeof renderHome==='function'){const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{const b=$$('#mpBtn');if(b&&typeof MODE!=='undefined'&&MODE==='quiz'&&!(setup&&setup.solo))b.style.display='';}catch(e){}return r;};}
 })();
