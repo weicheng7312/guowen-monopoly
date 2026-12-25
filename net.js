@@ -47,21 +47,22 @@ function join0(name,role){
       emit(topic,data){
         if(closed)return Promise.resolve();
         const pkt={x:'m',from:me.id,topic,data};
-        if(role==='host'){conns.forEach(c=>{if(c.open)c.send(pkt);});deliver(me.id,topic,data);}
-        else if(hostConn&&hostConn.open){hostConn.send(pkt);deliver(me.id,topic,data);}
+        if(role==='host'){conns.forEach(c=>snd(c,pkt));deliver(me.id,topic,data);}
+        else if(hostConn&&hostConn.open){snd(hostConn,pkt);deliver(me.id,topic,data);}
         return Promise.resolve();
       },
       on(topic,fn){(L.topic[topic]=L.topic[topic]||[]).push(fn);return()=>{L.topic[topic]=(L.topic[topic]||[]).filter(f=>f!==fn);};},
       onPeers(fn){L.peers.push(fn);setTimeout(()=>{try{const arr=peersArr();fn({peers:arr,joined:arr,left:[],updated:[]});}catch(e){}},0);return()=>{L.peers=L.peers.filter(f=>f!==fn);};},
       presence(patch){Object.assign(me.pres,patch);
         if(role==='host'){const r=roster.find(x=>x.peer===me.id);if(r)r.presence={...me.pres};sendRoster();firePeers();}
-        else if(hostConn&&hostConn.open)hostConn.send({x:'p',presence:me.pres});
+        else if(hostConn&&hostConn.open)snd(hostConn,{x:'p',presence:me.pres});
         return Promise.resolve();},
       peers(){return peersArr();},
       connected(){return role==='host'?!!(peer&&!peer.destroyed):!!(hostConn&&hostConn.open);},
       leave(){closed=true;try{conns.forEach(c=>c.close());hostConn&&hostConn.close();peer&&peer.destroy();}catch(e){}return Promise.resolve();}
     };
-    function sendRoster(){const pkt={x:'r',roster};conns.forEach(c=>{if(c.open)c.send(pkt);});}
+    function snd(c,pkt){if(!c||!c.open)return;try{const dc=c.dataChannel;if(dc&&dc.bufferedAmount>1500000&&pkt.x==='m')return;c.send(pkt);}catch(e){console.warn('send fail',e);}}
+    function sendRoster(){const pkt={x:'r',roster};conns.forEach(c=>snd(c,pkt));}
     if(role==='host'){
       peer=mkPeer(PREFIX+name);
       const hto=setTimeout(()=>fail({message:'15 秒內連不到連線伺服器（0.peerjs.com）：可能被這個網路擋住了，請換個網路（例如手機 4G）再試'}),15000);
@@ -75,12 +76,12 @@ function join0(name,role){
           if(!d||typeof d!=='object')return;
           if(d.x==='m'){ // 轉送給其他人，並在房主這邊處理
             const pkt={x:'m',from:c.peer,topic:d.topic,data:d.data};
-            conns.forEach(o=>{if(o!==c&&o.open)o.send(pkt);});
+            conns.forEach(o=>{if(o!==c)snd(o,pkt);});
             deliver(c.peer,d.topic,d.data);
           }else if(d.x==='p'){const r=roster.find(x=>x.peer===c.peer);if(r){r.presence=d.presence||{};sendRoster();firePeers();}}
         });
         const gone=()=>{if(!conns.includes(c))return;conns=conns.filter(o=>o!==c);roster=roster.filter(r=>r.peer!==c.peer);sendRoster();firePeers();};
-        c.on('close',gone);c.on('error',gone);
+        c.on('close',gone);c.on('error',e=>{console.warn('conn error',e);setTimeout(()=>{if(!c.open)gone();},1500);});
       });
       peer.on('error',e=>{clearTimeout(hto);if(!done)fail(e);else console.warn('peer error',e);});
       peer.on('disconnected',()=>{if(!closed)try{peer.reconnect();}catch(e){}});

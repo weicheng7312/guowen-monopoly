@@ -179,10 +179,12 @@ function clean(h){const doc=new DOMParser().parseFromString('<div>'+h+'</div>','
 /* ---------- 房主：送畫面 ---------- */
 function snap(){return {b:$$('#quiz').classList.contains('buzz')?1:0,r:$$('#qzRound').innerHTML,p:$$('#qzPlayers').innerHTML,s:$$('#qzStage').innerHTML,l:$$('#qzLog').innerHTML.slice(0,5000),
   rm:QZ.players.map(p=>p.remote||''),cur:QZ.style!=='buzz'?QZ.cur:-1};}
-function sendQ(to){if(!qzHost()||!onS('quiz'))return;const v=snap(),k=JSON.stringify(v);if(!to&&k===QV.last)return;if(!to)QV.last=k;netSend({t:'qzv',v},to);}
+function sendQ(to){if(!qzHost()||!onS('quiz'))return;const v=snap(),k=JSON.stringify(v);if(!to&&k===QV.last)return;
+  if(to){netSend({t:'qzv',v,full:1},to);return;}const pv=QV.lastV||{},d={};for(const f in v){if(JSON.stringify(v[f])!==JSON.stringify(pv[f]))d[f]=v[f];}QV.last=k;QV.lastV=v;
+  if(!QV.lastV0||Date.now()-QV.lastV0>8000){QV.lastV0=Date.now();netSend({t:'qzv',v,full:1});return;}netSend({t:'qzv',v:d});}
 function sendO(to){if(!qzHost()||!onS('over'))return;const v={h:$$('#overH').textContent,s:$$('#overSub').textContent,c:$$('#champ').innerHTML,p:$$('#podium').innerHTML},k=JSON.stringify(v);if(!to&&k===QV.lastO)return;if(!to)QV.lastO=k;netSend({t:'qzov',v},to);}
 let qT=0,oT=0;
-new MutationObserver(()=>{if(!qzHost()||qT)return;qT=setTimeout(()=>{qT=0;sendQ();},180);}).observe($$('#quiz'),{subtree:true,childList:true,attributes:true,characterData:true});
+new MutationObserver(()=>{if(!qzHost()||qT)return;qT=setTimeout(()=>{qT=0;sendQ();},450);}).observe($$('#quiz'),{subtree:true,childList:true,attributes:true,characterData:true});
 new MutationObserver(()=>{if(!qzHost()||oT)return;oT=setTimeout(()=>{oT=0;sendO();},300);}).observe($$('#over'),{subtree:true,childList:true,attributes:true,characterData:true});
 /* 房客的角色帶進題庫搶答 */
 if(typeof startQuiz==='function'){const _sq=startQuiz;startQuiz=function(){const r=_sq.apply(this,arguments);try{if(hasQZ())QZ.players.forEach(p=>{const l=lineup.find(x=>x.id===p.char.id);p.remote=(l&&l.remote)||null;if(p.remote)p.cpu=false;});QV.last='';}catch(e){console.error(e);}return r;};}
@@ -197,7 +199,7 @@ if(typeof modal==='function'){const _mo=modal;modal=function(o){if(qzHost()&&QV.
 $$('#qzStage').addEventListener('click',e=>{if(QV.fwd||!qzHost())return;const b=e.target.closest('button');if(!b)return;const p=owner(b);
   if(p&&p.remote){e.preventDefault();e.stopImmediatePropagation();try{toast(`🌐 這是 ${p.name} 的按鈕，要在他的手機上按`,1800,true);}catch(_){}}},true);
 /* 斷線 */
-if(typeof peerLeft==='function'){const _pl=peerLeft;peerLeft=function(peer){try{if(hasQZ())QZ.players.forEach(p=>{if(p.remote===peer){p.remote=null;p.cpu=true;try{toast(`📴 ${p.name} 斷線了，改由電腦接手`,2600,true);qzLog(`📴 ${p.name} 斷線，改由電腦接手`);}catch(e){}}});}catch(e){}return _pl.apply(this,arguments);};}
+if(typeof peerLeft==='function'){const _pl=peerLeft;peerLeft=function(peer){try{if(hasQZ())QZ.players.forEach(p=>{if(p.remote===peer){p.remote=null;p.cpu=true;p.lostRemote=1;try{toast(`📴 ${p.name} 斷線了，改由電腦接手`,2600,true);qzLog(`📴 ${p.name} 斷線，改由電腦接手`);}catch(e){}}});}catch(e){}return _pl.apply(this,arguments);};}
 /* 提示文字也送過去 */
 if(typeof netFx==='function'){const _nf=netFx;netFx=function(k,a){if(qzHost()&&k==='toast'){netSend({t:'qzt',a:String(a)});return;}return _nf.apply(this,arguments);};}
 const _hm=hostMsg;hostMsg=function(m,peer){
@@ -226,7 +228,7 @@ const _cm=clientMsg;clientMsg=function(m,peer){
     if(m.t==='qask'){const id=+m.id;if(answered.has(id)){netSend({t:'ans',id,v:answered.get(id)});return;}if(lastAsk===id)return;lastAsk=id;const o=m.o||{};
       localModal({title:clean(String(o.title||'')),html:clean(String(o.html||'')),buttons:(Array.isArray(o.buttons)?o.buttons:[]).slice(0,8).map(b=>({t:clean(String(b.t||'')),v:String(b.v),cls:String(b.cls||'').replace(/[^\w -]/g,'')})),cls:String(o.cls||'').replace(/[^\w -]/g,'')})
         .then(v=>{answered.set(id,v);if(answered.size>40)answered.delete(answered.keys().next().value);netSend({t:'ans',id,v});});return;}
-    const v=m.v||{};QV.mirror=true;
+    let v=m.v||{};if(m.t==='qzv'){v=m.full?v:Object.assign({},QV.gv||{},v);QV.gv=v;}QV.mirror=true;
     if(m.t==='qzov'){showOnly('over');$$('#overH').textContent=String(v.h||'');$$('#overSub').textContent=String(v.s||'');$$('#champ').innerHTML=clean(String(v.c||''));$$('#podium').innerHTML=clean(String(v.p||''));$$('#againBtn').style.display='none';return;}
     if(!onS('quiz')){try{if(typeof closeModal==='function')closeModal();}catch(e){}showOnly('quiz');}
     $$('#quiz').classList.toggle('buzz',!!v.b);

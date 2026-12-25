@@ -2717,7 +2717,7 @@ async function getRoom(){
 }
 function rawSend(d){if(!NET.R)return;NET.R.emit('mp',d).catch(()=>{});}
 function netSend(obj,to){
-  if(!NET.R)return;const s=JSON.stringify(obj),CH=900;
+  if(!NET.R)return;const s=JSON.stringify(obj),CH=window.PeerRoom?12000:900;
   if(s.length<=CH){rawSend({k:'m',to:to||null,s});return;}
   const id=Math.random().toString(36).slice(2,9),n=Math.ceil(s.length/CH);
   for(let i=0;i<n;i++)rawSend({k:'c',to:to||null,id,i,n,s:s.slice(i*CH,(i+1)*CH)});
@@ -2739,20 +2739,36 @@ async function netOpen(code,role){
   try{NET.R=await room.join('mh-'+code,role);}catch(e){await localModal({title:'😢 連線失敗',html:`<div style="text-align:center;line-height:1.7">${String(e&&e.message||'請稍後再試').replace(/[<>&]/g,'')}</div>`,buttons:[{t:'知道了',v:1}]});return false;}
   NET.role=role;NET.code=code;
   NET.R.on('mp',onRaw);
-  NET.R.onPeers(ch=>{
-    ch.peers.forEach(p=>{if(p.sameTab)NET.me=p.peer;});
-    if(role==='host'&&ch.joined.length)netLobby();
-    if(role==='host')ch.left.forEach(lp=>peerLeft(lp.peer));
-    if(role==='client'&&NET.host&&ch.left.some(lp=>lp.peer===NET.host)){toast('😢 房主離開了房間');netQuit(true);}
-    netLobbyUI();
-  });
+  NET.R.onPeers(ch=>netPeers(ch,role));
   NET.R.presence({role,code});
   NET.hb=setInterval(()=>{if(NET.role==='host'){if(G&&!G.over&&$('#game').classList.contains('on'))netState(true);else netLobby();}
     else if(NET.role==='client'&&!NET.host)netSend({t:'hello'});},2500);
   if(role==='client')netSend({t:'hello'});
   netLobbyUI();return true;
 }
-async function netQuit(silent){
+function netPeers(ch,role){
+    ch.peers.forEach(p=>{if(p.sameTab)NET.me=p.peer;});
+    if(role==='host'&&ch.joined.length)netLobby();
+    if(role==='host')ch.left.forEach(lp=>peerLeft(lp.peer));
+    if(role==='client'&&NET.host&&ch.left.some(lp=>lp.peer===NET.host)){if(window.PeerRoom&&NET.code&&!NET.quitting)netRejoin();else{toast('😢 房主離開了房間');netQuit(true);}}
+    netLobbyUI();
+}
+/* 房客斷線（手機休眠、切到別的 App、網路不穩）時自動重新連線，回到原本的角色 */
+async function netRejoin(){
+  if(NET.rejoining||NET.role!=='client')return;NET.rejoining=true;const code=NET.code;
+  try{const PL=(G&&G.players)||(typeof QZ!=='undefined'&&QZ&&QZ.players)||[];const mp=PL.find(p=>p.remote===NET.me);if(mp)NET.myChar=mp.char.id;else{const ml=(lineup||[]).find(l=>l.remote===NET.me);if(ml)NET.myChar=ml.id;}}catch(e){}
+  toast('📶 連線中斷，重新連線中…',3000,true);
+  for(let k=0;k<5;k++){
+    try{await NET.R&&NET.R.leave();}catch(e){}
+    if(NET.role!=='client'||NET.code!==code){NET.rejoining=false;return;}
+    try{const R=await window.PeerRoom.join('mh-'+code,'client');NET.R=R;NET.host=null;R.on('mp',onRaw);R.onPeers(ch=>netPeers(ch,'client'));
+      await sleep(300);netSend({t:'hello',re:NET.myChar||null});NET.rejoining=false;toast('✅ 重新連上了！',2000,true);return;}
+    catch(e){await sleep(2500);}
+  }
+  NET.rejoining=false;toast('😢 連不回房間，房主可能已經離開');netQuit(true);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NET.role==='client'&&NET.R&&NET.R.connected&&!NET.R.connected()&&window.PeerRoom)netRejoin();});
+async function netQuit(silent){NET.quitting=true;setTimeout(()=>NET.quitting=false,1500);
   if(NET.role==='host')netSend({t:'end'});
   clearInterval(NET.hb);try{await NET.R&&NET.R.leave();}catch(e){}
   NET.role=null;NET.R=null;NET.code=null;NET.host=null;NET.pend.clear();
@@ -2816,12 +2832,17 @@ function remotePick(p,mode){
 }
 function peerLeft(peer){
   const li=lineup.findIndex(l=>l.remote===peer);if(li>=0&&!(G&&!G.over)){lineup.splice(li,1);renderHome();}
-  if(G&&G.players)G.players.forEach(p=>{if(p.remote===peer){p.remote=null;p.cpu=true;toast(`📴 ${p.name} 斷線了，改由電腦接手`);log(`📴 ${p.name} 斷線，改由電腦接手`);}});
+  if(G&&G.players)G.players.forEach(p=>{if(p.remote===peer){p.remote=null;p.cpu=true;p.lostRemote=1;toast(`📴 ${p.name} 斷線了，改由電腦接手`);log(`📴 ${p.name} 斷線，改由電腦接手`);}});
   for(const [id,e] of NET.pend)if(e.peer===peer){clearTimeout(e.timer);NET.pend.delete(id);e.res(e.fallback);}
   if(G&&curP()&&curP().cpu&&G.phase==='action'&&G.onRoll){G.phase='moving';G.onRoll();}
 }
 function hostMsg(m,peer){
-  if(m.t==='hello'){netLobby();if(G&&!G.over&&$('#game').classList.contains('on')){netInit(peer);}return;}
+  if(m.t==='hello'){
+    if(m.re){const PL=(G&&G.players&&!G.over&&G.players)||(typeof QZ!=='undefined'&&QZ&&!QZ.over&&QZ.players)||null;
+      const p=PL&&PL.find(x=>x.char.id===m.re&&x.lostRemote&&!x.remote);
+      if(p){p.remote=peer;p.cpu=false;p.lostRemote=0;toast(`📶 ${p.name} 重新連線，回到遊戲！`);try{G&&G.players?log(`📶 ${p.name} 重新連線`):qzLog(`📶 ${p.name} 重新連線`);}catch(e){}
+        const li=lineup.find(l=>l.id===m.re);if(li)li.remote=peer;}}
+    netLobby();if(G&&!G.over&&$('#game').classList.contains('on')){netInit(peer);}return;}
   if(m.t==='sel'){
     if(G&&!G.over&&$('#game').classList.contains('on'))return;
     const c=CHARS.find(x=>x.id===m.c);if(!c||(c.hidden&&!UNLOCK[c.hidden]))return;
@@ -3476,7 +3497,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261226d"></script>
+<script src="net.js?v=20261226e"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3485,13 +3506,13 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261226d"></script>
-<script src="mini.js?v=20261226d"></script>
-<script src="cos.js?v=20261226d"></script>
-<script src="story.js?v=20261226d"></script>
-<script src="cards.js?v=20261226d"></script>
-<script src="maps2.js?v=20261226d"></script>
-<script src="maps3.js?v=20261226d"></script>
-<script src="guide.js?v=20261226d"></script>
+<script src="ext.js?v=20261226e"></script>
+<script src="mini.js?v=20261226e"></script>
+<script src="cos.js?v=20261226e"></script>
+<script src="story.js?v=20261226e"></script>
+<script src="cards.js?v=20261226e"></script>
+<script src="maps2.js?v=20261226e"></script>
+<script src="maps3.js?v=20261226e"></script>
+<script src="guide.js?v=20261226e"></script>
 </body>
 </html>
