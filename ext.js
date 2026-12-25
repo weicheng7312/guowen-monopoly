@@ -424,8 +424,8 @@ function tyScroll(d){const mo=$('#modal').classList.contains('on');const sc=docu
   const base=mo?$('#mbox'):sc;const all=[base,...base.querySelectorAll('*')].filter(e=>{const st=getComputedStyle(e);return e.scrollHeight>e.clientHeight+5&&/(auto|scroll)/.test(st.overflowY);});
   let el=all.pop();if(!el){el=mo?$('#mbox'):document.scrollingElement;if(el.scrollHeight<=el.clientHeight+5)el=document.scrollingElement;}
   const h=(el===document.scrollingElement?innerHeight:el.clientHeight)*.4;el.scrollBy({top:d*h,behavior:'smooth'});return true;}
-function btn1(){const b=vbtn('#actbox [data-act="item"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(-1))return;info();}
-function btn2(){const b=vbtn('#actbox [data-act="skill"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(1))return;info();}
+function btn1(){if($('#modal').classList.contains('on')&&tyScroll(-1))return;const b=vbtn('#actbox [data-act="item"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(-1))return;info();}
+function btn2(){if($('#modal').classList.contains('on')&&tyScroll(1))return;const b=vbtn('#actbox [data-act="skill"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(1))return;info();}
 /* 翻頁（U／J）：捲動目前畫面或視窗一頁，選擇框跳到畫面中的項目 */
 function page(d){
   const cands=[$('#modal').classList.contains('on')?$('#mbox'):null,document.querySelector('.screen.on .wrap'),document.querySelector('.screen.on'),$('#panel'),document.scrollingElement];
