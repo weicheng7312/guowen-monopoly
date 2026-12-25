@@ -930,7 +930,7 @@ const AV={
 AV.tli=()=>person({noHair:true,lash:true,
   back:`<path d="M17 52 C10 78 14 96 22 100 L78 100 C86 96 90 78 83 52 C78 30 22 30 17 52Z" fill="#4a2c20"/><path d="M28 100 Q50 84 72 100Z" fill="#fff" stroke="#d8dbe6" stroke-width="1.5"/><path d="M44 92 L50 99 L56 92" stroke="#3d6fd1" stroke-width="2.4" fill="none"/>`,
   mouth:`<path d="M45 73 Q50 77 55 73" stroke="#d1456b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
-  hat:`<path d="M19 60 C14 22 86 22 81 60 Q80 42 70 36 Q58 30 46 40 Q36 50 22 60Z" fill="#4a2c20"/><path d="M62 28 Q66 34 64 40" stroke="#6b4030" stroke-width="1.6" fill="none"/>`+glasses(61,'#7a3b2e',39.5,60.5),
+  hat:`<path d="M19 60 C14 22 86 22 81 60 Q80 42 70 36 Q58 30 46 40 Q36 50 22 60Z" fill="#4a2c20"/><path d="M62 28 Q66 34 64 40" stroke="#6b4030" stroke-width="1.6" fill="none"/>`,
   front:`<g transform="translate(84 80) rotate(35)"><rect x="-2.5" y="-15" width="5" height="22" rx="2" fill="#e53935"/><path d="M-2.5 7 L2.5 7 L0 13Z" fill="#333"/><rect x="-2.5" y="-15" width="5" height="4" fill="#b71c1c"/></g>`});
 /* 陳老師（英文老師）：中分長直髮、沒有眼鏡、髮夾（現代風格，抱著課本） */
 AV.tchen=()=>person({noHair:true,lash:true,
@@ -991,7 +991,7 @@ const CHARS=[
   {id:'lion',name:'王羲之',ttl:'書聖',move:6,hp:8,money:12000,skill:3,sk:'callig',hidden:'a2',intro:'東晉書法家，被尊為「書聖」，特別喜歡鵝。他寫的〈蘭亭集序〉被稱為「天下第一行書」，成語「入木三分」也和他有關。'},
   {id:'bro2',name:'屈原',ttl:'楚辭之祖',move:10,hp:16,money:15000,skill:2,sk:'barrett',hidden:'c',intro:'戰國時代楚國詩人，愛國憂民，是《楚辭》最重要的作家。端午節吃粽子、划龍舟就是為了紀念他。代表作〈離騷〉。'},
   {id:'kid2',name:'韓愈',ttl:'古文大家',move:9,hp:15,money:18000,skill:2,sk:'s686',hidden:'d',intro:'唐代文學家，字退之，唐宋古文八大家之一，被稱讚「文起八代之衰」。代表作〈師說〉〈馬說〉。'},
-  {id:'tli',name:'李老師',ttl:'國文老師',move:8,hp:20,money:20000,skill:3,sk:'phone',hidden:'f',intro:'現代的國文老師，戴著眼鏡、留著側分長髮。上課條理分明，最受不了同學上課偷滑手機！（隱藏角色）'},
+  {id:'tli',name:'李老師',ttl:'國文老師',move:8,hp:20,money:20000,skill:3,sk:'phone',hidden:'f',intro:'現代的國文老師，留著側分長髮，笑容親切。上課條理分明，最受不了同學上課偷滑手機！（隱藏角色）'},
   {id:'tchen',name:'陳老師',ttl:'英文老師',move:9,hp:18,money:20000,skill:3,sk:'bell',hidden:'g',intro:'現代的英文老師，留著一頭長直髮，溫柔又有活力。上課常說「Good job!」，下課鐘一響就喊「Class dismissed!」帶大家衝出教室！（隱藏角色）'},
   {id:'colum',name:'哥倫布',ttl:'航海家',move:10,hp:16,money:18000,skill:2,sk:'newland',hidden:'h1',intro:'義大利熱那亞出身的航海家。1492 年在西班牙王室支持下橫渡大西洋，抵達美洲，開啟了歐洲與美洲往來的大航海時代。'},
   {id:'arist',name:'亞里斯多德',ttl:'哲學家',move:7,hp:20,money:20000,skill:3,sk:'logic',hidden:'h2',intro:'古希臘哲學家，柏拉圖的學生、亞歷山大大帝的老師。研究邏輯、物理、生物、政治、詩學等，是西方學術史上非常重要的學者。'},
@@ -3464,7 +3464,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261225l"></script>
+<script src="net.js?v=20261225m"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3473,13 +3473,13 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261225l"></script>
-<script src="mini.js?v=20261225l"></script>
-<script src="cos.js?v=20261225l"></script>
-<script src="story.js?v=20261225l"></script>
-<script src="cards.js?v=20261225l"></script>
-<script src="maps2.js?v=20261225l"></script>
-<script src="maps3.js?v=20261225l"></script>
-<script src="guide.js?v=20261225l"></script>
+<script src="ext.js?v=20261225m"></script>
+<script src="mini.js?v=20261225m"></script>
+<script src="cos.js?v=20261225m"></script>
+<script src="story.js?v=20261225m"></script>
+<script src="cards.js?v=20261225m"></script>
+<script src="maps2.js?v=20261225m"></script>
+<script src="maps3.js?v=20261225m"></script>
+<script src="guide.js?v=20261225m"></script>
 </body>
 </html>
