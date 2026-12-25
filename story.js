@@ -472,7 +472,7 @@ async function replay(cid,v){const S=STORY[cid],nm=stName(cid);
   else{const g=S.stages[+v.slice(2)];await scene(g.pre,{bg:g.map,cid,title:g.title,song:S.song});}
   try{musicPlay('home');}catch(e){}}
 async function encyCard(cid){for(;;){const v=await encyModal(cid);if(v&&String(v).startsWith('rp')){await replay(cid,String(v));continue;}return v;}}
-function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[],f:[]},d=ld(),dn=d.done&&d.done[cid]&&STORY[cid];
+function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[],f:[]},d=ld(),dn=((d.done&&d.done[cid])||(()=>{try{return localStorage.getItem('gwDev')==='1';}catch(e){return false;}})())&&STORY[cid];
   const rbtn=(v,t)=>`<button class="btn sec" data-v="${v}" style="width:100%;text-align:left;font-size:15px;padding:8px 14px;margin:0">${t}<span style="float:right;opacity:.6">▶</span></button>`;
   const NUM=['一','二','三','四'];
   return modal({local:true,cls:'wide',title:`📚 ${c.name}`,html:`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div style="width:86px;flex:none">${avatar(cid)}</div><div><div style="font-size:21px;font-weight:900;color:#7a3b12">${c.name}<small style="font-size:14px;margin-left:6px">${c.ttl||''}</small></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${E.k.map(k=>`<span style="background:#fff3dc;border:2px solid #e2c27a;border-radius:10px;padding:0 8px;font-size:13px;font-weight:800;color:#7a3b12">${k}</span>`).join('')}</div></div></div>

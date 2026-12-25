@@ -91,11 +91,11 @@ function apply(){try{if(HOLD||typeof UNLOCK!=='object'||!UNLOCK)return;const d=l
 function toggle(id,force){const d=ld();d.on=d.on||{};const ids=GRP[id]?GRP[id].filter(x=>d.got[x]):[id];if(!ids.length)return;
   const v=force!=null?force:!(GRP[id]?ids.every(x=>d.on[x]):d.on[id]);ids.forEach(x=>{if(v)d.on[x]=1;else delete d.on[x];});
   if(v&&id==='o9999')delete d.on.o0000;if(v&&id==='o0000')delete d.on.o9999;sv(d);apply();}
-function grantAll(){const d=ld();d.on=d.on||{};CARDS.forEach(c=>{d.got[c.id]=1;if(c.cat!=='other')d.on[c.id]=1;});sv(d);apply();try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}}
+function grantAll(){try{localStorage.setItem('gwDev','1');}catch(e){}const d=ld();d.on=d.on||{};CARDS.forEach(c=>{d.got[c.id]=1;if(c.cat!=='other')d.on[c.id]=1;});sv(d);apply();try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}}
 let pend=null;
 const SRC={codeCharBtn:'codeChar',codeChar:'codeChar',stCodeBtn:'stCode',stCode:'stCode',codeMapBtn:'codeMap',codeMap:'codeMap'};
 function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;const v=el.value.trim();if(!v)return;
-  if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好');}catch(_){}return;}
+  if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
   setTimeout(()=>{HOLD=0;const o=document.getElementById('unlockOv');if(!o||!o.classList.contains('on')){apply();return;}
     Object.keys(UNLOCK||{}).forEach(k=>{if(UNLOCK[k]&&!bu[k])SESS.u[k]=1;});
