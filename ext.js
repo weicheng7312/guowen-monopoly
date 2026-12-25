@@ -319,6 +319,7 @@ const SEL='button,input,select,[data-c],[data-v],[data-mode],[data-det],.opt,.ma
 function root(){
   if(PZ.on)return {box:$('#kpause')};
   {const co=document.querySelector('.uov.on');if(co)return {box:co};}
+  {const mp=document.querySelector('.muspk');if(mp)return {box:mp};}
   const m=$('#modal');if(m.classList.contains('on'))return {box:m};
   if($('#pickbar').classList.contains('on'))return {box:document.body,list:[...document.querySelectorAll('.cell.pickable'),$('#pickCancel')]};
   return {box:document.querySelector('.screen.on')||document.body};
@@ -337,14 +338,14 @@ const ctr=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r
 const keyOf=e=>e.id?'#'+e.id:e.dataset.c?'c:'+e.dataset.c:e.dataset.v!=null?'v:'+e.dataset.v:e.dataset.mode?'m:'+e.dataset.mode:e.dataset.o!=null?'o:'+e.dataset.p+':'+e.dataset.o:e.dataset.id?'cell:'+e.dataset.id:'t:'+e.textContent.trim().slice(0,12);
 function setF(e){
   if(KN.el)KN.el.classList.remove('kfocus');
-  KN.el=e;if(!e)return;KN.key=keyOf(e);KN.pos=ctr(e);KN.scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('.uov.on')?'C'+document.querySelector('.uov.on').id:'');e.classList.add('kfocus');
+  KN.el=e;if(!e)return;KN.key=keyOf(e);KN.pos=ctr(e);KN.scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('.uov.on')?'C'+document.querySelector('.uov.on').id:'')+(document.querySelector('.muspk')?'P':'');e.classList.add('kfocus');
   try{e.scrollIntoView({block:'nearest',inline:'nearest'});}catch(_){}
   const sc=e.closest('#boardWrap');if(sc){const r=e.getBoundingClientRect(),b=sc.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom||r.left<b.left||r.right>b.right)e.scrollIntoView({block:'center',inline:'center'});}
   if(/^(INPUT|SELECT)$/.test(e.tagName))e.focus();else if(document.activeElement&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName))document.activeElement.blur();
 }
 function prefer(L){return L.find(e=>e.matches('.uov.on .btn.green'))||L.find(e=>e.classList.contains('hl'))||L.find(e=>e.matches('#mbox [data-v]'))||L.find(e=>e.matches('#actbox [data-act="roll"]'))||L.find(e=>e.matches('.qzo:not(:disabled)'))||L.find(e=>e.matches('.btn.big:not(:disabled),.tt-mode'))||L.find(e=>e.matches('[data-c]'))||L[0];}
 function ensure(){const L=items();if(!KN.el||!L.includes(KN.el)||!document.body.contains(KN.el)){
-  const scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('.uov.on')?'C'+document.querySelector('.uov.on').id:'');let n=null;
+  const scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('.uov.on')?'C'+document.querySelector('.uov.on').id:'')+(document.querySelector('.muspk')?'P':'');let n=null;
   if(KN.key&&scr===KN.scr){n=L.find(e=>keyOf(e)===KN.key);if(!n&&KN.pos){let bd=1e9;for(const e of L){const [x,y]=ctr(e),d=Math.hypot(x-KN.pos[0],y-KN.pos[1]);if(d<bd){bd=d;n=e;}}}}
   setF(n||prefer(L)||null);}else KN.el.classList.add('kfocus');return L;}
 /* 暗號輸入（4 格）：Ⓐ／G 開始輸入 → 上下換數字、左右換格 → Ⓐ／G 確定，Ⓑ／H 跳出 */
@@ -377,7 +378,7 @@ function activate(){
   [80,450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
 }
 const BACKRE=/取消|關閉|繼續玩|返回|知道了|好的|不要|不用|算了|繼續走|離開這|✖|×|先不|不買|不賣|放棄|OK|確定/;
-function back(){if(DE.on){deEnd();return;}{const co=document.querySelector('.uov.on');if(co){co.classList.remove('on');return;}}[450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
+function back(){if(DE.on){deEnd();return;}{const co=document.querySelector('.uov.on');if(co){co.classList.remove('on');return;}}{const mp=document.querySelector('.muspk');if(mp){mp.remove();setTimeout(()=>{if(KN.on)ensure();},50);return;}}[450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
   const m=$('#modal');
   if(m.classList.contains('on')){const bs=[...m.querySelectorAll('button')].filter(vis);let b=null;for(const re of [/繼續玩/,/取消/,/關閉/,/返回/,/知道了/,/不要|不用|算了|先不|不買|不賣|放棄|繼續走/,/離開|結束|完成/]){b=bs.find(x=>re.test(x.textContent));if(b)break;}if(!b&&bs.length===1)b=bs[0];if(b)b.click();return;}
   if($('#pickbar').classList.contains('on')){$('#pickCancel').click();return;}
@@ -420,12 +421,12 @@ function start(){
 }
 /* 按鍵 1（T）：道具／看介紹；按鍵 2（Y）：技能／看介紹 */
 function vbtn(sel){const b=document.querySelector(sel);return b&&vis(b)?b:null;}
-function tyScroll(d){const mo=$('#modal').classList.contains('on');const sc=document.querySelector('.screen.on');if(!mo&&!(sc&&!['game','quiz'].includes(sc.id)))return false;
+function tyScroll(d){const mpk=document.querySelector('.muspk .mpbox')||document.querySelector('.muspk');if(mpk){const all=[mpk,...mpk.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+5&&/(auto|scroll)/.test(getComputedStyle(e).overflowY));const el=all.pop()||mpk;el.scrollBy({top:d*el.clientHeight*.4,behavior:'smooth'});return true;}const mo=$('#modal').classList.contains('on');const sc=document.querySelector('.screen.on');if(!mo&&!(sc&&!['game','quiz'].includes(sc.id)))return false;
   const base=mo?$('#mbox'):sc;const all=[base,...base.querySelectorAll('*')].filter(e=>{const st=getComputedStyle(e);return e.scrollHeight>e.clientHeight+5&&/(auto|scroll)/.test(st.overflowY);});
   let el=all.pop();if(!el){el=mo?$('#mbox'):document.scrollingElement;if(el.scrollHeight<=el.clientHeight+5)el=document.scrollingElement;}
   const h=(el===document.scrollingElement?innerHeight:el.clientHeight)*.4;el.scrollBy({top:d*h,behavior:'smooth'});return true;}
-function btn1(){if($('#modal').classList.contains('on')&&tyScroll(-1))return;const b=vbtn('#actbox [data-act="item"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(-1))return;info();}
-function btn2(){if($('#modal').classList.contains('on')&&tyScroll(1))return;const b=vbtn('#actbox [data-act="skill"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(1))return;info();}
+function btn1(){if(($('#modal').classList.contains('on')||document.querySelector('.muspk'))&&tyScroll(-1))return;const b=vbtn('#actbox [data-act="item"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(-1))return;info();}
+function btn2(){if(($('#modal').classList.contains('on')||document.querySelector('.muspk'))&&tyScroll(1))return;const b=vbtn('#actbox [data-act="skill"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(1))return;info();}
 /* 翻頁（U／J）：捲動目前畫面或視窗一頁，選擇框跳到畫面中的項目 */
 function page(d){
   const cands=[$('#modal').classList.contains('on')?$('#mbox'):null,document.querySelector('.screen.on .wrap'),document.querySelector('.screen.on'),$('#panel'),document.scrollingElement];
