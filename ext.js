@@ -313,7 +313,7 @@ function items(){
   const r=root();let L=r.list||[...r.box.querySelectorAll(SEL)];
   if(!r.list){
     // 加上游標為手指的元素（選項卡片等），但地圖格子除外
-    r.box.querySelectorAll('div,span,li,label').forEach(e=>{if(e.closest('#cells,#toks,#deco,#bsvg'))return;if(getComputedStyle(e).cursor==='pointer'&&!e.closest(SEL)&&!e.querySelector(SEL))L.push(e);});
+    r.box.querySelectorAll('div,span,li,label').forEach(e=>{if(e.closest('#cells,#toks,#deco,#bsvg'))return;if(getComputedStyle(e).cursor==='pointer'&&!e.closest(SEL)&&!e.querySelector(SEL)){const pa=e.parentElement;if(pa&&pa!==r.box&&getComputedStyle(pa).cursor==='pointer')return;L.push(e);}});
   }
   L=L.filter(e=>vis(e)&&!e.closest('#cells')||e.classList.contains('pickable')&&vis(e));
   // 只留最外層（父元素已是可選項就不重複）
