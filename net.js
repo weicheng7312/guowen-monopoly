@@ -26,11 +26,11 @@ function busy(on,text){
     document.body.appendChild(d);}
   document.getElementById('netBusyT').textContent=text;
 }
-function join(name,role){
+function join(name,role,opts){
   busy(true,role==='host'?'建立房間中…':'連線到房主中…');
-  return join0(name,role).then(r=>{busy(false);return r;},e=>{busy(false);throw e;});
+  return join0(name,role,opts||{}).then(r=>{busy(false);return r;},e=>{busy(false);throw e;});
 }
-function join0(name,role){
+function join0(name,role,opts){opts=opts||{};const MX=opts.max||MAX;
   return new Promise((resolve,reject)=>{
     if(typeof Peer==='undefined'){reject(new Error('連線元件沒有載入，請確認網路後重新整理'));return;}
     const L={topic:{},peers:[]},me={id:null,pres:{}};let peer=null,conns=[],hostConn=null,done=false,closed=false;
@@ -44,6 +44,7 @@ function join0(name,role){
       L.peers.forEach(fn=>{try{fn({peers:arr,joined,left,updated:arr});}catch(err){console.error(err);}});};
     const api={
       name,
+      emitHost(topic,data){if(closed||role==='host')return Promise.resolve();if(hostConn&&hostConn.open)snd(hostConn,{x:'m',from:me.id,topic,data,nr:1});return Promise.resolve();},
       emit(topic,data){
         if(closed)return Promise.resolve();
         const pkt={x:'m',from:me.id,topic,data};
@@ -69,14 +70,14 @@ function join0(name,role){
       peer.on('open',id=>{clearTimeout(hto);me.id=id;roster=[{peer:id,presence:{}}];done=true;resolve(api);});
       peer.on('connection',c=>{
         c.on('open',()=>{
-          if(roster.length>=MAX){c.send({x:'full'});setTimeout(()=>c.close(),400);return;}
+          if(roster.length>=MX){c.send({x:'full'});setTimeout(()=>c.close(),400);return;}
           conns.push(c);roster.push({peer:c.peer,presence:{}});sendRoster();firePeers();
         });
         c.on('data',d=>{
           if(!d||typeof d!=='object')return;
           if(d.x==='m'){ // 轉送給其他人，並在房主這邊處理
             const pkt={x:'m',from:c.peer,topic:d.topic,data:d.data};
-            conns.forEach(o=>{if(o!==c)snd(o,pkt);});
+            if(!d.nr)conns.forEach(o=>{if(o!==c)snd(o,pkt);});
             deliver(c.peer,d.topic,d.data);
           }else if(d.x==='p'){const r=roster.find(x=>x.peer===c.peer);if(r){r.presence=d.presence||{};sendRoster();firePeers();}}
         });

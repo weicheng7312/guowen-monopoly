@@ -2788,7 +2788,8 @@ function netLobbyUI(){
 }
 $('#mpBtn').onclick=async()=>{
   if(NET.role)return;
-  const v=await localModal({title:'🌐 多人連線',html:'<div style="line-height:1.7;text-align:center">用不同手機一起玩！<br>一個人當<b>房主</b>建立房間，其他人輸入房間碼加入。<br><small>不用登入任何帳號！大家打開同一個遊戲網址就能連線（最多 4 人）。<br>（連線版 v2）</small></div>',buttons:[{t:'🏠 建立房間',v:'host'},{t:'🚪 加入房間',v:'join',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
+  const v=await localModal({title:'🌐 多人連線',html:'<div style="line-height:1.7;text-align:center">用不同手機一起玩！<br>一個人當<b>房主</b>建立房間，其他人輸入房間碼加入。<br><small>不用登入任何帳號！大家打開同一個遊戲網址就能連線（最多 4 人）。<br>（連線版 v2）</small></div>',buttons:[{t:'🏠 建立房間',v:'host'},{t:'🚪 加入房間',v:'join',cls:'green'},{t:'🏫 開設隊伍團體戰',v:'cuph'},{t:'🎫 加入團體戰',v:'cupj',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
+  if(v==='cuph'){window.CUP&&CUP.host();return;}if(v==='cupj'){window.CUP&&CUP.join();return;}
   if(v==='host'){const code=String(rnd(1000,9999));if(await netOpen(code,'host')){toast(`🌐 房間建立好了！房間碼 ${code}`);sfx.good();renderHome();}}
   if(v==='join'){
     const c=await localModal({title:'🚪 加入房間',html:'<div style="text-align:center">輸入房主畫面上的 4 位數房間碼<br><input id="joinCode" maxlength="4" inputmode="numeric" style="font-size:28px;width:150px;text-align:center;letter-spacing:8px;margin-top:10px;border-radius:14px;border:3px solid var(--line);font-family:inherit"></div>',buttons:[{t:'加入',v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
@@ -3497,7 +3498,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261226o"></script>
+<script src="net.js?v=20261226p"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3506,13 +3507,14 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261226o"></script>
-<script src="mini.js?v=20261226o"></script>
-<script src="cos.js?v=20261226o"></script>
-<script src="story.js?v=20261226o"></script>
-<script src="cards.js?v=20261226o"></script>
-<script src="maps2.js?v=20261226o"></script>
-<script src="maps3.js?v=20261226o"></script>
-<script src="guide.js?v=20261226o"></script>
+<script src="ext.js?v=20261226p"></script>
+<script src="mini.js?v=20261226p"></script>
+<script src="cos.js?v=20261226p"></script>
+<script src="cup.js?v=20261226p"></script>
+<script src="story.js?v=20261226p"></script>
+<script src="cards.js?v=20261226p"></script>
+<script src="maps2.js?v=20261226p"></script>
+<script src="maps3.js?v=20261226p"></script>
+<script src="guide.js?v=20261226p"></script>
 </body>
 </html>
