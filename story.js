@@ -357,7 +357,7 @@ function startStage(){const d=ld(),st=d.cur;if(!st)return;const S=STORY[st.cid],
   lineup=[{id:st.cid,cpu:false},...g.opp.map(id=>({id,cpu:true}))];
   Object.assign(setup,{map:g.map,size:'s',rounds:g.rounds,diff:g.diff,teams:[0,0,0,0]});
   setup.pq=Object.assign(typeof pqDefault==='function'?pqDefault():{on:1,freq:1,gain:100,lose:0},{on:1});
-  startGame();
+  window.__stStart=1;try{startGame();}finally{window.__stStart=0;}
   const me=G.players.find(p=>!p.cpu);G.story={cid:st.cid,stage:st.stage};
   if(me){const b=retryB(st.retry),gi=goodItems(),give=n=>{for(let k=0;k<n;k++){const it=pick(gi);me.items[it]=Math.min(ITEM_MAX,(me.items[it]||0)+1);}};
     if(b){me.money+=b.m;give(b.it);if(b.sk)me.skill+=1;}
@@ -415,7 +415,7 @@ function lateCard(cid,stamps){const S=STORY[cid],c=CHARS.find(x=>x.id===cid);
   return modal({local:true,cls:'wide',title:`🌟 ${S.late.t}`,html:`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div style="width:84px;flex:none">${avatar(cid)}</div><div><div style="font-size:20px;font-weight:900;color:#7a3b12">${c.name}・${c.ttl}</div><div class="stmp">${(stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</div></div></div><div class="stlate">${S.late.x.map(p=>`<p style="margin:4px 0">${p}</p>`).join('')}</div>`,buttons:[{t:'📜 收進人物圖鑑',v:1}]});}
 
 /* ---------- 選角色（整頁）、圖鑑（整頁） ---------- */
-const storyChars=()=>CHARS.filter(c=>!c.hidden||(typeof UNLOCK==='object'&&UNLOCK[c.hidden]));
+const storyChars=()=>CHARS.filter(c=>!c.hidden||(window.CARDS_API&&CARDS_API.hasKey?CARDS_API.hasKey(c.hidden):(typeof UNLOCK==='object'&&UNLOCK[c.hidden])));
 const stCard=(c,extra,cls)=>`<div class="char ${cls}" data-sc="${c.id}">${extra||''}${avatar(c.id)}<div class="cname">${c.name}</div><div class="cttl">${c.ttl||''}</div><div class="cst">🎲1-${c.move}<br>❤️${c.hp} ✨${c.skill}<br>💰${fmt(c.money)}</div><span class="csk">${SKILLS[c.sk].icon} ${SKILLS[c.sk].name}</span>`;
 function openStory(){const d=ld();MODE='mono';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📜 單人故事模式</h1><div class="sub">選一位文學家，走完四站旅程（易 2 人 → 普 3 人 → 普 4 人 → 難 3 人），每站都要拿<b>第一名</b>才能前進</div></div>
@@ -458,8 +458,8 @@ const ENCY={
  lion:{w:[['〈蘭亭集序〉','「天下第一行書」，記錄朋友在蘭亭聚會'],['〈快雪時晴帖〉','珍藏在臺北國立故宮博物院']],k:['書聖','行書','入木三分'],f:['非常愛鵝，曾經寫字跟人換鵝。','寫字筆力很深，字跡滲進木頭三分，成語「入木三分」就是這樣來的。','成語「東床快婿」說的就是他。']},
  bro2:{w:[['〈離騷〉','中國最長的抒情詩之一，「路漫漫其修遠兮，吾將上下而求索」'],['〈橘頌〉','借讚美橘樹表達堅定的志向'],['〈九歌〉','祭神的樂歌，想像力豐富']],k:['《楚辭》','浪漫主義','愛國詩人'],f:['端午節划龍舟、吃粽子的習俗，就是為了紀念他。','他用很多香草美人來比喻品德高尚的人。','〈天問〉一口氣問了一百七十多個問題，問天地、問歷史。']},
  kid2:{w:[['〈師說〉','「師者，所以傳道、受業、解惑也」'],['〈雜說四〉','「世有伯樂，然後有千里馬」'],['〈祭十二郎文〉','懷念姪子，被稱為祭文中的千古絕調']],k:['唐宋古文八大家之首','古文運動','與柳宗元並稱「韓柳」'],f:['成語「推敲」的故事裡，賈島騎驢撞上的大官就是韓愈。','蘇軾稱讚他「文起八代之衰」。','他一生大力提倡讀書和尊師重道。']},
- tli:{w:[],k:['隱藏角色'],f:['在人物選單輸入暗號才會出現的神祕老師。','戴著眼鏡、側分長髮，是很現代的造型。']},
- tchen:{w:[],k:['隱藏角色'],f:['在人物選單輸入暗號才會出現的神祕老師。','留著一頭長髮，不戴眼鏡。']},
+ tli:{w:[],k:['隱藏角色'],f:['收集到卡片才會出現的神祕老師。','戴著眼鏡、側分長髮，是很現代的造型。']},
+ tchen:{w:[],k:['隱藏角色'],f:['收集到卡片才會出現的神祕老師。','留著一頭長髮，不戴眼鏡。']},
  colum:{w:[['1492 年的航行','橫越大西洋，抵達美洲附近的島嶼']],k:['航海家','大航海時代'],f:['他一直以為自己到了亞洲的印度，所以把當地人叫做「印第安人」。','相傳有人說航海很容易，他就請大家把雞蛋立起來，自己輕輕敲破蛋殼一端立好——「哥倫布立蛋」。']},
  arist:{w:[['《詩學》','討論詩和戲劇的經典'],['《倫理學》《政治學》','談怎樣做一個好人、怎樣治理國家']],k:['古希臘哲學家','柏拉圖的學生','亞歷山大大帝的老師'],f:['喜歡一邊散步一邊上課，他的學派被稱為「逍遙學派」。','據說說過「吾愛吾師，吾更愛真理」。']},
  caesar:{w:[['《高盧戰記》','親自記錄自己的征戰經過']],k:['古羅馬政治家、軍事家','「我來，我見，我征服」'],f:['英文的七月 July，就是用他的名字命名的。','他推行的曆法叫「儒略曆」，是今天曆法的前身。']},
@@ -490,7 +490,7 @@ function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 圖鑑</h1><div class="sub">${sub}</div></div>
    <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button><button data-et="rec" class="${ENTAB==='rec'?'on':''}">我的紀錄</button></div>
    ${ENTAB==='card'||ENTAB==='rec'?'<div id="encyCards"></div>':`<div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
-   ${CHARS.some(c=>c.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[c.hidden]))?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，在人物選單輸入暗號就會出現…</div>':''}</div>`}
+   ${CHARS.length>storyChars().length?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，收集「卡片」就會出現…</div>':''}</div>`}
    <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;
   show('story');
   pg.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{if(b.dataset.et===ENTAB)return;try{sfx.click();}catch(e){}encyPage(b.dataset.et);});

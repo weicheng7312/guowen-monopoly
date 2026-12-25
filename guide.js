@@ -148,7 +148,7 @@ ${C('📖','單人自修','1 人','不計輸贏，照年級、冊別練習題庫
 ${C('📚','圖鑑','—','「人物」：人物介紹、常考作品、小趣聞；「卡片」：收集暗號卡片。',['故事模式全破的角色會亮起來，可看晚年介紹與劇情回顧','卡片要完成各種任務才會解鎖，解鎖後看得到暗號和效果'])}
 ${C('🌐','多人連線','網站版','房主開房，朋友掃 QR Code 就能加入，不用登入。',['只有網站版能用','連線中不能存檔'])}
 </div>
-<div class="gdn">🔐 在人物選單、地圖選單左上角輸入 <b>4 位數暗號</b>，可以解鎖隱藏角色和隱藏內容。<br>🎮 鍵盤、手把怎麼按，請看「⌨️ 操作說明」分頁。</div>`;}
+<div class="gdn">🃏 完成任務收集「📚 圖鑑 → 卡片」，勾選後就能使用隱藏角色、隱藏地圖和秘技。<br>🔐 在人物選單、地圖選單左上角輸入 <b>4 位數暗號</b>，可以臨時開啟（用到暗號內容的那一局不列入紀錄）。<br>🎮 鍵盤、手把怎麼按，請看「⌨️ 操作說明」分頁。</div>`;}
 
 /* ---------- 3. 地圖 ---------- */
 function pgMaps(){let M={};try{M=MAPS;}catch(e){}const DN={easy:'易',mid:'中',hard:'難'};
@@ -156,7 +156,7 @@ return `<h3>🗺️ 地圖</h3><div class="gdl">每張地圖的形狀和特色�
   return `<div class="gdc"><div class="gdct"><span class="gdic">🏯</span>${esc(m.name)}<span class="gdtag">${esc(m.shape||'')}</span></div>
   <div class="gdcd">✨ ${esc(m.feat||'')}${m.diff?`<br>⭐ 建議難度：${DN[m.diff]||m.diff}`:''}${m.night?`<br>🏮 夜市：${esc(m.night)}`:''}</div>
   ${m.spots&&m.spots.length?`<div class="gdcd" style="font-size:13px;opacity:.85">🏞️ 名勝：${m.spots.slice(0,8).map(esc).join('、')}${m.spots.length>8?'…':''}</div>`:''}</div>`;}).join('')}</div>
-${Object.values(M).some(m=>m.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[m.hidden]))?'<div class="gdn">❓ 還有隱藏地圖，在地圖選單左上角輸入 4 位數暗號就會出現。</div>':''}<div class="gdn">🗺️ 地圖大小可以選「小・中・大」；遊戲中按 ${K('M')}／${K('SELECT')} 可以進入看地圖模式，逐格看說明。</div>`;}
+${Object.values(M).some(m=>m.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[m.hidden]))?'<div class="gdn">❓ 還有隱藏地圖，收集到地圖卡並勾選就會出現。</div>':''}<div class="gdn">🗺️ 地圖大小可以選「小・中・大」；遊戲中按 ${K('M')}／${K('SELECT')} 可以進入看地圖模式，逐格看說明。</div>`;}
 
 /* ---------- 4. 道具 ---------- */
 function pgItems(){let I={};try{I=ITEMS;}catch(e){}const G0=[['food','🍗 食物','補血或讓別人扣血'],['goods','🧰 物品','各種實用的工具'],['book','📚 書籍','文人的法寶'],['fun','🎐 娛樂','好玩又有用'],['plan','🗡️ 三十六計','高價的計策，效果強；每張都有意思和典故'],['charm','🧧 符咒','跟神明有關，寺廟可以拿到']];
