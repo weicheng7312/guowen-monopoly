@@ -304,6 +304,7 @@ const vis=el=>{if(!el||el.disabled)return false;const r=el.getBoundingClientRect
 const SEL='button,input,select,[data-c],[data-v],[data-mode],[data-det],.opt,.mapcard,[onclick]';
 function root(){
   if(PZ.on)return {box:$('#kpause')};
+  {const co=document.getElementById('codeOv');if(co&&co.classList.contains('on'))return {box:co};}
   const m=$('#modal');if(m.classList.contains('on'))return {box:m};
   if($('#pickbar').classList.contains('on'))return {box:document.body,list:[...document.querySelectorAll('.cell.pickable'),$('#pickCancel')]};
   return {box:document.querySelector('.screen.on')||document.body};
@@ -322,14 +323,14 @@ const ctr=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r
 const keyOf=e=>e.id?'#'+e.id:e.dataset.c?'c:'+e.dataset.c:e.dataset.v!=null?'v:'+e.dataset.v:e.dataset.mode?'m:'+e.dataset.mode:e.dataset.o!=null?'o:'+e.dataset.p+':'+e.dataset.o:e.dataset.id?'cell:'+e.dataset.id:'t:'+e.textContent.trim().slice(0,12);
 function setF(e){
   if(KN.el)KN.el.classList.remove('kfocus');
-  KN.el=e;if(!e)return;KN.key=keyOf(e);KN.pos=ctr(e);KN.scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'');e.classList.add('kfocus');
+  KN.el=e;if(!e)return;KN.key=keyOf(e);KN.pos=ctr(e);KN.scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('#codeOv.on')?'C':'');e.classList.add('kfocus');
   try{e.scrollIntoView({block:'nearest',inline:'nearest'});}catch(_){}
   const sc=e.closest('#boardWrap');if(sc){const r=e.getBoundingClientRect(),b=sc.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom||r.left<b.left||r.right>b.right)e.scrollIntoView({block:'center',inline:'center'});}
   if(/^(INPUT|SELECT)$/.test(e.tagName))e.focus();else if(document.activeElement&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName))document.activeElement.blur();
 }
-function prefer(L){return L.find(e=>e.classList.contains('hl'))||L.find(e=>e.matches('#mbox [data-v]'))||L.find(e=>e.matches('#actbox [data-act="roll"]'))||L.find(e=>e.matches('.qzo:not(:disabled)'))||L.find(e=>e.matches('.btn.big:not(:disabled),.tt-mode'))||L.find(e=>e.matches('[data-c]'))||L[0];}
+function prefer(L){return L.find(e=>e.id==='codeMap'&&e.closest('#codeOv.on'))||L.find(e=>e.classList.contains('hl'))||L.find(e=>e.matches('#mbox [data-v]'))||L.find(e=>e.matches('#actbox [data-act="roll"]'))||L.find(e=>e.matches('.qzo:not(:disabled)'))||L.find(e=>e.matches('.btn.big:not(:disabled),.tt-mode'))||L.find(e=>e.matches('[data-c]'))||L[0];}
 function ensure(){const L=items();if(!KN.el||!L.includes(KN.el)||!document.body.contains(KN.el)){
-  const scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'');let n=null;
+  const scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('#codeOv.on')?'C':'');let n=null;
   if(KN.key&&scr===KN.scr){n=L.find(e=>keyOf(e)===KN.key);if(!n&&KN.pos){let bd=1e9;for(const e of L){const [x,y]=ctr(e),d=Math.hypot(x-KN.pos[0],y-KN.pos[1]);if(d<bd){bd=d;n=e;}}}}
   setF(n||prefer(L)||null);}else KN.el.classList.add('kfocus');return L;}
 /* 暗號輸入（4 格）：Ⓐ／G 開始輸入 → 上下換數字、左右換格 → Ⓐ／G 確定，Ⓑ／H 跳出 */
@@ -362,7 +363,7 @@ function activate(){
   [80,450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
 }
 const BACKRE=/取消|關閉|繼續玩|返回|知道了|好的|不要|不用|算了|繼續走|離開這|✖|×|先不|不買|不賣|放棄|OK|確定/;
-function back(){if(DE.on){deEnd();return;}[450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
+function back(){if(DE.on){deEnd();return;}{const co=document.getElementById('codeOv');if(co&&co.classList.contains('on')){try{codeClose();}catch(_){co.classList.remove('on');}return;}}[450,900].forEach(t=>setTimeout(()=>{if(KN.on)ensure();},t));
   const m=$('#modal');
   if(m.classList.contains('on')){const bs=[...m.querySelectorAll('button')].filter(vis);let b=null;for(const re of [/繼續玩/,/取消/,/關閉/,/返回/,/知道了/,/不要|不用|算了|先不|不買|不賣|放棄|繼續走/,/離開|結束|完成/]){b=bs.find(x=>re.test(x.textContent));if(b)break;}if(!b&&bs.length===1)b=bs[0];if(b)b.click();return;}
   if($('#pickbar').classList.contains('on')){$('#pickCancel').click();return;}
@@ -617,7 +618,7 @@ document.body.appendChild(sec);
 function cleanHTML(html){
   const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');const root=doc.body.firstChild;
   root.querySelectorAll('script,iframe,object,embed,link,meta,style,form,.bar-btns,#randStart').forEach(e=>e.remove());
-  root.querySelectorAll('#codeMap').forEach(e=>{const s=e.closest('.sect');if(s)s.remove();});
+  root.querySelectorAll('#codeOpen,#codeOv').forEach(e=>e.remove());
   root.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
     if(n.startsWith('on')||n==='id'||n==='for'||((n==='href'||n==='src'||n==='xlink:href')&&v.startsWith('javascript:')))e.removeAttribute(a.name);});
     if(e.tagName==='INPUT'||e.tagName==='BUTTON'||e.tagName==='SELECT')e.setAttribute('disabled','');});

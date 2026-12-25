@@ -355,7 +355,7 @@ button{font-family:inherit}
 .qzbig{font-size:34px;font-weight:800;margin:10px 0 4px}.qzans{font-size:18px}.qzmsg{margin-top:6px;font-size:16px;color:#c0392b}
 .qzlog{margin-top:10px;max-height:170px;overflow:auto}
 .qzpick{display:flex;flex-direction:column;gap:8px}.qzpick .btn{display:flex;align-items:center;gap:8px;justify-content:flex-start}.qzpick .mini svg{width:34px;height:34px}
-#randStart{position:absolute;right:10px;top:10px;z-index:3;padding:8px 16px;font-size:16px}@media(max-width:700px){#randStart{position:static;display:block;margin:4px 0 0 auto}}
+#randStart{padding:8px 16px;font-size:16px}.topbtns{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}#codeOpen{padding:8px 16px;font-size:16px;background:#fbf3e2;color:#7a4a1c;border:2.5px solid #a9773f;box-shadow:0 4px 0 #d9c49c}#codeOv{position:fixed;inset:0;z-index:60;background:rgba(60,35,15,.55);display:none;align-items:center;justify-content:center;padding:16px}#codeOv.on{display:flex}#codeOv .cbox{background:#fbf3e2;border:3px solid #a9773f;border-radius:22px;padding:18px 18px 14px;width:min(360px,100%);max-height:90vh;overflow:auto;text-align:center;color:#5a3a1a;box-shadow:0 10px 30px rgba(0,0,0,.25)}#codeOv h3{margin:0;font-size:22px;color:#7a2410}#codeOv .csub{font-size:13px;color:#7a5a3a;margin:4px 0 14px}#codeOv .cin{display:flex;justify-content:center}#codeOv #codeMap{width:216px;height:62px;border:none;border-radius:0;padding:0 0 0 18px;font-family:'Courier New',monospace;font-size:34px;font-weight:700;letter-spacing:33.6px;text-align:left;color:#5a3a1a;caret-color:#f0a040;background:repeating-linear-gradient(90deg,#fff 0 46px,transparent 46px 56px);box-shadow:none;outline:none}#codeOv #codeMap::placeholder{color:#d9c49c}#codeOv input.kedit{background:repeating-linear-gradient(90deg,#fff1de 0 46px,transparent 46px 56px)!important;outline:none!important;letter-spacing:33.6px}#codeOv .cbtn{display:flex;gap:10px;margin-top:14px}#codeOv .cbtn .btn{flex:1;padding:10px 0;font-size:17px}#codeOv .cmsg{min-height:0;font-size:14px;border-radius:12px;margin-top:10px;padding:0}#codeOv .cmsg.ok{background:#eaf5e4;color:#2f6b3a;padding:7px}#codeOv .cmsg.bad{background:#fdecea;color:#a3322d;padding:7px}#codeOv .clist{margin-top:12px;text-align:left;background:#fffaf0;border:1.5px dashed #d9c49c;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7}#codeOv .clist b{color:#7a2410}#codeOv .clist .cg{margin-top:4px}#codeOv .clist .cg span{display:inline-block;background:#fff1de;border:1px solid #f0c890;border-radius:10px;padding:0 8px;margin:2px 4px 2px 0;font-size:13px}#codeOv .clist .none{opacity:.55;font-size:13px}#codeOv .ckey{font-size:12px;color:#8a6a4a;margin-top:8px}.mapc.flash{animation:mflash 1.4s ease 2}@keyframes mflash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px #ffcf5a}}
 html,body{overflow-x:hidden}
 @media(max-width:600px){.qzplayers{grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.qzp{padding:4px 6px;gap:5px;border-radius:14px}.qzp .qav{width:34px;height:34px}.qzp .qpi{font-size:12px}.qzp small{font-size:10.5px}.qzp.on{transform:none}.qztop .rd{font-size:14px}.qzcard{padding:12px 12px}.qq{font-size:18px}.qzwho svg{width:44px;height:44px}.qzo{font-size:16px;padding:10px 12px}.qzbig{font-size:28px}}
 #intro{position:fixed;inset:0;z-index:86;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,250,230,.94),rgba(255,214,150,.75) 75%);pointer-events:none}
@@ -583,10 +583,11 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
   </div>
 </section>
 
+<div id="codeOv"><div class="cbox"><h3>🔑 輸入暗號</h3><div class="csub">地圖、角色、小遊戲的暗號都在這裡</div><div class="cin"><input id="codeMap" maxlength="4" inputmode="numeric" placeholder="····" autocomplete="off"></div><div class="cbtn"><button class="btn green" id="codeMapBtn">確定</button><button class="btn sec" id="codeCancel">取消</button></div><div class="cmsg" id="codeMsg" aria-live="polite"></div><div class="clist" id="codeList"></div><div class="ckey">⌨️ 十字鍵上下選數字・左右換格・G 確定・H 取消</div><span class="hint" id="cheatState" style="display:none"></span></div></div>
 <!-- ===== 設定 ===== -->
 <section id="setup" class="screen">
   <div class="wrap" style="position:relative">
-    <button class="btn pink" id="randStart">🎲 隨機開始</button>
+    <div class="topbtns"><button class="btn" id="codeOpen">🔑 暗號</button><button class="btn pink" id="randStart">🎲 隨機開始</button></div>
     <div class="logo"><h1 style="font-size:38px" id="setupH1">國文大富翁</h1><div class="sub" id="setupSub">選擇回合數、地圖與難度</div></div>
     <div class="sect" id="secStyle" style="display:none"><h2>🎮 答題方式</h2><div class="opts" id="styleOpts"></div></div>
     <div class="sect" id="secSize"><h2>📏 地圖大小 <small>選了會自動帶入推薦回合數，也可以再改</small></h2><div class="opts" id="sizeOpts"></div></div>
@@ -597,14 +598,6 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
     <div class="sect" id="secPQ" style="display:none"><h2>🧠 考題 <small>學國文最重要！大富翁裡什麼時候要答題</small></h2><div class="opts" id="pqOpts"></div></div>
     <div class="sect" id="secEvent" style="display:none"><h2>🎲 事件 <small>園林、算命攤的隨機事件，與每回合的朝廷邸報、神蹟降臨</small></h2><div class="opts" id="evOpts"></div></div>
 <div class="sect" id="secTeams" style="display:none"><h2>👥 組隊 <small>點角色後面的顏色選隊，同隊共享勝負</small></h2><div id="teamOpts"></div></div>
-    <div class="sect">
-      <h2>🔐 暗號</h2>
-      <div class="code">
-        <input id="codeMap" maxlength="4" inputmode="numeric" placeholder="____">
-        <button class="btn sec" id="codeMapBtn">輸入</button>
-        <span class="hint" id="cheatState"></span>
-      </div>
-    </div>
     <div class="bar-btns">
       <button class="btn sec" id="backHome">← 上一步</button>
       <button class="btn big green" id="startGame">🎲 開始遊戲</button>
@@ -1386,23 +1379,34 @@ $('#diffOpts').onclick=e=>{const c=e.target.closest('[data-cu]');if(c&&MODE!=='q
 $('#diffOpts').addEventListener('input',e=>{const r=e.target.closest('[data-cr]');if(!r||MODE==='quiz')return;const k=r.dataset.cr,v=+r.value,CU=setup.cust;CU[k]=v;
   const lab=$('#cv_'+k);if(lab)lab.textContent=k==='money'?fmt(v)+' 兩':k==='hp'?v+' 血':'×'+v.toFixed(2);if(k==='money'||k==='hp'){r.classList.remove('dim');document.querySelector(`[data-cu="${k}"]`)?.classList.remove('on');}});
 function codeMap(){
-  const v=$('#codeMap').value.trim();$('#codeMap').value='';
-  if(v==='1204'){UNLOCK.nantou=true;toast('🔓 隱藏地圖「巴蜀」出現了！');}
-  else if(v==='1114'){UNLOCK.hsinchu=true;toast('🔓 隱藏地圖「汴京」出現了！');}
-  else if(v==='1127'){UNLOCK.lin=true;toast('🔓 隱藏地圖「臨安」出現了！');}
-  else if(v==='0229'){UNLOCK.jin=true;toast('🔓 隱藏地圖「金陵」出現了！');}
-  else if(v==='0366'){UNLOCK.dun=true;toast('🔓 隱藏地圖「敦煌」出現了！');}
-  else if(v==='0514'){UNLOCK.su=true;toast('🔓 隱藏地圖「姑蘇」出現了！');}
-  else if(v==='0794'){UNLOCK.heian=true;toast('🔓 隱藏地圖「平安京」出現了！');}
-  else if(v==='0753'){UNLOCK.roma=true;toast('🔓 隱藏地圖「羅馬」出現了！');}
-  else if(v==='1325'){UNLOCK.aztec=true;toast('🔓 隱藏地圖「阿茲特克」出現了！');}
-  else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}toast('🔓 小遊戲密技：開啟「💜 極難」，隱藏小遊戲出現了！');}
-  else if(v==='9999'){CHEAT.items=true;toast('🎒 秘技：玩家每種道具各 1 個！');}
-  else if(v==='0000'){CHEAT.poor=true;CHEAT.rich=false;toast('💸 秘技：所有玩家（含電腦）資金都只剩 1000 兩！');}
-  else{sfx.badfx();toast('🤔 暗號好像不對…');return;}
-  sfx.secret();renderSetup();
+  const v=$('#codeMap').value.trim().replace(/？/g,'?');$('#codeMap').value='';
+  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec'};
+  const CC={'1111':['a'],'1212':['b'],'1001':['c'],'1224':['d'],'????':['e'],'5411':['f'],'5438':['g'],'1010':['h'],'1925':['a','b','c','d','e','f','g','h']};
+  let msg='',goMap=null;
+  if(MP[v]){const k=MP[v];UNLOCK[k]=true;msg='已解鎖地圖：'+((MAPS[k]&&MAPS[k].name)||k);goMap=k;}
+  else if(CC[v]){CC[v].forEach(k=>UNLOCK[k]=true);const n=CHARS.filter(c=>CC[v].includes(c.hidden)).map(c=>c.name);msg='已解鎖人物：'+n.join('、')+'（按「← 上一步」就能選）';if(v==='1925')try{sfx.fanfare();}catch(e){}}
+  else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}msg='已解鎖小遊戲：💜 極難＋隱藏小遊戲';}
+  else if(v==='9999'){CHEAT.items=true;msg='秘技：玩家每種道具各 1 個';}
+  else if(v==='0000'){CHEAT.poor=true;CHEAT.rich=false;msg='秘技：所有玩家資金只剩 1000 兩';}
+  else{sfx.badfx();codeShowMsg('🤔 暗號好像不對…',false);return;}
+  sfx.secret();renderSetup();toast('🔓 '+msg);codeShowMsg('✓ '+msg,true);codeRenderList();
+  if(goMap)setTimeout(()=>{codeClose();const c=document.querySelector('#mapGrid .mapc[data-m="'+goMap+'"]');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}},1100);
 }
-$('#codeMapBtn').onclick=codeMap;$('#codeMap').addEventListener('keydown',e=>{if(e.key==='Enter')codeMap();});
+function codeShowMsg(t,ok){const m=$('#codeMsg');m.textContent=t;m.className='cmsg '+(ok?'ok':'bad');}
+function codeRenderList(){
+  const U=typeof UNLOCK==='object'?UNLOCK:{};
+  const maps=Object.keys(MAPS).filter(k=>MAPS[k].hidden&&U[MAPS[k].hidden]).map(k=>MAPS[k].name);
+  const chars=CHARS.filter(c=>c.hidden&&U[c.hidden]).map(c=>c.name);
+  const mg=U.mg?['💜 極難＋隱藏小遊戲']:[];
+  const ch=[];if(CHEAT.rich)ch.push('💰 十萬兩');if(CHEAT.poor)ch.push('💸 全員一千兩');if(CHEAT.items)ch.push('🎒 道具各 1');
+  const g=(t,a,always)=>a.length?`<div class="cg"><b>${t}：</b><br>${a.map(x=>`<span>${x}</span>`).join('')}</div>`:(always?`<div class="cg"><b>${t}：</b><br><span class="none">（還沒有）</span></div>`:'');
+  $('#codeList').innerHTML='<b>已解鎖：</b>'+g('🗺️ 地圖',maps,1)+g('👤 隱藏人物',chars,1)+g('🎮 小遊戲',mg)+g('✨ 秘技',ch);
+}
+function codeOpen(){const m=$('#codeMsg');m.textContent='';m.className='cmsg';codeRenderList();$('#codeOv').classList.add('on');setTimeout(()=>{try{if(!window.KPAD_ON)$('#codeMap').focus();}catch(e){}},50);}
+function codeClose(){$('#codeOv').classList.remove('on');try{$('#codeMap').blur();}catch(e){}}
+$('#codeOpen').onclick=()=>{sfx.confirm&&sfx.confirm();codeOpen();};$('#codeCancel').onclick=codeClose;
+$('#codeOv').addEventListener('click',e=>{if(e.target.id==='codeOv')codeClose();});
+$('#codeMapBtn').onclick=codeMap;$('#codeMap').addEventListener('keydown',e=>{if(e.key==='Enter')codeMap();else if(e.key==='Escape')codeClose();});
 
 /* ===== 隨機選人 ===== */
 let RANDBUSY=false;
@@ -3459,7 +3463,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261224zn"></script>
+<script src="net.js?v=20261225a"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3468,11 +3472,11 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261224zn"></script>
-<script src="mini.js?v=20261224zn"></script>
-<script src="story.js?v=20261224zn"></script>
-<script src="maps2.js?v=20261224zn"></script>
-<script src="maps3.js?v=20261224zn"></script>
-<script src="guide.js?v=20261224zn"></script>
+<script src="ext.js?v=20261225a"></script>
+<script src="mini.js?v=20261225a"></script>
+<script src="story.js?v=20261225a"></script>
+<script src="maps2.js?v=20261225a"></script>
+<script src="maps3.js?v=20261225a"></script>
+<script src="guide.js?v=20261225a"></script>
 </body>
 </html>
