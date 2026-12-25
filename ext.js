@@ -420,7 +420,7 @@ function start(){
 }
 /* 按鍵 1（T）：道具／看介紹；按鍵 2（Y）：技能／看介紹 */
 function vbtn(sel){const b=document.querySelector(sel);return b&&vis(b)?b:null;}
-function tyScroll(d){const mo=$('#modal').classList.contains('on');const sc=document.querySelector('.screen.on');if(!mo&&!(sc&&sc.id==='story'))return false;
+function tyScroll(d){const mo=$('#modal').classList.contains('on');const sc=document.querySelector('.screen.on');if(!mo&&!(sc&&!['game','quiz'].includes(sc.id)))return false;
   const base=mo?$('#mbox'):sc;const all=[base,...base.querySelectorAll('*')].filter(e=>{const st=getComputedStyle(e);return e.scrollHeight>e.clientHeight+5&&/(auto|scroll)/.test(st.overflowY);});
   let el=all.pop();if(!el){el=mo?$('#mbox'):document.scrollingElement;if(el.scrollHeight<=el.clientHeight+5)el=document.scrollingElement;}
   const h=(el===document.scrollingElement?innerHeight:el.clientHeight)*.4;el.scrollBy({top:d*h,behavior:'smooth'});return true;}
@@ -456,6 +456,7 @@ function tipText(){
   return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 按鍵1 · Y／Ⓨ 按鍵2 · U・J／LB・RB 翻頁 · Enter／START 開始・暫停 · 1～4 選答案';
 }
 function wake(){if(!KN.on){KN.on=true;document.body.classList.add('kbd');decorate();}tip.textContent=tipText();ensure();}
+function wakeLite(){if(!KN.on){KN.on=true;document.body.classList.add('kbd');decorate();}tip.textContent=tipText();}
 function sleepK(){KN.on=false;document.body.classList.remove('kbd');if(KN.el)KN.el.classList.remove('kfocus');KN.el=null;}
 document.addEventListener('pointerdown',e=>{if(e.isTrusted&&e.pointerType!=='')sleepK();},true);
 document.addEventListener('mousemove',e=>{if(KN.on&&Date.now()-KN.last>800&&(Math.abs(e.movementX)+Math.abs(e.movementY))>6)sleepK();});
@@ -487,8 +488,8 @@ document.addEventListener('keydown',e=>{
   if(k==='Enter'){e.preventDefault();wake();start();return;}
   if(kl==='g'||k===' '){e.preventDefault();if(k===' '&&!$('#modal').classList.contains('on')){const d=diceBtn();if(d){wake();d.click();return;}}if(!KN.on){wake();return;}activate();return;}
   if(kl==='h'||k==='Escape'||k==='Backspace'){e.preventDefault();wake();back();return;}
-  if(kl==='t'){e.preventDefault();wake();btn1();return;}
-  if(kl==='y'){e.preventDefault();wake();btn2();return;}
+  if(kl==='t'){e.preventDefault();wakeLite();btn1();return;}
+  if(kl==='y'){e.preventDefault();wakeLite();btn2();return;}
   if(kl==='u'){e.preventDefault();wake();page(-1);return;}
   if(kl==='j'){e.preventDefault();wake();page(1);return;}
   if(kl==='i'){e.preventDefault();wake();info();return;}
@@ -551,8 +552,8 @@ function poll(){
       dirs.forEach(([dx,dy,v],i)=>{if(dirRepeat(gi,i,v)){if(!KN.on)wake();else move(dx,dy);}});
       if(pressed(gi,0,B(0))){if(!KN.on)wake();else activate();}
       if(pressed(gi,1,B(1))){wake();PZ.on?resume():back();}
-      if(pressed(gi,2,B(2))){wake();if(!PZ.on)btn1();}
-      if(pressed(gi,3,B(3))){wake();if(!PZ.on)btn2();}
+      if(pressed(gi,2,B(2))){wakeLite();if(!PZ.on)btn1();}
+      if(pressed(gi,3,B(3))){wakeLite();if(!PZ.on)btn2();}
       if(pressed(gi,4,B(4))){wake();if(!PZ.on)page(-1);}
       if(pressed(gi,5,B(5))){wake();if(!PZ.on)page(1);}
       if(pressed(gi,9,B(9))){wake();start();}
