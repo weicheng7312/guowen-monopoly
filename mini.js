@@ -1,7 +1,7 @@
 /* ================================================================
-   國文大富翁・競賽搶答題 v2（小遊戲闖關 → 第一名搶答）
+   國文大富翁・小遊戲搶答題 v2（小遊戲闖關 → 第一名搶答）
    - 大富翁：踩到「🎪 擂臺」、固定回合、隨機發生（設定畫面可調、可選小遊戲）
-   - 機智問答：每幾題固定／隨機；另有「🎪 競賽搶答」模式（只玩小遊戲，可自選小遊戲）
+   - 題庫搶答：每幾題固定／隨機；另有「🎪 小遊戲搶答」模式（只玩小遊戲，可自選小遊戲）
    - 連線（網站版）：每位玩家在自己的螢幕同時闖關
    - 所有小遊戲都用「分數」比：做對加分、做錯扣分，完成還有剩餘秒數加分
    ================================================================ */
@@ -1937,9 +1937,9 @@ function cpuRes(g,lv,R){const par=g.par[lv-1],k={easy:.8,mid:1,hard:1.12}[(typeo
   const s=Math.round(par*k*(.4+R()*.55));return {ok:g.kind==='score'||R()<.6,ms:Math.round(g.limit(lv)*1000*(.5+R()*.5)),score:s};}
 
 /* ================================================================
-   設定：頻率、難度、出現哪些小遊戲（大富翁／機智問答／競賽搶答共用）
+   設定：頻率、難度、出現哪些小遊戲（大富翁／題庫搶答／小遊戲搶答共用）
    ================================================================ */
-const MGDEF={on:1,ask:0,shake:0,arena:1,baixi:1,every:3,qe:5,p:5,lv:0,mix:50,sel:[]};
+const MGDEF={on:1,ask:0,shake:0,arena:1,baixi:1,every:3,qe:0,qp:0,p:5,lv:0,mix:50,sel:[],v2:1};
 const SOLOG=['pojing','qiao','dayu','lianlian','chema','rulu'];let EVT=false,SOLO=null;
 /* 競賽題開場：短號角＋大字卡（約 1.5 秒） */
 function shotsHTML(g){return `<div class="mgshots"><div class="cap">🖼️ 圖解說明（點圖片放大看文字）</div><div class="row">${[['① 畫面'],['② 怎麼玩'],['③ 加扣分']].map(([t],k)=>`<figure><img src="mgimg/${g.id}_${k+1}.webp?v=5" alt="${t}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;}
@@ -1979,10 +1979,10 @@ try{if(typeof SONGS==='object'){SONGS.mini2={bpm:170,lead:['sawtooth','square'],
 let LASTSONG='';
 try{if(typeof SONGS==='object'&&!SONGS.mini)SONGS.mini={bpm:156,lead:['square','triangle'],pad:'arp',dv:1.15,ch:'G Em C D G Em C D',dr:'khskkhss',
   mel:'G5 . E5 G5 A5 . G5 E5 | D5 . E5 . G5 - - . | C5 . E5 G5 A5 . C6 A5 | G5 - E5 - D5 - - . | E5 G5 A5 . G5 E5 D5 . | E5 . G5 . A5 - G5 . | C6 . A5 G5 E5 . D5 . | G5 - - - G4 - - .'};}catch(e){}
-function mgc(){if(typeof setup!=='object'||!setup)return {...MGDEF};if(setup.mgc&&!Array.isArray(setup.mgc.sel)){setup.mgc=Object.assign({...MGDEF},setup.mgc);setup.mgc.sel=[];}if(!setup.mgc){let s=null;try{s=JSON.parse(localStorage.getItem('gwMg2')||'null');}catch(e){}setup.mgc=Object.assign({...MGDEF},s&&typeof s==='object'?s:{});if(!Array.isArray(setup.mgc.sel))setup.mgc.sel=[];}return setup.mgc;}
+function mgc(){if(typeof setup!=='object'||!setup)return {...MGDEF};if(setup.mgc&&!Array.isArray(setup.mgc.sel)){setup.mgc=Object.assign({...MGDEF},setup.mgc);setup.mgc.sel=[];}if(!setup.mgc){let s=null;try{s=JSON.parse(localStorage.getItem('gwMg2')||'null');}catch(e){}setup.mgc=Object.assign({...MGDEF},s&&typeof s==='object'?s:{});if(!Array.isArray(setup.mgc.sel))setup.mgc.sel=[];}if(!setup.mgc.v2){setup.mgc.v2=1;setup.mgc.qe=0;setup.mgc.qp=0;}return setup.mgc;}
 function saveMg(){try{localStorage.setItem('gwMg2',JSON.stringify(mgc()));}catch(e){}}
 function cfg(){const c=mgc(),r=_cfg0(c);if(+c.on===0&&!(typeof MODE!=='undefined'&&MODE==='quiz')){r.arena=false;r.baixi=false;r.every=0;r.p=0;}return r;}
-function _cfg0(c){return {ask:!!+c.ask,shake:!!+c.shake,baixi:c.baixi==null?true:!!+c.baixi,arena:!!+c.arena,every:+c.every||0,qe:+c.qe||0,p:(+c.p||0)/100,lv:+c.lv||0,mix:(+c.mix||50)/100,sel:(c.sel||[]).filter(id=>GAMES.some(g=>g.id===id))};}
+function _cfg0(c){return {ask:!!+c.ask,shake:!!+c.shake,baixi:c.baixi==null?true:!!+c.baixi,arena:!!+c.arena,every:+c.every||0,qe:+c.qe||0,qp:(+c.qp||0)/100,p:(+c.p||0)/100,lv:+c.lv||0,mix:(+c.mix||50)/100,sel:(c.sel||[]).filter(id=>GAMES.some(g=>g.id===id))};}
 const ROWS=[
   {k:'on',t:'🎪 小遊戲',m:['mono'],o:[[1,'✅ 開（預設）'],[0,'🚫 關']],note:'關掉後，大富翁裡不會出現任何小遊戲（擂臺格、百戲場也不會出現）。'},
   {k:'ask',t:'❓ 競賽答題',m:['mono'],o:[[0,'不用答題'],[1,'第一名搶答']],note:'不用答題：小遊戲前 3 名直接拿獎金（自己的小遊戲分數 ×10 兩）。第一名搶答：拿完獎金後，第一名還可以搶答一題，答對再拿銀兩＋道具。'},
@@ -1990,7 +1990,8 @@ const ROWS=[
   {k:'baixi',t:'🤹 百戲場',m:['mono'],o:[[1,'有'],[0,'沒有']]},
   {k:'every',t:'⏰ 固定回合',m:['mono'],o:[[0,'不會'],[2,'每 2 回合'],[3,'每 3 回合'],[5,'每 5 回合']]},
   {k:'qe',t:'⏰ 固定題數',m:['quiz'],o:[[0,'不會'],[3,'每 3 題'],[5,'每 5 題'],[8,'每 8 題']]},
-  {k:'p',t:'🎲 隨機發生',m:['mono','quiz'],o:[[0,'不會'],[5,'偶爾'],[10,'有時'],[20,'常常']]},
+  {k:'p',t:'🎲 隨機發生',m:['mono'],o:[[0,'不會'],[5,'偶爾'],[10,'有時'],[20,'常常']]},
+  {k:'qp',t:'🎲 隨機發生',m:['quiz'],o:[[0,'不會'],[5,'偶爾'],[10,'有時'],[20,'常常']]},
   {k:'mix',t:'⚔️ 小遊戲比例',m:['mix'],o:[[25,'少'],[50,'一半'],[75,'多']]},
   {k:'shake',t:'🌀 影響盤面',m:['mono','quiz','mg','mix'],o:[[0,'不會'],[1,'會']],note:'地震、小鳥叼走、換位置、洗牌…會改變盤面的干擾（煙霧、變淡這種只影響視線的一直都有）'},
   {k:'lv',t:'⭐ 小遊戲難度',m:['mono','quiz','mg','mix'],o:[[0,'自動（預設）'],[1,'⭐ 簡單'],[2,'⭐⭐ 普通'],[3,'⭐⭐⭐ 困難']]}];
@@ -1999,15 +2000,15 @@ const sect=document.createElement('div');sect.className='sect';sect.id='secMG';{
 (function(){const ev=$q('#secEvent')||$q('#secDiff');if(ev&&ev.parentNode)ev.parentNode.insertBefore(sect,ev.nextSibling);})();
 const xhOK=()=>{try{return typeof UNLOCK==='object'&&UNLOCK&&!!UNLOCK.mg;}catch(e){return false;}};
 function drawOpts(){const c=mgc(),md=curMode(),eff=c.sel.length?c.sel:GAMES.map(g=>g.id);
-  sect.style.display=md==='study'?'none':'';sect.classList.toggle('mgoff',md==='mono'&&+c.on===0);
-  sect.innerHTML=`<h2>🎪 ${md==='mg'||md==='mix'?'小遊戲':md==='mono'?'小遊戲（競賽搶答）':'競賽搶答題'} <button class="mgch" data-help="1" style="font-size:15px;vertical-align:middle">📖 遊戲說明</button> <button class="mgch" data-score="1" style="font-size:15px;vertical-align:middle;float:right;background:#fff1de;border-color:#e0a040;color:#a0602a">🏅 得分紀錄</button> <small>${md==='mg'||md==='mix'?'選擇要玩的小遊戲（可以多選，不選＝全部隨機）':md==='mono'?'遊戲中出現小遊戲，前 3 名把自己的小遊戲分數換成獎金（分數 ×10 兩）；打開「競賽答題」第一名還可以搶答':'遊戲中出現小遊戲，第一名可以搶答，答對有獎勵、答錯不扣分'}</small></h2>`+
-   (md!=='mg'&&md!=='mix'?`<div class="mgrow"><b>⚡ 快速設定</b><button class="mgch" data-pre="off">🚫 全部關閉</button><button class="mgch" data-pre="std">⭐ 標準</button><button class="mgch" data-pre="high">🔥 經常</button></div>`:'')+
+  sect.style.display=md==='study'?'none':'';const qOff=md==='quiz'&&!+c.qe&&!+c.qp,pre=md==='quiz'?(qOff?'off':+c.qe===5&&+c.qp===5?'std':+c.qe===3&&+c.qp===20?'high':''):'';sect.classList.toggle('mgoff',(md==='mono'&&+c.on===0)||qOff);
+  sect.innerHTML=`<h2>🎪 ${md==='mg'||md==='mix'?'小遊戲':md==='mono'?'小遊戲（小遊戲搶答）':'小遊戲搶答題'} <button class="mgch" data-help="1" style="font-size:15px;vertical-align:middle">📖 遊戲說明</button> <button class="mgch" data-score="1" style="font-size:15px;vertical-align:middle;float:right;background:#fff1de;border-color:#e0a040;color:#a0602a">🏅 得分紀錄</button> <small>${md==='mg'||md==='mix'?'選擇要玩的小遊戲（可以多選，不選＝全部隨機）':md==='mono'?'遊戲中出現小遊戲，前 3 名把自己的小遊戲分數換成獎金（分數 ×10 兩）；打開「競賽答題」第一名還可以搶答':'遊戲中出現小遊戲，第一名可以搶答，答對有獎勵、答錯不扣分'}</small></h2>`+
+   (md!=='mg'&&md!=='mix'?`<div class="mgrow ${md==='quiz'?'mgon':''}"><b>⚡ 快速設定</b><button class="mgch ${pre==='off'?'on':''}" data-pre="off">🚫 全部關閉</button><button class="mgch ${pre==='std'?'on':''}" data-pre="std">⭐ 標準</button><button class="mgch ${pre==='high'?'on':''}" data-pre="high">🔥 經常</button>${qOff?'<span class="mgnote">預設全部關閉，不會出現小遊戲；按「標準」或「經常」打開後，下面才會出現詳細設定</span>':''}</div>`:'')+
    ROWS.filter(r=>r.m.includes(md)&&!(md==='mono'&&+c.on===0&&r.k!=='on')).map(r=>`<div class="mgrow${r.k==='on'?' mgon':''}"><b>${r.t}</b>${(r.k==='lv'&&md!=='mono'&&xhOK()?[...r.o,[4,'💜 極難']]:r.o).map(([v,n])=>`<button class="mgch ${+c[r.k]===v?'on':''}" data-k="${r.k}" data-v="${v}">${n}</button>`).join('')}${r.note?`<span class="mgnote">${r.note}</span>`:''}</div>`).join('')+
    `<div class="mgrow" style="margin-bottom:0"><b>🎮 出現哪些小遊戲</b><button class="mgch ${c.sel.length?'':'on'}" data-g="*">🎲 全部隨機</button><button class="mgch ${c.sel.length===GAMES.length?'on':''}" data-g="**">✅ 全部遊戲</button><span class="mgnote">${c.sel.length===GAMES.length?`全部 ${GAMES.length} 種都勾了，點掉不想玩的`:c.sel.length?`已選 ${c.sel.length} 種，從裡面隨機出題`:`全部 ${GAMES.length} 種隨機出題`}</span></div>`+
    Object.entries(CATS).map(([ck,[ci,cn]])=>`<div class="mgcat">${ci} ${cn}</div><div class="mggames">${GAMES.filter(g=>g.cat===ck).map(g=>`<button class="mgch ${c.sel.includes(g.id)?'on':''}" data-g="${g.id}" title="${esc(g.desc)}">${g.icon} ${g.name}${SOLOG.includes(g.id)?' <small style="opacity:.7">🤹</small>':''}</button>`).join('')}</div>`).join('')+
-   (md==='mono'||md==='quiz'?`<div class="mgnote">🤹＝比較久的闖關遊戲，${md==='mono'?'只在「🤹 百戲場」一個人玩，不會出現在大家一起比的競賽搶答':'不會出現在大家一起比的競賽搶答'}（除非你自己勾選）。</div>`:'');}
+   (md==='mono'||md==='quiz'?`<div class="mgnote">🤹＝比較久的闖關遊戲，${md==='mono'?'只在「🤹 百戲場」一個人玩，不會出現在大家一起比的小遊戲搶答':'不會出現在大家一起比的小遊戲搶答'}（除非你自己勾選）。</div>`:'');}
 sect.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=mgc();
-  if(b.dataset.pre){Object.assign(c,b.dataset.pre==='off'?{arena:0,every:0,qe:0,p:0}:b.dataset.pre==='std'?{arena:1,every:3,qe:5,p:5}:{arena:1,every:2,qe:3,p:20});}
+  if(b.dataset.pre){const MQ=curMode()==='quiz';Object.assign(c,MQ?(b.dataset.pre==='off'?{qe:0,qp:0}:b.dataset.pre==='std'?{qe:5,qp:5}:{qe:3,qp:20}):(b.dataset.pre==='off'?{arena:0,every:0,p:0}:b.dataset.pre==='std'?{arena:1,every:3,p:5}:{arena:1,every:2,p:20}));}
   else if(b.dataset.k){c[b.dataset.k]=+b.dataset.v;}
   else if(b.dataset.score){try{window.MGSCORE&&MGSCORE.table();}catch(e){}return;}
   else if(b.dataset.help){modal({local:true,title:'📖 小遊戲說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:`<div style="text-align:left;line-height:1.6;max-height:62vh;overflow:auto">${(SHK=true,'')}${Object.entries(CATS).map(([ck,[ci,cn]])=>`<div style="font-size:20px;font-weight:900;background:#f6e7c8;border-radius:10px;padding:4px 10px;margin-top:10px">${ci} ${cn}</div>`+GAMES.filter(g=>g.cat===ck).map(g=>`<div style="border-bottom:2px dashed #e2cfa6;padding:8px 2px"><div style="font-size:19px;font-weight:900;color:#7a3b12">${g.icon} ${esc(g.name)} <small style="font-size:13px;color:#d9342b">限時 ${g.limit(2)} 秒</small></div>${g.mean?`<div style="font-size:14px;background:#fff3dc;border-radius:10px;padding:3px 8px;margin:3px 0">📜 ${g.mean}</div>`:''}<div style="font-size:15px"><b style="color:#7a3b12">🎮 玩法：</b>${g.how(3)}</div></div>`).join('')).join('')}<div style="font-size:13px;opacity:.75;margin-top:6px">標示「困難」的只在 ⭐⭐⭐ 困難出現；標示「🌀 影響盤面」的要在設定裡打開才會出現。</div></div>${(SHK=false,'')}`});return;}
@@ -2016,8 +2017,8 @@ sect.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 const _rs=renderSetup;
 renderSetup=function(){const r=_rs.apply(this,arguments);const md=curMode();
   const mapS=($q('#mapGrid')||{}).closest?$q('#mapGrid').closest('.sect'):null,styS=$q('#secStyle'),rS=($q('#roundOpts')||{}).closest?$q('#roundOpts').closest('.sect'):null;
-  if(typeof MODE!=='undefined'&&MODE==='quiz'){if(mapS)mapS.style.display='none';const sub=$q('#setupSub');if(sub&&!setup.solo&&md!=='mg')sub.textContent='🧠 機智問答：選擇答題方式、題數、難度與國文題庫';}
-  if(typeof MODE!=='undefined'&&MODE==='quiz'){const so=$q('#styleOpts');if(so&&!so.querySelector('[data-qs="mg"]')){const b=document.createElement('button');b.className='opt '+(setup.qstyle==='mg'?'on':'');b.dataset.qs='mg';b.innerHTML='🎪 競賽搶答<br><small style="font-size:12px;opacity:.75">只玩小遊戲，第一名搶答</small>';so.appendChild(b);}}
+  if(typeof MODE!=='undefined'&&MODE==='quiz'){if(mapS)mapS.style.display='none';const sub=$q('#setupSub');if(sub&&!setup.solo&&md!=='mg')sub.textContent='🧠 題庫搶答：選擇答題方式、題數、難度與國文題庫';}
+  if(typeof MODE!=='undefined'&&MODE==='quiz'){const so=$q('#styleOpts');if(so&&!so.querySelector('[data-qs="mg"]')){const b=document.createElement('button');b.className='opt '+(setup.qstyle==='mg'?'on':'');b.dataset.qs='mg';b.innerHTML='🎪 小遊戲搶答<br><small style="font-size:12px;opacity:.75">只玩小遊戲，第一名搶答</small>';so.appendChild(b);}}
   const dS=$q('#secDiff'),bS=$q('#secBank');if(dS)dS.style.display='';
   const solo=typeof MODE!=='undefined'&&MODE==='quiz'&&setup.solo;
   if(solo){const T={study:['📖 自修・閉關苦讀','一個人專心答題：選擇題數、難度與題庫'],gym:['📖 自修・強身體魄','一個人玩小遊戲：選擇局數、要玩的小遊戲與難度'],mix:['📖 自修・文武雙全','答題和小遊戲隨機穿插：選擇題數、小遊戲、難度與題庫']}[setup.solo]||['📖 自修',''];
@@ -2026,7 +2027,7 @@ renderSetup=function(){const r=_rs.apply(this,arguments);const md=curMode();
       $q('#roundH').innerHTML='⏳ 局數 <small>總共玩幾局小遊戲</small>';$q('#roundOpts').innerHTML=[1,3,5,10].map(r=>`<button class="opt ${!+MC.gymEach&&+MC.gymR===r?'on':''}" data-gr="${r}">${r} 局</button>`).join('')+`<button class="opt ${!+MC.gymEach&&fr?'on':''}" data-gr="free">✏️ 自由設定${!+MC.gymEach&&fr?`：${MC.gymR} 局`:'（1～99）'}</button><button class="opt ${+MC.gymEach?'on':''}" data-gr="each">🎯 各一次<br><small style="font-size:12px;opacity:.75">選的小遊戲每個玩一次（${nSel} 局）</small></button>`;}
     else $q('#roundH').innerHTML='⏳ 題數 <small>'+(setup.solo==='mix'?'總共答幾題（小遊戲另外穿插）':'總共答幾題')+'・無回合＝一直答到按「結算」</small>';
     if(rS&&sect.previousElementSibling!==rS)rS.parentNode.insertBefore(sect,rS.nextSibling);}
-  else if(md==='mg'){const vs=!!+mgc().vs;$q('#setupH1').textContent=vs?'💪 小遊戲對戰':'🎪 競賽搶答';$q('#setupSub').textContent=vs?'大家只玩小遊戲：每局分數直接加總，不用答題':'只玩小遊戲：選擇關數、要玩的小遊戲、題目難度與題庫';if(vs){if(dS)dS.style.display='none';if(bS)bS.style.display='none';}
+  else if(md==='mg'){const vs=!!+mgc().vs;$q('#setupH1').textContent=vs?'💪 小遊戲對戰':'🎪 小遊戲搶答';$q('#setupSub').textContent=vs?'大家只玩小遊戲：每局分數直接加總，不用答題':'只玩小遊戲：選擇關數、要玩的小遊戲、題目難度與題庫';if(vs){if(dS)dS.style.display='none';if(bS)bS.style.display='none';}
     if(styS)styS.style.display='none';if(mapS)mapS.style.display='none';
     $q('#roundH').innerHTML='⏳ 關數 <small>總共玩幾關小遊戲・無回合＝一直玩到按「結算」</small>';
     $q('#roundOpts').querySelectorAll('[data-r]').forEach(b=>{b.innerHTML=b.innerHTML.replace(/ 題/g,' 關').replace('題數','關數');});
@@ -2035,14 +2036,14 @@ renderSetup=function(){const r=_rs.apply(this,arguments);const md=curMode();
   try{const h=$q('#secEvent h2');if(h&&!h.querySelector('#evHelpBtn')){const b=document.createElement('button');b.className='mgch';b.id='evHelpBtn';b.style.cssText='font-size:15px;margin-left:6px';b.textContent='📖 事件說明';const sm=h.querySelector('small');sm?h.insertBefore(b,sm):h.appendChild(b);}}catch(_){}
   try{let gm=$q('#secGymMode');const gymOn=(solo&&setup.solo==='gym')||(md==='mg'&&!setup.solo&&typeof MODE!=='undefined'&&MODE==='quiz'),vsRow=gymOn&&!setup.solo;
     if(gymOn){if(!gm){gm=document.createElement('div');gm.className='sect';gm.id='secGymMode';gm.addEventListener('click',e=>{const b=e.target.closest('[data-hp],[data-vs]');if(!b)return;if(b.dataset.vs!=null)mgc().vs=+b.dataset.vs;else mgc().hp=+b.dataset.hp;saveMg();renderSetup();try{sfx.confirm&&sfx.confirm();}catch(_){}});}
-      const on=+mgc().hp||0,vs=+mgc().vs||0;const showHp=!vsRow||vs;gm.innerHTML=(vsRow?`<h2>⚔️ 比賽方式</h2><div class="opts" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">`+[[0,'🎪 競賽搶答','每關小遊戲第一名可以搶答一題，答對再加分'],[1,'💪 小遊戲對戰','只玩小遊戲、不用答題，每個人每局的分數直接加進總分']].map(([v,t,d])=>`<button class="opt ${vs===v?'on':''}" data-vs="${v}" style="flex:1;min-width:140px">${t}<br><small style="font-size:12px;opacity:.75">${d}</small></button>`).join('')+`</div>`:'')+(showHp?`<h2>🎯 遊戲模式 <small>選一種玩法</small></h2><div class="opts" style="display:flex;gap:10px;flex-wrap:wrap">`+
+      const on=+mgc().hp||0,vs=+mgc().vs||0;const showHp=!vsRow||vs;gm.innerHTML=(vsRow?`<h2>⚔️ 比賽方式</h2><div class="opts" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">`+[[0,'🎪 小遊戲搶答','每關小遊戲第一名可以搶答一題，答對再加分'],[1,'💪 小遊戲對戰','只玩小遊戲、不用答題，每個人每局的分數直接加進總分']].map(([v,t,d])=>`<button class="opt ${vs===v?'on':''}" data-vs="${v}" style="flex:1;min-width:140px">${t}<br><small style="font-size:12px;opacity:.75">${d}</small></button>`).join('')+`</div>`:'')+(showHp?`<h2>🎯 遊戲模式 <small>選一種玩法</small></h2><div class="opts" style="display:flex;gap:10px;flex-wrap:wrap">`+
         [[0,'⏱️ 一般模式','時間制：每局限時，時間內拿越多分越好'],[1,'❤️ 分數模式','血量制：每局有 3 條命、不限時間，玩到命用完為止，比誰分數高']].map(([v,t,d])=>`<button class="opt ${on===v?'on':''}" data-hp="${v}" style="flex:1;min-width:140px">${t}<br><small style="font-size:12px;opacity:.75">${d}</small></button>`).join('')+`</div>`:'');
       const first=rS||$q('#setup .sect');if(first&&first.parentNode&&gm.nextElementSibling!==first)first.parentNode.insertBefore(gm,first);gm.style.display='';}
     else if(gm)gm.style.display='none';}catch(e){console.error(e);}
   drawOpts();return r;};
 
 /* ---------------- 大富翁：擂臺格 ---------------- */
-CT.arena={n:'擂臺',i:'🎪',c:'#ffd0a8',d:'競賽搶答題！所有玩家一起玩小遊戲，前 3 名把小遊戲分數換成獎金（打開「競賽答題」時第一名還可以搶答）'};
+CT.arena={n:'擂臺',i:'🎪',c:'#ffd0a8',d:'小遊戲搶答題！所有玩家一起玩小遊戲，前 3 名把小遊戲分數換成獎金（打開「競賽答題」時第一名還可以搶答）'};
 CT.baixi={n:'百戲場',i:'🤹',c:'#e3cdfa',d:'古代的雜技遊藝場。踩到的人自己玩一個闖關小遊戲，分數越高賺越多銀兩（不用答題）'};
 const _ac=assignCells;
 assignCells=function(){const r=_ac.apply(this,arguments);if(!G||!G.nodes)return r;if(!cfg().baixi)G.nodes.forEach(n=>{if(n.type==='baixi'){n.type='gold';n.amount=rnd(5,20)*100;}});if(!cfg().arena)G.nodes.forEach(n=>{if(n.type==='arena'){n.type='gold';n.amount=rnd(5,20)*100;}});
@@ -2064,9 +2065,9 @@ function board(g,rows,msg){
 function showBoard(g,rows,msg){ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}・成績`,'','');setBar(0);H.f.innerHTML='';board(g,rows,msg);
   bcast({t:'mgst',g:g.id,rows:rows.map(r=>({name:r.name,txt:r.txt,v:r.v,c:r.c})),msg:msg||''});}
 async function askAnswer(p,q,opts){
-  const html=`<div class="mgq"><div class="mgtag">🎪 競賽搶答・${esc(p.name)} 搶答！</div><div class="qq">${q[0]}</div><div class="opts">${opts.map((o,i)=>`<button data-v="${i}">${'ABCD'[i]}. ${o}</button>`).join('')}</div><div class="tbar"><i style="animation-duration:12s"></i></div><div style="font-size:13px;opacity:.7;margin-top:4px">限時 12 秒・答錯不扣分</div></div>`;
+  const html=`<div class="mgq"><div class="mgtag">🎪 小遊戲搶答・${esc(p.name)} 搶答！</div><div class="qq">${q[0]}</div><div class="opts">${opts.map((o,i)=>`<button data-v="${i}">${'ABCD'[i]}. ${o}</button>`).join('')}</div><div class="tbar"><i style="animation-duration:12s"></i></div><div style="font-size:13px;opacity:.7;margin-top:4px">限時 12 秒・答錯不扣分</div></div>`;
   if(p.cpu){await sleep(1500);return Math.random()<.6?opts.indexOf(q[1]):Math.floor(Math.random()*4);}
-  const o={title:'🎪 競賽搶答題',html,buttons:[]};
+  const o={title:'🎪 小遊戲搶答題',html,buttons:[]};
   ov.style.zIndex='45';window.MG_PAD=false;
   let pr;if(p.remote&&isNet())pr=remoteModal(p,o);else pr=localModal(o);
   const v=await Promise.race([pr,wait(12000).then(()=>'__to')]);
@@ -2080,7 +2081,7 @@ async function runEvent(ctx){if(ctx&&ctx.mode==='mono')SOLO=null;
   const id=++SEQ,base=Math.floor(Math.random()*1e9);
   PAUSE.on=false;PAUSE.acc=0;pzShow();EVT=true;window.MG_PAD=true;const prevSong=(typeof MUS==='object'&&MUS&&MUS.cur)||null;
   try{
-    const EVN=ctx.pool==='solo'?'🤹 百戲場':QM&&QZ&&QZ.vs?'💪 小遊戲對戰':'🎪 競賽搶答題';if(QM)qzLog(`${EVN}：${g.name}`);else log(`${EVN}：${g.name}（${ctx.why||''}）`);
+    const EVN=ctx.pool==='solo'?'🤹 百戲場':QM&&QZ&&QZ.vs?'💪 小遊戲對戰':'🎪 小遊戲搶答題';if(QM)qzLog(`${EVN}：${g.name}`);else log(`${EVN}：${g.name}（${ctx.why||''}）`);
     if(!QM&&!SOLO)await evCard(EVN,g);else{toast(`${EVN}：${g.icon} ${g.name}！`,2600);try{SFX0.round();}catch(e){}}
     try{const L=['mini','mini2','mini3','mini4'].filter(s=>SONGS[s]&&s!==LASTSONG);LASTSONG=L[Math.floor(Math.random()*L.length)]||'mini';musicPlay(LASTSONG);}catch(e){}
     const res={},remotes=players.filter(p=>p.remote&&!p.cpu&&isNet());
@@ -2128,7 +2129,7 @@ window.MG={GAMES,play,runEvent,cfg,solo:()=>SOLO,cur:()=>CUR,evCard,cats:CATS,to
 const _rcell=resolveCell;
 resolveCell=async function(p){const c=G&&G.nodes&&G.nodes[p.pos];
   if(c&&c.type==='baixi'){await notify(p,'🤹','百戲場',`${p.name} 走進百戲場，自己玩一個小遊戲，分數越高賺越多銀兩！`);return runEvent({mode:'mono',why:'百戲場',only:[p],pool:'solo',noAsk:true,mult:25});}
-  if(c&&c.type==='arena'){G.mgLast=G.round;await notify(p,'🎪','競賽搶答題！',`${p.name} 踩到擂臺，大家一起來闖關！`);return runEvent({mode:'mono',why:'擂臺'});}
+  if(c&&c.type==='arena'){G.mgLast=G.round;await notify(p,'🎪','小遊戲搶答題！',`${p.name} 踩到擂臺，大家一起來闖關！`);return runEvent({mode:'mono',why:'擂臺'});}
   return _rcell.apply(this,arguments);};
 const _rstart=roundStart;
 roundStart=async function(){const r=await _rstart.apply(this,arguments);try{window.__mgMusicUpdate&&__mgMusicUpdate();}catch(e){}const C=cfg();
@@ -2137,24 +2138,24 @@ const _pturn=playTurn;
 playTurn=async function(){const r=await _pturn.apply(this,arguments);try{window.__mgMusicUpdate&&__mgMusicUpdate();}catch(e){}const C=cfg();
   if(C.p&&G&&!G.client&&G.mgLast!==G.round&&Math.random()<C.p){G.mgLast=G.round;await runEvent({mode:'mono',why:'隨機活動'});}return r;};
 
-/* ---------------- 觸發：機智問答＋「競賽搶答」模式 ---------------- */
+/* ---------------- 觸發：題庫搶答＋「小遊戲搶答」模式 ---------------- */
 let qCount=0,qLast=-9;
 async function quizMaybe(){if(!QZ||QZ.style==='mg'||QZ.over)return;const C=cfg();qCount++;
   if(SOLO==='study')return;if(SOLO==='mix'){if(Math.random()<C.mix){await runEvent({mode:'quiz',noAsk:true,mult:5});renderQZ();}return;}
-  if((C.qe&&qCount%C.qe===0)||(C.p&&qCount-qLast>2&&Math.random()<C.p)){qLast=qCount;await runEvent({mode:'quiz'});renderQZ();}}
+  if((C.qe&&qCount%C.qe===0)||(C.qp&&qCount-qLast>2&&Math.random()<C.qp)){qLast=qCount;await runEvent({mode:'quiz'});renderQZ();}}
 ['qzTurn','qzReadTurn','qzBuzz'].forEach(fn=>{if(typeof window[fn]!=='function')return;const o=window[fn];window[fn]=async function(){const r=await o.apply(this,arguments);await quizMaybe();return r;};});
 const _qloop=qzLoop;
 qzLoop=async function(){qCount=0;qLast=-9;SOLO=(typeof setup==='object'&&setup&&setup.solo)||null;if(!QZ||QZ.style!=='mg')return _qloop.apply(this,arguments);const VS=!SOLO&&!!+mgc().vs,GYM=SOLO==='gym'||VS,U=GYM?'局':'關';
   EACHQ=null;if(SOLO==='gym'&&+mgc().gymEach){const sel=cfg().sel;const ids=(sel.length?GAMES.filter(x=>sel.includes(x.id)):GAMES).map(x=>x.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}EACHQ=ids;QZ.rounds=ids.length;}
   const g=GAME,N=QZ.rounds||9999;QZ.vs=VS;
-  try{await startIntro({noOrd:true,ps:QZ.players.map(p=>({n:p.name,c:p.color,id:p.char.id})),sub:`${VS?'💪 小遊戲對戰':GYM?'💪 強身體魄':'🎪 競賽搶答'}・${QZ.rounds?`共 ${QZ.rounds} ${U}`:'無回合'}`},true);
+  try{await startIntro({noOrd:true,ps:QZ.players.map(p=>({n:p.name,c:p.color,id:p.char.id})),sub:`${VS?'💪 小遊戲對戰':GYM?'💪 強身體魄':'🎪 小遊戲搶答'}・${QZ.rounds?`共 ${QZ.rounds} ${U}`:'無回合'}`},true);
     for(let i=1;i<=N;i++){if(g!==GAME)return;QZ.round=i;renderQZ();qzLog(`── 第 ${i} ${U} ──`);
       $q('#qzStage').innerHTML=`<div style="text-align:center;font-size:28px;font-weight:800;padding:30px">${GYM?'💪':'🎪'} 第 ${i} ${U}<br><small style="font-size:16px">${VS?'每個人的小遊戲分數直接加進總分，不用答題！':GYM?'小遊戲的分數直接加進總分！':'小遊戲闖關，第一名可以搶答！'}</small></div>`;
       await sleep(900);await runEvent(GYM?{mode:'quiz',noAsk:true,mult:1}:{mode:'quiz'});if(g!==GAME)return;renderQZ();if(qzEnd()||QZ.stop)break;await sleep(500);}
     if(g===GAME)qzOver();}catch(e){if(e.message!=='abort')throw e;}};
 
-/* 標題畫面：新增「🎪 競賽搶答」 */
-(function(){const qb=$q('#title [data-mode="quiz"]');if(!qb)return;const b=document.createElement('button');b.className='tt-mode q';b.textContent='🎪 競賽搶答';b.style.background='#e2553d';b.style.boxShadow='0 5px 0 #b33a26,0 8px 20px rgba(0,0,0,.18)';
+/* 標題畫面：新增「🎪 小遊戲搶答」 */
+(function(){const qb=$q('#title [data-mode="quiz"]');if(!qb)return;const b=document.createElement('button');b.className='tt-mode q';b.textContent='🎪 小遊戲搶答';b.style.background='#e2553d';b.style.boxShadow='0 5px 0 #b33a26,0 8px 20px rgba(0,0,0,.18)';
   b.addEventListener('click',e=>{e.stopPropagation();setup.solo=null;setup.qstyle='mg';window.__mgPick=true;qb.click();window.__mgPick=false;});qb.parentNode.appendChild(b);
   const s=document.createElement('button');s.className='tt-mode q';s.textContent='📖 自修';s.style.background='#5b7fb8';s.style.boxShadow='0 5px 0 #3f5f8f,0 8px 20px rgba(0,0,0,.18)';
   s.addEventListener('click',async e=>{e.stopPropagation();const card=(v,ic,t,c,d)=>`<button class="zxcard" data-v="${v}" style="--c:${c}"><span class="zxic">${ic}</span><span class="zxt">${[...t].map((ch,i)=>`<i style="animation-delay:${i*.12}s">${ch}</i>`).join('')}</span><span class="zxd">${d}</span></button>`;
@@ -2203,17 +2204,17 @@ if(typeof hostMsg==='function'){
 }
 })();
 
-/* 競賽搶答模式：上方標題顯示「競賽搶答・第 N 關」 */
+/* 小遊戲搶答模式：上方標題顯示「小遊戲搶答・第 N 關」 */
 (function(){if(typeof renderQZ!=='function')return;const _r=renderQZ;
-renderQZ=function(){const r=_r.apply(this,arguments);try{const so=window.MG&&MG.solo&&MG.solo();const e=document.querySelector('#qzRound span');if(e&&QZ){if(QZ.style==='mg')e.innerHTML=(!so&&+mgc().vs)?`💪 小遊戲對戰・第 ${QZ.round||1}${QZ.rounds?' / '+QZ.rounds:''} 局`:so==='gym'?`💪 強身體魄・第 ${QZ.round||1}${QZ.rounds?' / '+QZ.rounds:''} 局`:`🎪 競賽搶答・第 ${QZ.round||1}${QZ.rounds?' / '+QZ.rounds:''} 關`;else if(so)e.innerHTML=e.innerHTML.replace('輪流',so==='mix'?'⚔️ 文武雙全':'📖 閉關苦讀');
+renderQZ=function(){const r=_r.apply(this,arguments);try{const so=window.MG&&MG.solo&&MG.solo();const e=document.querySelector('#qzRound span');if(e&&QZ){if(QZ.style==='mg')e.innerHTML=(!so&&+mgc().vs)?`💪 小遊戲對戰・第 ${QZ.round||1}${QZ.rounds?' / '+QZ.rounds:''} 局`:so==='gym'?`💪 強身體魄・第 ${QZ.round||1}${QZ.rounds?' / '+QZ.rounds:''} 局`:`🎪 小遊戲搶答・第 ${QZ.round||1}${QZ.rounds?' / '+QZ.rounds:''} 關`;else if(so)e.innerHTML=e.innerHTML.replace('輪流',so==='mix'?'⚔️ 文武雙全':'📖 閉關苦讀');
       if(so){const sm=document.querySelector('#qzRound small');if(sm)sm.innerHTML=so==='gym'?'':sm.innerHTML.replace(/・🗺️[^<]*/,'');}}}catch(_){}return r;};})();
 
-/* 說明：自動補上「競賽搶答題」段落（兩個版本共用） */
+/* 說明：自動補上「小遊戲搶答題」段落（兩個版本共用） */
 (function(){const box=document.querySelector('#mbox');if(!box||!window.MG)return;
 const list=()=>MG.GAMES.map(g=>`${g.icon} ${g.name}`).join('、');
 function add(){const r=box.querySelector('.rules');if(!r||r.querySelector('.mgHelp'))return;
   const quiz=typeof MODE!=='undefined'&&MODE==='quiz';const d=document.createElement('div');d.className='mgHelp';
-  d.innerHTML=`<h4>🎪 競賽搶答題</h4><ul>
+  d.innerHTML=`<h4>🎪 小遊戲搶答題</h4><ul>
 <li>遊戲中會出現小遊戲（共 ${MG.GAMES.length} 種，每種 3 個難度）：${list()}。</li>
 <li>每種都有高低分和干擾（金色加分、扣分的東西、狂風、起霧…），上方有得分表。會改變位置的干擾（地震、洗牌、換位置、小鳥叼走…）只在<b>⭐⭐⭐ 困難</b>出現，而且變化前畫面會先暗下來，讓你先停手。</li>
 <li>${quiz?'每答幾題會出現一次，也可能隨機發生。':'觸發方式：踩到 🎪 擂臺格、每隔固定回合、或隨機發生。'}開始前會顯示標題與說明，按「開始」（Enter／Ⓐ）才計時；遊戲中下方也一直會顯示說明。</li>
@@ -2221,10 +2222,10 @@ function add(){const r=box.querySelector('.rules');if(!r||r.querySelector('.mgHe
 <li>⏸️ 暫停（Enter／START／Esc）：所有玩家一起暫停並顯示說明，任何人都可以按繼續。🚪 跳出：馬上結束自己這一局，保留目前分數。</li>
 <li>同一台裝置的玩家輪流玩、比分數；連線時每個人在自己的螢幕上同時玩。電腦玩家依難度給分數。</li>
 ${quiz?'':'<li>大富翁：小遊戲<b>前 3 名</b>拿獎金，獎金就是自己的小遊戲分數換成銀兩（分數 ×10 兩）。設定「❓ 競賽答題」打開時，第一名還可以搶答一題（預設不用答題）。</li>'}<li>${quiz?'':'（打開競賽答題時）'}<b>只有第一名</b>可以搶答一題：答對有獎勵，答錯不扣分。獎勵：${quiz?'分數 +1500×難度、技能 +1；第一名另外 +300 分。':'銀兩 3000～6000×難度＋隨機一個道具。'}</li>
-<li>設定畫面「🎪 競賽搶答題」：可以調擂臺格、固定回合（題數）、隨機機率、小遊戲難度，也可以自己選要出現哪些小遊戲。</li>
-<li>標題畫面「🎪 競賽搶答」：只玩小遊戲的模式，可以選關數和要玩的小遊戲（同一台裝置遊玩）。</li>
+<li>設定畫面「🎪 小遊戲搶答題」：可以調擂臺格、固定回合（題數）、隨機機率、小遊戲難度，也可以自己選要出現哪些小遊戲。</li>
+<li>標題畫面「🎪 小遊戲搶答」：只玩小遊戲的模式，可以選關數和要玩的小遊戲（同一台裝置遊玩）。</li>
 <li>標題畫面「📖 自修」：一個人練習。📖 閉關苦讀＝只答題；💪 強身體魄＝只玩小遊戲（每局分數直接加總）；⚔️ 文武雙全＝答題和小遊戲隨機穿插（小遊戲分數 ×5 加進總分）。</li>
-<li>大富翁的「🤹 百戲場」格：踩到的人自己玩一個比較久的闖關小遊戲（破鏡重圓、巧奪天工、大禹治水、珠聯璧合、車水馬龍），分數 ×25 換成銀兩（最多 12000 兩），不用答題；這幾個遊戲不會出現在大家一起比的競賽搶答。</li>
+<li>大富翁的「🤹 百戲場」格：踩到的人自己玩一個比較久的闖關小遊戲（破鏡重圓、巧奪天工、大禹治水、珠聯璧合、車水馬龍），分數 ×25 換成銀兩（最多 12000 兩），不用答題；這幾個遊戲不會出現在大家一起比的小遊戲搶答。</li>
 <li>大富翁進入小遊戲時會換成小遊戲音樂，後面的大富翁畫面會鎖住，等活動結束才繼續。</li></ul>`;
   const k=[...r.querySelectorAll('h4')].find(h=>/鍵盤與手把/.test(h.textContent));r.insertBefore(d,k||null);}
 new MutationObserver(add).observe(box,{childList:true,subtree:true});})();

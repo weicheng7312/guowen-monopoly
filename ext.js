@@ -162,7 +162,7 @@ if(typeof clientMsg==='function'){const _cm=clientMsg;clientMsg=function(m,peer)
 window.__idle={IDLE,PRE,PREW,autoPick,setPre:s=>{deadline=Date.now()+s*1000;}};
 }catch(e){console.error('閒置自動操作失敗',e);}})();
 
-/* ===== 機智問答：多人連線（房主畫面同步＋房客點擊轉送） ===== */
+/* ===== 題庫搶答：多人連線（房主畫面同步＋房客點擊轉送） ===== */
 (function(){
 if(typeof hostMsg!=='function'||typeof clientMsg!=='function'||typeof netSend!=='function')return;
 const $$=s=>document.querySelector(s),onS=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
@@ -184,7 +184,7 @@ function sendO(to){if(!qzHost()||!onS('over'))return;const v={h:$$('#overH').tex
 let qT=0,oT=0;
 new MutationObserver(()=>{if(!qzHost()||qT)return;qT=setTimeout(()=>{qT=0;sendQ();},180);}).observe($$('#quiz'),{subtree:true,childList:true,attributes:true,characterData:true});
 new MutationObserver(()=>{if(!qzHost()||oT)return;oT=setTimeout(()=>{oT=0;sendO();},300);}).observe($$('#over'),{subtree:true,childList:true,attributes:true,characterData:true});
-/* 房客的角色帶進機智問答 */
+/* 房客的角色帶進題庫搶答 */
 if(typeof startQuiz==='function'){const _sq=startQuiz;startQuiz=function(){const r=_sq.apply(this,arguments);try{if(hasQZ())QZ.players.forEach(p=>{const l=lineup.find(x=>x.id===p.char.id);p.remote=(l&&l.remote)||null;if(p.remote)p.cpu=false;});QV.last='';}catch(e){console.error(e);}return r;};}
 /* 技能選單送到房客手機 */
 function qRemote(peer,o){const id=++NET.seq;const bs=o.buttons||[],fb=bs.find(b=>b.v==='x'||b.v==='n')||bs[0];const m=(o.html||'').match(/data-v="([^"]+)"/);const fallback=fb?String(fb.v):(m?m[1]:'x');
@@ -235,7 +235,7 @@ $$('#qzStage').addEventListener('click',e=>{if(NET.role!=='client'||!QV.mirror)r
 $$('#qzLeave').addEventListener('click',async e=>{if(NET.role!=='client'||!QV.mirror)return;e.preventDefault();e.stopImmediatePropagation();
   const v=await localModal({title:'🚪 離開房間？',html:'<div style="text-align:center">離開後就不能回到這場比賽了（會改由電腦接手）。</div>',buttons:[{t:'離開',v:1},{t:'繼續看',v:0,cls:'sec'}]});if(v==1||v==='1')netQuit();},true);
 setInterval(()=>{if(QV.mirror&&(NET.role!=='client'||(!onS('quiz')&&!onS('over'))))QV.mirror=false;},800);
-/* 機智問答也可以開房 */
+/* 題庫搶答也可以開房 */
 if(typeof renderHome==='function'){const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{const b=$$('#mpBtn');if(b&&typeof MODE!=='undefined'&&MODE==='quiz'&&!(setup&&setup.solo))b.style.display='';}catch(e){}return r;};}
 })();
 
@@ -419,7 +419,7 @@ function page(d){
   const h=(el===document.scrollingElement?innerHeight:el.clientHeight)*.8;el.scrollBy({top:d*h});
   _st(()=>{const L=items();let best=null,bd=1e9;for(const e of L){const r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;const dd=Math.abs(r.top+r.height/2-innerHeight/2);if(dd<bd){bd=dd;best=e;}}if(best)setF(best);},350);
 }
-/* 機智問答：答案鍵 */
+/* 題庫搶答：答案鍵 */
 const BZK=[['1','2','3','4'],['q','w','e','r'],['z','x','c','v'],['u','i','o','p']];const BZS=['5','t','b','m'];
 function humans(){return ((typeof QZ!=='undefined'&&QZ&&QZ.players)||[]).filter(p=>!p.cpu&&!p.out);}
 function buzzKey(pi,o){const b=document.querySelector(`.qzk[data-p="${pi}"][data-o="${o}"]`);if(b&&!b.disabled)b.click();}

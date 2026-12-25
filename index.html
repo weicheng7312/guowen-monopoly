@@ -542,7 +542,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
       <div class="tt-sub">〜 跟著文學家一起遊歷天下 〜</div>
       <div class="tt-chars" id="ttChars"></div>
       <div><div class="tt-board"><span>🏁</span><span>💰</span><span>🚩</span><span>🎐</span><span>🏇</span><span>🔮</span><span>🍵</span><span>🐉</span><span>🛕</span><span>⛵</span></div></div>
-      <div class="tt-modes"><button class="tt-mode" data-mode="mono">🎲 大富翁模式</button><button class="tt-mode q" data-mode="quiz">🧠 機智問答</button></div><div class="tt-modes" style="margin-top:12px"><button class="tt-mode ld" id="ttLoad" style="display:none">📂 繼續遊戲</button></div>
+      <div class="tt-modes"><button class="tt-mode" data-mode="mono">🎲 大富翁模式</button><button class="tt-mode q" data-mode="quiz">🧠 題庫搶答</button></div><div class="tt-modes" style="margin-top:12px"><button class="tt-mode ld" id="ttLoad" style="display:none">📂 繼續遊戲</button></div>
     </div>
     <div class="tt-credit">Produced by Ms. Lee 2026</div><div class="tt-snd" id="ttSnd">🔊 點一下畫面開啟音樂</div>
   </div>
@@ -613,7 +613,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
   </div>
 </section>
 
-<!-- ===== 機智問答 ===== -->
+<!-- ===== 題庫搶答 ===== -->
 <section id="quiz" class="screen">
   <div class="qzdeco" id="qzDeco"></div>
   <div class="qzwrap">
@@ -1265,8 +1265,8 @@ function renderHome(){if(typeof UNLOCK==='object'){if(UNLOCK.a)UNLOCK.a1=UNLOCK.
   }
   $('#lineup').innerHTML=h;
   $('#toSetup').disabled=lineup.length<(MODE==='quiz'?1:2);
-  $('#homeH1').textContent=MODE==='quiz'?'國文金頭腦':'國文大富翁';$('#homeHint').textContent=MODE==='quiz'?'點角色加入隊伍（1～4位）・按住角色 1 秒看介紹（機智問答的技能效果）':'點角色加入隊伍（2～4位）・按住角色 1 秒看介紹';
-  $('#homeSub').textContent=MODE==='quiz'?'🧠 機智問答模式：選 1～4 位文學家來比賽答題！':'📜 跟著文學家一起遊歷天下！ 📜';$('#mpBtn').style.display=MODE==='quiz'?'none':'';
+  $('#homeH1').textContent=MODE==='quiz'?'國文金頭腦':'國文大富翁';$('#homeHint').textContent=MODE==='quiz'?'點角色加入隊伍（1～4位）・按住角色 1 秒看介紹（題庫搶答的技能效果）':'點角色加入隊伍（2～4位）・按住角色 1 秒看介紹';
+  $('#homeSub').textContent=MODE==='quiz'?'🧠 題庫搶答模式：選 1～4 位文學家來比賽答題！':'📜 跟著文學家一起遊歷天下！ 📜';$('#mpBtn').style.display=MODE==='quiz'?'none':'';
   netLobbyUI();if(NET.role==='host')netLobby();
   renderTeams();
 }
@@ -1296,7 +1296,7 @@ function showCharInfo(c){
     <div style="font-size:26px;margin:4px 0">${c.name} <span class="tagx" style="background:#ffe9c2">${c.ttl}</span>${c.hidden?' <span class="tagx" style="background:#e6d4ff">隱藏角色</span>':''}</div>
     <div style="text-align:left;font-size:14.5px;line-height:1.6;background:#fff8ec;border:2px dashed #e8c68a;border-radius:14px;padding:8px 12px;margin:6px auto;max-width:340px">📖 ${c.intro}</div>
     <table class="dt" style="max-width:300px;margin:8px auto;font-size:15px"><tr><th>🎲 移動力</th><td>1 - ${c.move}</td></tr><tr><th>❤️ 生命值</th><td>${c.hp}</td></tr><tr><th>💰 資金</th><td>${fmt(c.money)} 兩</td></tr><tr><th>✨ 初期技能</th><td>${c.skill} 次</td></tr></table>
-    <div style="background:#f3e8ff;border-radius:16px;padding:10px;margin-top:8px"><div style="font-size:18px">${sk.icon} 專屬技能「${sk.name}」</div><div style="font-size:15px;margin-top:2px">${sk.desc}</div>${MODE==='quiz'?`<div style="font-size:15px;margin-top:8px;background:#fff;border-radius:12px;padding:6px 8px">🧠 機智問答：${QSK[c.sk].d}<br><small>開局生命值 ${c.hp/2}／最高 ${c.hp}</small></div>`:''}</div></div>`,
+    <div style="background:#f3e8ff;border-radius:16px;padding:10px;margin-top:8px"><div style="font-size:18px">${sk.icon} 專屬技能「${sk.name}」</div><div style="font-size:15px;margin-top:2px">${sk.desc}</div>${MODE==='quiz'?`<div style="font-size:15px;margin-top:8px;background:#fff;border-radius:12px;padding:6px 8px">🧠 題庫搶答：${QSK[c.sk].d}<br><small>開局生命值 ${c.hp/2}／最高 ${c.hp}</small></div>`:''}</div></div>`,
     buttons:[{t:'知道了',v:1,cls:'sec'}]});
 }
 $('#charGrid').addEventListener('click',e=>{
@@ -1341,7 +1341,7 @@ $('#toSetup').onclick=()=>{sfx.confirm();renderSetup();show('setup');};
 $('#backHome').onclick=()=>{renderHome();show('home');};
 function renderSetup(){
   const QM=MODE==='quiz';$('#secSize').style.display=QM?'none':'';$('#secBank').style.display='none';$('#mqdOpts').style.display='none';$('#secEvent').style.display=QM?'none':'';$('#diffH').innerHTML='⭐ 難度 <small>決定格子的分配情形</small>';
-  $('#setupH1').textContent=QM?'國文金頭腦':'國文大富翁';$('#setupSub').textContent=QM?'🧠 機智問答：選擇答題方式、題數、地圖（決定背景）、難度與國文題庫':'選擇回合數、地圖、難度、題庫、考題、事件與小遊戲';$('#secPQ').style.display=QM?'none':'';$('#roundH').innerHTML=QM?`⏳ 題數 <small>${setup.qstyle==='buzz'?'搶答題總共出幾題':'每位玩家要回答幾題'}・無回合＝一直答到只剩 1 人（可隨時按「結算」）</small>`:'⏳ 回合數';$('#secStyle').style.display=QM?'':'none';
+  $('#setupH1').textContent=QM?'國文金頭腦':'國文大富翁';$('#setupSub').textContent=QM?'🧠 題庫搶答：選擇答題方式、題數、地圖（決定背景）、難度與國文題庫':'選擇回合數、地圖、難度、題庫、考題、事件與小遊戲';$('#secPQ').style.display=QM?'none':'';$('#roundH').innerHTML=QM?`⏳ 題數 <small>${setup.qstyle==='buzz'?'搶答題總共出幾題':'每位玩家要回答幾題'}・無回合＝一直答到只剩 1 人（可隨時按「結算」）</small>`:'⏳ 回合數';$('#secStyle').style.display=QM?'':'none';
   $('#startGame').textContent=QM?'🧠 開始問答':'🎲 開始遊戲';
   if(QM){setup.qrounds=setup.qrounds??10;setup.qstyle=setup.qstyle||'turn';
     $('#styleOpts').innerHTML=[['turn','🔄 輪流答題','一人一題輪流回答'],['buzz','🔔 搶答題','大家同一題，先答對的得分、答錯扣血'],['read','📰 閱讀測驗','一篇文章＋一組題目，3 分鐘內讀完並作答']].map(([k,n,d])=>`<button class="opt ${setup.qstyle===k?'on':''}" data-qs="${k}">${n}<br><small style="font-size:12px;opacity:.75">${d}</small></button>`).join('');
@@ -1453,12 +1453,12 @@ const QZ_RULES=()=>`<div class="rules">
 <h4>😵 淘汰</h4><ul><li>沒血（生命值歸零）的人立刻淘汰出局，之後不能再答題、也不能用技能（頭像變灰、標示「淘汰」）。</li><li>多人時只剩 1 人就結束；一個人玩時沒血就結束。</li><li>結算排名：還沒淘汰的人排前面，淘汰的人排後面（同一組內再比總分）。</li></ul>
 <h4>🏅 計分</h4><ul><li>🌱 國一題：答對 ❤️+1、🏅+1000；答錯 ❤️-1</li><li>🌿 國二題：答對 ❤️+1.5、🏅+1500；答錯 ❤️-1.5</li><li>🌳 國三題：答對 ❤️+2、🏅+2000；答錯 ❤️-2</li><li>連續答對 3 題，技能 +1。</li></ul>
 <h4>🔔 搶答規則</h4><ul><li>先答對的人得全分；答錯的人這題出局，其他人繼續搶。</li><li>第 2 位作答：得分、扣血都是 5 成；第 3 位：都是 3 成。</li><li>3 人都答錯就公佈答案；時間到沒人答對就換下一題。</li><li>用技能的人有 3 秒優先作答權；他沒答對的話，重新計時 5 秒給其他人搶。</li></ul>
-<h4>⭐ 難度</h4><ul><li>😊 易：國一以上，可選 3 種題庫（90% 從選的出）</li><li>😐 中：國二以上，可選 2 種題庫（80%）</li><li>😈 難：國二以上，全部隨機</li><li>🌈 所有難度、🎯 自選（自己選程度與題庫）、🎲 隨機</li></ul>
+<h4>⭐ 難度</h4><ul><li>🎯 自由設定（預設）：自己從國一、國二、國三的題庫挑，也可以選程度、指定課次</li><li>😊 易（國一）、😐 普（國二）、😈 難（國三）：只出該年級的題目</li><li>🌈 全部範圍：三個年級都會出；🎲 隨機選擇：開局隨機選一個年級</li><li>任何難度都可以選題庫、不限數量（90% 從選的出）；題庫跟年級不符時以題庫為主</li></ul>
 <h4>✨ 技能</h4>每題可用 1 次，按頭像下面的技能按鈕；用技能時計時暫停，回來多 1 秒。每個角色效果不同（例如換題、自選題庫、加秒數、答對回血加倍、答錯扣血減半、分數 ×2），按住角色 1 秒可以看。
 <h4>🗺️ 地圖</h4>可多選，決定答題畫面的背景；不選＝全部地圖。
 <h4>📚 題庫</h4>全部是國中國文：依課本分冊（翰林第一、二、五、六冊，康軒第三、四、五、六冊，南一第五、六冊）與會考精選，每題標示課次與課名；另有字音字形、成語詞語、修辭技巧、文法句型、國學常識、詩詞曲、文言文、文學家、應用文 9 類 621 題；📝 段考精選收錄翰林一上段考複習題（論語選、背影、心囚、字音字形、成語等）729 題，依難易度分國一～國三程度，以及閱讀測驗 23 組（白話文、文言文），分成國一、國二、國三（年級依常見課本版本分類，各版本略有不同）。
 <h4>🎮 鍵盤與手把</h4><ul><li>W A S D（或方向鍵）／十字鍵、左搖桿：上下左右移動選擇框。</li><li>G／Ⓐ：確定；H／Ⓑ：取消、返回。</li><li>T／Ⓧ（按鍵 1）、Y／Ⓨ（按鍵 2）：使用技能，在選角畫面是看介紹。</li><li>U、J／LB、RB：往前、往後翻頁。</li><li>Enter／START：開始鍵；答題中按一下暫停，再按一下繼續。</li><li>按 1～4 選答案。搶答時每位玩家各用一組按鍵：玩家 1 用 1 2 3 4、玩家 2 用 Q W E R、玩家 3 用 Z X C V、玩家 4 用 U I O P；第 1～4 支手把分別給玩家 1～4，用 Ⓐ Ⓑ Ⓧ Ⓨ 作答、LB／RB 用技能。按鍵會標在答案按鈕上。</li></ul><h4>🔐 暗號</h4>選角色畫面也有暗號欄，可以解鎖隱藏角色喔！</div>`;
-$('#rulesBtn').onclick=()=>MODE==='quiz'?modal({title:'📖 機智問答說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:QZ_RULES()}):modal({title:'📖 遊戲說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:`<div class="rules">
+$('#rulesBtn').onclick=()=>MODE==='quiz'?modal({title:'📖 題庫搶答說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:QZ_RULES()}):modal({title:'📖 遊戲說明',cls:'wide',buttons:[{t:'了解！',v:1}],html:`<div class="rules">
 <h4>🎯 目標</h4>回合結束時「總資產」最多的人獲勝（總資產＝銀兩＋土地與房子的價值＋生命值×1000）。開局隨機決定行動順序。
 <h4>🎲 回合流程</h4><ul><li>每人每回合移動一次，骰子點數依角色移動力（例如 1-8）。</li><li>擲骰前可以：使用道具（不限次數）、使用技能（每回合 1 次，消耗 1 點）、切換坐騎。擲骰子是最後的動作。</li><li>遇到岔路可以自己選方向。</li><li>經過市集、馬市、租馬行、當鋪時，會詢問要不要進去買賣，逛完繼續往前走。經過渡口會詢問要不要搭船。</li></ul>
 <h4>❤️ 生命值</h4><ul><li>最高 25，技能最多 5 次。</li><li>只有掉進坑洞、踩到水坑會讓生命值歸零（坍塌路段上傷害加倍）；其他傷害最低只會剩 1。</li><li>其他玩家的攻擊（臘腸、油炸糕、八股文、借刀殺人、技能、隔岸觀火、笑裡藏刀）最低只會剩 3；生命值已經 3 以下就不會再被扣。</li><li>生命值歸零：休息 2 回合，在起點以初期能力減半復活，銀兩 -3000。</li></ul>
@@ -1482,7 +1482,7 @@ $('#rulesBtn').onclick=()=>MODE==='quiz'?modal({title:'📖 機智問答說明',
 <h4>🏫 私塾、🏯府衙、🖋️翰林院</h4><ul><li>私塾：先生隨堂考，從翰林第一、二、五、六冊，康軒第三、四、五、六冊，南一第五、六冊的課文與段考精選出題，答對獲得獎學金。</li><li>府衙：國學問答，國學常識、詩詞曲、文言文、文學家、會考精選隨機出題，答對獲得隨機道具。</li><li>翰林院：國文綜合題庫都可能出題，答對隨機獲得獎金或道具。洛陽地圖的私塾、府衙特別多。</li><li>題目都是國中國文（國一～國三），同一場遊戲盡量不重複。</li></ul>
 <h4>⭐ 難度</h4><ul><li>易：開局每人有指南車、古文觀止各 1 個</li><li>中：開局每人有指南車 1 個</li><li>難：開局沒有道具；各項損失銀兩 ×1.25，扣血 ×1.5（無條件進位）</li><li>自訂：可設定起始道具、獲得／損失銀兩倍率 0.75～1.25、初始技能 0～5 次、初始銀兩 5000～25000 兩</li></ul>
 <h4>🧮 效果計算順序（會互相加成或抵銷）</h4><ul><li><b>步數</b>：飛鴿傳書指定 ＞ 自選步數（指南車、行到水窮、發現新大陸）＞ 擲骰。擲骰：點數＋坐騎（坐騎生病或被徵用時不算）＋所有加減（流水席 +2、人潮擁擠 -3、馬說 -2…會相加抵銷）→ 每個「減半」各除以 2（最多兩次）→ 琵琶行、古池蛙躍 ×2 → 至少 1 步；淹水格每格耗 2 步。</li><li><b>獲得銀兩</b>：金額 × 技能倍率（東坡肉 1.5、草船借箭與我來我見我征服 2）× 神明倍率（福神 1.25、衰神 0.75），會相乘。</li><li><b>損失銀兩</b>：金額 × 神明倍率（福神 0.75、衰神 1.25）；買東西不受影響。</li><li><b>生命值傷害</b>：土地公、古文觀止會擋下全部傷害；坍塌路段的坑洞水坑傷害加倍。</li><li><b>保護</b>：平安符擋道具（含計策）、玉珮擋技能、媽祖兩個都擋（只擋其他玩家）。改運石、金蟬脫殼清除狀態；送神符清除神明附身。</li><li>休息、停留、移動加減都會累加。</li></ul>
-<h4>📚 題庫與🎲事件設定</h4><ul><li>題庫：開始前可選題目難度（易、中、難、所有難度、自選、隨機），規則和機智問答一樣；易可選 3 種題庫（90% 從選的出）、中可選 2 種（80%）、自選可指定程度、題庫和課次。沒選題庫時，私塾、府衙、翰林院照原本類別出題。</li><li>事件：園林、算命攤可以選全部事件、只有好事、生活趣事、只有三十六計，或自己勾選；朝廷邸報、神蹟降臨可以設定不出現、偶爾、標準、經常。</li></ul>
+<h4>📚 題庫與🎲事件設定</h4><ul><li>題庫：開始前可選題目難度（自由設定、易〔國一〕、普〔國二〕、難〔國三〕、全部範圍、隨機選擇），規則和題庫搶答一樣；任何難度都可以選題庫、不限數量（90% 從選的出），自由設定還可指定程度和課次。沒選題庫時，私塾、府衙、翰林院照原本類別出題。</li><li>事件：園林、算命攤可以選全部事件、只有好事、生活趣事、只有三十六計，或自己勾選；朝廷邸報、神蹟降臨可以設定不出現、偶爾、標準、經常。</li></ul>
 <h4>👥 組隊</h4>3 人以上可以在設定畫面組隊：點角色後面的 🔴🔵🟢🟡 顏色就能選隊，再點一次取消（每位玩家都要選一隊，而且至少要有兩隊）。結算時同隊的總資產會加起來，最高的那一隊全部隊員都是冠軍。
 <h4>💾 存檔與重新開始</h4>每輪到一位玩家會自動存檔，也可以按「💾 存檔」；下次在標題畫面按「📂 繼續遊戲」。按「🚪 離開」可以選「🔄 重新開始」，用同樣條件重開一局。
 <h4>🎮 鍵盤與手把</h4><ul><li>W A S D（或方向鍵）／十字鍵、左搖桿：上下左右移動選擇框。</li><li>G／Ⓐ：確定（輪到自己時選擇框會停在「擲骰子」）；H／Ⓑ：取消、返回。</li><li>T／Ⓧ（按鍵 1）：打開道具；Y／Ⓨ（按鍵 2）：使用技能；在選角或格子上是看介紹。</li><li>U、J／LB、RB：往前、往後翻頁。</li><li>Enter／START：開始鍵；遊戲中按一下暫停（電腦玩家和計時都會停住），再按一下繼續。</li><li>用滑鼠或手指點畫面時，選擇框會自動隱藏。</li></ul><h4>🔐 暗號</h4>選角色和選地圖畫面都有暗號欄，試試看各種暗號吧！</div>`});
@@ -1576,7 +1576,7 @@ function startGame(){
     if(!l.cpu&&CHEAT.items)Object.keys(ITEMS).forEach(k=>p.items[k]=Math.max(1,p.items[k]||0));
     return p;
   });
-  {let qd=setup.qdiff||'all';const rq=qd==='rand';if(rq)qd=pick(['easy','mid','hard']);const D=QZD[qd];
+  {let qd=setup.qdiff||'self';const rq=qd==='rand';if(rq)qd=pick(['easy','mid','hard']);const D=QZD[qd];
    G.qcfg={diff:qd,rnd:rq,fav:D.fav?(setup.qfav||[]).slice(0,D.fav):[],lvs:qd==='self'?(setup.qlv||[]).slice():[],les:qd==='self'?(setup.qles||[]).slice():[]};
    const ev=setup.ev||evDefault();G.evcfg={pool:ev.pool,news:ev.news,god:ev.god,list:evList(ev).map(x=>x.t)};G.pqcfg=Object.assign(pqDefault(),setup.pq||{});}
   shuffle(G.players);G.players.forEach((p,i)=>p.idx=i);
@@ -1586,7 +1586,7 @@ function startGame(){
   log(`🎲 行動順序：${ord}`);
   log(`🎉 遊戲開始！地圖：${M.name}（${G.cust?'自訂':DIFFN[G.diff]}），共 ${G.rounds} 回合`);
   {const Q=G.qcfg,D=QZD[Q.diff],E=G.evcfg,fq=v=>(EV_FREQ.find(x=>x[0]===v)||[0,'標準'])[1].replace(/^\S+ /,'');
-   {const P=G.pqcfg;log(P&&P.on?`🧠 擲骰前答題：${P.freq==='r'?'隨機一半':+P.freq===1?'每次擲骰':`每 ${P.freq} 回合`}・答對 +${P.gain} 兩・${P.lose?`答錯扣 ${Math.round(P.gain*P.lose)} 兩`:'答錯不扣'}`:'🧠 擲骰前答題：關');}
+   {const P=G.pqcfg;log(P&&P.on?`🧠 擲骰前答題：${P.freq==='r'?'隨機一半':+P.freq===1?'每次擲骰':`每 ${P.freq} 回合`}・答對 +${P.lv?'1000～2000（依年級）':P.gain} 兩・${P.lose?`答錯扣 ${Math.round(P.gain*P.lose)} 兩`:'答錯不扣'}`:'🧠 擲骰前答題：關');}
    log(`📚 題庫：${Q.rnd?'隨機→':''}${D.ic} ${D.n}${Q.fav.length?'・'+Q.fav.map(subName).join('、'):''}${Q.lvs.length?'・'+Q.lvs.map(l=>QLV[l].n).join('、'):''}${Q.les.length?`・指定 ${Q.les.length} 課`:''}`);
    log(`🎲 事件：${EV_POOL[E.pool][1]}（${E.list.length} 種）・朝廷邸報 ${fq(E.news)}・神蹟降臨 ${fq(E.god)}`);}
   renderBoard(true);renderPanel();sndUI();bgmStart();
@@ -1658,6 +1658,9 @@ function assignCells(){
     if(!t){let r=Math.random()*tot;for(const [k,v] of Object.entries(W)){r-=v;if(r<0){t=k;break;}}t=t||'road';}
     nodes[id].type=t;
   });
+  if(window.__stStart&&window.__stQuiz){const QT=['school','cityhall','culture'],need=Math.round(free.length*.3)-free.filter(id=>QT.includes(nodes[id].type)).length;
+    const cand=shuffle(free.filter(id=>!QT.includes(nodes[id].type)&&nodes[id].type!=='land'&&nodes[id].type!=='gold')).sort((a,b)=>(nodes[a].type==='road'?0:1)-(nodes[b].type==='road'?0:1));
+    cand.slice(0,Math.max(0,need)).forEach((id,i)=>nodes[id].type=QT[i%3]);}
   makeClusters();
   const gr={easy:[10,50],mid:[5,35],hard:[5,20]}[diff];
   nodes.forEach(n=>{
@@ -2172,25 +2175,25 @@ async function vehShop(p,rent){
   toast(`${VEH[best].icon} ${rent?'租馬':'買馬'}完成！`);renderPanel();
 }
 const Q_SUB={school:['翰林第一冊','翰林第二冊','康軒第三冊','康軒第四冊','段考精選'],cityhall:['國學常識','詩詞曲','文言文','文學家','會考精選'],culture:['字音字形', '成語詞語', '修辭技巧', '文法句型', '國學常識', '詩詞曲', '文言文', '文學家', '應用文', '段考精選']};
-function pickQ(subs,S=G,flt=null){
+function pickQ(subs,S=G,flt=null,soft=false){
   S.qused=S.qused||{};
   const bankOf=x=>x==='特色名產'?(S.spBank||QSP[S.key]||[].concat(...Object.values(QSP))):QBANK[x];
-  const okS=subs.filter(x=>bankOf(x).some(q=>!flt||flt(q)));const s=pick(okS.length?okS:subs);
-  const bank=bankOf(s),all=bank.map((_,i)=>i).filter(i=>!flt||flt(bank[i]));
+  const okS=subs.filter(x=>bankOf(x).some(q=>!flt||flt(q)));const s=pick(soft||!okS.length?subs:okS);
+  const bank=bankOf(s);let all=bank.map((_,i)=>i).filter(i=>!flt||flt(bank[i]));if(!all.length)all=bank.map((_,i)=>i);
   let idx=all.filter(i=>!S.qused[s+'|'+i]);
   if(!idx.length){all.forEach(i=>delete S.qused[s+'|'+i]);idx=all;}
   const i=pick(idx);S.qused[s+'|'+i]=1;return {s,q:bank[i]};
 }
 function monoPickQ(T){
   const C=G.qcfg;if(!C)return pickQ(Q_SUB[T]);
-  const D=QZD[C.diff];let lvOK=q=>C.diff==='self'?(!C.lvs.length||C.lvs.includes(q[5])):(C.diff==='easy'||C.diff==='all'||q[5]!=='e');
+  const D=QZD[C.diff]||QZD.all;let lvOK=q=>qdLv(C.diff,C.lvs,q[5]),soft=false;
   let subs=Q_SUB[T];
-  if(C.diff==='self'){if(C.fav.length)subs=C.fav;
+  if(C.diff==='self'){if(C.fav.length){subs=C.fav;soft=!C.les.length;}
     if(C.les.length){const ls=C.les;subs=BOOK_SUBS.filter(b=>ls.some(x=>x.startsWith(b+'|')));const l0=lvOK;lvOK=q=>l0(q)&&(!q[6]||ls.some(x=>x.endsWith('|'+q[6])));}}
-  else if(C.fav.length&&Math.random()<D.pr)subs=C.fav;
+  else if(C.fav.length&&Math.random()<D.pr){subs=C.fav;soft=true;}
   const bankOf=x=>x==='特色名產'?([].concat(...Object.values(QSP))):QBANK[x];
-  if(!subs.some(x=>(bankOf(x)||[]).some(lvOK))){subs=Q_SUB[T];if(!subs.some(x=>(bankOf(x)||[]).some(lvOK)))lvOK=null;}
-  return pickQ(subs,G,lvOK);
+  if(!soft&&!subs.some(x=>(bankOf(x)||[]).some(lvOK))){subs=Q_SUB[T];if(!subs.some(x=>(bankOf(x)||[]).some(lvOK)))lvOK=null;}
+  return pickQ(subs,G,lvOK,soft);
 }
 async function quizCell(p,c){
   const T=c.type,{s,q}=monoPickQ(T),opts=shuffle([q[1],q[2],q[3],q[4]]),ic=CT[T].i;
@@ -2665,7 +2668,7 @@ async function monoPreRollQuiz(p){
   const T=pick(QUIZ_T),qr=monoPickQ(T);
   if(!qr)return;
   const {s,q}=qr;
-  const PQ=G.pqcfg||pqDefault(),gain=+PQ.gain||100,lose=Math.round(gain*(+PQ.lose||0));
+  const PQ=G.pqcfg||pqDefault(),LG=PQ.lv&&QLV[q[5]],gain=LG?LG.sc:(+PQ.gain||100),lose=Math.round(gain*(+PQ.lose||0));
   if(p.cpu){
     const correct=Math.random()<0.5;
     if(correct){p.money+=gain;log(`🧠 ${p.name} 擲骰前答題答對，獲得 ${gain} 兩`);}
@@ -2879,7 +2882,7 @@ function applySt(m){
 const SFX0={...sfx};
 Object.keys(SFX0).forEach(k=>{if(k==='click'||k==='dice'||k==='pick'||k==='unpick'||k==='confirm')return;sfx[k]=(...a)=>{SFX0[k](...a);if(NET.role==='host'&&G&&G.players)netSend({t:'fx',k:'sfx',a:k});};});
 
-/* ================= 機智問答模式 ================= */
+/* ================= 題庫搶答模式 ================= */
 let MODE='mono',QZ=null,QZR=null,QZT=null;
 const QZ_SUBS=['翰林第一冊', '翰林第二冊', '康軒第三冊', '康軒第四冊', '會考精選', '段考精選', '字音字形', '成語詞語', '修辭技巧', '文法句型', '國學常識', '詩詞曲', '文言文', '文學家', '應用文'];
 const BOOK_SUBS=['翰林第一冊', '翰林第二冊', '康軒第三冊', '康軒第四冊', '會考精選', '段考精選'];
@@ -2887,12 +2890,15 @@ const QB_IC={'翰林第一冊':'📕','翰林第二冊':'📗','康軒第三冊'
 const QZ_SEC=30;
 const READ_SETS=[{"t": "白話・巷口的麵攤", "lv": "e", "p": "巷口的麵攤開了三十年。老闆每天清晨五點就起床熬湯，湯頭總是清甜不油膩。有人勸他改用現成的湯包，說可以省下好幾個小時。他笑著搖頭：「客人喝得出來。」如今，連住到外縣市的老顧客，回鄉時也會特地繞過來吃一碗。", "qs": [["這篇短文最想表達什麼？", "用心堅持品質，才能留住人心", "做生意一定要節省時間", "麵攤的湯包比較好喝", "老闆不喜歡聽別人的建議", "e", "白話・巷口的麵攤"], ["老闆說「客人喝得出來」，意思是？", "自己熬的湯和湯包的味道不同，客人分辨得出", "客人喝不出差別", "客人不喜歡喝湯", "湯包比較貴", "e", "白話・巷口的麵攤"], ["文中哪一件事最能證明麵攤受到喜愛？", "搬到外縣市的老顧客回鄉也特地來吃", "老闆五點起床", "有人勸他用湯包", "麵攤開在巷口", "e", "白話・巷口的麵攤"]]}, {"t": "白話・第一次上臺", "lv": "e", "p": "輪到我上臺報告時，手心全是汗，腦袋一片空白。我瞄了臺下一眼，看見好朋友對我比了個大拇指。我深吸一口氣，從第一張投影片慢慢講起。下臺後，老師說：「聲音可以再大一點，但內容很完整。」我這才發現，原來最可怕的不是上臺，而是一直想像自己會出糗。", "qs": [["「手心全是汗，腦袋一片空白」主要表現作者什麼心情？", "緊張", "生氣", "驕傲", "無聊", "e", "白話・第一次上臺"], ["什麼事情幫助作者冷靜下來？", "好朋友比出大拇指鼓勵他", "老師叫他下臺", "同學都在睡覺", "投影片壞掉了", "e", "白話・第一次上臺"], ["作者最後的體悟是什麼？", "真正讓人害怕的是自己的想像", "上臺報告一點都不可怕", "好朋友比老師重要", "投影片要做得很多", "e", "白話・第一次上臺"]]}, {"t": "白話・會走路的樹", "lv": "e", "p": "溼地裡的紅樹林，根長得像一隻隻伸進泥巴的腳，遠看好像會走路。這些根不只幫樹站穩，還能在漲潮時呼吸。招潮蟹在根旁挖洞，小魚在根間躲藏，水鳥則在退潮時來覓食。一片紅樹林，就是許多生物的家。", "qs": [["這篇短文主要在介紹什麼？", "紅樹林的特色與它對生物的重要", "招潮蟹怎麼挖洞", "樹真的會走路", "如何在溼地釣魚", "e", "白話・會走路的樹"], ["作者說紅樹林「好像會走路」，用了什麼修辭？", "譬喻（把根比作腳）", "誇飾", "設問", "借代", "e", "白話・會走路的樹"], ["根據本文，水鳥什麼時候來覓食？", "退潮時", "漲潮時", "半夜", "下大雨時", "e", "白話・會走路的樹"]]}, {"t": "文言・守株待兔（《韓非子》）", "lv": "e", "p": "宋人有耕者，田中有株，兔走觸株，折頸而死。因釋其耒而守株，冀復得兔。兔不可復得，而身為宋國笑。", "qs": [["文中的「走」是什麼意思？", "跑", "走路", "離開", "回來", "e", "文言・守株待兔（《韓非子》）"], ["「冀復得兔」的「冀」是什麼意思？", "希望", "害怕", "捉住", "等待", "e", "文言・守株待兔（《韓非子》）"], ["這則故事諷刺什麼樣的人？", "不知變通、想不勞而獲的人", "努力種田的人", "愛護動物的人", "跑得很快的人", "e", "文言・守株待兔（《韓非子》）"]]}, {"t": "文言・畫蛇添足（《戰國策》）", "lv": "e", "p": "楚有祠者，賜其舍人卮酒。舍人相謂曰：「數人飲之不足，一人飲之有餘。請畫地為蛇，先成者飲酒。」一人蛇先成，引酒且飲之，乃左手持卮，右手畫蛇，曰：「吾能為之足。」未成，一人之蛇成，奪其卮曰：「蛇固無足，子安能為之足？」遂飲其酒。為蛇足者，終亡其酒。", "qs": [["舍人們為什麼要比賽畫蛇？", "酒不夠大家喝，決定讓先畫好的人喝", "想比誰畫得最美", "老師規定的作業", "要送給祭祀的人", "e", "文言・畫蛇添足（《戰國策》）"], ["先畫好蛇的人為什麼最後沒喝到酒？", "他多此一舉替蛇畫腳", "他的蛇畫得太醜", "他把酒打翻了", "他太晚畫完", "e", "文言・畫蛇添足（《戰國策》）"], ["「終亡其酒」的「亡」意思是？", "失去", "死亡", "逃走", "忘記", "e", "文言・畫蛇添足（《戰國策》）"]]}, {"t": "白話・手機的另一端", "lv": "j", "p": "晚餐時，一家四口各自低頭滑手機，桌上的菜慢慢涼了。那天停電，網路也斷了，大家只好點起蠟燭聊天。弟弟說起學校的趣事，爸爸講起小時候在鄉下抓青蛙，媽媽笑得前俯後仰。電來了以後，我們卻默契地把手機放在客廳，誰也沒有先拿起來。", "qs": [["「桌上的菜慢慢涼了」暗示什麼？", "家人只顧滑手機，忽略了吃飯與彼此", "菜煮得不好吃", "天氣很冷", "媽媽忘了熱菜", "j", "白話・手機的另一端"], ["本文主要運用哪一種寫作手法來呈現轉變？", "前後對比", "倒敘", "全文都在議論", "引用名言", "j", "白話・手機的另一端"], ["文中「誰也沒有先拿起來」暗示什麼？", "家人發現面對面相處的可貴，願意放下手機", "手機壞掉了", "大家都很怕電費太貴", "爸爸不准大家用手機", "j", "白話・手機的另一端"]]}, {"t": "白話・失敗的蛋糕", "lv": "j", "p": "第一次烤蛋糕，出爐時中間塌了一個大洞。我懊惱地想丟掉，奶奶卻拿來一盒草莓，把洞填得滿滿的，還撒上糖粉。「看，變成草莓火山蛋糕了。」那天，那個塌掉的蛋糕被吃得一點都不剩。後來我才懂，奶奶教我的不是烤蛋糕，而是怎麼面對不完美。", "qs": [["作者看到蛋糕塌掉時的心情是？", "懊惱", "得意", "害怕", "無所謂", "j", "白話・失敗的蛋糕"], ["奶奶把蛋糕變成「草莓火山蛋糕」，表現她什麼特質？", "樂觀、懂得變通", "愛吃甜食", "很會批評", "不喜歡浪費時間", "j", "白話・失敗的蛋糕"], ["奶奶真正想教作者的是什麼？", "用正面的態度面對失敗與不完美", "烤蛋糕一定要放草莓", "失敗的東西要丟掉", "做甜點要放很多糖", "j", "白話・失敗的蛋糕"]]}, {"t": "文言・揠苗助長（《孟子》）", "lv": "j", "p": "宋人有閔其苗之不長而揠之者，芒芒然歸，謂其人曰：「今日病矣！予助苗長矣！」其子趨而往視之，苗則槁矣。", "qs": [["「閔其苗之不長」的「閔」意思是？", "擔憂", "高興", "生氣", "驚訝", "j", "文言・揠苗助長（《孟子》）"], ["文中「病」的意思是？", "疲累", "生病", "擔心", "錯誤", "j", "文言・揠苗助長（《孟子》）"], ["這則故事說明什麼道理？", "違反自然規律、急於求成，反而壞事", "種田要很勤勞", "父親比兒子聰明", "苗要拔起來才會長高", "j", "文言・揠苗助長（《孟子》）"]]}, {"t": "文言・陳太丘與友期（《世說新語》）", "lv": "j", "p": "陳太丘與友期行，期日中。過中不至，太丘舍去，去後乃至。元方時年七歲，門外戲。客問元方：「尊君在不？」答曰：「待君久不至，已去。」友人便怒曰：「非人哉！與人期行，相委而去。」元方曰：「君與家君期日中。日中不至，則是無信；對子罵父，則是無禮。」友人慚，下車引之，元方入門不顧。", "qs": [["文中「期日中」的「日中」是指什麼時候？", "中午", "早上", "傍晚", "半夜", "j", "文言・陳太丘與友期（《世說新語》）"], ["元方認為父親的朋友犯了哪兩個錯？", "不守信用、沒有禮貌", "遲到、迷路", "生氣、說謊", "不愛護小孩、不守規矩", "j", "文言・陳太丘與友期（《世說新語》）"], ["「元方入門不顧」表現元方怎樣的態度？", "堅守原則，不理會無禮的人", "害怕被罵", "急著回家吃飯", "沒聽見客人說話", "j", "文言・陳太丘與友期（《世說新語》）"]]}, {"t": "白話・城市的螢火蟲", "lv": "s", "p": "有人以為螢火蟲只會出現在深山。其實，只要有乾淨的水、潮溼的草叢，以及夜裡不刺眼的燈光，城市邊緣的溝渠也能看見點點綠光。可惜，許多地方為了「整齊」，把水溝鋪上水泥、把草割得乾乾淨淨，螢火蟲的幼蟲便失去了家。", "qs": [["作者寫這篇文章，首先想破除什麼看法？", "螢火蟲只會出現在深山", "螢火蟲會發光", "城市很乾淨", "水溝很危險", "s", "白話・城市的螢火蟲"], ["根據本文，下列何者「不是」螢火蟲需要的環境？", "整齊的水泥水溝", "乾淨的水", "潮溼的草叢", "夜裡不刺眼的燈光", "s", "白話・城市的螢火蟲"], ["作者在「整齊」上加引號，最可能想表達什麼？", "對過度整理環境的反諷", "強調整齊非常重要", "這是別人說的名言", "整齊是一種新科技", "s", "白話・城市的螢火蟲"]]}, {"t": "白話・被留下的位置", "lv": "s", "p": "畢業那天，教室最後一排的位置空著。那是小安的座位，他上學期轉學了。老師沒有把那張桌子搬走，只在桌上放了一張全班簽名的卡片。我忽然明白，一個人離開，留下的不只是空位，還有大家心裡記得他的那一塊。", "qs": [["最後一排的位置為什麼空著？", "小安上學期轉學了", "小安生病請假", "那是老師的位子", "座位壞掉了", "s", "白話・被留下的位置"], ["老師在桌上放全班簽名卡片，用意最可能是？", "表示大家沒有忘記小安", "提醒同學要換座位", "當作作業", "要賣掉那張桌子", "s", "白話・被留下的位置"], ["作者說「留下的不只是空位」，最主要的意思是？", "離開的人仍被大家記在心裡", "教室的桌子太多", "老師忘了搬桌子", "小安還會回來上課", "s", "白話・被留下的位置"]]}, {"t": "文言・愚公移山（《列子》）", "lv": "s", "p": "太行、王屋二山，方七百里，高萬仞。北山愚公者，年且九十，面山而居。懲山北之塞，出入之迂也，聚室而謀曰：「吾與汝畢力平險，指通豫南，達于漢陰，可乎？」雜然相許。", "qs": [["「年且九十」的意思是？", "年紀將近九十歲", "剛好九十歲", "超過九十歲", "九十年前", "s", "文言・愚公移山（《列子》）"], ["愚公想要移山的原因是什麼？", "山擋住出入的道路，進出要繞遠路", "他想到山上種田", "山上有寶藏", "他想搬到山的另一邊住", "s", "文言・愚公移山（《列子》）"], ["「雜然相許」表示家人的反應是？", "紛紛表示贊成", "全部反對", "吵成一團", "沒有人說話", "s", "文言・愚公移山（《列子》）"]]}, {"t": "白話・二手書的筆記", "lv": "s", "p": "我在舊書攤買到一本二手的詩集，書頁邊緣寫滿了鉛筆字：有的在某句旁邊畫了星號，有的寫著「第三次讀，終於懂了」。我不知道前一位主人是誰，卻好像跟著他一起讀了一遍。讀到最後一頁，我也拿起鉛筆，在空白處寫下自己的感想，留給下一個人。", "qs": [["「第三次讀，終於懂了」表示前一位主人怎樣讀書？", "反覆閱讀、用心思考", "只讀一次就放棄", "讀得很快", "不喜歡讀詩", "s", "白話・二手書的筆記"], ["作者說「好像跟著他一起讀了一遍」，是因為？", "透過筆記感受到前一位讀者的想法", "兩人真的見過面", "書是作者自己寫的", "書店老闆陪他讀", "s", "白話・二手書的筆記"], ["作者最後在書上寫下感想，最可能的心意是？", "想把閱讀的感動傳給下一位讀者", "想把書弄髒", "想把書賣得更貴", "想找到前一位主人", "s", "白話・二手書的筆記"]]}];
 const QLV={e:{n:'國一',i:'🌱',hp:1,sc:1000},j:{n:'國二',i:'🌿',hp:1.5,sc:1500},s:{n:'國三',i:'🌳',hp:2,sc:2000}};
-const QZD={easy:{n:'易',ic:'😊',fav:3,pr:.9,d:'國一到國三的題目都會出，可選 3 種題庫（90% 從選的題庫出題，10% 其他）'},
-  mid:{n:'中',ic:'😐',fav:2,pr:.8,d:'國二以上的題目，可選 2 種題庫（80% 從選的題庫出題，20% 其他）'},
-  hard:{n:'難',ic:'😈',fav:0,pr:0,d:'國二以上的題目，全部隨機，不能選題庫'},
-  all:{n:'所有難度',ic:'🌈',fav:0,pr:0,d:'國一、國二、國三的題目都會出，所有題庫隨機（不能選題庫）'},
-  self:{n:'自選',ic:'🎯',fav:99,pr:1,d:'自由選擇題目程度與題庫（可多選；程度或題庫不選就是全部）'},
-  rand:{n:'隨機',ic:'🎲',fav:0,pr:0,d:'開始時隨機決定易、中、難其中一種（不能選題庫）'}};
+const QZD={self:{n:'自由設定',b:'自由設定（自選題庫）',ic:'🎯',fav:99,pr:1,d:'自己從國一、國二、國三的題庫挑，也可以選題目程度、指定課次'},
+  easy:{n:'易（國一）',ic:'😊',fav:99,pr:.9,lv:'e',d:'只出國一的題目'},
+  mid:{n:'普（國二）',ic:'😐',fav:99,pr:.9,lv:'j',d:'只出國二的題目'},
+  hard:{n:'難（國三）',ic:'😈',fav:99,pr:.9,lv:'s',d:'只出國三的題目'},
+  all:{n:'全部範圍',ic:'🌈',fav:99,pr:.9,d:'國一、國二、國三的題目都會出'},
+  rand:{n:'隨機選擇',ic:'🎲',fav:99,pr:.9,d:'開局時從國一、國二、國三隨機選一個年級出題'}};
+const qdLv=(d,lvs,lv)=>{const D=QZD[d]||{};return D.lv?lv===D.lv:d==='self'?(!(lvs||[]).length||lvs.includes(lv)):true;};
+function qdRows(cur,quiz){return Object.keys(QZD).map(d=>{const D=QZD[d],L=D.lv&&QLV[D.lv];return `<div style="width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0"><button class="opt ${cur===d?'on':''}" data-qd="${d}" style="margin:0">${D.ic} ${D.b||D.n}</button><span style="font-size:13.5px;opacity:.85">${D.d}${quiz&&L?`　${L.i} 答對 +${L.hp}❤️ +${fmt(L.sc)} 分`:''}</span></div>`;}).join('')
+  +`<div style="width:100%;font-size:13px;opacity:.75;margin-top:4px">📚 任何難度都可以自由選擇題庫、不限數量（90% 從選的題庫出題・10% 其他）；選的題庫跟年級不符時以題庫為主${quiz?'<br>🌱 國一 +1❤️ 1000 分・🌿 國二 +1.5❤️ 1500 分・🌳 國三 +2❤️ 2000 分（答錯扣同樣血量）':''}</div>`;}
 const fh=n=>Math.round(n*10)/10;
 const mapsName=ks=>!ks||!ks.length?'各地':ks.length>2?`${ks.length} 地`:ks.map(k=>MAPS[k].name).join('／');
 const subName=s=>s==='特色名產'?`${QZ?QZ.M.name:mapsName(setup.qmaps)}特產`:s;
@@ -2937,14 +2943,14 @@ function renderQZ(){
 function qzDeco(){const ic=(QZ.M.spots||[]).map(n=>(SPOT_INFO[n]||['📸'])[0]);$('#qzDeco').innerHTML=Array.from({length:14},(_,i)=>`<span style="left:${(i*7.3+3)%100}%;top:${(i*37)%86}%;animation-delay:${i*.4}s">${ic[i%ic.length]||'⭐'}</span>`).join('');}
 function startQuiz(){
   GAME++;closeModal();clearInterval(QZT);
-  let diff=setup.qdiff||'easy';const rnd0=diff==='rand';if(rnd0)diff=pick(['easy','mid','hard']);const keys=(setup.qmaps||[]).filter(k=>MAPS[k]),key=keys.length===1?keys[0]:(keys[0]||null),D=QZD[diff];
+  let diff=setup.qdiff||'self';const rnd0=diff==='rand';if(rnd0)diff=pick(['easy','mid','hard']);const keys=(setup.qmaps||[]).filter(k=>MAPS[k]),key=keys.length===1?keys[0]:(keys[0]||null),D=QZD[diff];
   QZ={key,keys,spBank:keys.length>1?[].concat(...keys.map(k=>QSP[k]||[])):null,M:keys.length===1?MAPS[key]:keys.length?{name:mapsName(keys),spots:[...new Set(keys.flatMap(k=>MAPS[k].spots||[]))]}:ALLMAP(),lvs:diff==='self'?(setup.qlv||[]).slice():[],les:diff==='self'?(setup.qles||[]).slice():[],rounds:setup.qrounds??10,style:setup.qstyle||'turn',diff,fav:D.fav?(setup.qfav||[]).slice(0,D.fav):[],round:1,cur:0,qused:{},over:false,log:[]};
   QZ.players=lineup.map((l,i)=>{const c=CHARS.find(x=>x.id===l.id);return {idx:i,slot:i,char:c,name:c.name,cpu:l.cpu,color:COLORS[i].c,light:COLORS[i].l,hp:c.hp/2,max:c.hp,skill:c.skill,score:0,ok:0,ng:0,streak:0,pass:0,asked:0,out:false};});
   shuffle(QZ.players);QZ.players.forEach((p,i)=>p.idx=i);
   show('quiz');$('#quiz').classList.toggle('buzz',QZ.style==='buzz');$('#qzLog').innerHTML='';qzDeco();
   const ord=QZ.players.map((p,i)=>`${i+1}.${p.name}`).join(' → ');
   qzLog(QZ.style!=='buzz'?`🎲 答題順序：${ord}`:`🔔 玩家：${QZ.players.map(p=>p.name).join('、')}`);
-  qzLog(`🧠 機智問答（${QZ.style!=='buzz'?'輪流答題':'搶答題'}）開始！難度 ${D.n}、地圖 ${QZ.M.name}，${QZ.rounds?`${QZ.style!=='buzz'?'每人回答':'共'} ${QZ.rounds} 題`:'無回合'}${QZ.fav.length?`；選擇題庫：${QZ.fav.map(subName).join('、')}`:''}`);
+  qzLog(`🧠 題庫搶答（${QZ.style!=='buzz'?'輪流答題':'搶答題'}）開始！難度 ${D.n}、地圖 ${QZ.M.name}，${QZ.rounds?`${QZ.style!=='buzz'?'每人回答':'共'} ${QZ.rounds} 題`:'無回合'}${QZ.fav.length?`；選擇題庫：${QZ.fav.map(subName).join('、')}`:''}`);
   if(rnd0){qzLog(`🎲 隨機難度：${D.ic} ${D.n}`);setTimeout(()=>toast(`🎲 隨機難度：${D.ic} ${D.n}`,2500,true),4200);}
   renderQZ();qzLoop();
 }
@@ -2977,14 +2983,14 @@ function qzCountdown(left){
 }
 function qzHead(p,txt,under=''){return `<div class="qzwho"><div class="qzav">${avatar(p.char.id)}${under}</div><div><b style="color:${p.color}">P${p.slot+1} ${p.name}</b> ${p.cpu?'🤖':'🙋'}<br><small>${txt}</small></div></div>`;}
 function qzPickQ(sel){
-  sel=sel||{};const D=QZD[QZ.diff],base=q=>QZ.diff==='self'?(!QZ.lvs.length||QZ.lvs.includes(q[5])):(QZ.diff==='easy'||QZ.diff==='all'||q[5]!=='e');let lvOK=q=>base(q)&&(!sel.lv||q[5]===sel.lv);
+  sel=sel||{};const D=QZD[QZ.diff]||QZD.all,base=q=>sel.lv||qdLv(QZ.diff,QZ.lvs,q[5]);let lvOK=q=>base(q)&&(!sel.lv||q[5]===sel.lv),soft=false;
   let subs=QZ_SUBS;
   if(QZ.les&&QZ.les.length&&!sel.subs){const ls=QZ.les;subs=BOOK_SUBS.filter(b=>ls.some(x=>x.startsWith(b+'|')));const lvOK0=lvOK;lvOK=q=>lvOK0(q)&&(!q[6]||ls.some(x=>x.endsWith('|'+q[6])));}
   if(sel.subs)subs=sel.subs;
-  else if(QZ.fav.length){subs=Math.random()<D.pr?QZ.fav:QZ_SUBS.filter(s=>!QZ.fav.includes(s));if(!subs.length)subs=QZ_SUBS;}
+  else if(QZ.fav.length){if(Math.random()<D.pr){subs=QZ.fav;soft=!sel.lv&&!(QZ.les&&QZ.les.length);}else subs=QZ_SUBS.filter(s=>!QZ.fav.includes(s));if(!subs.length)subs=QZ_SUBS;}
   const bankOf=x=>x==='特色名產'?(QZ.spBank||QSP[QZ.key]||[].concat(...Object.values(QSP))):QBANK[x];
-  if(!subs.some(x=>bankOf(x).some(lvOK))){lvOK=q=>!sel.lv||q[5]===sel.lv;if(!subs.some(x=>bankOf(x).some(lvOK)))lvOK=null;}
-  return pickQ(subs,QZ,lvOK);
+  if(!soft&&!subs.some(x=>bankOf(x).some(lvOK))){lvOK=q=>!sel.lv||q[5]===sel.lv;if(!subs.some(x=>bankOf(x).some(lvOK)))lvOK=null;}
+  return pickQ(subs,QZ,lvOK,soft);
 }
 const BUFF_K=['s686','barrett','callig','leek'];
 function qzApplyBuff(p,st){const b=p.buff;if(!b||b.left<=0)return null;b.left--;let t='';
@@ -3156,7 +3162,7 @@ async function qzSkill(p,st){
     case 'food':{const s=await qzPickCat(p,'🌼 選擇題型：這題要考什麼？');if(!s)return false;st.sel={subs:[s]};txt=`改考「${subName(s)}」`;break;}
     case 'leek':{const s=await qzPickCat(p,'🎁 束脩：指定題庫（並回血 2）');if(!s)return false;st.sel={subs:[s]};const b=p.hp;p.hp=Math.min(p.max,fh(p.hp+2));txt=`改考「${subName(s)}」，生命值 +${fh(p.hp-b)}`;break;}
     case 's686':{const a=await qzPickCat(p,'🐎 馬說：重新出題，選第 1 種題庫');if(!a)return false;const b=await qzPickCat(p,`🐎 馬說：選第 2 種題庫（第 1 種：${subName(a)}）`,[a]);if(!b)return false;st.sel={subs:[a,b]};txt=`從「${subName(a)}」「${subName(b)}」重新出題`;break;}
-    case 'barrett':{const lvs=Object.keys(QLV).filter(l=>QZ.diff==='easy'||QZ.diff==='self'||QZ.diff==='all'||l!=='e');let lv;
+    case 'barrett':{const lvs=Object.keys(QLV);let lv;
       if(p.cpu)lv=pick(lvs.filter(l=>l!=='s').concat(['e','j']).filter(l=>lvs.includes(l)))||'j';
       else{const v=await modal({local:true,title:'🌿 離騷：重新出題，指定程度',html:`<div class="qzpick">${lvs.map(l=>`<button class="btn sec" data-v="${l}">${QLV[l].i} ${QLV[l].n}（+${QLV[l].hp}❤️・${fmt(QLV[l].sc)} 分）</button>`).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});if(v==='x')return false;lv=v;}
       st.sel={lv};txt=`重新出一題「${QLV[lv].n}」程度的題目`;break;}
@@ -3181,7 +3187,7 @@ function qzOver(){
 }
 function qzResults(){
   const r=QZ.players.slice().sort((a,b)=>(a.out-b.out)||qzTotal(b)-qzTotal(a)||b.ok-a.ok),tie=r.filter(p=>p.out===r[0].out&&qzTotal(p)===qzTotal(r[0]));
-  $('#overH').textContent='🏆 機智問答結束';$('#overSub').textContent='總分 = 得分 + 生命值 × 1000';
+  $('#overH').textContent='🏆 題庫搶答結束';$('#overSub').textContent='總分 = 得分 + 生命值 × 1000';
   $('#champ').innerHTML=`<div class="champ"><div class="cw">👑</div><div class="cav">${avatar(r[0].char.id)}</div><div class="ct">🎉 恭喜 ${tie.map(p=>`<b style="color:${p.color}">${p.name}</b>`).join('、')} 成為問答王！🎉</div><small>總分 ${fmt(qzTotal(r[0]))}（得分 ${fmt(r[0].score)} + 生命值 ${fh(r[0].hp)}×1000）</small></div>`;
   $('#podium').innerHTML=r.map((p,i)=>`<div class="rk ${i===0?'first':''}"><div class="no">${['🥇','🥈','🥉','🎖️'][i]}</div>${avatar(p.char.id)}<div><div class="rn" style="color:${p.color}">${p.name} ${p.cpu?'🤖':'🙋'}${p.out?' 😵':''}</div><div class="rs">🏅 得分 ${fmt(p.score)}・❤️ ${fh(p.hp)}×1000 = ${fmt(Math.round(p.hp*1000))}<br>⭕ 答對 ${p.ok} 題・❌ 答錯 ${p.ng} 題・答對率 ${p.ok+p.ng?Math.round(p.ok/(p.ok+p.ng)*100):0}%</div></div><div class="rt">${fmt(qzTotal(p))}<br><small style="font-size:12px">總分</small></div></div>`).join('');
   show('over');
@@ -3198,23 +3204,23 @@ $('#qzLeave').onclick=async()=>{
 $('#qzSnd').onclick=()=>{$('#sndBtn').click();$('#qzSnd').textContent=SND.on?'🔊':'🔇';};
 $('#qzBgm').onclick=()=>musicPicker();
 function renderQuizSetup(){
-  setup.qdiff=setup.qdiff||'easy';setup.qfav=setup.qfav||[];const D=QZD[setup.qdiff];
-  $('#diffH').innerHTML='⭐ 難度 <small>決定題目程度與能不能選題庫</small>';
-  $('#diffOpts').innerHTML=Object.keys(QZD).map(d=>`<button class="opt ${setup.qdiff===d?'on':''}" data-qd="${d}">${QZD[d].ic} ${QZD[d].n}</button>`).join('')+`<div style="width:100%;font-size:13.5px;opacity:.8;margin-top:4px">${D.ic} ${D.n}：${D.d}<br>🌱 國一 +1❤️ 1000 分・🌿 國二 +1.5❤️ 1500 分・🌳 國三 +2❤️ 2000 分（答錯扣同樣血量）</div>`;
-  $('#secBank').style.display=D.fav?'':'none';
+  setup.qdiff=QZD[setup.qdiff]?setup.qdiff:'self';setup.qfav=setup.qfav||[];const D=QZD[setup.qdiff];
+  $('#diffH').innerHTML='⭐ 難度 <small>決定出哪個年級的題目</small>';
+  $('#diffOpts').innerHTML=qdRows(setup.qdiff,true);
+  $('#secBank').style.display='';
   renderBankOpts();
 }
 function renderBankOpts(){
   const QM=MODE==='quiz',D=QZD[setup.qdiff],SF=setup.qdiff==='self';setup.qfav=setup.qfav||[];setup.qlv=setup.qlv||[];
   if(setup.qfav.length>D.fav)setup.qfav=setup.qfav.slice(0,D.fav);
-  const favNote=SF?'':`最多 ${D.fav} 種・${Math.round(D.pr*100)}% 從選的題庫出題・`;
-  if(QM)$('#bankH').innerHTML=SF?`📚 自選程度與題庫 <small>都可以多選・只會出選到的題目・不選就是全部（已選 ${setup.qlv.length} 種程度、${setup.qfav.length} 種題庫）</small>`:`📚 選擇題庫 <small>${favNote}不選就全部隨機（已選 ${setup.qfav.length}/${D.fav}）</small>`;
-  else $('#bankH').innerHTML='📚 題庫 <small>決定 📖私塾、🏯府衙、🖋️翰林院出的題目・難度比照機智問答</small>';
+  const favNote=SF?'':`不限數量・${Math.round(D.pr*100)}% 從選的題庫出題・題庫跟年級不符時以題庫為主・`;
+  if(QM)$('#bankH').innerHTML=SF?`📚 自選程度與題庫 <small>都可以多選・只會出選到的題目・不選就是全部（已選 ${setup.qlv.length} 種程度、${setup.qfav.length} 種題庫）</small>`:`📚 選擇題庫 <small>${favNote}不選就全部隨機（已選 ${setup.qfav.length} 種）</small>`;
+  else $('#bankH').innerHTML='📚 題庫 <small>決定 📖私塾、🏯府衙、🖋️翰林院出的題目・難度比照題庫搶答</small>';
   $('#lvOpts').style.display=SF?'':'none';
   $('#lvOpts').innerHTML=SF?'<b style="width:100%;font-size:15px">🎚️ 題目程度</b>'+`<button class="opt ${setup.qlv.length===0?'on':''}" data-ql="*">🌈 所有難度</button>`+Object.keys(QLV).map(l=>`<button class="opt ${setup.qlv.includes(l)?'on':''}" data-ql="${l}">${QLV[l].i} ${QLV[l].n}</button>`).join('')+'<b style="width:100%;font-size:15px;margin-top:6px">📚 題庫類別</b>':'';
   const btns=QZ_SUBS.map(s=>`<button class="opt ${setup.qfav.includes(s)?'on':''}" data-qb="${s}">${QB_IC[s]} ${subName(s)}</button>`).join('');
   if(QM){$('#bankOpts').innerHTML=btns+(SF?lessonPickerHTML():'');return;}
-  $('#bankOpts').innerHTML=D.fav?(SF?'':`<b style="width:100%;font-size:15px">📚 題庫類別 <small style="font-weight:normal;opacity:.75">${favNote}不選＝各格子依原本類別出題（已選 ${setup.qfav.length}/${D.fav}）</small></b>`)+btns+(SF?lessonPickerHTML():'')
+  $('#bankOpts').innerHTML=D.fav?(SF?'':`<b style="width:100%;font-size:15px">📚 題庫類別 <small style="font-weight:normal;opacity:.75">${favNote}不選＝各格子依原本類別出題（已選 ${setup.qfav.length} 種）</small></b>`)+btns+(SF?lessonPickerHTML():'')
     :`<div style="width:100%;font-size:13.5px;opacity:.75">${D.ic} ${D.n}難度不能選題庫：📖私塾考課本、🏯府衙考國學常識・詩詞曲・文言文・文學家・會考精選、🖋️翰林院所有類別都會出</div>`;
 }
 /* ---- 大富翁：考題設定（擲骰前答題） ---- */
@@ -3236,9 +3242,9 @@ $('#pqOpts').addEventListener('click',async e=>{const b=e.target.closest('[data-
 function pqDue(p){const c=G&&G.pqcfg;if(!c||!c.on||MODE!=='mono')return false;if(p._pqR===G.round)return false;p._pqR=G.round;
   if(c.freq==='r')return Math.random()<.5;const n=+c.freq||1;return (G.round-1)%n===0;}
 function renderMonoBank(){
-  setup.qdiff=setup.qdiff||'all';const D=QZD[setup.qdiff];
+  setup.qdiff=QZD[setup.qdiff]?setup.qdiff:'self';const D=QZD[setup.qdiff];
   $('#secBank').style.display='';$('#mqdOpts').style.display='';
-  $('#mqdOpts').innerHTML='<b style="width:100%;font-size:15px">🎚️ 題目難度</b>'+Object.keys(QZD).map(d=>`<button class="opt ${setup.qdiff===d?'on':''}" data-qd="${d}">${QZD[d].ic} ${QZD[d].n}</button>`).join('')+`<div style="width:100%;font-size:13.5px;opacity:.8;margin-top:4px">${D.ic} ${D.n}：${D.d}</div>`;
+  $('#mqdOpts').innerHTML='<b style="width:100%;font-size:15px">🎚️ 題目難度 <small style="font-weight:normal;opacity:.75">決定出哪個年級的題目</small></b>'+qdRows(setup.qdiff,false);
   renderBankOpts();
 }
 /* ---- 大富翁：事件設定 ---- */
@@ -3277,7 +3283,7 @@ function lessonPickerHTML(){
 $('#diffOpts').addEventListener('click',e=>{const b=e.target.closest('[data-qd]');if(b){setup.qdiff=b.dataset.qd;renderSetup();}});
 $('#lvOpts').addEventListener('click',e=>{const b=e.target.closest('[data-ql]');if(!b)return;const l=b.dataset.ql,f=setup.qlv;if(l==='*'){setup.qlv=[];renderSetup();return;}if(f.includes(l))f.splice(f.indexOf(l),1);else f.push(l);renderSetup();});
 $('#bankOpts').addEventListener('click',e=>{const c=e.target.closest('[data-qle]');if(c){setup.qles=setup.qles||[];const k=c.dataset.qle,f=setup.qles;if(f.includes(k))f.splice(f.indexOf(k),1);else f.push(k);renderSetup();return;}if(e.target.closest('[data-qlc]')){setup.qles=[];renderSetup();return;}const b=e.target.closest('[data-qb]');if(!b)return;setup.qfav=setup.qfav||[];const s=b.dataset.qb,D=QZD[setup.qdiff],f=setup.qfav;
-  if(f.includes(s))f.splice(f.indexOf(s),1);else{if(f.length>=D.fav){toast(`${D.n}難度最多只能選 ${D.fav} 種題庫`);return;}f.push(s);}renderSetup();});
+  if(f.includes(s))f.splice(f.indexOf(s),1);else{f.push(s);}renderSetup();});
 
 /* 標題模式 / 返回標題 / 隨機開始 */
 let ttBusy=false;
@@ -3421,7 +3427,7 @@ addEventListener('pagehide',audioPause);addEventListener('blur',()=>{if(document
 /* ---- 📰 閱讀測驗：一篇文章一組題目，3 分鐘內作答 ---- */
 async function qzReadTurn(p){
   const g=GAME;renderQZ();sfx.turn();
-  const okLv=x=>QZ.diff==='self'?(!QZ.lvs.length||QZ.lvs.includes(x.lv)):(QZ.diff==='easy'||QZ.diff==='all'||x.lv!=='e');
+  const okLv=x=>qdLv(QZ.diff,QZ.lvs,x.lv);
   QZ.rused=QZ.rused||new Set();let pool=READ_SETS.map((x,i)=>i).filter(i=>okLv(READ_SETS[i]));if(!pool.length)pool=READ_SETS.map((x,i)=>i);
   let fresh=pool.filter(i=>!QZ.rused.has(i));if(!fresh.length){pool.forEach(i=>QZ.rused.delete(i));fresh=pool;}
   const si=pick(fresh);QZ.rused.add(si);const set=READ_SETS[si],L=QLV[set.lv]||QLV.s,LIM=180;
@@ -3464,7 +3470,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261225m"></script>
+<script src="net.js?v=20261225n"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3473,13 +3479,13 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261225m"></script>
-<script src="mini.js?v=20261225m"></script>
-<script src="cos.js?v=20261225m"></script>
-<script src="story.js?v=20261225m"></script>
-<script src="cards.js?v=20261225m"></script>
-<script src="maps2.js?v=20261225m"></script>
-<script src="maps3.js?v=20261225m"></script>
-<script src="guide.js?v=20261225m"></script>
+<script src="ext.js?v=20261225n"></script>
+<script src="mini.js?v=20261225n"></script>
+<script src="cos.js?v=20261225n"></script>
+<script src="story.js?v=20261225n"></script>
+<script src="cards.js?v=20261225n"></script>
+<script src="maps2.js?v=20261225n"></script>
+<script src="maps3.js?v=20261225n"></script>
+<script src="guide.js?v=20261225n"></script>
 </body>
 </html>

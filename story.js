@@ -354,12 +354,15 @@ const goodItems=()=>{const pref=['remote','guwen','milk','shrimp','mushroom'].fi
 function bonusText(st){const b=retryB(st.retry),a=[];if(b)a.push(`🔁 重來加成：+${b.m.toLocaleString()} 兩、多 ${b.it} 個道具${b.sk?'、技能 +1':''}`);(st.picks||[]).forEach(k=>a.push(BAG[k][0]+'：'+BAG[k][1].replace('下一關','')));return a;}
 
 /* ---------- 開始某一關 ---------- */
+try{const _s=document.createElement('style');_s.textContent='.stqb.on{background:#2e8b57!important;color:#fff!important;border-color:#2e8b57!important;font-weight:900}';document.head.appendChild(_s);}catch(e){}
+const stQ=()=>{try{return localStorage.getItem('gwStQ')!=='0';}catch(e){return true;}};
 function startStage(){const d=ld(),st=d.cur;if(!st)return;const S=STORY[st.cid],g=S.stages[st.stage];
   MODE='mono';QZ=null;try{abortGame&&G&&abortGame();}catch(e){}
   lineup=[{id:st.cid,cpu:false},...g.opp.map(id=>({id,cpu:true}))];
   Object.assign(setup,{map:g.map,size:'s',rounds:g.rounds,diff:g.diff,teams:[0,0,0,0]});
-  setup.pq=Object.assign(typeof pqDefault==='function'?pqDefault():{on:1,freq:1,gain:100,lose:0},{on:1});
-  window.__stStart=1;try{startGame();}finally{window.__stStart=0;}
+  const sq=stQ(),keep={qdiff:setup.qdiff,qfav:setup.qfav,qlv:setup.qlv,qles:setup.qles};
+  setup.pq={on:sq?1:0,freq:1,gain:1000,lose:0,lv:1};Object.assign(setup,{qdiff:'all',qfav:[],qlv:[],qles:[]});
+  window.__stStart=1;window.__stQuiz=sq;try{startGame();}finally{window.__stStart=0;window.__stQuiz=0;Object.assign(setup,keep);}
   const me=G.players.find(p=>!p.cpu);G.story={cid:st.cid,stage:st.stage};
   if(me){const b=retryB(st.retry),gi=goodItems(),give=n=>{for(let k=0;k<n;k++){const it=pick(gi);me.items[it]=Math.min(ITEM_MAX,(me.items[it]||0)+1);}};
     if(b){me.money+=b.m;give(b.it);if(b.sk)me.skill+=1;}
@@ -381,6 +384,7 @@ function stageIntro(){return new Promise(async res=>{const d=ld(),st=d.cur,S=STO
     <li><b class="k">⭐ 難度</b><span>${DIFFN[g.diff]}</span></li>
     <li><b class="k">⏳ 回合</b><span>${g.rounds} 回合</span></li>
     <li><b class="k">🗺️ 地圖</b><span>${MAPS[g.map].name}</span></li>
+    <li><b class="k">📝 問答</b><span>${stQ()?'開（擲骰前答題・問答格變多）':'關'}</span></li>
     <li><b class="k">👥 對手</b><span class="opp">${g.opp.map(id=>`<span>${avatar(id)}${stName(id)}</span>`).join('')}</span><span style="font-size:14px;opacity:.7">（共 ${g.opp.length+1} 人）</span></li>
     <li><b class="k">🏆 過關</b><span style="color:#b3261e;font-weight:900">總資產第一名</span></li>
     ${bt.length?`<li style="align-items:flex-start"><b class="k">🎒 錦囊</b><span>${bt.join('<br>')}</span></li>`:''}
@@ -421,13 +425,15 @@ const storyChars=()=>CHARS.filter(c=>!c.hidden||(window.CARDS_API&&CARDS_API.has
 const stCard=(c,extra,cls)=>`<div class="char ${cls}" data-sc="${c.id}">${extra||''}${avatar(c.id)}<div class="cname">${c.name}</div><div class="cttl">${c.ttl||''}</div><div class="cst">🎲1-${c.move}<br>❤️${c.hp} ✨${c.skill}<br>💰${fmt(c.money)}</div><span class="csk">${SKILLS[c.sk].icon} ${SKILLS[c.sk].name}</span>`;
 function openStory(){const d=ld();MODE='mono';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📜 單人故事模式</h1><div class="sub">選一位文學家，走完四站旅程（易 2 人 → 普 3 人 → 普 4 人 → 難 3 人），每站都要拿<b>第一名</b>才能前進</div></div>
-   <div class="sect"><h2>👤 選擇人物 <small>金框＝有故事可以玩</small></h2><div class="chargrid">${storyChars().map(c=>{const has=!!STORY[c.id],dn=d.done&&d.done[c.id],cur=d.cur&&d.cur.cid===c.id;
+   <div class="sect"><h2 style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">👤 選擇人物 <small>金框＝有故事可以玩</small><span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid #e3cfa6;border-radius:20px;padding:3px 4px 3px 12px;font-size:16px">📝 問答 <button class="opt stqb ${stQ()?'on':''}" data-stq="1" style="margin:0;padding:4px 14px;font-size:15px">開</button><button class="opt stqb ${stQ()?'':'on'}" data-stq="0" style="margin:0;padding:4px 14px;font-size:15px">關</button></span></h2>
+   <div style="font-size:14px;color:#2f6b3a;background:#e7f3e3;border-radius:12px;padding:6px 10px;margin:-2px 0 8px;line-height:1.6">📝 問答開啟：每次擲骰前先答一題，答對加分（國一 +1000・國二 +1500・國三 +2000 兩）、答錯不扣分；地圖上的問答格也會變多</div><div class="chargrid">${storyChars().map(c=>{const has=!!STORY[c.id],dn=d.done&&d.done[c.id],cur=d.cur&&d.cur.cid===c.id;
      return stCard(c,dn?'<span class="trophy">🏆</span>':'',has?'has':'lock')+`<span class="stbadge">${has?(cur?`📍 進行到第 ${d.cur.stage+1} 站`:dn?'🏆 已全破・可重玩':'▶ 可以開始'):'🔒 故事製作中'}</span></div>`;}).join('')}</div></div>
    <div class="sect"><h2>🔐 暗號</h2><div class="code"><input id="stCode" maxlength="4" inputmode="text" placeholder="____"><button class="btn sec" id="stCodeBtn">輸入</button><span class="hint">輸入 4 位數字暗號，也許會有驚喜…</span></div></div>
    <div class="bar-btns"><button class="btn" id="stBook">📖 人物圖鑑</button><button class="btn sec" id="stBack">⏮ 返回標題</button></div></div>`;
   show('story');
   pg.querySelectorAll('.char.has').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}beginStory(el.dataset.sc);});
   pg.querySelectorAll('.char.lock').forEach(el=>el.onclick=()=>toast('🔒 這位人物的故事還在製作中'));
+  pg.querySelectorAll('[data-stq]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('gwStQ',b.dataset.stq);sfx.click();}catch(e){}pg.querySelectorAll('[data-stq]').forEach(x=>x.classList.toggle('on',x===b));toast(b.dataset.stq==='1'?'📝 問答：開':'📝 問答：關',1200);});
   const cd=()=>{const v=pg.querySelector('#stCode').value;const ci=document.querySelector('#codeChar');if(!ci)return;ci.value=v;try{codeChar();}catch(e){}openStory();};
   pg.querySelector('#stCodeBtn').onclick=cd;pg.querySelector('#stCode').addEventListener('keydown',e=>{if(e.key==='Enter')cd();});
   pg.querySelector('#stBook').onclick=book;pg.querySelector('#stBack').onclick=()=>show('title');}
