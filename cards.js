@@ -147,7 +147,7 @@ window.MGSCORE={
     const tt=r=>r&&LVC.some(([k])=>r[k]!=null)?LVC.map(([k,n,c])=>r[k]!=null?`<span style="color:${c}">${n} ${fmtN(r[k])}</span>`:`<span style="color:#b0a08a">${n} —</span>`).join('・'):'<span style="color:#b0a08a">—</span>';
     const rows=Object.entries(cats).map(([ck,[ci,cn]])=>{const L=all.filter(g=>g.cat===ck);if(!L.length)return '';
       return `<div class="mgst-cat">${ci} ${cn}</div>`+L.map(g=>{const r=mg[g.id];const none=!r||(r.hp==null&&!LVC.some(([k])=>r[k]!=null));
-        return `<div class="mgst-row"><span>${g.icon} ${g.name}</span>${none?'<span class="mgst-none">還沒玩過</span>':`<span>${tt(r)}</span><span>${r.hp!=null?`<b style="color:#a64b23">${fmtN(r.hp)}</b>`:'<span style="color:#b0a08a">—</span>'}</span>`}</div>`;}).join('');}).join('');
+        return `<div class="mgst-row"><span>${g.icon} ${g.name}</span>${none?'<span style="color:#b0a08a">—</span><span style="color:#b0a08a">—</span>':`<span>${tt(r)}</span><span>${r.hp!=null?`<b style="color:#a64b23">${fmtN(r.hp)}</b>`:'<span style="color:#b0a08a">—</span>'}</span>`}</div>`;}).join('');}).join('');
     const html=`<div style="text-align:center;font-size:13px;color:#8a6a4a;margin-bottom:6px">各難度最高分・極難不計分</div><div class="mgst"><div class="mgst-row mgst-h"><span>小遊戲</span><span>⏱️ 計時</span><span>❤️ 血量</span></div>${rows}</div>`;
     try{(typeof localModal==='function'?localModal:modal)({local:true,title:'🏅 小遊戲得分紀錄',cls:'wide',html,buttons:[{t:'關閉',v:1}]});}catch(e){}}
 };
@@ -205,6 +205,7 @@ const st=document.createElement('style');st.textContent=`
 .slinf{flex:1;min-width:0;font-size:14px;color:#5a3a1a;line-height:1.5}.slinf span{font-size:13px;color:#7a5a3a}.slinf small{color:#a08a6a}.slinf .slempty{color:#a08a6a}
 .slrow .btn{margin:0;padding:6px 12px;font-size:14px;white-space:nowrap}.slbt{display:flex;flex-direction:column;gap:5px}
 #ncOv .ubox{width:min(320px,100%)}
+.cdx-big .cdx-card{max-width:320px;margin:0 auto;animation:none}.cdx-big .cdx-code{font-size:30px}.cdx-big .cdx-pic{width:96px;height:96px;font-size:52px}.cdx-big .cdx-nm{font-size:22px}.cdx-big .cdx-eff,.cdx-big .cdx-use{font-size:15px}.cdx-big .cdx-tv,.cdx-big .cdx-prog{font-size:14px}.cdx-big .cdx-no{font-size:13px}
 .cdx-ck{position:absolute;top:-9px;left:-7px;width:30px;height:30px;border-radius:9px;border:2.5px solid var(--b);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;z-index:2;padding:0;font-family:inherit}
 .cdx-card.on{border-color:#3f7d4a;box-shadow:0 0 0 3px #cfe8c4}.cdx-card.on .cdx-ck{background:#3f7d4a;border-color:#fff}
 .cdx-use2{position:absolute;top:-9px;right:8px;background:#3f7d4a;color:#fff;font-size:11px;border-radius:8px;padding:1px 8px;z-index:2}
@@ -221,10 +222,10 @@ const st=document.createElement('style');st.textContent=`
 
 #mgOv .mgt.mgscH{flex:1;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px;font-weight:700}
 .mgsc-lab{color:#a0602a}.mgsc-pill{border-radius:10px;padding:1px 9px;font-size:14px}.mgsc-hp{color:#a64b23;font-size:19px}.mgsc-none{color:#a08a6a;font-size:14px;font-weight:600}
-.mgst{border:1.5px solid #e3cfa6;border-radius:10px;overflow:hidden;background:#fffaf0;max-height:60vh;overflow-y:auto}
+.mgst{border:1.5px solid #e3cfa6;border-radius:10px;overflow:hidden;background:#fffaf0}
 .mgst-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr);font-size:14px;color:#5a3a1a;border-top:1px dashed #e3cfa6}
 .mgst-row>span{padding:6px 8px}.mgst-row>span+span{border-left:1px dashed #e3cfa6}
-.mgst-h{background:#ead6b0;color:#7a4a1c;font-weight:900;border-top:0;position:sticky;top:0}
+.mgst-h{background:#ead6b0;color:#7a4a1c;font-weight:900;border-top:0}
 .mgst-cat{background:#f3e6cc;color:#7a4a1c;font-size:13px;font-weight:900;padding:3px 8px}
 .mgst-none{grid-column:span 2;color:#a08a6a}
 .rec-top{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #e3cfa6;border-radius:14px;padding:10px 12px}
@@ -241,11 +242,11 @@ const st=document.createElement('style');st.textContent=`
 let CUR='all';
 function cardHTML(c,d){const got=!!d.got[c.id];
   if(!got){const pr=c.ob&&c.ob.p?c.ob.p(d):null;
-    if(c.secret&&!others.every(x=>d.got[x.id]))return `<div class="cdx-card lock other"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">????</div><div class="cdx-pic">❔</div><div class="cdx-nm">傳說中的卡片</div><div class="cdx-eff">🔑 取得方式<br>收集其他全部卡片後出現</div></div></div>`;
-    return `<div class="cdx-card lock"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">????</div><div class="cdx-pic">🔒</div><div class="cdx-nm">？？？</div><div class="cdx-eff">🔑 取得方式<br>${c.ob?c.ob.t:'—'}</div>${pr?`<div class="cdx-prog">進度 ${Math.min(pr[0],pr[1])} / ${pr[1]}</div>`:''}</div></div>`;}
+    if(c.secret&&!others.every(x=>d.got[x.id]))return `<div class="cdx-card lock other" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">????</div><div class="cdx-pic">❔</div><div class="cdx-nm">傳說中的卡片</div><div class="cdx-eff">🔑 取得方式<br>收集其他全部卡片後出現</div></div></div>`;
+    return `<div class="cdx-card lock" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">????</div><div class="cdx-pic">🔒</div><div class="cdx-nm">？？？</div><div class="cdx-eff">🔑 取得方式<br>${c.ob?c.ob.t:'—'}</div>${pr?`<div class="cdx-prog">進度 ${Math.min(pr[0],pr[1])} / ${pr[1]}</div>`:''}</div></div>`;}
   const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
-  return `<div class="cdx-card ${c.cat==='char'?'':c.cat} ${on?'on':''}"><button class="cdx-ck" data-ck="${c.id}" aria-label="勾選${c.name}">${on?'✓':''}</button>${on?'<span class="cdx-use2">使用中</span>':''}<div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 使用方式：${AT[c.at]}</div>${c.id==='o9999'?'<div class="cdx-x">⚠️ 跟「窮書生」只能二選一</div>':c.id==='o0000'?'<div class="cdx-x">⚠️ 跟「十萬兩」只能二選一</div>':''}<div class="cdx-tv">💡 ${c.tv}</div></div></div>`;}
-function render(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);
+  return `<div class="cdx-card ${c.cat==='char'?'':c.cat} ${on?'on':''}" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer"><button class="cdx-ck" data-ck="${c.id}" aria-label="勾選${c.name}">${on?'✓':''}</button>${on?'<span class="cdx-use2">使用中</span>':''}<div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 使用方式：${AT[c.at]}</div>${c.id==='o9999'?'<div class="cdx-x">⚠️ 跟「窮書生」只能二選一</div>':c.id==='o0000'?'<div class="cdx-x">⚠️ 跟「十萬兩」只能二選一</div>':''}<div class="cdx-tv">💡 ${c.tv}</div></div></div>`;}
+function render(box){LASTBOX=box;const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);
   const cnt=k=>{const L=k==='all'?CARDS:CARDS.filter(c=>c.cat===k);return `${L.filter(c=>d.got[c.id]).length}/${L.length}`;};
   const L=CUR==='all'?CARDS:CARDS.filter(c=>c.cat===CUR);
   box.innerHTML=`<div class="cdx-wrap"><div class="cdx-bm">${Object.keys(CAT).map(k=>`<button data-k="${k}" class="${CUR===k?'on':''}">${CAT[k]} ${cnt(k)}</button>`).join('')}</div>
@@ -254,8 +255,8 @@ function render(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);
    <div class="cdx-grid">${L.map(c=>cardHTML(c,d)).join('')}</div>
    <div class="cdx-slogan">🃏 在暗號欄輸入卡片上的號碼，就會發生效果喔！</div></div></div>`;
   box.querySelectorAll('.cdx-bm button').forEach(b=>b.onclick=()=>{try{sfx.click();}catch(e){}CUR=b.dataset.k;render(box);});
-  box.querySelectorAll('[data-ck]').forEach(b=>b.onclick=e=>{e.stopPropagation();try{sfx.click();}catch(_){}toggle(b.dataset.ck);render(box);});
-  box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const v=b.dataset.all==='1';const d2=ld();CARDS.filter(c=>c.cat===CUR&&d2.got[c.id]).forEach(c=>toggle(c.id,v));try{sfx.click();}catch(_){}render(box);});}
+  box.querySelectorAll('[data-ck]').forEach(b=>b.onclick=e=>{e.stopPropagation();try{sfx.click();}catch(_){}toggle(b.dataset.ck);refresh(box);});
+  box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const v=b.dataset.all==='1';const d2=ld();CARDS.filter(c=>c.cat===CUR&&d2.got[c.id]).forEach(c=>toggle(c.id,v));try{sfx.click();}catch(_){}refresh(box);});}
 
 
 /* ---------- 獲得新卡片：慶祝視窗 ---------- */
@@ -350,5 +351,22 @@ function records(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw)
    ${sec('📖','自修',['#e3c78f','#fffaf0','#a0602a'],[li('累積題數（答對答錯都算）',`${st.qn||0} 題`),li('🌱 國一',`${qc('e')} / ${QT.e}`),li('🌿 國二',`${qc('j')} / ${QT.j}`),li('🌳 國三',`${qc('s')} / ${QT.s}`)])}
    ${sec('🃏','獲得卡片數',['#e0c090','#fffaf0','#7a4a1c'],[li('人物卡',cc('char')),li('地圖卡',cc('map')),li('其他',cc('other'))])}
    <div class="cdx-slogan">📌 紀錄從這個版本開始累積；故事模式全破紀錄會直接算進來</div></div></div>`;}
-window.CARDS_UI={render,records};
+
+function refresh(box){if(!box||!document.body.contains(box))return;const d=ld();
+  box.querySelectorAll('.cdx-card[data-cid]').forEach(el=>{const id=el.dataset.cid;if(!d.got[id])return;const on=GRP[id]?GRP[id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,id);
+    el.classList.toggle('on',on);const ck=el.querySelector('.cdx-ck');if(ck)ck.textContent=on?'✓':'';let rb=el.querySelector('.cdx-use2');
+    if(on&&!rb){rb=document.createElement('span');rb.className='cdx-use2';rb.textContent='使用中';el.insertBefore(rb,el.querySelector('.cdx-in'));}if(!on&&rb)rb.remove();});
+  const b=box.querySelector('.cdx-bar b');if(b)b.textContent=CARDS.filter(c=>!GRP[c.id]&&isOn(d,c.id)).length;}
+let LASTBOX=null,PREV=null;
+function full(c,d){const got=!!d.got[c.id];if(!got)return cardHTML(c,d);const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');
+  return `<div class="cdx-card ${c.cat==='char'?'':c.cat}"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 使用方式：${AT[c.at]}</div>${c.id==='o9999'?'<div class="cdx-x">⚠️ 跟「窮書生」只能二選一</div>':c.id==='o0000'?'<div class="cdx-x">⚠️ 跟「十萬兩」只能二選一</div>':''}<div class="cdx-tv">💡 ${c.tv}</div><div class="cdx-tv" style="border-top-style:dotted">🔑 取得方式：${c.ob?c.ob.t:'—'}</div></div></div>`;}
+async function prev(id){const c=CARDS.find(x=>x.id===id);if(!c)return;try{sfx.click();}catch(e){}
+  for(;;){const d=ld(),got=!!d.got[c.id];const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);PREV=c.id;
+    const bt=got?[{t:on?'⬜ 移除勾選（M）':'☑️ 勾選使用（M）',v:'ck',cls:on?'sec':'green'},{t:'關閉',v:'x',cls:'sec'}]:[{t:'關閉',v:'x',cls:'sec'}];
+    const v=await (typeof localModal==='function'?localModal:modal)({title:got?`🃏 ${c.name}`:'🃏 尚未取得的卡片',cls:'cdxpv',html:`<div class="cdx-big">${full(c,d)}</div>`,buttons:bt});
+    PREV=null;if(v==='ck'){toggle(c.id);try{sfx.coin();}catch(e){}refresh(LASTBOX);continue;}
+    return;}}
+function mKey(){try{if(PREV&&document.querySelector('#modal.on')){const b=document.querySelector('#mbox [data-v="ck"]');if(b){b.click();return true;}return false;}
+  const f=document.querySelector('.kfocus');const card=f&&f.closest&&f.closest('.cdx-card');if(!card)return false;const ck=card.querySelector('.cdx-ck');if(ck){ck.click();return true;}return false;}catch(e){return false;}}
+window.CARDS_UI={render,records,prev,mKey};
 })();

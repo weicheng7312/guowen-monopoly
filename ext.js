@@ -406,8 +406,12 @@ function start(){
 }
 /* 按鍵 1（T）：道具／看介紹；按鍵 2（Y）：技能／看介紹 */
 function vbtn(sel){const b=document.querySelector(sel);return b&&vis(b)?b:null;}
-function btn1(){const b=vbtn('#actbox [data-act="item"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}info();}
-function btn2(){const b=vbtn('#actbox [data-act="skill"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}info();}
+function tyScroll(d){const mo=$('#modal').classList.contains('on');const sc=document.querySelector('.screen.on');if(!mo&&!(sc&&sc.id==='story'))return false;
+  const base=mo?$('#mbox'):sc;const all=[base,...base.querySelectorAll('*')].filter(e=>{const st=getComputedStyle(e);return e.scrollHeight>e.clientHeight+5&&/(auto|scroll)/.test(st.overflowY);});
+  let el=all.pop();if(!el){el=mo?$('#mbox'):document.scrollingElement;if(el.scrollHeight<=el.clientHeight+5)el=document.scrollingElement;}
+  const h=(el===document.scrollingElement?innerHeight:el.clientHeight)*.4;el.scrollBy({top:d*h,behavior:'smooth'});return true;}
+function btn1(){const b=vbtn('#actbox [data-act="item"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(-1))return;info();}
+function btn2(){const b=vbtn('#actbox [data-act="skill"]')||vbtn('#qzSk');if(b&&!b.disabled){b.click();return;}if(tyScroll(1))return;info();}
 /* 翻頁（U／J）：捲動目前畫面或視窗一頁，選擇框跳到畫面中的項目 */
 function page(d){
   const cands=[$('#modal').classList.contains('on')?$('#mbox'):null,document.querySelector('.screen.on .wrap'),document.querySelector('.screen.on'),$('#panel'),document.scrollingElement];
@@ -432,6 +436,8 @@ function tipText(){
   if(MAPM.on){const i=mapInfo(MAPM.id);return `🗺️ 看地圖：${i}　｜　⬆️⬇️⬅️➡️ 選格子 · G／Ⓐ 說明 · T／Y 縮放 · Enter／START 全圖 · H／Ⓑ／M 離開`;}
   if(DE.on)return '暗號輸入中：⬆️⬇️ 換數字　⬅️➡️ 換位置　G／Ⓐ 確定　H／Ⓑ 跳出（也可以直接打數字）';
   if(isBuzz())return '搶答：每位玩家用自己的按鍵（按鍵標在答案上），手把 1～4 號各自用 Ⓐ Ⓑ Ⓧ Ⓨ 作答、LB 用技能';
+  if(document.querySelector('#encyCards .cdx-grid'))return '🎮 WASD／方向鍵 選卡片 · G／Ⓐ 放大看 · M／SELECT 勾選 · T／Ⓧ・Y／Ⓨ 捲動 · H／Ⓑ 返回';
+  if($('#modal').classList.contains('on')||document.querySelector('#story.screen.on'))return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ・Y／Ⓨ 捲動 · U・J／LB・RB 翻頁';
   {const s=document.querySelector('.screen.on');if(s&&s.id==='game')return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 道具 · Y／Ⓨ 技能 · M／SELECT 看地圖 · 右搖桿 捲地圖 · Enter／START 暫停';}
   return '🎮 WASD／方向鍵 移動 · G／Ⓐ 確定 · H／Ⓑ 取消 · T／Ⓧ 按鍵1 · Y／Ⓨ 按鍵2 · U・J／LB・RB 翻頁 · Enter／START 開始・暫停 · 1～4 選答案';
 }
@@ -455,6 +461,7 @@ document.addEventListener('keydown',e=>{
   if(typing&&!['ArrowUp','ArrowDown','Escape','Tab','Enter'].includes(k)&&!(isCode(a)&&['ArrowLeft','ArrowRight','w','a','s','d'].includes(kl)))return;
   if(typing&&k==='Enter')return;
   if(PZ.on){e.preventDefault();if(k==='Enter'||kl==='g'||k===' ')activate();else if(kl==='h'||k==='Escape')resume();else{const D={ArrowUp:-1,w:-1,ArrowDown:1,s:1}[k.length===1?kl:k];if(D){wake();move(0,D);}}return;}
+  if(kl==='m'&&!typing&&window.CARDS_UI&&CARDS_UI.mKey&&CARDS_UI.mKey()){e.preventDefault();wake();return;}
   if(kl==='m'&&!typing&&(MAPM.on||mapOK())){e.preventDefault();if(MAPM.on)mapOff();else mapOn();return;}
   if(MAPM.on&&!$('#modal').classList.contains('on')){const MK={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',g:'a',' ':'a',h:'b',Escape:'b',Backspace:'b',t:'x',y:'y',Enter:'start'}[k.length===1?kl:k];if(MK&&mapKey(MK)){e.preventDefault();return;}}
   // 搶答：各玩家自己的按鍵優先
@@ -535,7 +542,7 @@ function poll(){
       if(pressed(gi,4,B(4))){wake();if(!PZ.on)page(-1);}
       if(pressed(gi,5,B(5))){wake();if(!PZ.on)page(1);}
       if(pressed(gi,9,B(9))){wake();start();}
-      if(selP){wake();PZ.on?resume():back();}
+      if(selP){wake();if(!PZ.on&&window.CARDS_UI&&CARDS_UI.mKey&&CARDS_UI.mKey())return;PZ.on?resume():back();}
     });
   }
   requestAnimationFrame(poll);
