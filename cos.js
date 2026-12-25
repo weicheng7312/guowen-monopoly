@@ -164,7 +164,7 @@ Object.assign(END,{
   shadow:['#d6ecf4','#f6f2dc',()=>`<path d="M0 200 Q100 170 200 196 T400 186 L400 300 L0 300Z" fill="#b8d8a8"/><path d="M0 230 Q120 214 240 232 T400 226 L400 300 L0 300Z" fill="#9cc48a"/>
     ${Array.from({length:6},(_,i)=>`<g opacity=".5"><ellipse cx="${(i*90)%400}" cy="${60+(i%3)*30}" rx="60" ry="10" fill="#fff"/><animateTransform attributeName="transform" type="translate" values="0 0;30 0;0 0" dur="${10+i}s" repeatCount="indefinite"/></g>`).join('')}
     ${Array.from({length:7},(_,i)=>`<g><g transform="translate(${60+i*48} ${90+(i%3)*40})"><path d="M0 0 q-10 -12 -14 -2 q4 10 14 2 q10 -12 14 -2 q-4 10 -14 2" fill="${['#f39c12','#8e44ad','#3498db','#e74c3c'][i%4]}"/><animateTransform attributeName="transform" type="scale" values="1 1;.3 1;1 1" dur=".5s" repeatCount="indefinite" additive="sum"/></g><animateTransform attributeName="transform" type="translate" values="0 0;${10+i*3} ${-14-i*2};0 0" dur="${3+i%3}s" repeatCount="indefinite"/></g>`).join('')}
-    <text x="200" y="34" font-size="12" text-anchor="middle" fill="#6a8a7a">不知周之夢為蝴蝶與？</text><text x="200" y="52" font-size="12" text-anchor="middle" fill="#6a8a7a">蝴蝶之夢為周與？</text>`,'#9cc48a','莊周夢蝶'],
+    <text x="200" y="74" font-size="11" text-anchor="middle" fill="#6a8a7a">不知周之夢為蝴蝶與？蝴蝶之夢為周與？</text>`,'#9cc48a','莊周夢蝶'],
   colum:['#7fc4e8','#d8f0fa',()=>`<path d="M0 220 Q100 212 200 222 T400 216 L400 300 L0 300Z" fill="#2f7ab0"/>${[0,1,2].map(i=>`<path d="M${i*140} ${240+i*12} q20 -8 40 0 t40 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"><animateTransform attributeName="transform" type="translate" values="0 0;-30 0;0 0" dur="${3+i}s" repeatCount="indefinite"/></path>`).join('')}
     <rect x="196" y="20" width="6" height="210" fill="#5a3a22"/><path d="M202 30 Q260 70 202 120Z M202 130 Q270 170 202 210Z" fill="#f5ecd2" stroke="#c9b08a" stroke-width="2"/><path d="M196 40 Q150 80 196 120Z" fill="#f5ecd2" stroke="#c9b08a" stroke-width="2"/><path d="M226 66 l12 0 M232 60 v12 M226 168 l14 0 M233 161 v14" stroke="#c0392b" stroke-width="4"/>
     ${[0,1,2].map(i=>`<g><path d="M0 0 q6 -6 12 0 q6 -6 12 0" stroke="#fff" stroke-width="2" fill="none" transform="translate(0 ${50+i*18})"/><animateTransform attributeName="transform" type="translate" from="-40 0" to="440 -20" dur="${12+i*3}s" begin="-${i*4}s" repeatCount="indefinite"/></g>`).join('')}`,'#2f7ab0','1492 航向新大陸'],
@@ -183,20 +183,85 @@ Object.assign(END,{
     <ellipse cx="200" cy="246" rx="150" ry="26" fill="#6a9aa8"/><ellipse cx="200" cy="246" rx="150" ry="26" fill="none" stroke="#8a7a5a" stroke-width="6"/>
     <g><circle cx="270" cy="240" r="4" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="r" values="2;24;2" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.4s" repeatCount="indefinite"/></circle></g>
     <g><text x="300" y="232" font-size="18">🐸</text><animateTransform attributeName="transform" type="translate" values="0 0;-20 -20;-30 8;0 0" dur="2.4s" repeatCount="indefinite"/></g>
-    <text x="200" y="34" font-size="12" text-anchor="middle" fill="#7a5a3a">古池や　蛙飛びこむ</text><text x="200" y="52" font-size="12" text-anchor="middle" fill="#7a5a3a">水の音</text>`,'#c8b07a','古池蛙跳'],
+    <text x="200" y="74" font-size="11" text-anchor="middle" fill="#7a5a3a">古池や　蛙飛びこむ　水の音</text>`,'#c8b07a','古池蛙跳'],
 });
 Object.assign(END,{
-  tli:['#d8ead8','#eef5e8',()=>`<rect width="400" height="300" fill="#e3eedd"/><rect x="40" y="40" width="320" height="170" rx="4" fill="#2f5a46" stroke="#a0784a" stroke-width="8"/>
-    <text x="200" y="88" font-size="34" text-anchor="middle" fill="#f4f4ec" font-weight="bold" font-family="serif">國　文</text>
-    <text x="276" y="108" font-size="14" fill="#f0f0e0" font-family="serif" writing-mode="tb">床前明月光</text><text x="259" y="108" font-size="14" fill="#f0f0e0" font-family="serif" writing-mode="tb">疑是地上霜</text><text x="141" y="108" font-size="14" fill="#f0f0e0" font-family="serif" writing-mode="tb">舉頭望明月</text><text x="124" y="108" font-size="14" fill="#f0f0e0" font-family="serif" writing-mode="tb">低頭思故鄉</text><text x="200" y="202" font-size="11" text-anchor="middle" fill="#ffd54f">★ 李白〈靜夜思〉五言絕句</text>
-    <rect x="40" y="212" width="320" height="8" fill="#a0784a"/><rect x="70" y="214" width="20" height="5" fill="#fff"/><rect x="300" y="214" width="14" height="5" fill="#f9c"/>
-    <g transform="translate(368 26)"><circle r="14" fill="#fff" stroke="#6b4a2a" stroke-width="3"/><path d="M0 0 V-8 M0 0 L6 3" stroke="#333" stroke-width="2"/></g>
-    <rect x="0" y="240" width="400" height="60" fill="#c8a87a"/>`,'#c8a87a','國文課'],
+  tli:['#d8ead8','#eef5e8',()=>`<rect width="400" height="300" fill="#e6efe0"/><rect y="0" width="400" height="10" fill="#d4dfcc"/>
+    ${[[34,40],[366,40]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-24" y="0" width="48" height="96" rx="3" fill="#bfe3f5" stroke="#8a6a4a" stroke-width="4"/><path d="M0 0 V96 M-24 48 H24" stroke="#8a6a4a" stroke-width="3"/><path d="M-18 10 L-6 22 M6 56 L16 66" stroke="#fff" stroke-width="3" opacity=".7"/></g>`).join('')}
+    <rect x="76" y="86" width="248" height="82" rx="3" fill="#2f5a46" stroke="#a0784a" stroke-width="5"/>
+    <text x="200" y="110" font-size="17" text-anchor="middle" fill="#f4f4ec" font-weight="bold" font-family="serif">國　文</text>
+    <text x="262" y="104" font-size="8.5" fill="#f0f0e0" font-family="serif" writing-mode="tb">床前明月光</text><text x="251" y="104" font-size="8.5" fill="#f0f0e0" font-family="serif" writing-mode="tb">疑是地上霜</text><text x="150" y="104" font-size="8.5" fill="#f0f0e0" font-family="serif" writing-mode="tb">舉頭望明月</text><text x="139" y="104" font-size="8.5" fill="#f0f0e0" font-family="serif" writing-mode="tb">低頭思故鄉</text><text x="200" y="162" font-size="7" text-anchor="middle" fill="#ffd54f">★ 李白〈靜夜思〉五言絕句</text>
+    <rect x="76" y="168" width="248" height="5" fill="#a0784a"/><rect x="96" y="169" width="12" height="3" fill="#fff"/><rect x="296" y="169" width="9" height="3" fill="#f9c"/>
+    <g transform="translate(200 62)"><circle r="11" fill="#fff" stroke="#6b4a2a" stroke-width="2.5"/><path d="M0 0 V-6 M0 0 L5 2" stroke="#333" stroke-width="1.6"/></g>
+    <rect x="300" y="44" width="40" height="30" rx="2" fill="#e8c890" stroke="#a0784a" stroke-width="2"/><rect x="305" y="49" width="13" height="9" fill="#fff"/><rect x="322" y="50" width="13" height="12" fill="#ffd6e0"/><rect x="306" y="61" width="12" height="9" fill="#d6ecff"/>
+    <rect x="60" y="46" width="44" height="20" rx="2" fill="#b3261e"/><text x="82" y="60" font-size="9" text-anchor="middle" fill="#fff" font-weight="bold">敦品勵學</text>
+    <rect x="0" y="196" width="400" height="6" fill="#b89a6a"/><rect x="0" y="202" width="400" height="98" fill="#c8a87a"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*57} 202 V300" stroke="#b8976a" stroke-width="1.5"/>`).join('')}`,'#c8a87a','國文課'],
   tchen:['#0f1a3a','#2a3a6a',()=>moon(252,52,18)+stars(24)+`${[0,1].map(i=>`<g opacity=".75"><ellipse cx="${120+i*160}" cy="${50+i*20}" rx="46" ry="12" fill="#c8d0e8"/><ellipse cx="${100+i*160}" cy="${44+i*20}" rx="24" ry="12" fill="#d8def0"/><animateTransform attributeName="transform" type="translate" values="0 0;24 0;0 0" dur="${14+i*4}s" repeatCount="indefinite"/></g>`).join('')}
     <path d="M0 90 L60 70 L60 260 L0 300Z" fill="#3a3550"/><path d="M60 110 L120 100 L120 232 L60 260Z" fill="#4a4262"/><path d="M400 90 L340 70 L340 260 L400 300Z" fill="#3a3550"/><path d="M340 110 L280 100 L280 232 L340 260Z" fill="#4a4262"/>
     ${[[12,120],[34,116],[12,170],[34,166],[76,130],[98,128],[76,180],[98,176],[366,120],[388,124],[366,170],[388,174],[302,128],[324,130],[302,178],[324,180]].map(([x,y])=>`<rect x="${x}" y="${y}" width="12" height="18" fill="#ffd27a" opacity=".85"/>`).join('')}
     <path d="M120 232 L280 232 L400 300 L0 300Z" fill="#5a5670"/>${Array.from({length:7},(_,r)=>`<path d="M${120-r*18} ${236+r*9} H${280+r*18}" stroke="#4a4660" stroke-width="1.5"/>`).join('')}<path d="M200 232 V300" stroke="#f0e0a0" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>
     ${[[136,206,.7],[264,206,.7],[86,236,1],[314,236,1]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-2" y="0" width="4" height="60" fill="#222"/><rect x="-7" y="-12" width="14" height="14" rx="2" fill="#222"/><circle cx="0" cy="-5" r="5" fill="#ffe9a8"/><circle cx="0" cy="-5" r="22" fill="#ffe9a8" opacity=".22"/></g>`).join('')}`,'#5a5670','異國街頭的夜晚'],
 });
+
+/* ---------- 結局背景加料：遠景＋浮動物件 ---------- */
+const CL=(x,y,k,dur,op=.85,dx=40)=>`<g opacity="${op}"><g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="26" ry="10" fill="#fff"/><ellipse cx="-14" cy="2" rx="16" ry="8" fill="#fff"/><ellipse cx="12" cy="-6" rx="15" ry="10" fill="#fff"/><ellipse cx="18" cy="3" rx="14" ry="7" fill="#fff"/></g><animateTransform attributeName="transform" type="translate" values="0 0;${dx} 0;0 0" dur="${dur}s" repeatCount="indefinite"/></g>`;
+const CLS=(y,op=.85)=>CL(50,y,1,26,op)+CL(200,y-16,.8,32,op*.9,-50)+CL(340,y+6,1.1,28,op);
+const BIRD=(n,y,c='#4a3a2a',dur=16)=>Array.from({length:n},(_,i)=>`<g><g transform="translate(0 ${y+(i%3)*10})"><path d="M0 0 q5 -5 10 0 q5 -5 10 0" stroke="${c}" stroke-width="1.8" fill="none"><animateTransform attributeName="transform" type="scale" values="1 1;1 .4;1 1" dur=".7s" begin="-${i*.2}s" repeatCount="indefinite"/></path></g><animateTransform attributeName="transform" type="translate" from="${-40-i*22} 0" to="${440-i*22} -24" dur="${dur}s" begin="-${i*2.4}s" repeatCount="indefinite"/></g>`).join('');
+const MTN=(y,c,op=1)=>`<path d="M0 ${y} L60 ${y-50} L110 ${y-18} L170 ${y-70} L240 ${y-14} L300 ${y-58} L350 ${y-22} L400 ${y-46} L400 300 L0 300Z" fill="${c}" opacity="${op}"/>`;
+const PINE=(x,y,k=1,c='#3f6a4a')=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-3" y="0" width="6" height="26" fill="#6b4a2a"/><path d="M0 -44 L-20 -8 h40Z M0 -28 L-24 6 h48Z" fill="${c}"/></g>`;
+const TREE=(x,y,k=1,c='#6fae5a')=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-4" y="-6" width="8" height="40" fill="#7a5230"/><g><circle cx="0" cy="-22" r="20" fill="${c}"/><circle cx="-16" cy="-10" r="14" fill="${c}"/><circle cx="16" cy="-10" r="14" fill="${c}"/>${sway(0,30,2,5)}</g></g>`;
+const FLY=(n,c='#fff6a0',r=1.8)=>Array.from({length:n},(_,i)=>`<circle cx="${30+(i*71)%340}" cy="${150+(i*37)%90}" r="${r}" fill="${c}"><animate attributeName="opacity" values="0;1;0" dur="${2+i%3}s" begin="-${i*.7}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;${8-i%5*4} -14;0 0" dur="${4+i%3}s" repeatCount="indefinite"/></circle>`).join('');
+const WIN=(x,y,w,h,inner)=>`<g transform="translate(${x} ${y})"><clipPath id="wc${x}${y}"><rect width="${w}" height="${h}"/></clipPath><rect width="${w}" height="${h}" fill="#bfe3f5"/><g clip-path="url(#wc${x}${y})">${inner}</g><rect width="${w}" height="${h}" fill="none" stroke="#7a5230" stroke-width="4"/><path d="M${w/2} 0 V${h} M0 ${h/2} H${w}" stroke="#7a5230" stroke-width="3"/></g>`;
+const WLEAF=(w,h,c)=>Array.from({length:4},(_,i)=>`<g><path d="M0 0 q4 -6 8 0 q-4 6 -8 0z" fill="${c[i%c.length]}"/><animateTransform attributeName="transform" type="translate" from="${(i*23)%w} -10" to="${(i*23)%w-14} ${h+10}" dur="${5+i}s" begin="-${i*1.4}s" repeatCount="indefinite"/></g>`).join('');
+const WCL=(w,h)=>`<g><ellipse cx="0" cy="${h*.3}" rx="14" ry="5" fill="#fff"/><ellipse cx="8" cy="${h*.3-3}" rx="9" ry="5" fill="#fff"/><animateTransform attributeName="transform" type="translate" from="-20 0" to="${w+20} 0" dur="14s" repeatCount="indefinite"/></g>`;
+const FLAME=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-3" y="0" width="6" height="16" fill="#f5ecd2"/><ellipse cx="0" cy="-5" rx="3.5" ry="6" fill="#ffb347"><animate attributeName="ry" values="6;7.5;5;6" dur=".8s" repeatCount="indefinite"/></ellipse><circle cx="0" cy="-5" r="14" fill="#ffd27a" opacity=".18"><animate attributeName="r" values="12;16;12" dur="1.6s" repeatCount="indefinite"/></circle></g>`;
+const SMOKE=(x,y)=>[0,1,2].map(i=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity="0"><animate attributeName="cy" values="${y};${y-40}" dur="3s" begin="${i}s" repeatCount="indefinite"/><animate attributeName="r" values="2;7" dur="3s" begin="${i}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3s" begin="${i}s" repeatCount="indefinite"/></circle>`).join('');
+const FALL=(n,c,seed=0,sz=3)=>Array.from({length:n},(_,i)=>`<g><ellipse rx="${sz}" ry="${sz*.6}" fill="${c}"/><animateTransform attributeName="transform" type="translate" from="${(i*67+seed)%400} -10" to="${(i*67+seed)%400+50} 310" dur="${8+i%4}s" begin="-${i*1.6}s" repeatCount="indefinite"/></g>`).join('');
+const SUN=(x,y,r=20)=>`<circle cx="${x}" cy="${y}" r="${r*1.7}" fill="#fff3b0" opacity=".35"><animate attributeName="r" values="${r*1.5};${r*1.9};${r*1.5}" dur="4s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd54f"/>`;
+const XB={/* back：畫在原本背景前面（遠景） */
+  dad:SUN(70,60,18)+CLS(70,.7)+BIRD(3,80,'#5a3a22'),
+  bro:CL(120,70,1,30,.35,80)+CL(300,40,.8,24,.3,-60),
+  kid:CL(80,90,1,28,.25,60),
+  gorilla:SUN(60,50,18)+CLS(60)+BIRD(4,70,'#4a5a4a',18),
+  fish:CL(260,70,.9,26,.25,-50),
+  pig:MTN(230,'#e6c8c8',.6)+CLS(60,.9)+BIRD(3,70,'#8a5a5a'),
+  lion:CLS(40,.9),
+  bro2:CLS(50,.9)+BIRD(4,70,'#3a4a4a',20),
+  shadow:MTN(206,'#a8c4b8',.7)+MTN(214,'#8fb59a',.5)+BIRD(3,60,'#5a6a5a',22),
+  colum:SUN(330,50,18)+CLS(60)+`<g transform="translate(60 222)"><path d="M-30 0 Q-10 -18 10 -6 Q24 -16 36 0Z" fill="#6aa36a"/><path d="M-2 -10 v-16 M-2 -26 q-10 2 -14 8 M-2 -26 q10 0 14 8" stroke="#3a6a3a" stroke-width="2" fill="none"/></g>`,
+  arist:CLS(40,.9)+BIRD(3,60,'#4a4a5a'),
+  ikkyu:MTN(196,'#9ac4a8',.5)+CLS(50)+BIRD(3,64,'#3a5a3a'),
+  basho:MTN(204,'#d8bf8a',.6)+CL(90,60,1,30,.8)+CL(300,44,.9,26,.8,-40),
+};
+const XT={/* top：疊在原本背景上（近景、浮動物件） */
+  dad:TREE(30,200,1.2,'#c0602a'),
+  mom:`<g transform="translate(200 36)"><path d="M0 0 v18" stroke="#8b5a3c" stroke-width="2"/><g><rect x="-10" y="18" width="20" height="26" rx="8" fill="#e74c3c"/><rect x="-6" y="44" width="12" height="4" fill="#f2b705"/><path d="M0 48 v10" stroke="#f2b705" stroke-width="2"/>${sway(0,0,6,3)}</g></g>`+[0,1,2].map(i=>`<g><g transform="translate(${80+i*120} ${150+i*20})"><path d="M0 0 q-8 -10 -11 -2 q3 8 11 2 q8 -10 11 -2 q-3 8 -11 2" fill="${['#f39c12','#e86fa0','#9b59b6'][i]}"><animateTransform attributeName="transform" type="scale" values="1 1;.3 1;1 1" dur=".5s" repeatCount="indefinite"/></path></g><animateTransform attributeName="transform" type="translate" values="0 0;${20-i*15} -18;0 0" dur="${4+i}s" repeatCount="indefinite"/></g>`).join(''),
+  bro:FLY(10),
+  kid:`<g><g transform="translate(80 236)"><path d="M-22 0 h44 l-8 8 h-28z" fill="#5a3a22"/><path d="M-2 0 v-22 l14 16z" fill="#f5ecd2"/><circle cx="-10" cy="-4" r="3" fill="#ffd27a"/></g><animateTransform attributeName="transform" type="translate" values="0 0;40 2;0 0" dur="12s" repeatCount="indefinite"/></g>`+FLY(5,'#ffe9a8',1.4),
+  gorilla:FALL(5,'#ffd54f',40,2.5),
+  fish:FLY(6,'#ffe9a8',1.4),
+  pig:'',
+  shrimp:FLAME(120,196)+SMOKE(280,196)+`<g transform="translate(280 200)"><rect x="-8" y="0" width="16" height="12" fill="#8a6a3a"/><rect x="-1" y="-10" width="2" height="10" fill="#c0392b"/></g><g transform="translate(118 212)"><rect x="-22" y="0" width="44" height="6" fill="#6b4a2a"/></g>`+FALL(4,'#e8d8b0',90,2),
+  lion:FALL(6,'#7fb57f',30,3.5)+BIRD(3,60,'#3a5a3a',20),
+  bro2:FALL(4,'#7aa05a',120,3),
+  kid2:WIN(250,130,64,56,WCL(64,56)+WLEAF(64,56,['#e07a2a','#c0392b','#e0a040']))+FLAME(150,206)+`<rect x="120" y="222" width="80" height="6" fill="#6b4a2a"/>`+SMOKE(150,190),
+  shadow:CL(60,70,1,30,.9)+CL(320,50,1.2,34,.9,-50)+PINE(30,236,1.1)+PINE(372,240,1.2)+TREE(345,236,.9,'#7fb57f')+TREE(60,240,.8,'#8fc06a'),
+  colum:`<g><g transform="translate(320 250)"><path d="M0 0 q6 -12 12 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M2 -4 q4 -8 10 -4 q-2 6 -10 4z" fill="#5a8ac0"/></g><animateTransform attributeName="transform" type="translate" values="0 0;-10 -14;-20 0;0 0" dur="3s" repeatCount="indefinite"/></g>`,
+  arist:TREE(30,232,.9,'#8aa06a')+FALL(4,'#9ab07a',60,2.5)+`<g><g transform="translate(200 220)"><rect x="-8" y="-5" width="16" height="10" fill="#f5ecd2"/></g><animateTransform attributeName="transform" type="translate" values="-140 -60;-100 -90;-60 -70;-140 -60" dur="9s" repeatCount="indefinite"/></g>`,
+  ikkyu:`<g transform="translate(120 262)"><path d="M-60 0 Q0 -26 60 0" stroke="#b05a2a" stroke-width="7" fill="none"/>${[-40,-20,0,20,40].map(x=>`<path d="M${x} ${-Math.round(26*(1-(x/60)**2))+2} v12" stroke="#b05a2a" stroke-width="3"/>`).join('')}<g transform="translate(-60 -20)"><rect x="-2" y="0" width="4" height="22" fill="#6b4a2a"/><rect x="-14" y="-12" width="28" height="12" fill="#f5ecd2" stroke="#6b4a2a"/><text x="0" y="-3" font-size="6" text-anchor="middle" fill="#5a3a22">此橋不能過</text></g></g>`+FALL(8,'#f8bbd0',20,3),
+  basho:'',
+  tli:WIN(10,40,48,96,WCL(48,96)+WLEAF(48,96,['#7fb57f','#e0a040']))+WIN(342,40,48,96,WCL(48,96)+WLEAF(48,96,['#7fb57f','#e0a040']))+[20,330].map(x=>`<g transform="translate(${x} 250)"><rect x="0" y="0" width="50" height="8" fill="#d9b56a"/><rect x="4" y="8" width="4" height="40" fill="#8a6a3a"/><rect x="42" y="8" width="4" height="40" fill="#8a6a3a"/><rect x="14" y="-6" width="18" height="6" fill="#4a7ac0"/></g>`).join(''),
+  tchen:`<g><path d="M0 0 l-40 16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="360 20;200 84;200 84" keyTimes="0;.15;1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;0" keyTimes="0;.15;1" dur="6s" repeatCount="indefinite"/></g>`,
+};
+/* 凱撒：改成羅馬城（遠方競技場、神殿柱廊、SPQR 旗、柏樹、飛鳥） */
+END.caesar=['#f4b878','#fbe8cc',()=>SUN(330,56,20)+CLS(50,.8)+
+  `<g transform="translate(200 150)" opacity=".9"><ellipse cx="0" cy="40" rx="110" ry="14" fill="#c8a070"/><path d="M-110 40 V-6 Q0 -30 110 -6 V40Z" fill="#e2c08e"/>${[0,1,2].map(r=>Array.from({length:11},(_,k)=>`<path d="M${-96+k*19} ${32-r*14} v-8 a5 5 0 0 1 10 0 v8" fill="#a8845a"/>`).join('')).join('')}<path d="M-110 -6 Q0 -30 110 -6" stroke="#c8a070" stroke-width="3" fill="none"/></g>`+
+  BIRD(4,70,'#6a4a2a',18)+
+  `<g transform="translate(70 120)"><path d="M-50 20 L0 -6 L50 20Z" fill="#efe2c8" stroke="#b89a70" stroke-width="2"/><rect x="-50" y="20" width="100" height="8" fill="#e6d4b0"/>${[-40,-20,0,20,40].map(x=>`<rect x="${x-4}" y="28" width="8" height="70" fill="#f4ead6" stroke="#d0bc98"/>`).join('')}<rect x="-54" y="98" width="108" height="10" fill="#e6d4b0"/></g>`+
+  `<g transform="translate(330 120)"><path d="M-50 20 L0 -6 L50 20Z" fill="#efe2c8" stroke="#b89a70" stroke-width="2"/><rect x="-50" y="20" width="100" height="8" fill="#e6d4b0"/>${[-40,-20,0,20,40].map(x=>`<rect x="${x-4}" y="28" width="8" height="70" fill="#f4ead6" stroke="#d0bc98"/>`).join('')}<rect x="-54" y="98" width="108" height="10" fill="#e6d4b0"/></g>`+
+  [150,250].map((x,i)=>`<g transform="translate(${x} 150)"><rect x="-1.5" y="0" width="3" height="80" fill="#8a6a3a"/><circle cx="0" cy="-2" r="4" fill="#f2b705"/><g><path d="M0 4 h30 v38 l-15 -8 l-15 8z" fill="#a01818"/><text x="15" y="26" font-size="8" text-anchor="middle" fill="#f2b705" font-weight="bold">SPQR</text>${sway(0,4,4,3+i)}</g></g>`).join('')+
+  [14,386].map(x=>`<g transform="translate(${x} 232)"><rect x="-2" y="-10" width="4" height="12" fill="#6b4a2a"/><ellipse cx="0" cy="-40" rx="9" ry="34" fill="#3f6a3a"/></g>`).join('')+
+  `<rect x="0" y="230" width="400" height="70" fill="#d8b890"/>${Array.from({length:10},(_,i)=>`<path d="M${i*44} 230 l-30 70" stroke="#c4a07a" stroke-width="1.5"/>`).join('')}<path d="M0 252 H400" stroke="#c4a07a" stroke-width="1.5"/>`+FALL(5,'#8aa86a',50,2.5),'#d8b890','羅馬・我來，我見，我征服'];
+Object.keys(END).forEach(k=>{const f=END[k][2],b=XB[k]||'',t=XT[k]||'';if(b||t)END[k][2]=()=>b+f()+t;});
 window.COS_API={body,END,COS};
 })();

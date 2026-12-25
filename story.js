@@ -345,7 +345,7 @@ const css=document.createElement('style');css.textContent=`
 #stOv .nx{text-align:right;font-size:12.5px;opacity:.7;margin-top:2px}#stOv.full .bg{bottom:0}#stOv.full .ttl{top:2vh}
 #stOv .pg{position:absolute;top:8px;right:14px;font-size:13px;opacity:.6}
 #stOv .skip{position:absolute;top:12px;right:12px;z-index:3;background:rgba(255,255,255,.85);border:2px solid #c9a66b;border-radius:12px;padding:4px 12px;font-weight:800;color:#5a3d22}
-#stOv .fb{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(3vh + 128px);width:min(150px,34vw);animation:stBob 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}#stOv .fb svg{width:100%;height:auto;display:block}
+#stOv .fb{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(3vh + 124px);width:min(190px,40vw,32vh);animation:stBob 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}#stOv .fb svg{width:100%;height:auto;display:block}
 #stOv .ttl{position:absolute;top:8vh;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.6);animation:stIn .5s}
 @keyframes stIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes stBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
