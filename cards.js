@@ -73,8 +73,7 @@ CARDS.find(c=>c.id==='o1925').ob=T.all;
 
 /* 檢查條件，回傳新拿到的卡 */
 function check(d){const nw=[];for(let k=0;k<3;k++){let ch=false;CARDS.forEach(c=>{if(!d.got[c.id]&&c.ob&&c.ob.ok(d)){d.got[c.id]=1;nw.push(c);ch=true;}});if(!ch)break;}return nw;}
-function gain(list){if(!list.length)return;const n=list.map(c=>`「${c.name}」`).join('');
-  try{toast(`🃏 獲得新卡片：${n}！到「📚 圖鑑 → 卡片」看看暗號吧`,3600);}catch(e){}}
+let NQ=[];function gain(list){if(!list.length)return;list.forEach(c=>{if(!NQ.includes(c))NQ.push(c);});try{localStorage.setItem('gwNewNote','1');localStorage.setItem('gwDirty','1');}catch(e){}setTimeout(flush,300);}
 function markCode(page,code){const c=CARDS.find(x=>x.code===code&&x.at===page);if(!c)return;const d=ld();const nw=[];if(!d.got[c.id]){d.got[c.id]=1;nw.push(c);}nw.push(...check(d));sv(d);gain(nw);}
 window.CARDS_API={list:CARDS,load:ld,check:()=>{const d=ld();const nw=check(d);sv(d);return nw;}};
 
@@ -192,6 +191,20 @@ const st=document.createElement('style');st.textContent=`
 .cdx-use{font-size:12px;color:var(--tag);margin-top:5px;font-weight:700}
 .cdx-tv{border-top:1.5px dashed var(--bd);margin-top:6px;padding-top:5px;font-size:12px;color:var(--sub);line-height:1.55;width:100%}
 .cdx-prog{font-size:11px;color:#a08a6a;margin-top:3px}
+
+#newNote{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:9000;pointer-events:none;font-size:clamp(20px,5.4vw,40px);font-weight:900;color:rgba(122,36,16,.55);text-shadow:0 2px 0 rgba(255,250,235,.8);letter-spacing:2px;width:min(92vw,720px);text-align:center;line-height:1.4;opacity:0;transition:opacity .5s,transform .5s}
+#newNote.on{opacity:1;transform:translate(-50%,-50%) scale(1);animation:nnPulse 1.8s ease-in-out infinite}@keyframes nnPulse{50%{color:rgba(166,75,35,.4)}}
+#expRem{display:flex;align-items:center;gap:8px;max-width:520px;margin:12px auto 0;background:rgba(255,248,238,.95);border:2px dashed #e0b070;border-radius:14px;padding:7px 10px;font-size:15px;color:#5a3a1a}
+#expRem span{flex:1;text-align:left}#expRem .btn{margin:0;padding:5px 12px;font-size:14px}#expRem .erx{border:0;background:none;font-size:16px;color:#a08a6a;cursor:pointer}
+
+.slwrap{display:flex;flex-direction:column;gap:8px;text-align:left}
+.slrow{display:flex;gap:10px;align-items:center;background:#fffaf0;border:2px solid #e3cfa6;border-radius:12px;padding:8px 10px}
+.slrow.empty{border-style:dashed}.slrow.auto{background:#eef6ea;border-color:#8fc48a}
+.slic{width:38px;height:38px;border-radius:9px;background:#a64b23;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex:none}
+.slrow.empty .slic{background:#e3cfa6;color:#7a5a3a}.slic.auto{background:#3f7d4a;font-size:13px}
+.slinf{flex:1;min-width:0;font-size:14px;color:#5a3a1a;line-height:1.5}.slinf span{font-size:13px;color:#7a5a3a}.slinf small{color:#a08a6a}.slinf .slempty{color:#a08a6a}
+.slrow .btn{margin:0;padding:6px 12px;font-size:14px;white-space:nowrap}.slbt{display:flex;flex-direction:column;gap:5px}
+#ncOv .ubox{width:min(320px,100%)}
 .cdx-ck{position:absolute;top:-9px;left:-7px;width:30px;height:30px;border-radius:9px;border:2.5px solid var(--b);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;z-index:2;padding:0;font-family:inherit}
 .cdx-card.on{border-color:#3f7d4a;box-shadow:0 0 0 3px #cfe8c4}.cdx-card.on .cdx-ck{background:#3f7d4a;border-color:#fff}
 .cdx-use2{position:absolute;top:-9px;right:8px;background:#3f7d4a;color:#fff;font-size:11px;border-radius:8px;padding:1px 8px;z-index:2}
@@ -243,6 +256,77 @@ function render(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);
   box.querySelectorAll('.cdx-bm button').forEach(b=>b.onclick=()=>{try{sfx.click();}catch(e){}CUR=b.dataset.k;render(box);});
   box.querySelectorAll('[data-ck]').forEach(b=>b.onclick=e=>{e.stopPropagation();try{sfx.click();}catch(_){}toggle(b.dataset.ck);render(box);});
   box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const v=b.dataset.all==='1';const d2=ld();CARDS.filter(c=>c.cat===CUR&&d2.got[c.id]).forEach(c=>toggle(c.id,v));try{sfx.click();}catch(_){}render(box);});}
+
+
+/* ---------- 獲得新卡片：慶祝視窗 ---------- */
+function cheer(){try{sfx.fanfare();}catch(e){}try{const c=ac();if(!c||!SND.on)return;const len=.06;
+  for(let i=0;i<14;i++){const t=c.currentTime+.15+Math.random()*1.3,b=c.createBuffer(1,Math.floor(c.sampleRate*len),c.sampleRate),d=b.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,3);
+    const src=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=900+Math.random()*1500;src.buffer=b;g.gain.value=.25+Math.random()*.25;src.connect(f);f.connect(g);g.connect(SND.out);src.start(t);}
+  [784,988,1175,1568].forEach((f,i)=>tone(f,.35,'triangle',.06,1.0+i*.09));}catch(e){}}
+const nov=document.createElement('div');nov.className='uov';nov.id='ncOv';document.body.appendChild(nov);
+let NIDX=0,NSHOW=false;
+function safeNow(){try{if(document.querySelector('#mgOv.on,#stOv.on,#modal.on,#gdOv.on,#unlockOv.on,#rhOv.on,.celeb,#endov.on'))return false;const sc=document.querySelector('.screen.on');const id=sc&&sc.id;return !id||['title','home','setup','over','story'].includes(id);}catch(e){return false;}}
+function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;NIDX=0;drawN();nov.classList.add('on');cheer();}
+function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448';const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
+  const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');
+  nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">🃏 獲得新卡片！</div>
+   <div style="font-size:13px;color:#8a6a4a">達成：${c.ob?c.ob.t:'收集完成'}</div>
+   <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat}" style="max-width:190px;margin:8px auto 0"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div></div></div></div>
+   ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ${cheatC||on?'sec':'green'}" data-nc="ck" style="flex:1;margin:0;min-width:0${cheatC?';opacity:.45;cursor:not-allowed':''}" ${cheatC?'disabled':''}>${on?'☑️ 已勾選':'☑️ 勾選使用'}</button>${NQ.length>1&&NIDX<NQ.length-1?'<button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button>':''}</div>
+   ${cheatC?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':''}
+   <button class="btn green" data-nc="ok" style="width:100%;margin:8px 0 0">確認</button></div>`;}
+nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const k=b.dataset.nc;
+  if(k==='ck'){toggle(NQ[NIDX].id,true);try{sfx.coin();}catch(_){}drawN();try{renderHome();}catch(_){}}
+  else if(k==='next'){NIDX++;drawN();try{sfx.click();}catch(_){}}
+  else if(k==='ok'){nov.classList.remove('on');NQ=[];NSHOW=false;}});
+setInterval(()=>{try{if(NSHOW)return;if(safeNow()){const d=ld();const nw=check(d);if(nw.length){sv(d);gain(nw);}else flush();}}catch(e){}},1500);
+
+/* ---------- 回到標題：半透明提醒 ---------- */
+const tn=document.createElement('div');tn.id='newNote';tn.innerHTML='🃏 獲得新卡片！<br>請至圖鑑查看！';document.body.appendChild(tn);
+function noteHide(){if(tn.classList.contains('on')){tn.classList.remove('on');}}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,noteHide,true));
+try{const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{if(id==='title'&&localStorage.getItem('gwNewNote')==='1'){localStorage.removeItem('gwNewNote');setTimeout(()=>{if(!document.querySelector('#title.on'))return;tn.classList.add('on');try{[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.1));}catch(_){}},400);}
+  if(id==='title')setTimeout(expRemind,600);}catch(e){}return r;};}catch(e){}
+
+/* ---------- 標題：記得匯出 ---------- */
+let EXPX=false;
+function expRemind(){try{const t=document.getElementById('title');if(!t||!t.classList.contains('on')||EXPX)return;let b=document.getElementById('expRem');
+  const last=+localStorage.getItem('gwExpTs')||0,dirty=localStorage.getItem('gwDirty')==='1',has=!!localStorage.getItem('gwCards1')||!!localStorage.getItem('gwStory1');
+  const need=has&&(dirty||(Date.now()-last>7*864e5));if(!need){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='expRem';b.innerHTML='<span>💾 有新的紀錄，記得到「檔案保存」匯出喔！</span><button class="btn green" data-er="go">去匯出</button><button class="erx" data-er="x" aria-label="關閉">✕</button>';
+    const host=t.querySelector('.tt-modes')||t.firstElementChild;(host&&host.parentNode||t).insertBefore(b,host?host.nextSibling:null);
+    b.addEventListener('click',e=>{const k=e.target.closest('[data-er]');if(!k)return;e.stopPropagation();if(k.dataset.er==='x'){EXPX=true;b.remove();return;}if(window.openGuide)openGuide('save',null,null,'export');});}}catch(e){}}
+setInterval(expRemind,3000);
+
+/* ---------- 存檔：1 格自動＋3 格手動（多人連線不能存） ---------- */
+const SLOTS=[{k:'guowenSave1',m:'guowenSaveMeta1',auto:1},{k:'guowenSaveS1',m:'guowenSaveMetaS1',n:1},{k:'guowenSaveS2',m:'guowenSaveMetaS2',n:2},{k:'guowenSaveS3',m:'guowenSaveMetaS3',n:3}];
+const mOf=sl=>{try{return localStorage.getItem(sl.k)?JSON.parse(localStorage.getItem(sl.m)||'null'):null;}catch(e){return null;}};
+const tsT=ts=>{const t=new Date(ts);return `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;};
+function slotRow(sl,mode){const m=mOf(sl);const ic=sl.auto?'<div class="slic auto">自動</div>':`<div class="slic">${sl.n}</div>`;
+  const info=m?`<b>${sl.auto?'🔄 自動存檔・':''}${m.st?`📜 ${m.st.name} 第 ${m.st.stage+1} 關`:'🎲 大富翁'}</b>・${m.map}・第 ${m.round}/${m.rounds} 回合<br><span>${(m.ps||[]).join('、')}</span><br><small>${tsT(m.ts)}</small>`:`<span class="slempty">${sl.auto?'🔄 自動存檔（還沒有）':'（空白）'}</span>`;
+  let bt='';if(mode==='save'&&!sl.auto)bt=`<button class="btn ${m?'sec':'green'}" data-v="w${sl.n}">${m?'覆蓋':'存在這格'}</button>`;
+  if(mode==='load'&&m)bt=`<div class="slbt"><button class="btn green" data-v="r${SLOTS.indexOf(sl)}">讀取</button><button class="btn sec" data-v="d${SLOTS.indexOf(sl)}">刪除</button></div>`;
+  return `<div class="slrow ${sl.auto?'auto':''} ${m?'':'empty'}">${ic}<div class="slinf">${info}</div>${bt}</div>`;}
+function anySave(){return SLOTS.some(sl=>mOf(sl));}
+async function saveSlots(){if(!G||G.over)return;try{if(NET.role){toast('💾 多人連線不能存檔喔');return;}}catch(e){}
+  const v=await modal({local:true,title:'💾 存檔（選一格存放）',cls:'wide',html:`<div class="slwrap">${SLOTS.map(sl=>slotRow(sl,'save')).join('')}</div><div style="text-align:center;font-size:13px;color:#8a6a4a;margin-top:6px">記錄到這一回合開始時的進度；第一格每輪自動更新</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});
+  if(!v||v[0]!=='w')return;const sl=SLOTS.find(x=>x.n===+v.slice(1));if(!sl)return;
+  if(mOf(sl)){const c=await modal({local:true,title:`覆蓋第 ${sl.n} 格？`,html:'<div style="text-align:center">原本這格的存檔會被取代喔！</div>',buttons:[{t:'覆蓋',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(c!=='y')return;}
+  let ok=false;try{if(!LAST_SAVE)autoSave();if(LAST_SAVE){localStorage.setItem(sl.k,LAST_SAVE);const m=JSON.parse(localStorage.getItem(SAVE_META)||'null')||{};m.ts=Date.now();localStorage.setItem(sl.m,JSON.stringify(m));ok=true;}}catch(e){ok=false;}
+  if(ok){try{sfx.coin();localStorage.setItem('gwDirty','1');}catch(e){}toast(`💾 已存到第 ${sl.n} 格！`,2200,true);}else toast('😢 這個瀏覽器不能存檔（可能是私密瀏覽模式）',2600,true);}
+async function loadSlots(e){if(e)e.stopPropagation();try{ac();}catch(_){}
+  for(;;){if(!anySave()){ttLoadUI();return;}
+    const v=await modal({local:true,title:'📂 繼續遊戲（選一格讀取）',cls:'wide',html:`<div class="slwrap">${SLOTS.map(sl=>slotRow(sl,'load')).join('')}</div>`,buttons:[{t:'📥 匯入',v:'imp',cls:'sec'},{t:'取消',v:'x',cls:'sec'}]});
+    if(v==='imp'){if(window.openGuide)openGuide('save',null,null,'import');return;}
+    if(!v||!/^[rd]\d$/.test(v))return;const sl=SLOTS[+v[1]];if(!sl)return;
+    if(v[0]==='d'){const c=await modal({local:true,title:'🗑️ 確定刪除這格存檔？',html:'<div style="text-align:center">刪除後就不能再接著玩了喔！</div>',buttons:[{t:'刪除',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});
+      if(c==='y'){try{localStorage.removeItem(sl.k);localStorage.removeItem(sl.m);if(sl.auto)LAST_SAVE=null;}catch(_){}toast('🗑️ 存檔已刪除');ttLoadUI();}continue;}
+    if(!sl.auto){try{localStorage.setItem(SAVE_KEY,localStorage.getItem(sl.k));localStorage.setItem(SAVE_META,localStorage.getItem(sl.m));}catch(_){}}
+    loadSave();return;}}
+try{const sb=document.getElementById('saveBtn');if(sb)sb.onclick=saveSlots;const tl=document.getElementById('ttLoad');if(tl)tl.onclick=loadSlots;}catch(e){}
+try{window.ttLoadUI=function(){const b=document.getElementById('ttLoad');if(!b)return;const n=SLOTS.filter(sl=>mOf(sl)).length;b.style.display=n?'':'none';if(n)b.textContent=`📂 繼續遊戲（${n} 個存檔）`;};}catch(e){}
+setInterval(()=>{try{const sb=document.getElementById('saveBtn');if(!sb)return;const net=typeof NET==='object'&&!!NET.role;sb.style.opacity=net?'.45':'';sb.title=net?'多人連線不能存檔':'';}catch(e){}},1000);
 
 const TITLES=[[29,'文曲星','🌟'],[21,'文壇大家','🖋️'],[13,'翰林學士','📜'],[6,'書院學子','📚'],[0,'初入學堂','🎒']];
 function records(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);const st=d.st;

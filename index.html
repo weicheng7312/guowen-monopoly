@@ -3370,7 +3370,7 @@ $('#saveBtn').onclick=()=>{
   else toast('😢 這個瀏覽器不能存檔（可能是私密瀏覽模式）',2600,true);
 };
 function ttLoadUI(){const b=$('#ttLoad');if(!b)return;const m=saveMeta();b.style.display=m?'':'none';if(m)b.textContent=`📂 繼續遊戲（${m.st?`📜 第 ${m.st.stage+1} 關・`:''}${m.map}・第 ${m.round}/${m.rounds} 回合）`;}
-setInterval(ttLoadUI,800);ttLoadUI();
+setInterval(()=>ttLoadUI(),800);ttLoadUI();
 $('#ttLoad').onclick=async e=>{
   e.stopPropagation();ac();const m=saveMeta();if(!m){ttLoadUI();return;}
   const t=new Date(m.ts),ts=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
@@ -3464,7 +3464,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261225e"></script>
+<script src="net.js?v=20261225f"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3473,12 +3473,12 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261225e"></script>
-<script src="mini.js?v=20261225e"></script>
-<script src="story.js?v=20261225e"></script>
-<script src="cards.js?v=20261225e"></script>
-<script src="maps2.js?v=20261225e"></script>
-<script src="maps3.js?v=20261225e"></script>
-<script src="guide.js?v=20261225e"></script>
+<script src="ext.js?v=20261225f"></script>
+<script src="mini.js?v=20261225f"></script>
+<script src="story.js?v=20261225f"></script>
+<script src="cards.js?v=20261225f"></script>
+<script src="maps2.js?v=20261225f"></script>
+<script src="maps3.js?v=20261225f"></script>
+<script src="guide.js?v=20261225f"></script>
 </body>
 </html>

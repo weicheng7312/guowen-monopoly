@@ -193,7 +193,7 @@ function pgEvents(){let EV=[],GD={},BAD=new Set();try{EV=EVENTS;}catch(e){}try{G
    ${C('🌊','洪水','部分路段淹水，幾回合後退去。')}${C('💥','坍塌','走到坍塌的路段會扭到腳，生命值 -1。')}${C('⛔','禁行令','有人擺了拒馬，碰到的人要停下來；牛車可以清除。')}</div>`;}
 
 /* ---------- 7b. 檔案保存（含匯出／匯入） ---------- */
-const SK={game:['guowenSave1','guowenSaveMeta1'],story:['gwStory1','gwCards1'],set:['guowenSnd','gwMg2','gwChatNick','gwSeenQ']};
+const SK={game:['guowenSave1','guowenSaveMeta1','guowenSaveS1','guowenSaveMetaS1','guowenSaveS2','guowenSaveMetaS2','guowenSaveS3','guowenSaveMetaS3'],story:['gwStory1','gwCards1'],set:['guowenSnd','gwMg2','gwChatNick','gwSeenQ']};
 const SKN={game:'🎲 大富翁存檔',story:'📜 故事進度',set:'🔊 設定'};
 const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true;}catch(e){return false;}}};
 let SVV='main',SVOUT='',SVIN=null,SVMSG='',SVARM='';
@@ -266,7 +266,7 @@ async function svAct(a){const armed=SVARM===a;SVARM='';SVMSG='';
   if(a==='svmain'){SVV='main';SVOUT='';SVIN=null;}
   else if(a==='svexport'){SVV='export';SVOUT='';}
   else if(a==='svimport'){SVV='import';SVIN=null;}
-  else if(a==='svmake'){const gs=[...ov.querySelectorAll('[data-svg]:checked')].map(x=>x.dataset.svg);if(!gs.length){SVMSG='請至少勾選一項';}else{SVOUT=await makeCode(gs);SVMSG='';}}
+  else if(a==='svmake'){const gs=[...ov.querySelectorAll('[data-svg]:checked')].map(x=>x.dataset.svg);if(!gs.length){SVMSG='請至少勾選一項';}else{SVOUT=await makeCode(gs);SVMSG='';try{localStorage.setItem('gwExpTs',String(Date.now()));localStorage.removeItem('gwDirty');const r=document.getElementById('expRem');if(r)r.remove();}catch(e){}let ok=false;try{await navigator.clipboard.writeText(SVOUT);ok=true;}catch(e){}SVMSG=ok?'✅ 已自動複製存檔碼！可以貼到 LINE 或記事本保存':'';}}
   else if(a==='svdl'){try{const t=new Date(),n=`國文大富翁存檔_${t.getMonth()+1}${String(t.getDate()).padStart(2,'0')}_${String(t.getHours()).padStart(2,'0')}${String(t.getMinutes()).padStart(2,'0')}.gwsave`;
       const u=URL.createObjectURL(new Blob([SVOUT],{type:'text/plain'}));const l=document.createElement('a');l.href=u;l.download=n;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);SVMSG='✅ 已下載：'+n+'（如果沒有跳出下載，請改用「複製存檔碼」）';}catch(e){SVMSG='這裡不能下載檔案，請改用「複製存檔碼」';}}
   else if(a==='svcopy'){let ok=false;try{await navigator.clipboard.writeText(SVOUT);ok=true;}catch(e){}if(!ok){try{const t=document.getElementById('svOut');t.select();ok=document.execCommand('copy');}catch(e){}}SVMSG=ok?'✅ 已複製存檔碼，可以貼到記事本、LINE 或另一台裝置':'不能自動複製，請手動全選上面的文字再複製';}
