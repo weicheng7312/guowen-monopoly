@@ -247,7 +247,9 @@ const GR={open:'#40597a',nantou:'#7fb3d5',kaohsiung:'#8fc1d9',taipei:'#c9a66b',t
 const scSVG=k=>{const [a,b,body]=SC[k]||SC.open;return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="stg_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#stg_${k})"/>${body()}</svg>`;};
 
 /* ---------- 結局：全身圖（衣角、腰帶會飄）＋會動的夕陽背景 ---------- */
+function endBg(cid){try{const E=window.COS_API&&COS_API.END[cid];if(!E||cid==='swallow')return 'end2';const k='end_'+cid;if(!SC[k]){SC[k]=[E[0],E[1],E[2]];GR[k]=E[3];}return k;}catch(e){return 'end2';}}
 function fullBody(cid){const head=avatar(cid).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'').replace(/<g transform="translate\(84 80\)">[\s\S]*?<\/text><\/g>/,'');
+  if(cid!=='swallow'&&window.COS_API){try{const nb=COS_API.body(cid,head);if(nb)return nb;}catch(e){}}
   const lb=cid==='swallow';
   const sway=(cx,cy,a,dur)=>`<animateTransform attributeName="transform" type="rotate" values="${-a} ${cx} ${cy};${a} ${cx} ${cy};${-a} ${cx} ${cy}" dur="${dur}s" repeatCount="indefinite"/>`;
   return `<svg viewBox="20 0 220 360" xmlns="http://www.w3.org/2000/svg">
@@ -408,7 +410,7 @@ function pickBag(opts,n,stamp){return new Promise(async res=>{const sel=new Set(
   box&&box.addEventListener('click',h,true);
   await p;box&&box.removeEventListener('click',h,true);if(!sel.size)opts.slice(0,n).forEach(k=>sel.add(k));res([...sel]);});}
 async function finish(){const d=ld(),st=d.cur,S=STORY[st.cid];closeModal();
-  await scene(S.ending,{bg:'end2',cid:st.cid,title:`🏆 結局<div style="margin-top:6px"><span style="background:rgba(255,255,255,.85);border-radius:12px;padding:2px 12px;font-size:20px;text-shadow:none">${(st.stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</span></div>`,song:'champ',full:true});
+  await scene(S.ending,{bg:endBg(st.cid),cid:st.cid,title:`🏆 結局<div style="margin-top:6px"><span style="background:rgba(255,255,255,.85);border-radius:12px;padding:2px 12px;font-size:20px;text-shadow:none">${(st.stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</span></div>`,song:'champ',full:true});
   d.done=d.done||{};d.done[st.cid]={stamps:st.stamps,ts:Date.now()};d.cur=null;sv(d);
   await lateCard(st.cid,st.stamps);book();}
 function lateCard(cid,stamps){const S=STORY[cid],c=CHARS.find(x=>x.id===cid);
@@ -468,7 +470,7 @@ const ENCY={
  shadow:{w:[['〈逍遙遊〉','大鵬鳥「水擊三千里，摶扶搖而上者九萬里」'],['〈秋水〉','「井底之蛙」的寓言出自這裡'],['〈養生主〉','「庖丁解牛」，熟能生巧、順其自然']],k:['道家','與老子並稱「老莊」','寓言'],f:['「莊周夢蝶」：夢見自己變成蝴蝶，醒來分不清是自己夢到蝴蝶，還是蝴蝶夢到自己。','和好朋友惠施在橋上辯論：「子非魚，安知魚之樂？」','他的文章充滿想像力，很多成語都出自《莊子》。']}};
 async function replay(cid,v){const S=STORY[cid],nm=stName(cid);
   if(v==='rp_open')await scene(S.intro,{bg:'open',cid,title:'📜 '+nm,song:S.song});
-  else if(v==='rp_end')await scene(S.ending,{bg:'end2',cid,title:'🏆 結局',song:'champ',full:true});
+  else if(v==='rp_end')await scene(S.ending,{bg:endBg(cid),cid,title:'🏆 結局',song:'champ',full:true});
   else{const g=S.stages[+v.slice(2)];await scene(g.pre,{bg:g.map,cid,title:g.title,song:S.song});}
   try{musicPlay('home');}catch(e){}}
 async function encyCard(cid){for(;;){const v=await encyModal(cid);if(v&&String(v).startsWith('rp')){await replay(cid,String(v));continue;}return v;}}
