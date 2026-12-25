@@ -71,11 +71,45 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&/^(codeChar|codeMap|stCode)$/.test(e.target.id))grab(e.target.id);},true);
 
 /* 一局結束 → 統計 */
+function meOf(p){try{if(typeof NET==='object'&&NET.role==='client')return p.remote===NET.me;}catch(e){}return !p.cpu&&!p.remote;}
 try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,arguments);
-  try{if(G&&!G.__cardCounted&&!(typeof NET==='object'&&NET.role==='client')){G.__cardCounted=1;const d=ld();d.st.games=(d.st.games||0)+1;if(G.key)d.st.maps[G.key]=1;
-    const rk=G.players.slice().sort((a,b)=>total(b)-total(a));if(rk[0]&&!rk[0].cpu&&!rk[0].remote)d.st.wins=(d.st.wins||0)+1;
+  try{if(G&&!G.__cardCounted){G.__cardCounted=1;const d=ld(),st=d.st;st.games=(st.games||0)+1;if(G.key)st.maps[G.key]=1;
+    st.chars=st.chars||{};const mine=G.players.filter(meOf);mine.forEach(p=>{if(p.char&&p.char.id)st.chars[p.char.id]=1;});
+    let net=false;try{net=typeof NET==='object'&&!!NET.role;}catch(e){}if(net)st.mp=(st.mp||0)+1;
+    const rk=G.players.slice().sort((a,b)=>total(b)-total(a));if(rk[0]&&meOf(rk[0])){st.wins=(st.wins||0)+1;if(G.players.length>=3)st.wins3=(st.wins3||0)+1;}
     const nw=check(d);sv(d);setTimeout(()=>gain(nw),1800);}}catch(e){}
   return r;};}catch(e){}
+
+/* 小遊戲：玩完一局記錄（極難不計分） */
+window.MGREC=function(g,lv0,hp,out){const d=ld(),st=d.st;st.mg=st.mg||{};st.mgN=(st.mgN||0)+1;const r=st.mg[g.id]=st.mg[g.id]||{};r.n=(r.n||0)+1;const sc=out.score||0;
+  if(hp){if(sc>(r.hp||0))r.hp=sc;}else if(lv0>=1&&lv0<=3){const k='emh'[lv0-1];if(r[k]==null||sc>r[k])r[k]=sc;}
+  const nw=check(d);sv(d);if(nw.length)setTimeout(()=>gain(nw),2600);};
+const fmtN=n=>Number(n||0).toLocaleString();
+const LVC=[['e','簡','#2f6b3a','#e7f3e3'],['m','普','#a0602a','#fff1de'],['h','難','#b3261e','#fdeaea']];
+window.MGSCORE={
+  get:id=>(ld().st.mg||{})[id]||null,
+  head(id,hp){const r=this.get(id);if(!r||(hp?r.hp==null:!LVC.some(([k])=>r[k]!=null)))return '<span class="mgsc-none">🏅 還沒有紀錄，來挑戰看看吧！</span>';
+    if(hp)return `<span class="mgsc-lab">🏅 最高分</span><b class="mgsc-hp">${fmtN(r.hp)}</b>`;
+    return '<span class="mgsc-lab">🏅 最高分</span>'+LVC.map(([k,n,c,b])=>`<span class="mgsc-pill" style="color:${c};background:${b}">${n} ${r[k]!=null?fmtN(r[k]):'—'}</span>`).join('');},
+  badge(id,hp){const r=this.get(id);let v;if(hp)v=r&&r.hp!=null?`<b style="font-size:17px;color:#a64b23">${fmtN(r.hp)}</b>`:'<span style="color:#a08a6a">—</span>';
+    else v=LVC.map(([k,n,c])=>`<span style="color:${c}">${n} ${r&&r[k]!=null?fmtN(r[k]):'—'}</span>`).join('・');
+    return `<div style="position:absolute;top:8px;right:8px;background:#fff1de;border:1.5px solid #e0b070;border-radius:10px;padding:3px 9px;text-align:right;line-height:1.35;font-size:13px"><div style="font-size:11px;color:#a0602a">🏅 最高分${hp?'':'（一般模式）'}</div>${v}</div>`;},
+  table(){const M=window.MG;if(!M)return;const all=(M.GAMES||[]),cats=M.cats||{};const mg=ld().st.mg||{};
+    const tt=r=>r&&LVC.some(([k])=>r[k]!=null)?LVC.map(([k,n,c])=>r[k]!=null?`<span style="color:${c}">${n} ${fmtN(r[k])}</span>`:`<span style="color:#b0a08a">${n} —</span>`).join('・'):'<span style="color:#b0a08a">—</span>';
+    const rows=Object.entries(cats).map(([ck,[ci,cn]])=>{const L=all.filter(g=>g.cat===ck);if(!L.length)return '';
+      return `<div class="mgst-cat">${ci} ${cn}</div>`+L.map(g=>{const r=mg[g.id];const none=!r||(r.hp==null&&!LVC.some(([k])=>r[k]!=null));
+        return `<div class="mgst-row"><span>${g.icon} ${g.name}</span>${none?'<span class="mgst-none">還沒玩過</span>':`<span>${tt(r)}</span><span>${r.hp!=null?`<b style="color:#a64b23">${fmtN(r.hp)}</b>`:'<span style="color:#b0a08a">—</span>'}</span>`}</div>`;}).join('');}).join('');
+    const html=`<div style="text-align:center;font-size:13px;color:#8a6a4a;margin-bottom:6px">各難度最高分・極難不計分</div><div class="mgst"><div class="mgst-row mgst-h"><span>小遊戲</span><span>⏱️ 計時</span><span>❤️ 血量</span></div>${rows}</div>`;
+    try{(typeof localModal==='function'?localModal:modal)({local:true,title:'🏅 小遊戲得分紀錄',cls:'wide',html,buttons:[{t:'關閉',v:1}]});}catch(e){}}
+};
+
+/* 自修：每題都記（答對答錯都算），依國一／國二／國三記不重複題目 */
+function qh(t){let h=2166136261>>>0;t=String(t);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(36);}
+function soloStudy(){try{return typeof MODE!=='undefined'&&MODE==='quiz'&&typeof setup==='object'&&setup&&setup.solo&&setup.solo!=='gym'&&typeof QZ!=='undefined'&&QZ&&!(typeof NET==='object'&&NET.role);}catch(e){return false;}}
+function recQ(p,q){if(!soloStudy()||!p||p.cpu||p.remote||!q)return;const d=ld(),st=d.st;st.qn=(st.qn||0)+1;const lv=q[5];if(lv==='e'||lv==='j'||lv==='s'){st.qs=st.qs||{e:{},j:{},s:{}};st.qs[lv]=st.qs[lv]||{};st.qs[lv][qh(q[0])]=1;}
+  const nw=check(d);sv(d);if(nw.length)gain(nw);}
+['qzGain','qzLose'].forEach(fn=>{try{const o=window[fn];if(typeof o!=='function')return;window[fn]=function(p,q){try{recQ(p,q);}catch(e){}return o.apply(this,arguments);};}catch(e){}});
+let QTOT=null;function qTot(){if(QTOT)return QTOT;const t={e:new Set(),j:new Set(),s:new Set()};try{Object.values(QBANK).forEach(a=>a.forEach(q=>{if(t[q[5]])t[q[5]].add(q[0]);}));}catch(e){}QTOT={e:t.e.size,j:t.j.size,s:t.s.size};return QTOT;}
 
 /* 樣式 */
 const st=document.createElement('style');st.textContent=`
@@ -110,6 +144,23 @@ const st=document.createElement('style');st.textContent=`
 .cdx-prog{font-size:11px;color:#a08a6a;margin-top:3px}
 .cdx-slogan{text-align:center;margin-top:12px;font-size:14px;color:#7a4a1c;background:#fff1de;border:1.5px dashed #e0b070;border-radius:18px;padding:7px 10px}
 .cdx-sum{text-align:center;font-size:13px;color:#8a6a4a;margin-bottom:8px}
+
+#mgOv .mgt.mgscH{flex:1;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px;font-weight:700}
+.mgsc-lab{color:#a0602a}.mgsc-pill{border-radius:10px;padding:1px 9px;font-size:14px}.mgsc-hp{color:#a64b23;font-size:19px}.mgsc-none{color:#a08a6a;font-size:14px;font-weight:600}
+.mgst{border:1.5px solid #e3cfa6;border-radius:10px;overflow:hidden;background:#fffaf0;max-height:60vh;overflow-y:auto}
+.mgst-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr);font-size:14px;color:#5a3a1a;border-top:1px dashed #e3cfa6}
+.mgst-row>span{padding:6px 8px}.mgst-row>span+span{border-left:1px dashed #e3cfa6}
+.mgst-h{background:#ead6b0;color:#7a4a1c;font-weight:900;border-top:0;position:sticky;top:0}
+.mgst-cat{background:#f3e6cc;color:#7a4a1c;font-size:13px;font-weight:900;padding:3px 8px}
+.mgst-none{grid-column:span 2;color:#a08a6a}
+.rec-top{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #e3cfa6;border-radius:14px;padding:10px 12px}
+.rec-top .ic{width:56px;height:56px;border-radius:50%;background:#fff1de;border:2.5px solid #f0a040;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.rec-bar{height:9px;background:#efe3cc;border-radius:5px;overflow:hidden;margin-top:5px}.rec-bar i{display:block;height:100%;background:#f0a040}
+.rec-sec{margin-top:10px;border-radius:12px;padding:8px 12px;border:1.5px solid var(--bd);background:var(--bg)}
+.rec-sec h4{margin:0 0 4px;font-size:16px;color:var(--tc)}
+.rec-li{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;border-top:1px dashed var(--bd);font-size:15px;color:#5a3a1a}
+.rec-li:first-of-type{border-top:0}.rec-li b{color:var(--tc)}
+@media(max-width:420px){.cdx-tabs button{padding:6px 14px;font-size:15px}.rec-li{font-size:14px}}
 @media(max-width:420px){.cdx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cdx-bm button{font-size:13px;padding:5px 9px 7px}.cdx-code{font-size:19px;letter-spacing:4px}}
 `;document.head.appendChild(st);
 
@@ -128,5 +179,28 @@ function render(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);
    <div class="cdx-grid">${L.map(c=>cardHTML(c,d)).join('')}</div>
    <div class="cdx-slogan">🃏 在暗號欄輸入卡片上的號碼，就會發生效果喔！</div></div></div>`;
   box.querySelectorAll('.cdx-bm button').forEach(b=>b.onclick=()=>{try{sfx.click();}catch(e){}CUR=b.dataset.k;render(box);});}
-window.CARDS_UI={render};
+
+const TITLES=[[29,'文曲星','🌟'],[21,'文壇大家','🖋️'],[13,'翰林學士','📜'],[6,'書院學子','📚'],[0,'初入學堂','🎒']];
+function records(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);const st=d.st;
+  const got=CARDS.filter(c=>d.got[c.id]).length,tt=TITLES.find(t=>got>=t[0]);
+  let sd={},cur=null;try{const s=JSON.parse(localStorage.getItem('gwStory1')||'null')||{};sd=s.done||{};cur=s.cur;}catch(e){}
+  const stamps=Object.values(sd).map(x=>(x.stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')).join('');
+  const nChars=CHARS.length,nMaps=Object.keys(MAPS).length,nSt=Object.keys((window.STORYMODE&&STORYMODE.data)||{}).length||nChars;
+  const mgTot=(window.MG&&MG.total)?MG.total():((window.MG&&MG.GAMES)||[]).length;const mgPlayed=Object.keys(st.mg||{}).length;
+  const QT=qTot(),qs=st.qs||{};const qc=k=>Object.keys(qs[k]||{}).length;
+  const li=(a,b)=>`<div class="rec-li"><span>${a}</span><b>${b}</b></div>`;
+  const sec=(ic,t,c,items)=>`<div class="rec-sec" style="--bd:${c[0]};--bg:${c[1]};--tc:${c[2]}"><h4>${ic} ${t}</h4>${items.join('')}</div>`;
+  const cc=k=>{const L=CARDS.filter(c=>c.cat===k);return `${L.filter(c=>d.got[c.id]).length} / ${L.length}`;};
+  const curTxt=cur&&cur.cid?`${CN(cur.cid)} 第 ${(cur.stage||0)+1} 關`:'—';
+  box.innerHTML=`<div class="cdx-wrap" style="padding-top:0"><div class="cdx-frame"><span class="cdx-cn a">❖</span><span class="cdx-cn b">❖</span><span class="cdx-cn c">❖</span><span class="cdx-cn d">❖</span>
+   <div class="rec-top"><div class="ic">${tt[2]}</div><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:900;color:#7a2410">${tt[1]} <small style="font-size:12px;background:#fff1de;color:#a0602a;border-radius:8px;padding:1px 7px;vertical-align:middle">稱號</small></div>
+    <div style="font-size:13px;color:#8a6a4a;margin-top:2px">卡片收集 ${got} / ${CARDS.length}</div><div class="rec-bar"><i style="width:${Math.round(got/CARDS.length*100)}%"></i></div></div></div>
+   ${sec('📜','故事模式',['#c4dfb8','#f4f9f1','#2f6b3a'],[li('全破',`${Object.keys(sd).length} / ${nSt} 位`),li('獲得印章',stamps||'—'),li('進行中',curTxt)])}
+   ${sec('🎲','大富翁',['#e8c99a','#fff8ee','#a64b23'],[li('勝利（3 人以上）',`${st.wins3||0} 場`),li('使用角色',`${Object.keys(st.chars||{}).length} / ${nChars}`),li('使用地圖',`${Object.keys(st.maps||{}).length} / ${nMaps}`)])}
+   ${sec('🌐','多人連線',['#b5d0ea','#f3f8fd','#2f5f8f'],[li('遊玩',`${st.mp||0} 場`)])}
+   ${sec('🎮','小遊戲',['#d6bde2','#f8f2fb','#6a3f80'],[li('玩過',`${mgPlayed} / ${mgTot} 款`),li('累積',`${st.mgN||0} 次`)])}
+   ${sec('📖','自修',['#e3c78f','#fffaf0','#a0602a'],[li('累積題數（答對答錯都算）',`${st.qn||0} 題`),li('🌱 國一',`${qc('e')} / ${QT.e}`),li('🌿 國二',`${qc('j')} / ${QT.j}`),li('🌳 國三',`${qc('s')} / ${QT.s}`)])}
+   ${sec('🃏','獲得卡片數',['#e0c090','#fffaf0','#7a4a1c'],[li('人物卡',cc('char')),li('地圖卡',cc('map')),li('其他',cc('other'))])}
+   <div class="cdx-slogan">📌 紀錄從這個版本開始累積；故事模式全破紀錄會直接算進來</div></div></div>`;}
+window.CARDS_UI={render,records};
 })();

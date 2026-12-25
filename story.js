@@ -486,15 +486,15 @@ function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[
    </div>`,buttons:[{t:'關閉',v:1}]});}
 let ENTAB='char';
 function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
-  const sub=ENTAB==='card'?'收集暗號卡片：卡片解鎖後，就能看到暗號和效果':'點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹';
+  const sub=ENTAB==='rec'?'你在國文大富翁的累積紀錄':ENTAB==='card'?'收集暗號卡片：卡片解鎖後，就能看到暗號和效果':'點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 圖鑑</h1><div class="sub">${sub}</div></div>
-   <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button></div>
-   ${ENTAB==='card'?'<div id="encyCards"></div>':`<div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
+   <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button><button data-et="rec" class="${ENTAB==='rec'?'on':''}">我的紀錄</button></div>
+   ${ENTAB==='card'||ENTAB==='rec'?'<div id="encyCards"></div>':`<div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
    ${CHARS.some(c=>c.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[c.hidden]))?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，在人物選單輸入暗號就會出現…</div>':''}</div>`}
    <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;
   show('story');
   pg.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{if(b.dataset.et===ENTAB)return;try{sfx.click();}catch(e){}encyPage(b.dataset.et);});
-  if(ENTAB==='card'){const bx=pg.querySelector('#encyCards');if(window.CARDS_UI)window.CARDS_UI.render(bx);else bx.textContent='卡片載入中…';}
+  if(ENTAB==='card'||ENTAB==='rec'){const bx=pg.querySelector('#encyCards');if(window.CARDS_UI)window.CARDS_UI[ENTAB==='rec'?'records':'render'](bx);else bx.textContent='載入中…';}
   else pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}encyCard(el.dataset.sc);});
   pg.querySelector('#stBack3').onclick=()=>show('title');}
 /* ---------- 接上遊戲 ---------- */
