@@ -484,12 +484,18 @@ function encyModal(cid){const c=CHARS.find(x=>x.id===cid),E=ENCY[cid]||{w:[],k:[
      <div style="font-weight:900;color:#7a3b12;margin-top:10px">🎬 回顧劇情 <small style="font-weight:600">（點一下重看）</small></div>
      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${rbtn('rp_open','🎬 開場・人物介紹')}${STORY[cid].stages.map((g,i)=>rbtn('rp'+i,`📖 故事${NUM[i]}・${MAPS[g.map].name}`)).join('')}${rbtn('rp_end','🏆 結局')}</div>`:STORY[cid]?`<div style="opacity:.6;font-size:14px">🔒 完成故事模式，就能看到「晚年介紹」和劇情回顧</div>`:''}
    </div>`,buttons:[{t:'關閉',v:1}]});}
-function encyPage(){const d=ld();MODE='mono';
-  pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 人物圖鑑</h1><div class="sub">點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹</div></div>
-   <div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
-   ${CHARS.some(c=>c.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[c.hidden]))?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，在人物選單輸入暗號就會出現…</div>':''}</div>
+let ENTAB='char';
+function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
+  const sub=ENTAB==='card'?'收集暗號卡片：卡片解鎖後，就能看到暗號和效果':'點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹';
+  pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 圖鑑</h1><div class="sub">${sub}</div></div>
+   <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button></div>
+   ${ENTAB==='card'?'<div id="encyCards"></div>':`<div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
+   ${CHARS.some(c=>c.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[c.hidden]))?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，在人物選單輸入暗號就會出現…</div>':''}</div>`}
    <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;
-  show('story');pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}encyCard(el.dataset.sc);});
+  show('story');
+  pg.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{if(b.dataset.et===ENTAB)return;try{sfx.click();}catch(e){}encyPage(b.dataset.et);});
+  if(ENTAB==='card'){const bx=pg.querySelector('#encyCards');if(window.CARDS_UI)window.CARDS_UI.render(bx);else bx.textContent='卡片載入中…';}
+  else pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}encyCard(el.dataset.sc);});
   pg.querySelector('#stBack3').onclick=()=>show('title');}
 /* ---------- 接上遊戲 ---------- */
 /* 遊戲中：回合資訊卡片右上角顯示「📜 第 N / 4 關」 */
@@ -507,7 +513,7 @@ function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mo
   if(!b){b=document.createElement('button');b.className='tt-mode';b.id='ttStory';b.innerHTML='<span class="tt-ic">📜</span> 單人<span class="tt-j">故</span>事模式';
     b.onclick=e=>{e.stopPropagation();try{if(NET&&NET.role){toast('故事模式是單人遊玩，請先離開連線');return;}}catch(_){}try{sfx.confirm();}catch(_){}openStory();};}
   if(P.firstElementChild!==b)P.insertBefore(b,P.firstElementChild);
-  let e2=document.querySelector('#ttEncy');if(!e2){e2=document.createElement('button');e2.className='tt-mode';e2.id='ttEncy';e2.innerHTML='<span class="tt-ic">📚</span> 人物<span class="tt-j">圖</span>鑑';e2.onclick=e=>{e.stopPropagation();try{sfx.confirm();}catch(_){}encyPage();};}
+  let e2=document.querySelector('#ttEncy');if(!e2){e2=document.createElement('button');e2.className='tt-mode';e2.id='ttEncy';e2.innerHTML='<span class="tt-ic">📚</span> <span class="tt-j">圖</span>鑑';e2.onclick=e=>{e.stopPropagation();try{sfx.confirm();}catch(_){}encyPage();};}
   const cont=[...P.children].find(x=>/繼續/.test(x.textContent));if(e2.nextElementSibling!==cont||e2.parentNode!==P){if(cont)P.insertBefore(e2,cont);else P.appendChild(e2);}
   P.querySelectorAll('.tt-mode').forEach(x=>{if(x.id!=='ttStory'&&/修/.test(x.textContent)&&!/單人/.test(x.textContent)){const ic=x.querySelector('.tt-ic');if(ic){ic.insertAdjacentText('afterend',' 單人');const n=ic.nextSibling&&ic.nextSibling.nextSibling;if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^\s+/,'');}else x.textContent=x.textContent.replace('自修','單人自修');}});}
 addBtn();[300,800,2000,4000].forEach(t=>setTimeout(addBtn,t));

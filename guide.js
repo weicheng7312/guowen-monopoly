@@ -145,7 +145,7 @@ ${C('🎲','大富翁模式','2～4 人','擲骰走地圖，買地、蓋房、�
 ${C('🧠','機智問答','1～4 人','輪流回答國文題目，答對得分，最後分數最高的人獲勝。',['題目依年級、冊別出題'])}
 ${C('🎪','競賽搶答','2～4 人','大家同時看題目，先按對的人得分。',['每位玩家用自己的按鍵','可以用技能、也能穿插小遊戲闖關'])}
 ${C('📖','單人自修','1 人','不計輸贏，照年級、冊別練習題庫，答錯會顯示解析。',[])}
-${C('📚','人物圖鑑','—','20 位人物的介紹、常考作品、小趣聞。',['故事模式全破的角色會亮起來','可看晚年介紹與劇情回顧'])}
+${C('📚','圖鑑','—','「人物」：人物介紹、常考作品、小趣聞；「卡片」：收集暗號卡片。',['故事模式全破的角色會亮起來，可看晚年介紹與劇情回顧','卡片要完成各種任務才會解鎖，解鎖後看得到暗號和效果'])}
 ${C('🌐','多人連線','網站版','房主開房，朋友掃 QR Code 就能加入，不用登入。',['只有網站版能用','連線中不能存檔'])}
 </div>
 <div class="gdn">🔐 在人物選單、地圖選單左上角輸入 <b>4 位數暗號</b>，可以解鎖隱藏角色和隱藏內容。<br>🎮 鍵盤、手把怎麼按，請看「⌨️ 操作說明」分頁。</div>`;}
@@ -193,13 +193,14 @@ function pgEvents(){let EV=[],GD={},BAD=new Set();try{EV=EVENTS;}catch(e){}try{G
    ${C('🌊','洪水','部分路段淹水，幾回合後退去。')}${C('💥','坍塌','走到坍塌的路段會扭到腳，生命值 -1。')}${C('⛔','禁行令','有人擺了拒馬，碰到的人要停下來；牛車可以清除。')}</div>`;}
 
 /* ---------- 7b. 檔案保存（含匯出／匯入） ---------- */
-const SK={game:['guowenSave1','guowenSaveMeta1'],story:['gwStory1'],set:['guowenSnd','gwMg2','gwChatNick','gwSeenQ']};
+const SK={game:['guowenSave1','guowenSaveMeta1'],story:['gwStory1','gwCards1'],set:['guowenSnd','gwMg2','gwChatNick','gwSeenQ']};
 const SKN={game:'🎲 大富翁存檔',story:'📜 故事進度',set:'🔊 設定'};
 const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true;}catch(e){return false;}}};
 let SVV='main',SVOUT='',SVIN=null,SVMSG='',SVARM='';
 function sumOf(D){/* D: {key:value} → 文字摘要 */const o={};
   try{const m=D.guowenSaveMeta1?JSON.parse(D.guowenSaveMeta1):null;if(m)o.game=`${m.st?`📜 ${esc(m.st.name)} 第 ${m.st.stage+1} 關・`:''}${esc(m.map)}・第 ${m.round}/${m.rounds} 回合・輪到 ${esc(m.cur)}`+(m.ts?`<span class="dim">（${fmtT(m.ts)}）</span>`:'');}catch(e){}
   try{const s=D.gwStory1?JSON.parse(D.gwStory1):null;if(s){const dn=Object.keys(s.done||{}).length;let cur='';if(s.cur&&s.cur.cid){const c=(typeof CHARS!=='undefined'&&CHARS.find(x=>x.id===s.cur.cid))||{};cur=`進行中：${esc(c.name||s.cur.cid)} 第 ${s.cur.stage+1} 關`;}o.story=[cur,`已破關 ${dn} 人`].filter(Boolean).join('・');}}catch(e){}
+  try{const c=D.gwCards1?JSON.parse(D.gwCards1):null;if(c){const n=Object.keys(c.got||{}).length;o.story=(o.story?o.story+'・':'')+`暗號卡片 ${n} 張`;}}catch(e){}
   if(D.guowenSnd||D.gwMg2)o.set='音效、音樂、小遊戲設定';return o;}
 const fmtT=ts=>{const t=new Date(ts);return `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;};
 const curData=()=>{const D={};Object.values(SK).flat().forEach(k=>{const v=LS.get(k);if(v!=null)D[k]=v;});return D;};
@@ -217,7 +218,10 @@ function backupNow(){const D=curData();LS.set('gwBackup1',JSON.stringify({ts:Dat
 function applyData(o,mode){backupNow();const D=o.data,cur=curData();
   const has=g=>SK[g].some(k=>D[k]!=null);
   if(has('game')){SK.game.forEach(k=>LS.set(k,D[k]!=null?D[k]:null));}
-  if(has('story')){if(mode==='merge'&&cur.gwStory1){try{const a=JSON.parse(cur.gwStory1),b=JSON.parse(D.gwStory1);const done={...(a.done||{})};
+  if(D.gwCards1!=null){if(mode==='merge'&&cur.gwCards1){try{const a=JSON.parse(cur.gwCards1),b=JSON.parse(D.gwCards1);const st={...(a.st||{})},bs=b.st||{};
+      ['games','wins'].forEach(k=>st[k]=Math.max(st[k]||0,bs[k]||0));st.maps={...(a.st&&a.st.maps||{}),...(bs.maps||{})};LS.set('gwCards1',JSON.stringify({got:{...(a.got||{}),...(b.got||{})},st}));}catch(e){LS.set('gwCards1',D.gwCards1);}}
+    else LS.set('gwCards1',D.gwCards1);}
+  if(D.gwStory1!=null&&has('story')){if(mode==='merge'&&cur.gwStory1){try{const a=JSON.parse(cur.gwStory1),b=JSON.parse(D.gwStory1);const done={...(a.done||{})};
       Object.keys(b.done||{}).forEach(c=>{const x=done[c],y=b.done[c];const n=z=>(z&&z.stamps||[]).filter(Boolean).length;if(!x||n(y)>n(x)||(n(y)===n(x)&&(y.ts||0)>(x.ts||0)))done[c]=y;});
       LS.set('gwStory1',JSON.stringify({...a,cur:a.cur&&a.cur.cid?a.cur:b.cur,done}));}catch(e){LS.set('gwStory1',D.gwStory1);}}
     else LS.set('gwStory1',D.gwStory1);}
@@ -250,7 +254,7 @@ function pgSave(){const D=curData(),S=sumOf(D),bk=(()=>{try{return JSON.parse(LS
   <div class="msg ${/✅/.test(SVMSG)?'ok':'bad'}">${SVMSG}</div>
   <h3>📁 會存下來的東西</h3>
   ${R('🎲','大富翁存檔','按「💾 存檔」，或每輪到一位玩家時自動存檔。<b>只會留一份</b>，新的存檔會蓋掉舊的。標題畫面的「📂 繼續遊戲」可以接著玩或刪除存檔。')}
-  ${R('📜','故事模式進度','目前的角色、第幾關、重來次數、錦囊、文星印章、人物圖鑑亮起來的角色，都會自動記住。')}
+  ${R('📜','故事模式進度','目前的角色、第幾關、重來次數、錦囊、文星印章、人物圖鑑亮起來的角色、收集到的暗號卡片，都會自動記住。')}
   ${R('🔊','設定','音效、音樂、小遊戲的設定。')}
   <h3>⚠️ 要注意</h3>
   ${R('🔀','網站版和 Claude 版分開存','兩邊互相看不到，可以用匯出、匯入搬過去。')}
