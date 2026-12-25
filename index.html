@@ -388,6 +388,10 @@ html,body{overflow-x:hidden}
 .qzpn{display:flex;align-items:center;gap:6px;font-size:15px}.qzpn .mini svg{width:30px;height:30px}.qzpst{margin-left:auto;font-size:13px}
 .qzkeys{display:flex;gap:6px;margin-top:4px}.qzk{font:inherit;flex:1;font-size:20px;font-weight:800;border:0;border-radius:12px;padding:10px 0;background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
 .qzk:disabled{opacity:.35;cursor:default}.qzk.sk{margin-top:6px;width:100%;font-size:14px;padding:6px;background:#a35bff}.qzcpu{font-size:14px;color:#777;padding:8px 0}
+.qzpads.mpv{display:flex!important;flex-direction:column}.qzpads.mpv .qzpad.me{order:0}.qzpads.mpv .qzothers{order:1;font-size:14px;color:#7a5a3a;margin:6px 2px 0}.qzpads.mpv .qzpad:not(.me){order:2;flex-wrap:wrap}
+.qzpads.mpv .qzpad:not(.me) .qzpr,.qzpads.mpv .qzpad:not(.me) .qzsk2{display:none!important}.qzpads.mpv .qzpad.lock:not(.me){opacity:1;filter:none}.qzskinfo{display:none}.qzpads.mpv .qzpad:not(.me) .qzskinfo{display:inline-block;font-size:12.5px;color:#6a4a9a;background:#ece3fa;border-radius:8px;padding:2px 8px;margin-top:2px}
+.qzpads.mpv .qzpad:not(.me) .qzpl{width:100%;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;text-align:left;gap:3px 8px}.qzans{display:none}.qzpads.mpv .qzpad:not(.me) .qzans{display:flex;width:100%;align-items:center;gap:8px;margin-top:6px;background:#fff;border:2px dashed #c9a66b;border-radius:10px;padding:5px 10px;color:#7a5a3a}
+.qzans .k{font-size:12.5px;flex:none}.qzans .v{flex:1;text-align:center;font-size:17px;font-weight:800}.qzans.ng{background:#fcebeb!important;border:2px solid #e24b4a!important;color:#a32d2d!important}.qzans.ok{background:#eaf3de!important;border:2px solid #639922!important;color:#3b6d11!important}
 .qzprio{background:#fff3c4;border:2px dashed #ffb300;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:15px}.qzk.wait{opacity:.35}
 
 .qzpads{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important}
@@ -3086,7 +3090,8 @@ function qzAsk(p,s,q,opts,sec,mode,st){
 async function qzBuzz(){
   const g=GAME,alive=QZ.players.filter(p=>!p.out),ST=new Map(alive.map(p=>[p,newSt()]));
   let qsel=null,{s,q}=qzPickQ(null),opts=shuffle([q[1],q[2],q[3],q[4]]),sec=QZ_SEC,winner=null,how='',lines=[];
-  const tried=new Map(alive.map(p=>[p,new Set()])),locked=new Set();let wrongN=0;const BZM=[1,.5,.3];
+  const tried=new Map(alive.map(p=>[p,new Set()])),locked=new Set();let wrongN=0;const BZM=[1,.5,.3];const MPV=alive.some(p=>p.remote),ANS=new Map();
+  const setAns=(p,ok,txt)=>{const h=`<span class="k">${ok?'答對':'答錯'}</span><span class="v">${txt} ${ok?'✓':'✗'}</span>`;ANS.set(p,h);const e=document.querySelector(`.qzans[data-ans="${p.idx}"]`);if(e){e.innerHTML=h;e.className='qzans '+(ok?'ok':'ng');}};
   sfx.turn();
   let preSk=null;
   for(const p of alive)if(!preSk&&p.cpu&&p.skill>0&&CPU_PRE.includes(skB(p))&&Math.random()<.15){const st=ST.get(p);if(await qzSkill(p,st)){st.used=true;preSk=p;if(st.time2)sec=QZ_SEC*2;}if(g!==GAME)return;}
@@ -3103,10 +3108,10 @@ async function qzBuzz(){
       $('#qzStage').innerHTML=`<div class="qzcard bz"><div class="qzqhead"><div class="qzwho bzw"><div class="bell">🔔</div><div><b>搶答題！</b><br><small>先答對全分，第 2 位 5 成、第 3 位 3 成（扣血同比例）；3 人答錯公佈答案</small></div></div>${qzQHTML(s,q,sec)}
       <div class="qzprio" id="qzPrio" style="display:none"></div></div>
       ${alive.some(p=>!p.cpu)?'':`<div class="qzlist">${opts.map((o,i)=>`<div class="qzli" data-li="${i}">${o}</div>`).join('')}</div>`}
-      <div class="qzpads">${alive.map(p=>{const st=ST.get(p),sk=SKILLS[p.char.sk];return `<div class="qzpad ${locked.has(p)?'lock':''}" data-pp="${p.idx}" style="--pc:${p.color};--pl:${p.light}">
-        <div class="qzpl"><span class="mini">${avatar(p.char.id)}</span><b>${p.name}${p.cpu?' 🤖':''}</b><small class="qzpm">❤️${fh(p.hp)}・🏅${fmt(p.score)}</small>${st.used||st.mul>1||st.smul>1||st.halfloss||st.retry?`<span class="qzpfx">${[st.mul>1?`❤️×${st.mul}`:'',st.smul>1?'🏅×2':'',st.halfloss?'🛡️減半':'',st.retry?'🥃重答':'',st.used?'✨已用技能':''].filter(Boolean).join(' ')}</span>`:''}<span class="qzpst">${locked.has(p)?'❌ 出局':''}</span>
+      <div class="qzpads ${MPV?'mpv':''}">${MPV&&alive.some(p=>p.cpu||p.remote)?'<div class="qzothers">其他玩家</div>':''}${alive.map(p=>{const st=ST.get(p),sk=SKILLS[p.char.sk];return `<div class="qzpad ${locked.has(p)?'lock':''} ${MPV&&!p.cpu&&!p.remote?'me':''}" data-pp="${p.idx}" style="--pc:${p.color};--pl:${p.light}">
+        <div class="qzpl"><span class="mini">${avatar(p.char.id)}</span><b>${p.name}${p.cpu?' 🤖':''}</b><small class="qzpm">❤️${fh(p.hp)}・🏅${fmt(p.score)}</small>${st.used||st.mul>1||st.smul>1||st.halfloss||st.retry?`<span class="qzpfx">${[st.mul>1?`❤️×${st.mul}`:'',st.smul>1?'🏅×2':'',st.halfloss?'🛡️減半':'',st.retry?'🥃重答':'',st.used?'✨已用技能':''].filter(Boolean).join(' ')}</span>`:''}<span class="qzpst">${locked.has(p)?'❌ 出局':''}</span>${MPV?`<span class="qzskinfo">${sk.icon} ${sk.name}　${QSK_S[skB(p)]||''}${p.skill>0?`（剩 ${p.skill}）`:''}</span>`:''}
           ${!p.cpu&&!st.used&&p.skill>0?qzSkBtn(p,`data-sk="${p.idx}"`):''}</div>
-        <div class="qzpr">${p.cpu?`<div class="qzcpu">🤖 思考中…</div>`:`<div class="qzkeys">${opts.map((o,i)=>`<button class="qzk" data-p="${p.idx}" data-o="${i}" ${locked.has(p)||tried.get(p).has(i)?'disabled':''}>${o}</button>`).join('')}</div>`}</div></div>`;}).join('')}</div></div>`;
+        <div class="qzpr">${p.cpu?`<div class="qzcpu">🤖 思考中…</div>`:`<div class="qzkeys">${opts.map((o,i)=>`<button class="qzk" data-p="${p.idx}" data-o="${i}" ${locked.has(p)||tried.get(p).has(i)?'disabled':''}>${o}</button>`).join('')}</div>`}</div>${MPV?`<div class="qzans" data-ans="${p.idx}">${ANS.get(p)||'<span class="k">作答中</span><span class="v">思考中…</span>'}</div>`:''}</div>`;}).join('')}</div></div>`;
       document.querySelectorAll('.qzk[data-o]').forEach(b=>b.onclick=()=>{if(!tm.paused)answer(QZ.players[+b.dataset.p],+b.dataset.o);});
       document.querySelectorAll('.qzsk2[data-sk]').forEach(b=>b.onclick=()=>useSk(QZ.players[+b.dataset.sk]));
       planCPU();if(prio)givePrio(prio.p);
@@ -3119,6 +3124,7 @@ async function qzBuzz(){
       document.querySelectorAll('.qzk').forEach(b=>b.disabled=true);
       setTimeout(()=>{if(g===GAME)res(w);},1000*SPEED);};
     const answer=(p,i)=>{if(done||locked.has(p)||tried.get(p).has(i))return;if(prioOn()&&prio.p!==p){if(p.cpu)cpuPlan.push({p,at:prio.until+.4+Math.random(),c:i});if(!p.cpu)toast(`🔒 ${prio.p.name} 優先作答中，請稍等`,1200,true);return;}const st=ST.get(p);
+      if(MPV)setAns(p,opts[i]===q[1],opts[i]);
       if(opts[i]===q[1]){st.bz=BZM[Math.min(wrongN,2)];how=`${p.name} 搶答「${opts[i]}」答對！`;const pad=document.querySelector(`.qzpad[data-pp="${p.idx}"]`);if(pad)pad.classList.add('win');return finish(p,i);}
       tried.get(p).add(i);mark(i,'wrong',p);if(prio&&prio.p===p&&!(st.retry&&tried.get(p).size===1)){prio=null;applyPrio();}
       if(st.retry&&tried.get(p).size===1){toast(`🍶 ${p.name} 答錯，可以再答一次！`,1500,true);
@@ -3470,7 +3476,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261226c"></script>
+<script src="net.js?v=20261226d"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3479,13 +3485,13 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261226c"></script>
-<script src="mini.js?v=20261226c"></script>
-<script src="cos.js?v=20261226c"></script>
-<script src="story.js?v=20261226c"></script>
-<script src="cards.js?v=20261226c"></script>
-<script src="maps2.js?v=20261226c"></script>
-<script src="maps3.js?v=20261226c"></script>
-<script src="guide.js?v=20261226c"></script>
+<script src="ext.js?v=20261226d"></script>
+<script src="mini.js?v=20261226d"></script>
+<script src="cos.js?v=20261226d"></script>
+<script src="story.js?v=20261226d"></script>
+<script src="cards.js?v=20261226d"></script>
+<script src="maps2.js?v=20261226d"></script>
+<script src="maps3.js?v=20261226d"></script>
+<script src="guide.js?v=20261226d"></script>
 </body>
 </html>

@@ -234,6 +234,7 @@ const _cm=clientMsg;clientMsg=function(m,peer){
     setHTML('#qzRound',clean(String(v.r||''))+(myName?` <span style="white-space:nowrap;background:#2e8b57;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px">🌐 你是 ${myName}</span>`:''));
     setHTML('#qzPlayers',clean(String(v.p||'')));const stCh=QH['#qzStage']!==clean(String(v.s||''));setHTML('#qzStage',clean(String(v.s||'')));setHTML('#qzLog',clean(String(v.l||'')));$$('#qzEndBtn').style.display='none';
     const rm=Array.isArray(v.rm)?v.rm:[];
+    $$('#qzStage').querySelectorAll('.qzpads.mpv .qzpad[data-pp]').forEach(d=>{d.classList.toggle('me',rm[+d.dataset.pp]===NET.me);});
     $$('#qzStage').querySelectorAll('button').forEach(b=>{const d=b.closest('[data-p]')||b.closest('[data-pp]');let mineB;if(d){const i=+(d.dataset.p!=null?d.dataset.p:d.dataset.pp);mineB=rm[i]===NET.me;}else mineB=v.cur>=0&&rm[v.cur]===NET.me;
       if(!mineB){b.style.opacity='.4';b.style.pointerEvents='none';}});
     {let w=document.getElementById('mpWatch');if(!w){w=document.createElement('div');w.id='mpWatch';w.style.cssText='text-align:center;font-weight:700;color:#7a3b12;background:#fff3d6;border-radius:10px;padding:3px 8px;margin:4px auto;max-width:560px';w.textContent='👀 觀戰中：等其他玩家作答';$$('#qzStage').parentNode.insertBefore(w,$$('#qzStage'));}
