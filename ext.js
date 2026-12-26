@@ -147,7 +147,7 @@ setInterval(()=>{
   if(isNet()&&NET.role==='client')return;
   const active=G&&!G.over&&multi()&&G.phase==='action'&&curP()&&!curP().cpu&&!mgOn();
   if(!active){if(preOn){preOn=false;hide();if(lastSent!==null){send({t:'idlecd',n:null});lastSent=null;}}if(!(G&&G.phase==='action'))deadline=0;return;}
-  if(!deadline)deadline=Date.now()+PRE*1000;
+  if(!deadline)deadline=Date.now()+(window.CUP&&CUP.inTable?40:isNet()?90:PRE)*1000;
   preOn=true;const left=(deadline-Date.now())/1000;
   if(left>PREW){if(lastSent!==null){send({t:'idlecd',n:null});lastSent=null;}if(!idleT)hide();return;}
   const n=Math.max(0,Math.ceil(left));show(n,'🎲 時間快到了，將自動擲骰');
@@ -763,4 +763,29 @@ setInterval(()=>{
   if(!on){if(box.classList.contains('on'))openChat(false);if(MP.chat.length||$('#mpChatLog').children.length){$('#mpChatLog').innerHTML='';}MP.ready={};MP.view=null;MP.viewSent='';MP.hi={};MP.unread=0;badge();
     if($('#mpSetup').classList.contains('on'))show('home');}
 },700);
+})();
+
+/* ================================================================
+   連線存活檢查：房客每 3 秒回報一次；房主 15 秒沒收到就改由電腦代打（回來可接回）
+   房客 12 秒沒收到房主訊息就自動重連；沒有在控制角色時顯示「🔄 回到遊戲」
+   ================================================================ */
+(function(){
+  NET.alive=NET.alive||{};
+  if(typeof clientMsg==='function'){const _c=clientMsg;clientMsg=function(m,peer){NET.lastHost=Date.now();if(m&&m.t==='alive2')return;return _c.apply(this,arguments);};}
+  if(typeof hostMsg==='function'){const _h=hostMsg;hostMsg=function(m,peer){if(peer)NET.alive[peer]=Date.now();if(m&&m.t==='alive'){try{netSend({t:'alive2'},peer);}catch(e){}return;}return _h.apply(this,arguments);};}
+  const btn=document.createElement('button');btn.id='rejoinBtn';btn.className='btn';btn.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99970;display:none;font-size:17px;padding:10px 18px;background:#3b82f6;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)';document.body.appendChild(btn);
+  btn.onclick=()=>{if(!NET.myChar)return;try{netSend({t:'hello',re:NET.myChar,force:1});}catch(e){}toast('🔄 正在接回角色…',1500);btn.style.display='none';};
+  const rejoinBtn=()=>{
+    const ok=NET.role==='client'&&typeof G==='object'&&G&&G.players&&!G.over&&document.querySelector('#game.on')&&NET.myChar&&!G.players.some(p=>p.remote===NET.me)&&G.players.some(p=>p.char.id===NET.myChar);
+    if(ok){const p=G.players.find(x=>x.char.id===NET.myChar);btn.textContent=`🔄 回到遊戲（接回${p.name}）`;btn.style.display='block';}else btn.style.display='none';};
+  setInterval(()=>{
+    if(NET.role==='client'){if(NET.host){try{netSend({t:'alive'});}catch(e){}}
+      if(NET.lastHost&&Date.now()-NET.lastHost>12000&&!NET.rejoining&&window.PeerRoom&&typeof netRejoin==='function'){NET.lastHost=Date.now();netRejoin();}
+      rejoinBtn();}
+    else btn.style.display='none';
+    if(NET.role==='host'){const now=Date.now();const PL=(typeof G==='object'&&G&&G.players&&!G.over&&G.players)||(typeof QZ!=='undefined'&&QZ&&!QZ.over&&QZ.players)||[];
+      PL.forEach(p=>{if(p.remote&&NET.alive[p.remote]&&now-NET.alive[p.remote]>15000){const id=p.remote;delete NET.alive[id];try{peerLeft(id);}catch(e){}}});}
+  },3000);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cputake]');if(!b||NET.role!=='host')return;e.preventDefault();e.stopPropagation();
+    try{const p=curP();if(p&&p.remote){const id=p.remote;delete NET.alive[id];peerLeft(id);}}catch(err){}},true);
 })();
