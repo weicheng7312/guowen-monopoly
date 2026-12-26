@@ -1743,17 +1743,20 @@ def({id:'heli',name:'鶴立雞群',icon:'🦢',bg:'paper',kind:'score',limit:()=
 def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[55,65,75][lv-1],bonus:2,par:[260,320,380],cat:'ctrl',
   mean:'一步一步往上升，比喻職位、地位不斷提高。',
   desc:'書生在高塔裡自己左右走個不停，你只要抓準時機按「跳」，一層層跳到塔頂的 🏯！',
-  how:lv=>`角色會${cK('自己左右走')}，碰到牆會轉頭。你有兩個跳：${cK('🦘 小跳')}（G／空白鍵／手把Ⓐ，或點畫面）跳一層、${cK('🚀 大跳')}（H／⬆️／W／手把Ⓑ）跳兩層。在空中${cK('碰到牆的瞬間按小跳')}可以${cY('蹬牆反彈')}（大跳只能在石板上用，空中會顯示 ✖）！畫面會${cR('一直往上捲，越來越快')}，掉出畫面下方 ${cR('-30')}（分數模式少 1 命），下面一層會變成整片地面，畫面重新慢慢捲。每上新的一層 ${cG('+10')}、🪙 ${cG('+10')}、🍑 ${cG('+25')}；${cY('空中')}飄著的 🖌️ 毛筆 ${cG('+20')}、📚📜 書卷 ${cG('+15')}，跳過去碰到就拿到！跳到 🏯 塔頂就過關（剩下秒數加分）。${lv>=2?cR('🌵 紅色尖刺')+' 擋在石板中間，走過去會 '+cR('-15')+'，要小跳越過！':''}${lv>=3?cK('有的石板會左右移動')+'！':''}`,
+  how:lv=>`角色會${cK('自己左右走')}，碰到牆會轉頭。你有兩個跳：${cK('🦘 小跳')}（G／空白鍵／手把Ⓐ，或點畫面）跳一層、${cK('🚀 大跳')}（H／⬆️／W／手把Ⓑ）跳兩層。在空中${cK('碰到牆的瞬間按小跳')}可以${cY('蹬牆反彈')}（大跳只能在石板上用，空中會顯示 ✖）！畫面會${cR('一直往上捲，越來越快')}，掉出畫面下方 ${cR('-30')}（分數模式少 1 命），下面一層會變成整片地面，畫面重新慢慢捲。每上新的一層 ${cG('+10')}、🪙 ${cG('+10')}、🍑 ${cG('+25')}；${cY('空中')}飄著的 🖌️ 毛筆 ${cG('+20')}、📚📜 書卷 ${cG('+15')}，跳過去碰到就拿到！跳到 🏯 塔頂就過關（剩下秒數加分）。${lv>=2?cR('🌵 紅色尖刺')+' 擋在石板中間，走過去會 '+cR('-15')+'，要小跳越過！':''}${lv>=3?cK('有的石板會左右移動')+'！':''}有些樓層會用 📦 木箱隔開（碰到會轉頭，不扣分，可以跳上去或跳過去）；也有一直上下移動的 🪜 梯子，可以搭它往上（不一定要走）。`,
   tip:lv=>'🪜 小跳、大跳、蹬牆，一路往上',
   legend:lv=>[['新的一層','+10'],['🪙','+10'],['🍑','+25'],['🖌️ 空中毛筆','+20'],['📚📜 空中書卷','+15'],['🏯 塔頂','過關'],['掉出畫面','-30'],...(lv>=2?[['🔺 紅色尖刺','-15']]:[]),...(lv>=3?[['↔ 移動石板','小心']]:[])],
   init(A){const BO=A.boost||0,W=330,Hh=440,GAP=64,WR=[[105,150],[95,138],[86,126]][A.lv-1],WALL=12,EN=!!A.endless;let NF=EN?30:[25,32,40][A.lv-1]+BO*5;
     const cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['a','up'],{aLabel:'🦘 小跳',cls:''});let BIG=null;try{const bs=H.f.querySelectorAll('button');if(bs[1]){bs[1].textContent='🚀 大跳';BIG=bs[1];}}catch(e){}let bigOff=null;
-    const P=[{y:0,x1:WALL,x2:W-WALL,g:1,i:0}],AIR=[];
-    const addP=i=>{if(i===NF&&!EN){P.push({y:-i*GAP,x1:WALL,x2:W-WALL,top:1,i});return;}const DF=EN?Math.min(5,Math.floor(i/25)):0,BX=BO+DF;const pr=P[i-1],w=Math.max(60,WR[0]-DF*6)+A.R()*(Math.max(80,WR[1]-DF*8)-Math.max(60,WR[0]-DF*6));let x1,tr=0;
+    const P=[{y:0,x1:WALL,x2:W-WALL,g:1,i:0}],AIR=[],CRT=[],LD=[];
+    const BX0=BO;const addP=i=>{if(i===NF&&!EN){P.push({y:-i*GAP,x1:WALL,x2:W-WALL,top:1,i});return;}const DF=EN?Math.min(5,Math.floor(i/25)):0,BX=BO+DF;const pr=P[i-1],w=Math.max(60,WR[0]-DF*6)+A.R()*(Math.max(80,WR[1]-DF*8)-Math.max(60,WR[0]-DF*6));let x1,tr=0;
       do{x1=WALL+2+A.R()*(W-2*WALL-4-w);tr++;}while(tr<40&&(Math.abs((x1+w/2)-(pr.x1+pr.x2)/2)<40||Math.abs((x1+w/2)-(pr.x1+pr.x2)/2)>170));
       const p={y:-i*GAP,x1,x2:x1+w,i,mv:(A.lv>=3||BX>=2)&&i>3&&A.R()<.25+BX*.05?(A.R()<.5?1:-1):0,ph:A.R()*6};
       if((A.lv>=2||BX)&&i>3&&!p.mv&&A.R()<.2+BX*.06){const w2=Math.min(W-2*WALL-8,Math.max(w+50,165));let c=(p.x1+p.x2)/2;p.x1=Math.max(WALL+4,Math.min(W-WALL-4-w2,c-w2/2));p.x2=p.x1+w2;const sw=18,s1=40+A.R()*(w2-80-sw);p.sp=[s1,s1+sw];}
-      const r=A.R();if(r<.28)p.it={k:'coin',o:12+A.R()*(w-24)};else if(r<.33)p.it={k:'peach',o:12+A.R()*(w-24)};P.push(p);
+      if(i>3&&!p.mv&&!p.sp&&A.R()<[.14,.2,.24][A.lv-1]+BX0*.03){p.x1=WALL;p.x2=W-WALL;const fw=p.x2-p.x1,S=16,bw=Math.max(2,Math.round(fw*(.2+A.R()*.13)/S))*S,rows=A.R()<.4?1:A.R()<.6?2:3,pos=pickR(['L','R','M','M'],A.R);
+        const bx1=pos==='L'?p.x1:pos==='R'?p.x2-bw:p.x1+fw*(.3+A.R()*.4)-bw/2;CRT.push({x1:bx1,x2:bx1+bw,y:p.y-rows*S,base:p.y,i,rows,box:1});p.boxed=1;}
+      if(i>2&&A.R()<[.08,.12,.14][A.lv-1]){const lw2=36,c=(p.x1+p.x2)/2,lx=c<W/2?Math.min(W-WALL-lw2-6,c+70+A.R()*60):Math.max(WALL+6,c-70-lw2-A.R()*60),k=A.R()<.6?1:2;LD.push({x1:lx,x2:lx+lw2,base:p.y,amp:GAP*k,sp:.9+A.R()*.5+A.lv*.15,ph:A.R()*6,i,y:p.y,ladder:1});}
+      const r=A.R();if(p.boxed){}else if(r<.28)p.it={k:'coin',o:12+A.R()*(w-24)};else if(r<.33)p.it={k:'peach',o:12+A.R()*(w-24)};P.push(p);
       if(i>1&&A.R()<.32)AIR.push({x:WALL+24+A.R()*(W-2*WALL-48),y:p.y+GAP*.45-A.R()*GAP*.5,k:pickR(['🖌️','📚','📜'],A.R),ph:A.R()*6});};
     for(let i=1;i<=NF;i++)addP(i);
     let t=0;const off=p=>p.mv?Math.sin(t*1.3+p.ph)*38*p.mv:0;
@@ -1769,11 +1772,13 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[5
       on=p;py=p.y;px=W/2;vy=0;inv=1.6;hold=2.5;ts=0;wk=.5;camY=p.y-Hh+46;A.msg(`😱 掉下去了！從第 ${k} 層重新開始`);};
     const grab=p=>{if(!p||!p.it)return;const o=off(p);if(Math.abs(p.x1+o+p.it.o-px)<22){const k=p.it.k;p.it=null;A.hit(k==='peach'?25:10,[px,py-camY-30]);}};
     A.onTick=(dt)=>{t+=dt;if(inv>0)inv-=dt;if(offT>0)offT-=dt;if(wallT>0)wallT-=dt;
+      LD.forEach(l=>{l.y=l.base-l.amp*(.5-.5*Math.cos(t*l.sp+l.ph));});if(on&&on.ladder)py=on.y;
       if(on&&on.mv){const o0=on._o==null?off(on):on._o;px+=off(on)-o0;}P.forEach(p=>{if(p.mv)p._o=off(p);});
-      if(wk>0)wk-=dt;else px+=dir*SP*dt;if(px>W-WALL-12){px=W-WALL-12;dir=-1;if(!on)wallT=.22;}if(px<WALL+12){px=WALL+12;dir=1;if(!on)wallT=.22;}
+      if(wk>0)wk-=dt;else if(on&&on.ladder)px+=((on.x1+on.x2)/2-px)*Math.min(1,dt*10);else px+=dir*SP*dt;if(px>W-WALL-12){px=W-WALL-12;dir=-1;if(!on)wallT=.22;}if(px<WALL+12){px=WALL+12;dir=1;if(!on)wallT=.22;}
+      for(const b of CRT){if(py>b.y+1&&py-34<b.base&&px+11>b.x1&&px-11<b.x2){if(dir>0){px=b.x1-11;dir=-1;}else{px=b.x2+11;dir=1;}if(!on)wallT=.22;break;}}
       if(on){const o=off(on);if(px<on.x1+o-8||px>on.x2+o+8){on=null;vy=0;offT=.09;}}
       if(!on){vy+=G*dt;const ny=py+vy*dt;
-        if(vy>0){for(const p of P){const o=off(p);if(py<=p.y+1&&ny>=p.y&&px>=p.x1+o-8&&px<=p.x2+o+8){on=p;break;}}}
+        if(vy>0){for(const p of P){const o=off(p);if(py<=p.y+1&&ny>=p.y&&px>=p.x1+o-8&&px<=p.x2+o+8){on=p;break;}}if(!on)for(const p of CRT.concat(LD)){if(py<=p.y+4&&ny>=p.y&&px>=p.x1-6&&px<=p.x2+6){on=p;break;}}}
         if(on){py=on.y;vy=0;wallT=0;if(on.i>best){const gn=on.i-best;best=on.i;A.add(10*gn,[px,py-camY-30],true);snd(620+best*6,.05,'square',.03);}
           if(on.sp&&inv<=0){const o=off(on);if(px>=on.x1+o+on.sp[0]-8&&px<=on.x1+o+on.sp[1]+8){A.miss(15,[px,py-camY]);inv=1;on=null;vy=-420;snd(150,.2,'sawtooth',.07);}}
           if(on&&on.top&&!won){won=true;A.hit(30,[px,py-camY-40]);A.msg('🏯 登上塔頂！');A.after(500,()=>A.done());}
@@ -1784,7 +1789,7 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[5
       for(let k=AIR.length-1;k>=0;k--){const a=AIR[k];if(Math.hypot(a.x-px,a.y-(py-20))<26){A.hit(a.k==='🖌️'?20:15,[a.x,a.y-camY]);snd(1180,.1,'sine',.06);snd(1480,.12,'sine',.04,.06);AIR.splice(k,1);}}
       {const off2=!(on||offT>0);if(BIG&&off2!==bigOff){bigOff=off2;BIG.textContent=off2?'🚀 大跳 ✖':'🚀 大跳';BIG.style.opacity=off2?'.4':'1';BIG.style.filter=off2?'grayscale(1)':'';}}
       if(hold>0)hold-=dt;else if(!won){ts+=dt;if(ts>2.5){const v=[14,20,26][A.lv-1]+BO*4+(ts-2.5)*[.4,.55,.7][A.lv-1];camY-=v*dt;}}
-      if(EN&&best>NF-15){const n0=NF;NF+=20;for(let i=n0+1;i<=NF;i++)addP(i);for(let k=AIR.length-1;k>=0;k--)if(AIR[k].y-camY>Hh+200)AIR.splice(k,1);}
+      if(EN&&best>NF-15){const n0=NF;NF+=20;for(let i=n0+1;i<=NF;i++)addP(i);for(let k=AIR.length-1;k>=0;k--)if(AIR[k].y-camY>Hh+200)AIR.splice(k,1);for(const arr of [CRT,LD])for(let k=arr.length-1;k>=0;k--)if(arr[k].base-camY>Hh+400&&arr[k]!==on)arr.splice(k,1);}
       const topY=EN?-1e9:-NF*GAP-Hh+90;if(py-camY<Hh*.4)camY=py-Hh*.4;if(camY<topY)camY=topY;
       if(py-camY>Hh+30){A.miss(30,[W/2,Hh-40]);snd(120,.4,'sawtooth',.08);respawn();}
       x.drawImage(bg,0,0);x.globalAlpha=.16;x.strokeStyle='#e8c99a';x.lineWidth=1;const so=((-camY*.6)%22+22)%22;for(let yy=-22+so;yy<Hh;yy+=22){const odd=Math.floor((yy-so+camY*.6)/22)%2;for(let xx=odd?20:0;xx<W;xx+=40)x.strokeRect(xx,yy,40,22);}x.globalAlpha=1;
@@ -1798,6 +1803,9 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[5
         if(p.it){x.save();x.shadowColor='#ffd54f';x.shadowBlur=16+6*Math.sin(t*6);x.font='20px serif';x.fillText(p.it.k==='peach'?'🍑':'🪙',x1+p.it.o,sy-12);x.restore();}
         if(p.top){x.font='46px serif';x.fillText('🏯',W/2,sy-30);}
         if(p.i&&p.i%5===0&&!p.top){x.font='bold 11px sans-serif';x.fillStyle='rgba(255,230,180,.75)';x.fillText(p.i+'F',W-WALL-16,sy-8);}});
+      LD.forEach(l=>{const sy=l.y-camY;if(sy<-40||sy>Hh+40)return;x.strokeStyle='rgba(255,210,122,.35)';x.setLineDash([5,5]);x.beginPath();x.moveTo((l.x1+l.x2)/2,l.base-camY-6);x.lineTo((l.x1+l.x2)/2,l.base-l.amp-camY-6);x.stroke();x.setLineDash([]);
+        x.fillStyle='#e8b10a';x.fillRect(l.x1,sy,l.x2-l.x1,8);x.strokeStyle='#a8741a';x.lineWidth=3;x.beginPath();x.moveTo(l.x1+5,sy);x.lineTo(l.x1+5,sy-26);x.moveTo(l.x2-5,sy);x.lineTo(l.x2-5,sy-26);for(let r2=1;r2<=2;r2++){x.moveTo(l.x1+5,sy-r2*9);x.lineTo(l.x2-5,sy-r2*9);}x.stroke();});
+      CRT.forEach(b=>{const sy=b.y-camY;if(sy<-80||sy>Hh+20)return;const S=16;for(let r2=0;r2<b.rows;r2++)for(let xx=b.x1;xx<b.x2-1;xx+=S){const yy=sy+r2*S;x.fillStyle=(r2+(xx-b.x1)/S)%2?'#a0703f':'#b07d48';x.fillRect(xx,yy,S,S);x.strokeStyle='#6b4423';x.lineWidth=1.5;x.strokeRect(xx+.75,yy+.75,S-1.5,S-1.5);x.beginPath();x.moveTo(xx+2,yy+2);x.lineTo(xx+S-2,yy+S-2);x.moveTo(xx+S-2,yy+2);x.lineTo(xx+2,yy+S-2);x.stroke();}});
       AIR.forEach(a=>{const sy=a.y-camY+Math.sin(t*3+a.ph)*4;if(sy<-30||sy>Hh+30)return;x.save();x.shadowColor='#ffe082';x.shadowBlur=18;x.fillStyle='rgba(255,235,150,.35)';x.beginPath();x.arc(a.x,sy,15,0,7);x.fill();x.font='22px serif';x.fillText(a.k,a.x,sy);x.restore();});
       x.globalAlpha=inv>0?(Math.floor(t*12)%2?.35:1):1;x.save();x.translate(px,py-camY-20);if(dir<0)x.scale(-1,1);drawAv(x,A.img,0,0,40);x.restore();x.globalAlpha=1;
       const dg=Math.max(0,Math.min(1,(py-camY-Hh*.6)/(Hh*.4)));if(dg>0){const gr=x.createLinearGradient(0,Hh-70,0,Hh);gr.addColorStop(0,'rgba(217,52,43,0)');gr.addColorStop(1,`rgba(217,52,43,${.55*dg})`);x.fillStyle=gr;x.fillRect(0,Hh-70,W,70);}
