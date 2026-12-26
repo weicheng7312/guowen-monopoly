@@ -1489,9 +1489,9 @@ const SWJZ_W=['思想','江湖','清晨','森林','時間','新聞','開花','�
 def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()=>60,bonus:4,par:[150,165,180],cat:'ctrl',
   mean:'順著水流的方向推船，比喻順著情勢去做事，不費力就能成功。',
   desc:'撐竹筏順溪而下，比誰最快划到終點 🏁！挑對水道：急流快、逆流慢、乾掉的河道會擱淺。',
-  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換水道。${cK('越快到終點越好')}，剩下的秒數會加分。水道有不同水流：${cB('⏫ 急流')}（很快）、一般水流、${cR('⏬ 逆流')}（很慢）、${cR('🏜️ 乾枯河道')}（擱淺，${cR('扣時間')}，從乾枯區後面重新出發）、${cY('🌊 瀑布激流')}（彈飛往前，空中可以左右移動，${cG('什麼都不怕')}）。水流有時${cK('整片')}、有時${cK('只有一條')}、有時${cK('只有幾格')}。撿到 ${cY('🛶 木筏')}會加速一陣子（遇到急流更快）；撿到 🗿 石像會變慢（遇到逆流更慢）。撞到 🪨🪵 會停頓一下。${lv>=2?cK('🔀 分岔水道')+'：三條水流都不同，進去後不能換道，要先選好！分岔水道裡和前後一段'+cG('不會有礁石、浮木')+'，只可能出現 🛶 木筏。':''}${lv>=2?'🦐 大蝦、⚫ 大黑魚、🌀 漩渦會擋路！':'🦐 大蝦會擋路！'}${lv>=3?'🦀 螃蟹會左右橫走！':''}`,
+  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換水道。${cK('越快到終點越好')}，剩下的秒數會加分。水道有不同水流：${cB('⏫ 急流')}（很快）、一般水流、${cR('⏬ 逆流')}（很慢）、${cR('🏜️ 乾枯河道')}（擱淺，${cR('扣時間')}，從乾枯區後面重新出發）、${cY('🌊 瀑布激流')}（彈飛往前，空中可以左右移動，${cG('什麼都不怕')}）。水流有時${cK('整片')}、有時${cK('只有一條')}、有時${cK('只有幾格')}。撿到 ${cY('🛶 木筏')}會加速一陣子（遇到急流更快）；撿到 🗿 石像會變慢（遇到逆流更慢）。撞到 🪨🪵 會停頓一下。${lv>=2?cK('🔀 分岔水道')+'：三條水流都不同，裡面可以換道，但'+cR('🏜️ 乾枯')+'的河道進不去（中間有一段 '+cB('↔ 有水')+' 可以穿過）！分岔水道裡和前後一段'+cG('不會有礁石、浮木')+'，只可能出現 🛶 木筏。':''}${lv>=2?'🦐 大蝦、⚫ 大黑魚、🌀 漩渦會擋路！':'🦐 大蝦會擋路！'}${lv>=3?'🦀 螃蟹會左右橫走！':''}`,
   tip:lv=>'🛶 挑 ⏫ 急流、撿 🛶 木筏，最快划到 🏁',
-  legend:lv=>[['🏁 終點','+剩秒×4'],['⏫ 急流','+速度×1.75'],['🌊 瀑布激流','+飛快、無敵'],['🛶 木筏','+加速 4 秒（急流更快）'],['⏬ 逆流','-速度×0.4'],['🏜️ 乾枯河道','-2.5 秒，擱淺'],['🗿 石像','-減速 4 秒（逆流更慢）'],['🪨／🪵','-停頓一下'],['🦐 大蝦','突然往下衝'],...(lv>=2?[['🔀 分岔水道','進去不能換道'],['⚫ 大黑魚（黑色魚影）','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[])],
+  legend:lv=>[['🏁 終點','+剩秒×4'],['⏫ 急流','+速度×1.75'],['🌊 瀑布激流','+飛快、無敵'],['🛶 木筏','+加速 4 秒（急流更快）'],['⏬ 逆流','-速度×0.4'],['🏜️ 乾枯河道','-2.5 秒，擱淺'],['🗿 石像','-減速 4 秒（逆流更慢）'],['🪨／🪵','-停頓一下'],['🦐 大蝦','突然往下衝'],...(lv>=2?[['🔀 分岔水道','乾枯河道進不去'],['↔ 乾枯中的水','可以穿過'],['⚫ 大黑魚（黑色魚影）','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[])],
   init(A){const L=3,W=330,Hh=440,lw=W/L,PY=Hh-74,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','right']);
     const EN=!!A.endless,BO=A.boost||0,D=EN?Infinity:[5200,6400,7600][A.lv-1]+BO*900;const BL=()=>EN?(A.boost||0):BO;
     const bg=document.createElement('canvas');bg.width=W;bg.height=Hh*2;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#3f8f6e');gr.addColorStop(.12,'#5fa9b8');gr.addColorStop(.5,'#7cc3d1');gr.addColorStop(.88,'#5fa9b8');gr.addColorStop(1,'#3f8f6e');b.fillStyle=gr;b.fillRect(0,0,W,Hh*2);
@@ -1504,24 +1504,28 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       else if(r<.52){const ty=pickR(['fast','slow','fast','slow','fall'],A.R);z={len:ty==='fall'?44:240+A.R()*180,t:[ty,ty,ty]};}
       else if(r<.78){const ty=pickR(['fast','slow','dry'],A.R),l=Math.floor(A.R()*L),tt=['n','n','n'];tt[l]=ty;z={len:280+A.R()*220,t:tt};}
       else{const ty=pickR(['fast','slow','dry','fall','fall'],A.R),l=Math.floor(A.R()*L),tt=['n','n','n'];tt[l]=ty;z={len:ty==='fall'?44:70+A.R()*80,t:tt};}
-      z.y=-z.len-10-(z.pre||0);Z.push(z);fixZone(z);return z.len+(z.pre||0)+(z.fork?260:140)+A.R()*160;};
+      if(z.t.includes('dry')&&z.len>=200){const gl=Math.min(110,z.len*.3);z.gap=[z.len/2-gl/2,z.len/2+gl/2];}z.y=-z.len-10-(z.pre||0);Z.push(z);fixZone(z);return z.len+(z.pre||0)+(z.fork?260:140)+A.R()*160;};
     const nearFork=y=>Z.some(z=>z.fork&&y>z.y-220&&y<z.y+z.len+220);
     const zoneAt=y=>Z.find(z=>y>=z.y&&y<=z.y+z.len);
+    const terAt=(l,y)=>{const z=zoneAt(y);if(!z)return 'n';const ty=z.t[l]||'n';if(ty==='dry'&&z.gap&&y>=z.y+z.gap[0]&&y<=z.y+z.gap[1])return 'n';return ty;};
+    const dryNear=(l,y)=>terAt(l,y)==='dry'||terAt(l,y-30)==='dry';
     const inFork=()=>{const z=Z.find(z=>z.fork&&PY+30>=z.y&&PY-20<=z.y+z.len);return z;};
-    const mv=d=>{if(A.ended||stun>0||freeze>0)return;if(!air&&inFork()){A.msg('🔀 分岔水道裡不能換道！');flashBad(cv);return;}lane=Math.max(0,Math.min(L-1,lane+d));snd(420,.04,'triangle',.04);};
+    const mv=d=>{if(A.ended||stun>0||freeze>0)return;const nl=Math.max(0,Math.min(L-1,lane+d));if(nl===lane)return;if(!air&&dryNear(nl,PY)){A.msg('🏜️ 那條河道乾了，不能進去！');flashBad(cv);snd(160,.12,'square',.05);return;}lane=nl;snd(420,.04,'triangle',.04);};
     A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')mv(-1);if(k==='right')mv(1);};cv.addEventListener('pointerdown',e=>{e.preventDefault();const [cx]=cvPos(cv,e);mv(cx<px?-1:1);});
     /* 安全檢查：同一段（上下 RW 內）三條水道不能全部被擋住 */
     const RW=140;
     const laneBlk=(o)=>o.ty==='raft'||o.ty==='moai'?[]:o.ty==='crab'?['c1','c2']:o.ty==='bfish'?[o.l,o.l+o.d].filter(v=>v>=0&&v<L):Array.from({length:o.span||1},(_,k)=>o.l+k);
     const blkAt=(y,skip)=>{const bb=new Set();obs.forEach(o=>{if(o===skip)return;const r=o.ty==='shrimp'?RW+60:RW;if(Math.abs(o.y-y)<r)laneBlk(o).forEach(v=>bb.add(v));});Z.forEach(z=>{if(y>z.y-RW&&y<z.y+z.len+RW)z.t.forEach((ty,l)=>{if(ty==='dry')bb.add(l);});});return bb;};
-    const okAdd=o=>{const bb=blkAt(o.y);laneBlk(o).forEach(v=>bb.add(v));return bb.size<L;};
+    const ITM=o=>o.ty==='raft'||o.ty==='moai';const lnOf=o=>o.age!=null?[o.l]:Array.from({length:o.span||1},(_,k)=>o.l+k);
+    const clearAt=(l,y,r,itemOnly)=>!obs.some(o=>(itemOnly?ITM(o):!ITM(o)||true)&&Math.abs(o.y-y)<r&&lnOf(o).includes(l));
+    const okAdd=o=>{if(lnOf(o).some(l=>!clearAt(l,o.y,64,true)))return false;const bb=blkAt(o.y);laneBlk(o).forEach(v=>bb.add(v));return bb.size<L;};
     const tryPush=o=>{if(okAdd(o)){obs.push(o);return true;}if((o.span||1)===1&&o.age==null){for(let l=0;l<L;l++){o.l=l;if(okAdd(o)){obs.push(o);return true;}}}return false;};
-    const spawnObs=()=>{const bo=BL(),CR=[['shrimp'],['shrimp','bfish','whirl'],['shrimp','bfish','crab','whirl']][A.lv-1];if(A.R()<Math.min(.6,[.18,.25,.32][A.lv-1]+bo*.05)){const ty=pickR(CR,A.R);if(ty==='whirl'){tryPush({l:Math.floor(A.R()*L),span:1,y:-30,ty});return;}let l=Math.floor(A.R()*L);if(ty==='bfish')l=1;const d=ty==='bfish'?(A.R()<.5?-1:1):0;tryPush({l,span:1,y:-30,ty,age:0,fx:l*lw+lw/2,d,c0:l*lw+lw/2});return;}
+    const spawnObs=()=>{const zf=zoneAt(-30)||Z.find(z=>-30>z.y-60&&-30<z.y+z.len+20);if(zf&&zf.t.some(v=>v==='fast'||v==='slow')){tryPush({l:Math.floor(A.R()*L),span:1,y:-30,ty:'rock'});return;}const bo=BL(),CR=[['shrimp'],['shrimp','bfish','whirl'],['shrimp','bfish','crab','whirl']][A.lv-1];if(A.R()<Math.min(.6,[.18,.25,.32][A.lv-1]+bo*.05)){const ty=pickR(CR,A.R);if(ty==='whirl'){tryPush({l:Math.floor(A.R()*L),span:1,y:-30,ty});return;}let l=Math.floor(A.R()*L);if(ty==='bfish')l=1;const d=ty==='bfish'?(A.R()<.5?-1:1):0;tryPush({l,span:1,y:-30,ty,age:0,fx:l*lw+lw/2,d,c0:l*lw+lw/2});return;}
       if(A.lv>=3&&A.R()<.15){tryPush({l:A.R()<.5?0:1,span:2,y:-30,ty:'big'});return;}tryPush({l:Math.floor(A.R()*L),span:1,y:-30,ty:A.R()<.55?'rock':'log'});};
     /* 新的乾枯水道出現時，把會造成死路的障礙物移掉 */
     const fixZone=z=>{if(!z.t.includes('dry'))return;for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.y>z.y-RW&&o.y<z.y+z.len+RW){const bb=blkAt(o.y,o);laneBlk(o).forEach(v=>bb.add(v));if(bb.size>=L)obs.splice(i,1);}}};
     A.onTick=(dt)=>{t+=dt;if(stun>0){stun-=dt;if(stun<=0)inv=.7;}else if(inv>0)inv-=dt;if(boostT>0)boostT-=dt;if(slowT>0)slowT-=dt;
-      let ter='n';const zc=zoneAt(PY);if(zc)ter=zc.t[lane]||'n';
+      let ter='n';const zc=zoneAt(PY);if(zc)ter=terAt(lane,PY);
       if(freeze>0){freeze-=dt;if(freeze<=0){A.msg('🛶 重新出發！');inv=1;}}
       if(!air&&freeze<=0&&ter==='fall'){air=1.25;A.msg('🌊 瀑布激流！飛起來了！');snd(520,.25,'sine',.07);snd(780,.3,'sine',.05,.1);}
       if(!air&&freeze<=0&&ter==='dry'&&zc){const delta=(PY-zc.y)+36;A.cut(2500,[px,PY-30]);A.msg('🏜️ 河道乾了，擱淺！扣時間');snd(150,.35,'sawtooth',.07);freeze=1;
@@ -1531,7 +1535,7 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       const v=([175,195,215][A.lv-1]+BO*12)*m;lastV=m;const dy=v*dt;s+=dy;scroll=(scroll+dy)%Hh;
       obs.forEach(o=>o.y+=dy);Z.forEach(z=>z.y+=dy);for(let i=Z.length-1;i>=0;i--)if(Z[i].y>Hh+20)Z.splice(i,1);
       nextZ-=dy;if(nextZ<=0&&D-s>Hh)nextZ=mkZone();nextO-=dy;if(nextO<=0&&D-s>Hh*.8){nextO=Math.max(125+BL()*6,[160,140,128][A.lv-1]+A.R()*60);if(!nearFork(-30))spawnObs();}
-      nextI-=dy;if(nextI<=0&&D-s>Hh){nextI=420+A.R()*380;const fz=Z.find(z=>z.fork&&-30>z.y&&-30<z.y+z.len);obs.push({l:Math.floor(A.R()*L),span:1,y:-30,ty:fz?'raft':A.R()<.55?'raft':'moai'});}
+      nextI-=dy;if(nextI<=0&&D-s>Hh){nextI=420+A.R()*380;const fz=Z.find(z=>z.fork&&-30>z.y&&-30<z.y+z.len);const ok=[0,1,2].filter(l=>clearAt(l,-30,80)&&terAt(l,-30)!=='dry');if(ok.length)obs.push({l:pickR(ok,A.R),span:1,y:-30,ty:fz?'raft':A.R()<.55?'raft':'moai'});}
       obs.forEach(o=>{if(o.age==null)return;o.age+=dt;const T=.85;
         if(o.ty==='bfish'&&o.age>T&&!o.jumped){const k=Math.min(1,(o.age-T)/.35);o.fx=o.c0+o.d*lw*k;o.hop=Math.sin(k*Math.PI)*26;if(k>=1){o.jumped=1;o.l+=o.d;o.hop=0;}}
         if(o.ty==='shrimp'&&o.age>T){o.y+=120*dt;}
@@ -1543,7 +1547,7 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
           if(o.ty==='raft'){boostT=4;slowT=0;A.msg('🛶 撿到木筏，加速！');snd(880,.15,'triangle',.06);obs.splice(i,1);continue;}
           if(o.ty==='moai'){if(air>0)continue;slowT=4;boostT=0;A.msg('🗿 撈到石像，好重…變慢了');snd(180,.3,'sawtooth',.06);obs.splice(i,1);continue;}
           if(air>0||stun>0||inv>0)continue;
-          if(o.ty==='whirl'){const d=lane===0?1:lane===L-1?-1:(A.R()<.5?-1:1);if(!inFork())lane+=d;stun=.3;A.msg('🌀 被漩渦捲住了！');snd(300,.3,'sine',.06);obs.splice(i,1);continue;}
+          if(o.ty==='whirl'){const d=lane===0?1:lane===L-1?-1:(A.R()<.5?-1:1);if(!dryNear(lane+d,PY))lane+=d;stun=.3;A.msg('🌀 被漩渦捲住了！');snd(300,.3,'sine',.06);obs.splice(i,1);continue;}
           stun=.55;A.msg('💥 撞到了！');snd(120,.22,'sawtooth',.07);if(EN)A.cut(800,[px,PY-30]);obs.splice(i,1);continue;}
         if(o.y>Hh+40)obs.splice(i,1);}
       x.drawImage(bg,0,scroll-Hh*2+Hh,W,Hh*2);x.drawImage(bg,0,scroll-Hh*2,W,Hh*2);
@@ -1551,9 +1555,10 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       Z.forEach(z=>{for(let l=0;l<L;l++){const ty=z.t[l];if(ty==='n')continue;const X0=l*lw+(l===0?14:2),X1=(l+1)*lw-(l===L-1?14:2),y0=z.y,h=z.len;
           if(ty==='fast'){x.fillStyle='rgba(8,52,110,.55)';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;for(let yy=y0+40-((t*260)%40);yy<y0+h-8;yy+=40){x.beginPath();x.moveTo((X0+X1)/2-10,yy+8);x.lineTo((X0+X1)/2,yy-2);x.lineTo((X0+X1)/2+10,yy+8);x.stroke();}x.font='bold 13px sans-serif';x.fillStyle='#fff';x.fillText('⏫ 急流',(X0+X1)/2,y0+h-12);}
           else if(ty==='slow'){x.fillStyle='rgba(215,245,255,.62)';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='rgba(214,110,40,.9)';x.lineWidth=3;for(let yy=y0+((t*60)%40);yy<y0+h-8;yy+=40){x.beginPath();x.moveTo((X0+X1)/2-10,yy);x.lineTo((X0+X1)/2,yy+10);x.lineTo((X0+X1)/2+10,yy);x.stroke();}x.font='bold 13px sans-serif';x.fillStyle='#a0521c';x.fillText('⏬ 逆流',(X0+X1)/2,y0+h-12);}
-          else if(ty==='dry'){x.fillStyle='#d9bf86';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='#a8874f';x.lineWidth=1.5;for(let yy=y0+14;yy<y0+h;yy+=26){x.beginPath();x.moveTo(X0+8,yy);x.lineTo(X0+20,yy+8);x.lineTo(X0+34,yy-2);x.lineTo(X1-8,yy+6);x.stroke();}x.font='22px serif';for(let yy=y0+24;yy<y0+h-10;yy+=70)x.fillText('🏜️',(X0+X1)/2,yy);x.font='bold 13px sans-serif';x.fillStyle='#7a4a12';x.fillText('乾枯',(X0+X1)/2,y0+h-12);}
+          else if(ty==='dry'){x.fillStyle='#d9bf86';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='#a8874f';x.lineWidth=1.5;for(let yy=y0+14;yy<y0+h;yy+=26){x.beginPath();x.moveTo(X0+8,yy);x.lineTo(X0+20,yy+8);x.lineTo(X0+34,yy-2);x.lineTo(X1-8,yy+6);x.stroke();}x.font='22px serif';for(let yy=y0+24;yy<y0+h-10;yy+=70){if(z.gap&&yy>y0+z.gap[0]-14&&yy<y0+z.gap[1]+14)continue;x.fillText('🏜️',(X0+X1)/2,yy);}x.font='bold 13px sans-serif';x.fillStyle='#7a4a12';x.fillText('乾枯',(X0+X1)/2,y0+h-12);
+            if(z.gap){const g0=y0+z.gap[0],g1=y0+z.gap[1];x.fillStyle='#6fb9cc';x.fillRect(X0,g0,X1-X0,g1-g0);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;for(let yy=g0+12;yy<g1-6;yy+=22){x.beginPath();x.moveTo(X0+10,yy);x.quadraticCurveTo((X0+X1)/2,yy+6,X1-10,yy);x.stroke();}x.font='bold 12px sans-serif';x.fillStyle='#0d4f6b';x.fillText('↔ 可通過',(X0+X1)/2,(g0+g1)/2);}}
           else if(ty==='fall'){x.fillStyle='rgba(255,255,255,.85)';x.fillRect(X0,y0,X1-X0,h);x.fillStyle='rgba(120,200,230,.6)';for(let k=0;k<5;k++)x.fillRect(X0+6+k*(X1-X0-12)/5,y0+4+((t*90+k*9)%14),5,h-14);x.font='20px serif';x.fillText('🌊',(X0+X1)/2-18,y0+h/2);x.font='bold 12px sans-serif';x.fillStyle='#0d4f6b';x.fillText('瀑布',(X0+X1)/2+12,y0+h/2);}}
-        if(z.fork){x.fillStyle='#6b8f3e';for(let l=1;l<L;l++){x.fillRect(l*lw-6,z.y,12,z.len);}x.font='16px serif';for(let l=1;l<L;l++)for(let yy=z.y+14;yy<z.y+z.len;yy+=36)x.fillText('🌿',l*lw,yy);x.font='bold 14px sans-serif';x.fillStyle='#fff';x.fillText('🔀 分岔水道',W/2,z.y+z.len+14);}});
+        if(z.fork){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;x.setLineDash([14,12]);for(let l=1;l<L;l++){x.beginPath();x.moveTo(l*lw,z.y);x.lineTo(l*lw,z.y+z.len);x.stroke();}x.setLineDash([]);x.font='bold 14px sans-serif';x.fillStyle='#fff';x.fillText('🔀 分岔水道',W/2,z.y+z.len+14);}});
       if(D-s<Hh+40){const fy=PY-(D-s);for(let k=0;k<W;k+=20){x.fillStyle=(k/20)%2?'#222':'#fff';x.fillRect(k,fy-6,20,6);x.fillStyle=(k/20)%2?'#fff':'#222';x.fillRect(k,fy,20,6);}x.font='28px serif';x.fillText('🏁',W-30,fy-22);}
       obs.forEach(o=>{if(o.age!=null){const T=.85,warn=o.age<T,bl=Math.floor(t*8)%2;const yy=o.y-(o.hop||0);
           if(o.ty==='bfish'){x.save();x.translate(o.fx,yy);if(o.d<0)x.scale(-1,1);x.fillStyle='#1f2326';x.beginPath();x.ellipse(0,0,26,14,0,0,7);x.fill();x.beginPath();x.moveTo(-20,0);x.lineTo(-38,-14);x.lineTo(-34,0);x.lineTo(-38,14);x.closePath();x.fill();x.fillStyle='#fff';x.beginPath();x.arc(13,-4,4,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(14,-4,2,0,7);x.fill();x.restore();if(warn&&bl){x.font='bold 22px sans-serif';x.fillStyle='#ffeb3b';x.fillText(o.d>0?'➡️':'⬅️',o.fx+o.d*34,yy);}}
