@@ -529,8 +529,12 @@ function book(){const d=ld();
   show('story');
   pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{const k=el.dataset.sc;if(d.done&&d.done[k]&&STORY[k])lateCard(k,d.done[k].stamps);else encyCard(k);});
   pg.querySelector('#stBack2').onclick=openStory;}
+async function enterStory(){openStory();const d=ld();if(!d.cur||!STORY[d.cur.cid])return;
+  const v=await modal({local:true,title:'📜 繼續故事？',html:`<div style="text-align:center">${stName(d.cur.cid)}的旅程還沒走完（進行到第 ${d.cur.stage+1} 站），要接著玩嗎？</div>`,buttons:[{t:'▶ 繼續故事',v:'c'},{t:'否，重新選人',v:'n',cls:'sec'}]});
+  closeModal();if(v==='c')return stageIntro();}
 async function beginStory(cid){const d=ld();
-  if(d.cur&&d.cur.cid===cid){const v=await modal({local:true,title:'📜 繼續故事？',html:`<div style="text-align:center">${stName(cid)}的旅程進行到第 ${d.cur.stage+1} 站。</div>`,buttons:[{t:'▶ 繼續',v:'c'},{t:'🔄 從頭開始',v:'n',cls:'sec'}]});
+  if(d.cur&&d.cur.cid===cid){const v=await modal({local:true,title:'📜 繼續故事？',html:`<div style="text-align:center">${stName(cid)}的旅程進行到第 ${d.cur.stage+1} 站。</div>`,buttons:[{t:'▶ 繼續',v:'c'},{t:'🔄 從頭開始',v:'n',cls:'sec'},{t:'✖ 取消',v:'x',cls:'sec'}]});
+    if(v==='x'){closeModal();return;}
     if(v==='c'){closeModal();return stageIntro();}}
   else if(d.cur){const v=await modal({local:true,title:'📜 換角色？',html:`<div style="text-align:center">目前 ${stName(d.cur.cid)} 的故事還沒走完，換角色會從頭開始新的故事。</div>`,buttons:[{t:'換成新角色',v:'y'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;}
   closeModal();d.cur={cid,stage:0,retry:0,picks:[],stamps:[],seen:0};sv(d);const S=STORY[cid];
@@ -605,7 +609,7 @@ try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,argument
 /* 標題畫面：故事模式放第一個；單人模式加註「單人」 */
 function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mono"]');if(!mo)return;const P=mo.parentNode;let b=document.querySelector('#ttStory');
   if(!b){b=document.createElement('button');b.className='tt-mode';b.id='ttStory';b.innerHTML='<span class="tt-ic">📜</span> 單人<span class="tt-j">故</span>事模式';
-    b.onclick=e=>{e.stopPropagation();try{if(NET&&NET.role){toast('故事模式是單人遊玩，請先離開連線');return;}}catch(_){}try{sfx.confirm();}catch(_){}openStory();};}
+    b.onclick=e=>{e.stopPropagation();try{if(NET&&NET.role){toast('故事模式是單人遊玩，請先離開連線');return;}}catch(_){}try{sfx.confirm();}catch(_){}enterStory();};}
   if(P.firstElementChild!==b)P.insertBefore(b,P.firstElementChild);
   let e2=document.querySelector('#ttEncy');if(!e2){e2=document.createElement('button');e2.className='tt-mode';e2.id='ttEncy';e2.innerHTML='<span class="tt-ic">📚</span> <span class="tt-j">圖</span>鑑';e2.onclick=e=>{e.stopPropagation();try{sfx.confirm();}catch(_){}encyPage();};}
   const cont=[...P.children].find(x=>/繼續/.test(x.textContent));if(e2.nextElementSibling!==cont||e2.parentNode!==P){if(cont)P.insertBefore(e2,cont);else P.appendChild(e2);}
