@@ -407,7 +407,7 @@ function scene(pages,{bg='open',cid=null,title='',song=null,full=false}={}){retu
   if(song)try{musicPlay(song);}catch(e){}
   let i=0;ov.classList.add('on');ov.style.background=GR[bg]||'#40597a';ov.innerHTML=`<div class="bg">${scSVG(bg)}</div>${title?`<div class="ttl">${title}</div>`:''}${full&&cid?`<div class="fb">${fullBody(cid)}</div>`:''}<button class="skip">略過 ⏭ <small>Enter／START</small></button><div class="dlg"></div>`;
   const dlg=ov.querySelector('.dlg');ov.classList.toggle('full',!!full);if(full){const sv0=ov.querySelector('.bg svg');sv0&&sv0.setAttribute('preserveAspectRatio','xMidYMid slice');}
-  const draw=()=>{const p=pages[i];dlg.innerHTML=`<div class="pt">${cid&&!full?`<div class="face">${avatar(cid)}</div>`:''}<span class="nm">${p.t}</span></div><div class="box"><span class="pg">${i+1} / ${pages.length}</span><div class="tx">${p.x}</div><div class="nx">${i<pages.length-1?'點一下／G／Ⓐ 繼續 ▶':'點一下／G／Ⓐ 開始 ▶'}</div></div>`;};
+  const draw=()=>{const p=pages[i];if(p.card){dlg.innerHTML=`<div class="sttr ${p.final?'fin':''}"><div class="a">接下來，前往</div><div class="b">${p.final?'⚔️ 最終關':p.n}</div><div class="c">${p.final?p.n+'・':''}${p.info}</div><div class="nx">點一下／G／Ⓐ 開始 ▶</div></div>`;return;}dlg.innerHTML=`<div class="pt">${cid&&!full?`<div class="face">${avatar(cid)}</div>`:''}<span class="nm">${p.t}</span></div><div class="box"><span class="pg">${i+1} / ${pages.length}</span><div class="tx">${p.x}</div><div class="nx">${i<pages.length-1?'點一下／G／Ⓐ 繼續 ▶':'點一下／G／Ⓐ 開始 ▶'}</div></div>`;};
   ov.querySelector('.skip').onclick=e=>{e.stopPropagation();done();};
   let fin=false,raf=0;const gp={};
   const done=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);ov.classList.remove('on');ov.onclick=null;document.removeEventListener('keydown',kd,true);stRelease();res();};
@@ -456,12 +456,12 @@ try{const _cs=computeSteps;computeSteps=async function(p){let s=await _cs.apply(
 
 /* ---------- 關卡前：劇情＋整頁關卡資訊 ---------- */
 const stName=id=>CHARS.find(c=>c.id===id).name;
-const stInfo=(g,i)=>({t:`第${'一二三四五六'[i]||(i+1)}關`,x:`難度：${{easy:'易',mid:'普',hard:'難'}[g.diff]||g.diff}<br>對手：${g.opp.map(stName).join('、')}<br>地圖：${MAPS[g.map].name}<br>回數：${g.rounds} 回合`});
+const stInfo=(g,i,N)=>({card:1,final:N&&i===N-1,n:`第${'一二三四五六'[i]||(i+1)}關`,info:`${MAPS[g.map].name}・${{easy:'簡單',mid:'普通',hard:'困難'}[g.diff]||g.diff}・${g.opp.length+1} 人・${g.rounds} 回合`,t:`第${'一二三四五六'[i]||(i+1)}關`,x:`難度：${{easy:'易',mid:'普',hard:'難'}[g.diff]||g.diff}<br>對手：${g.opp.map(stName).join('、')}<br>地圖：${MAPS[g.map].name}<br>回數：${g.rounds} 回合`});
 function stageIntro(){return new Promise(async res=>{const d=ld(),st=d.cur,S=STORY[st.cid],g=S.stages[st.stage];
-  if(!st.seen){await scene([...g.pre,stInfo(g,st.stage)],{bg:g.map,cid:st.cid,title:g.title,song:S.song});st.seen=1;sv(d);}
+  if(!st.seen){await scene([...g.pre,stInfo(g,st.stage,S.stages.length)],{bg:g.map,cid:st.cid,title:g.title,song:S.song});st.seen=1;sv(d);}
   const bt=bonusText(st);
   pg.innerHTML=`<div class="wrap">
-   <div class="stbanner">${scSVG(g.map)}<div class="t">📜 ${g.title}</div></div>
+   <div class="stbanner">${scSVG(g.map)}<div class="t">${st.stage===S.stages.length-1?'⚔️ 最終關・':'📜 '}${g.title}</div></div>
    <div style="text-align:center;margin-bottom:6px"><span class="stmp">${[0,1,2,3].map(i=>stampIc(st,i)).join('')}</span></div>
    <div class="sect"><ul class="stinfo">
     <li><b class="k">⭐ 難度</b><span>${DIFFN[g.diff]}</span></li>
@@ -604,7 +604,7 @@ function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
     if(!b||b.parentElement!==card){if(b)b.remove();b=document.createElement('button');b.id='stBadge';if(getComputedStyle(card).position==='static')card.style.position='relative';card.appendChild(b);
       b.onclick=e=>{e.stopPropagation();const d=ld(),cur=d.cur||{},bt=cur.cid===G.story.cid?bonusText(cur):[];const gg=S.stages[G.story.stage];
         localModal({title:`📜 ${gg.title}`,html:`<div style="line-height:1.9;font-size:16px">⭐ 難度：<b>${DIFFN[gg.diff]}</b><br>⏳ 回合：<b>${gg.rounds}</b> 回合<br>🗺️ 地圖：<b>${MAPS[gg.map].name}</b><br>👥 對手：<b>${gg.opp.map(stName).join('、')}</b><br>🏆 過關：<b style="color:#b3261e">總資產第一名</b>${bt.length?`<br>🎒 錦囊：${bt.join('、')}`:''}</div>`,buttons:[{t:'知道了',v:1}]});};}
-    const txt=`📜 第 ${G.story.stage+1} / ${S.stages.length} 關`;if(b.textContent!==txt)b.textContent=txt;b.className=g.diff;}catch(e){}},600);})();
+    const txt=G.story.stage===S.stages.length-1?`⚔️ 最終關（第 ${G.story.stage+1} / ${S.stages.length} 關）`:`📜 第 ${G.story.stage+1} / ${S.stages.length} 關`;if(b.textContent!==txt)b.textContent=txt;b.className=g.diff;}catch(e){}},600);})();
 try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,arguments);if(G&&G.story)setTimeout(afterGame,50);return r;};}catch(e){}
 /* 標題畫面：故事模式放第一個；單人模式加註「單人」 */
 function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mono"]');if(!mo)return;const P=mo.parentNode;let b=document.querySelector('#ttStory');
@@ -617,3 +617,5 @@ function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mo
 addBtn();[300,800,2000,4000].forEach(t=>setTimeout(addBtn,t));
 window.STORYMODE={open:openStory,data:STORY};
 })();
+
+(function(){const st=document.createElement('style');st.textContent='.sttr{margin:0 auto;max-width:420px;text-align:center;background:#fff6e4;border:3px solid #ecdcbb;border-radius:18px;padding:14px 16px;color:#5a3d22;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:sttrIn .45s ease-out}.sttr .a{font-size:16px}.sttr .b{font-size:34px;font-weight:900;color:#7a3b12;margin:2px 0}.sttr .c{font-size:15px}.sttr .nx{font-size:13px;opacity:.7;margin-top:8px}.sttr.fin{background:linear-gradient(#7a1f1f,#b3261e);border-color:#e8b10a;color:#fff3c4}.sttr.fin .b{color:#ffe082;text-shadow:0 2px 0 #5a0f0f;font-size:38px}@keyframes sttrIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}';document.head.appendChild(st);})();

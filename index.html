@@ -453,6 +453,7 @@ html,body{overflow-x:hidden}
 .mpbox{background:#fffaf2;border-radius:22px;padding:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center}
 .mpt{font-size:22px;font-weight:900;color:#8a4b00;margin-bottom:4px}.mpg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mpg button{border:0;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:700;background:#f1e6d6;color:#6b3f00;cursor:pointer}.mpg button.on{background:#ff8a1f;color:#fff;box-shadow:0 3px 0 #c45f00}
+.mpsec{font-size:14px;font-weight:800;color:#8a4a12;text-align:left;margin:10px 2px 4px;border-bottom:2px dashed #ecdcbb;padding-bottom:2px}
 .mpx{margin-top:10px;border:0;border-radius:12px;padding:8px 26px;background:#ddd;font-size:15px;font-weight:700;cursor:pointer}
 .cinv{background:#fff;border-radius:12px;padding:8px}.cinvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;margin-top:6px}
 .ci{display:flex;align-items:center;gap:4px;background:#f6f1ea;border-radius:10px;padding:3px 6px;font-size:13.5px}.ci.has{background:#ffe7b8}.ci .ic{font-size:18px}.ci .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2709,9 +2710,10 @@ function autoSong(){const id=document.querySelector('.screen.on')?.id;return id=
 function musicPicker(){
   const cur=MUS.pick||'auto',on=SND.bgm;document.querySelector('.muspk')?.remove();
   const d=document.createElement('div');d.className='muspk';
-  d.innerHTML=`<div class="mpbox"><div class="mpt">🎵 選擇背景音樂</div><div style="font-size:13px;opacity:.7;margin-bottom:8px">遊戲中隨時可以換（遊戲不會暫停）；這局結束後回到自動</div><div class="mpg">
+  d.innerHTML=`<div class="mpbox"><div class="mpt">🎵 選擇背景音樂</div><div style="font-size:13px;opacity:.7;margin-bottom:8px">遊戲中隨時可以換（遊戲不會暫停）；這局結束後回到自動</div><div class="mpsec">🎲 基本</div><div class="mpg">
     <button class="${on&&cur==='auto'?'on':''}" data-v="auto">🎲 自動（依難度）</button><button class="${!on?'on':''}" data-v="off">🔇 關閉音樂</button>
-    ${SONG_LIST.map(([k,n])=>`<button class="${on&&cur===k?'on':''}" data-v="${k}">${n}</button>`).join('')}</div><div class="mpok" style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="mpx" data-v="ok" style="background:#2e8b57;color:#fff;border-color:#1f6640">✅ 確定</button><button class="mpx" data-v="x">✖ 取消</button></div><div style="font-size:12px;opacity:.65;margin-top:4px">點曲目可以先試聽，確定了再按「確定」</div></div>`;
+    </div>${(()=>{const GR=[['🎮 遊戲難度',k=>/^g_/.test(k)],['🗺️ 地圖曲',k=>/^map_/.test(k)],['🏞️ 場景曲',k=>['town','mountain','sea'].includes(k)],['🎭 情境曲',k=>/^(st_|god_)/.test(k)],['🎪 小遊戲曲',k=>/^mini/.test(k)],['🎺 系統曲',k=>true]];const used=new Set(),here=(typeof G==='object'&&G&&G.key&&document.querySelector('#game.screen.on'))?'map_'+G.key:'';
+      return GR.map(([t,f])=>{const L=SONG_LIST.filter(([k])=>!used.has(k)&&f(k));L.forEach(([k])=>used.add(k));return L.length?`<div class="mpsec">${t}</div><div class="mpg">${L.map(([k,n])=>`<button class="${on&&cur===k?'on':''}" data-v="${k}">${n}${k===here?' 📍':''}</button>`).join('')}</div>`:'';}).join('');})()}<div class="mpok" style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="mpx" data-v="ok" style="background:#2e8b57;color:#fff;border-color:#1f6640">✅ 確定</button><button class="mpx" data-v="x">✖ 取消</button></div><div style="font-size:12px;opacity:.65;margin-top:4px">點曲目可以先試聽，確定了再按「確定」</div></div>`;
   document.body.appendChild(d);const prev={bgm:SND.bgm,pick:MUS.pick};let changed=false;
   const close=ok=>{d.remove();if(ok){if(changed)toast(`🎵 ${!SND.bgm?'音樂已關閉':MUS.pick?SONG_LIST.find(x=>x[0]===MUS.pick)[1]:'自動（依難度）'}`,1200,true);return;}
     if(!changed)return;if(!prev.bgm)pickSong('off',true);else pickSong(prev.pick||'auto',true);};
@@ -3526,7 +3528,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261227b"></script>
+<script src="net.js?v=20261227c"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3535,14 +3537,14 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261227b"></script>
-<script src="mini.js?v=20261227b"></script>
-<script src="cos.js?v=20261227b"></script>
-<script src="cup.js?v=20261227b"></script>
-<script src="story.js?v=20261227b"></script>
-<script src="cards.js?v=20261227b"></script>
-<script src="maps2.js?v=20261227b"></script>
-<script src="maps3.js?v=20261227b"></script>
-<script src="guide.js?v=20261227b"></script>
+<script src="ext.js?v=20261227c"></script>
+<script src="mini.js?v=20261227c"></script>
+<script src="cos.js?v=20261227c"></script>
+<script src="cup.js?v=20261227c"></script>
+<script src="story.js?v=20261227c"></script>
+<script src="cards.js?v=20261227c"></script>
+<script src="maps2.js?v=20261227c"></script>
+<script src="maps3.js?v=20261227c"></script>
+<script src="guide.js?v=20261227c"></script>
 </body>
 </html>
