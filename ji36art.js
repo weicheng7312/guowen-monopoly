@@ -205,5 +205,238 @@ A('金蟬脫殼','蟬飛走了，只在樹上留下一個空殼',(P,f)=>frame(P,
  <g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".6"><path d="M120 92q40 20 80 4" stroke-dasharray="4 3"/></g>
  <g font-size="9" fill="#5a3d22" font-weight="700"><text x="96" y="128" text-anchor="middle">空殼</text></g>`));
 
+
+/* ---------- 共用：樹、房子、帳篷、火、桌子 ---------- */
+const tree=(P,x,y,s,leaf,flowers)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0l2-34h6l2 34z" fill="url(#${P}trunk)"/><path d="M0-30l-12-10M0-24l12-12" stroke="url(#${P}trunk)" stroke-width="4" stroke-linecap="round"/>
+  ${leaf?`<circle cx="0" cy="-48" r="20" fill="url(#${P+leaf})"/><circle cx="-16" cy="-38" r="13" fill="url(#${P+leaf})"/><circle cx="16" cy="-40" r="14" fill="url(#${P+leaf})"/>`:''}
+  ${(flowers||[]).map(([fx,fy,c])=>`<g transform="translate(${fx} ${fy})"><circle r="3.2" fill="${c}"/><circle r="1.3" fill="#fff3b0"/></g>`).join('')}</g>`;
+const house=(P,x,y,w,h,roof)=>`<path d="M${x} ${y}v-${h}h${w}v${h}z" fill="url(#${P}wall)"/><path d="M${x-8} ${y-h+2}l${w/2+8}-${h*.55}l${w/2+8} ${h*.55}z" fill="url(#${P+(roof||'roof')})"/><path d="M${x-8} ${y-h+2}h${w+16}" stroke="#4a1a12" stroke-width="2.5"/><rect x="${x+w/2-7}" y="${y-20}" width="14" height="20" fill="url(#${P}wood)"/>`;
+const tent=(P,x,y,col)=>`<path d="M${x-30} ${y}l30-38l30 38z" fill="url(#${P+col})"/><path d="M${x} ${y-38}v38" stroke="rgba(0,0,0,.2)" stroke-width="2"/><path d="M${x-7} ${y}l7-18l7 18z" fill="rgba(0,0,0,.45)"/><path d="M${x} ${y-38}v-12" stroke="#5a3d22" stroke-width="1.5"/><path d="M${x} ${y-50}h11l-3 4l3 4h-11z" fill="url(#${P+col})"/>`;
+const flame=(P,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-14-10-6-28q4 8 8 4q-2-12 8-20q0 14 8 18q4-6 2-12q12 14 2 38z" fill="url(#${P}fire)"/><path d="M4 0q-6-6-2-14q3 4 5 2q0-6 4-9q1 8 4 10q-2 8-11 11z" fill="#fff3b0"/></g>`;
+const table=(P,x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="2" fill="url(#${P}wood2)"/><rect x="${x+4}" y="${y+6}" width="5" height="16" fill="url(#${P}wood)"/><rect x="${x+w-9}" y="${y+6}" width="5" height="16" fill="url(#${P}wood)"/>`;
+const sweat=(x,y)=>`<path d="M${x} ${y}q-3 5 0 7q3-2 0-7z" fill="#7cc4dc"/>`;
+
+/* 4 以逸待勞 */
+A('以逸待勞','在營裡吃飽睡好，等對手走得筋疲力盡再出擊',(P,f)=>frame(P,`
+ <rect y="112" width="300" height="38" fill="${f('grass')}"/>${tent(P,60,112,'blue')}
+ ${man(P,104,100,.85,'blue','helm',1,`<g transform="translate(18 4)"><rect x="-4" y="-4" width="9" height="9" rx="2" fill="url(#${P}white)" stroke="#9aa"/><path d="M0-6q2-4 0-7M3-6q2-4 0-7" stroke="#bbb" fill="none"/></g>`)}
+ <path d="M130 70q4-10 12-8" stroke="#7a5a3a" fill="none"/><text x="140" y="64" font-size="12" fill="#5a7a3a" font-weight="900">Zz</text>
+ ${man(P,206,102,.85,'red','helm',-1)}${man(P,244,104,.85,'red','helm',-1)}${man(P,280,100,.85,'red','helm',-1)}
+ ${sweat(196,62)}${sweat(236,66)}${sweat(272,60)}
+ <g stroke="#a33" stroke-width="2" fill="none" opacity=".7"><path d="M200 132q20 6 40 0t40 0"/></g>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="80" y="142" text-anchor="middle">養足精神</text><text x="244" y="142" text-anchor="middle">走得好累</text></g>`));
+
+/* 5 趁火打劫 */
+A('趁火打劫','趁對方家裡失火亂成一團，偷偷把寶物搬走',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('ground')}"/>${house(P,170,118,100,56)}
+ ${flame(P,186,62,1.1)}${flame(P,226,56,1.3)}${flame(P,254,66,.9)}
+ <g fill="#9e9e9e" opacity=".5"><circle cx="214" cy="20" r="12"/><circle cx="234" cy="14" r="9"/><circle cx="196" cy="26" r="8"/></g>
+ ${man(P,90,98,1,'ink','mask',-1,`<g transform="translate(-20 -2)"><ellipse cx="0" cy="8" rx="12" ry="14" fill="url(#${P}sack)"/><path d="M-6-4q6-4 12 0" stroke="#8a6a3a" stroke-width="2" fill="none"/><circle cx="-2" cy="10" r="3" fill="url(#${P}gold)"/><text x="3" y="13" font-size="7" fill="#7a5a10" font-weight="900">$</text></g>`)}
+ <g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".7"><path d="M120 120h20M124 128h14"/></g>`,'sky2'));
+
+/* 6 聲東擊西 */
+A('聲東擊西','在東邊大聲擊鼓，其實偷偷攻打西邊',(P,f)=>frame(P,`
+ <rect y="114" width="300" height="36" fill="${f('grass')}"/>
+ <g transform="translate(232 96)"><ellipse cx="0" cy="0" rx="20" ry="16" fill="${f('red')}"/><ellipse cx="0" cy="-12" rx="20" ry="5" fill="${f('cloth')}"/><path d="M-20 0h40" stroke="#7a1a1a" stroke-width="2"/><rect x="-14" y="14" width="4" height="12" fill="${f('wood')}"/><rect x="10" y="14" width="4" height="12" fill="${f('wood')}"/></g>
+ ${man(P,276,96,.85,'red','helm',-1,`<path d="M-18 4l-12-16" stroke="url(#${P}wood)" stroke-width="3"/>`)}
+ <g fill="#c62828" font-size="11" font-weight="900"><text x="212" y="58">咚！</text><text x="246" y="50">咚！</text></g>
+ ${[200,216,262].map(x=>`<path d="M${x} 114v-40" stroke="#5a3d22" stroke-width="1.6"/><path d="M${x} 74h14l-3 5l3 5h-14z" fill="url(#${P}red)"/>`).join('')}
+ ${castle(P,10,70,56,44,'城','green')}
+ ${soldier(P,100,106,'blue',-1)}${soldier(P,116,110,'blue',-1)}${soldier(P,132,106,'blue',-1)}
+ <path d="M150 112q-40 10-74-4" stroke="#1e4fb0" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/><path d="M80 104l-7 3l5 5z" fill="#1e4fb0"/>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="238" y="142" text-anchor="middle">東邊：熱鬧假象</text><text x="110" y="142" text-anchor="middle">西邊：真正的兵</text></g>`));
+
+/* 7 無中生有 */
+A('無中生有','先垂下稻草人騙敵人射箭，等他們鬆懈再派真兵',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="#1f2a44"/><circle cx="258" cy="26" r="12" fill="#fff6c4"/><circle cx="252" cy="22" r="12" fill="#1f2a44"/>
+ ${[[30,20],[80,12],[140,30],[200,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}
+ <rect x="20" y="30" width="110" height="120" fill="${f('stone2')}"/>${[40,60,80,100,120].map(y=>`<path d="M20 ${y}h110" stroke="rgba(40,30,20,.4)"/>`).join('')}
+ ${[20,34,48,62,76,90,104,118].map(x=>`<rect x="${x}" y="22" width="9" height="8" fill="url(#${P}stone2)"/>`).join('')}
+ ${[52,92].map((x,i)=>`<path d="M${x} 30v${18+i*10}" stroke="#d8c7a0" stroke-width="1.2"/><g transform="translate(${x} ${52+i*10})"><ellipse cx="0" cy="8" rx="9" ry="13" fill="url(#${P}sack)"/><circle cx="0" cy="-8" r="6" fill="url(#${P}shell)"/><path d="M-10 4h20" stroke="url(#${P}shell)" stroke-width="3"/>${[-4,2,6].map((d,j)=>`<path d="M${d+14} ${-2+j*6}l-14 2" stroke="#ddd" stroke-width="1.2"/>`).join('')}</g>`).join('')}
+ ${[[210,110],[240,118],[270,108]].map(([x,y])=>`<g transform="translate(${x} ${y})">${soldier(P,0,0,'red',-1)}</g>`).join('')}
+ <g stroke="#e0e0e0" stroke-width="1.4">${[[200,96,110,70],[230,104,112,92],[262,92,104,72]].map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}"/>`).join('')}</g>`));
+
+/* 8 暗渡陳倉 */
+A('暗渡陳倉','表面上修棧道，大軍卻偷偷走小路去打陳倉',(P,f)=>frame(P,`
+ <path d="M0 150v-110l60-30l50 40v100z" fill="${f('mtn')}"/><path d="M160 150l50-90l60 40l30-20v70z" fill="${f('mtn2')}"/>
+ <path d="M20 86h70" stroke="${f('wood')}" stroke-width="6"/>${[24,40,56,72,88].map(x=>`<path d="M${x} 86v14" stroke="url(#${P}wood)" stroke-width="3"/>`).join('')}
+ ${man(P,40,66,.6,'blue','helm',1,`<path d="M18 4l10-14" stroke="url(#${P}wood)" stroke-width="3"/>`)}${man(P,74,66,.6,'blue','helm',-1)}
+ <path d="M90 140q40-30 80-8t80-40" stroke="#a37f4a" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+ ${soldier(P,120,126,'blue')}${soldier(P,140,120,'blue')}${soldier(P,160,128,'blue')}
+ ${castle(P,236,62,50,36,'陳倉','red')}
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="56" y="112" text-anchor="middle">明修棧道</text><text x="150" y="146" text-anchor="middle">暗走小路</text></g>`));
+
+/* 9 隔岸觀火 */
+A('隔岸觀火','站在河的對岸喝茶，看對手自己吵成一團',(P,f)=>frame(P,`
+ <rect y="96" width="300" height="54" fill="${f('grass2')}"/><path d="M120 96q20 30 0 54h60q-20-24 0-54z" fill="${f('water')}"/>
+ ${table(P,30,104,52)}${man(P,58,96,.85,'green','cap',1,`<g transform="translate(18 2)"><rect x="-4" y="-4" width="9" height="9" rx="2" fill="url(#${P}white)" stroke="#9aa"/></g>`)}
+ ${man(P,214,104,.85,'red','helm',1,`<path d="M18 6l14-12" stroke="url(#${P}steel)" stroke-width="3"/>`)}${man(P,270,104,.85,'purple','helm',-1,`<path d="M18 6l14-12" stroke="url(#${P}steel)" stroke-width="3"/>`)}
+ ${flame(P,236,104,.7)}<g stroke="#d32f2f" stroke-width="2"><path d="M240 54l4-8M248 56l6-6M232 56l-3-8"/></g>`));
+
+/* 10 笑裡藏刀 */
+A('笑裡藏刀','臉上笑嘻嘻地送禮，背後卻藏著一把刀',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ ${man(P,120,94,1.25,'yellow','cap',1,`<path d="M-4-15q4 4 8 0" stroke="#a03030" stroke-width="1.6" fill="none"/><g transform="translate(22 0)"><rect x="-2" y="-8" width="18" height="14" rx="2" fill="url(#${P}red)"/><path d="M7-8v14M-2-1h18" stroke="url(#${P}gold)" stroke-width="2"/></g><g transform="translate(-24 18) rotate(20)"><rect x="-26" y="-2" width="26" height="4" rx="2" fill="url(#${P}steel)"/><rect x="0" y="-3" width="8" height="6" rx="1" fill="url(#${P}wood)"/></g>`)}
+ <path d="M84 96q-12 10-8 26" stroke="#d32f2f" stroke-width="2" stroke-dasharray="3 3" fill="none"/><text x="56" y="132" font-size="10" fill="#d32f2f" font-weight="900">藏刀</text>
+ ${man(P,230,96,1.1,'blue','crown',-1)}
+ <g fill="url(#${P}pink)">${[[170,56],[182,46]].map(([x,y])=>`<path d="M${x} ${y}c-5-5-10 0 0 7c10-7 5-12 0-7z"/>`).join('')}</g>`));
+
+/* 11 李代桃僵 */
+A('李代桃僵','蟲子都跑去咬李樹，旁邊的桃樹就保住了',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('grass')}"/>
+ ${tree(P,90,118,1.5,'leaf',[[-10,-52,'#f48fb1'],[8,-58,'#f48fb1'],[16,-40,'#f8bbd0'],[-18,-36,'#f48fb1'],[0,-44,'#f8bbd0'],[-4,-62,'#f8bbd0']])}
+ ${tree(P,210,118,1.4,'mtn',[])}
+ ${[[196,52],[214,44],[226,62],[204,70]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse rx="5" ry="3" fill="#6d4c41"/><circle cx="5" cy="0" r="2" fill="#4e342e"/></g>`).join('')}
+ ${[[190,104],[226,108]].map(([x,y])=>`<path d="M${x} ${y}q4-4 8 0" stroke="#8d6e63" stroke-width="2" fill="none"/>`).join('')}
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="90" y="142" text-anchor="middle">桃樹・平安</text><text x="210" y="142" text-anchor="middle">李樹・被蟲咬</text></g>`));
+
+/* 12 借屍還魂 */
+A('借屍還魂','借用舊的名號和身分，讓自己重新站起來',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('ground')}"/>
+ <g><rect x="140" y="56" width="8" height="64" fill="${f('wood')}"/><rect x="124" y="114" width="40" height="6" fill="${f('wood2')}"/></g>
+ ${man(P,144,88,1.1,'yellow','crown',1)}
+ <g opacity=".85"><path d="M60 60q20-30 50-8q16 12 30 6" stroke="url(#${P}glow)" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M60 60q20-30 50-8q16 12 30 6" stroke="#fff6c4" stroke-width="3" fill="none" stroke-dasharray="4 5"/></g>
+ <g transform="translate(52 64)"><circle r="12" fill="url(#${P}glow)"/><circle r="6" fill="#fffbe0"/></g>
+ <g fill="#ffe082">${[[120,40],[170,48],[160,30],[132,26]].map(([x,y])=>`<path d="M${x} ${y-4}l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5z"/>`).join('')}</g>`,'sky2'));
+
+/* 13 欲擒故縱 */
+A('欲擒故縱','抓到了又故意放走，最後讓他心服口服',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('grass')}"/>${tent(P,46,116,'blue')}
+ ${man(P,110,98,1,'blue','cap',1,`<path d="M20 9q14 6 22 0" stroke="#c9a46c" stroke-width="2.5" fill="none"/>`)}
+ ${man(P,186,98,1,'red','none',1,`<path d="M-20 4q-6 6-14 4" stroke="#c9a46c" stroke-width="2.5" fill="none"/>`)}
+ <path d="M206 92q30-10 60 6" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="4 3" fill="none"/><path d="M262 94l7 6l-9 1z" fill="#7a5a3a"/>
+ <g font-size="11" fill="#7a3b12" font-weight="900"><text x="240" y="70">第 7 次放走</text></g>
+ <g fill="url(#${P}pink)"><path d="M160 54c-5-5-10 0 0 7c10-7 5-12 0-7z"/></g>`));
+
+/* 14 拋磚引玉 */
+A('拋磚引玉','先丟出一塊普通的磚，引來別人拿出美玉',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('ground')}"/>
+ ${man(P,70,98,1,'blue','cap',1)}
+ <g transform="translate(140 70) rotate(-16)"><rect x="-12" y="-7" width="24" height="14" rx="2" fill="${f('brick')}"/><path d="M-12-1h24M-2-7v6M6-1v8" stroke="rgba(90,40,20,.5)"/></g>
+ <path d="M92 86q30-30 40-18" stroke="#a37f4a" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+ ${man(P,230,98,1,'green','cap',-1,`<g transform="translate(20 4)"><circle r="9" fill="url(#${P}green)"/><circle r="3.5" fill="#fff8e1"/><circle cx="-3" cy="-4" r="2" fill="rgba(255,255,255,.7)"/></g>`)}
+ <g fill="#ffe082">${[[196,80],[204,64],[188,66]].map(([x,y])=>`<path d="M${x} ${y-4}l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5z"/>`).join('')}</g>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="140" y="96" text-anchor="middle">磚</text><text x="212" y="140" text-anchor="middle">美玉</text></g>`,'sky2'));
+
+/* 15 擒賊擒王 */
+A('擒賊擒王','先抓住帶頭的首領，其他人就一哄而散',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('grass2')}"/>
+ ${man(P,150,96,1.15,'purple','crown',1,`<path d="M-16 0q16 12 36 0" stroke="#c9a46c" stroke-width="3" fill="none"/><path d="M-16 14q16 10 36 0" stroke="#c9a46c" stroke-width="3" fill="none"/>`)}
+ ${man(P,96,98,1,'blue','helm',1,`<path d="M20 9q14 0 18-8" stroke="#c9a46c" stroke-width="2.5" fill="none"/>`)}
+ ${man(P,238,104,.75,'ink','mask',1)}${man(P,276,98,.75,'ink','mask',1)}
+ <g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".7"><path d="M222 84h-12M224 94h-14M262 80h-12M262 90h-14"/></g>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="150" y="142" text-anchor="middle">首領</text><text x="258" y="142" text-anchor="middle">手下逃走</text></g>`));
+
+/* 16 渾水摸魚 */
+A('渾水摸魚','把水攪混，魚看不清方向，就容易摸到了',(P,f)=>frame(P,`
+ <rect y="76" width="300" height="74" fill="#a1866a"/><rect y="76" width="300" height="74" fill="url(#${P}dirt)" opacity=".6"/>
+ ${[90,104,118,132].map((y,i)=>`<path d="M${i*6} ${y}${Array.from({length:16},()=>'q10-5 20 0').join('')}" stroke="rgba(255,240,210,.35)" stroke-width="2" fill="none"/>`).join('')}
+ <g fill="#8d6e55" opacity=".7"><circle cx="70" cy="110" r="10"/><circle cx="210" cy="118" r="12"/><circle cx="160" cy="98" r="8"/></g>
+ ${man(P,120,80,1.1,'blue','cap',1,`<path d="M20 9q10 14 6 30" stroke="url(#${P}skin)" stroke-width="4" fill="none"/>`)}
+ <path d="M90 104q20 10 60 0" stroke="#5d4f45" stroke-width="2" fill="none" opacity=".6"/>
+ ${[[180,118,1],[230,104,-1],[70,126,1]].map(([x,y,d])=>`<g transform="translate(${x} ${y}) scale(${d} 1)"><ellipse rx="12" ry="6" fill="url(#${P}yellow)"/><path d="M-12 0l-8-6v12z" fill="url(#${P}yellow)"/><circle cx="6" cy="-1.5" r="1.4" fill="#333"/><text x="14" y="-6" font-size="10" fill="#fff" font-weight="900">?</text></g>`).join('')}`));
+
+/* 17 遠交近攻 */
+A('遠交近攻','跟遠方的國家交朋友，先攻打旁邊的國家',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('sky2')}"/><path d="M0 150v-40q150-20 300 0v40z" fill="${f('ground')}"/>
+ ${castle(P,10,74,52,40,'秦','red')}${castle(P,120,80,46,34,'近','purple')}${castle(P,240,64,50,40,'遠','green')}
+ <path d="M64 96q30-6 52 0" stroke="#c62828" stroke-width="3" fill="none"/><path d="M112 92l8 5l-9 3z" fill="#c62828"/>
+ ${soldier(P,80,108,'red')}${soldier(P,94,112,'red')}
+ <path d="M50 52q100-50 200 4" stroke="#2e7d32" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+ <g transform="translate(150 24)"><path d="M-14 0q6-6 14 0q8-6 14 0q-6 10-14 12q-8-2-14-12z" fill="url(#${P}pink)"/></g>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="90" y="132" text-anchor="middle">打近的</text><text x="150" y="44" text-anchor="middle">和遠的交好</text></g>`));
+
+/* 18 假道伐虢 */
+A('假道伐虢','向虞國借路去打虢國，回來時順便把虞國也拿下',(P,f)=>frame(P,`
+ <rect y="110" width="300" height="40" fill="${f('grass2')}"/><path d="M0 128q150-14 300 0" stroke="#c9a46c" stroke-width="10" fill="none"/>
+ ${castle(P,16,72,50,38,'晉','blue')}${castle(P,126,78,46,32,'虞','yellow')}${castle(P,236,72,50,38,'虢','red')}
+ ${soldier(P,88,122,'blue')}${soldier(P,104,124,'blue')}${soldier(P,194,124,'blue')}${soldier(P,210,122,'blue')}
+ <path d="M80 104q70-30 150 0" stroke="#1e4fb0" stroke-width="2.5" fill="none"/><path d="M226 98l8 6l-10 2z" fill="#1e4fb0"/>
+ <path d="M226 114q-40 14-60-6" stroke="#c62828" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/><path d="M170 104l-6 6l9 2z" fill="#c62828"/>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="150" y="146" text-anchor="middle">借路過去，回程順便拿下</text></g>`));
+
+/* 19 偷梁換柱 */
+A('偷梁換柱','趁人不注意，把房子的大梁偷偷換成細木棍',(P,f)=>frame(P,`
+ <rect y="120" width="300" height="30" fill="${f('ground')}"/>
+ <path d="M40 40l70-26l70 26z" fill="${f('roof')}"/><rect x="40" y="40" width="140" height="6" fill="#8a6a3a"/>
+ ${[52,168].map(x=>`<rect x="${x-5}" y="46" width="10" height="74" fill="url(#${P}pillar)"/>`).join('')}
+ <path d="M58 52h104" stroke="#c9a46c" stroke-width="2" stroke-dasharray="3 3"/><rect x="58" y="50" width="104" height="3" fill="#d8c29a"/>
+ ${man(P,220,98,1,'ink','mask',1,`<g transform="translate(-8 -24) rotate(-8)"><rect x="-40" y="-5" width="80" height="10" rx="3" fill="url(#${P}pillar)"/><path d="M-36-2h72" stroke="rgba(255,255,255,.35)" stroke-width="2"/></g>`)}
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="110" y="64" text-anchor="middle">換成細木棍</text></g>`));
+
+/* 20 指桑罵槐 */
+A('指桑罵槐','指著桑樹罵，其實是在警告躲在槐樹下的人',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('grass')}"/>${tree(P,120,120,1.25,'leaf',[[-8,-50,'#6a1b9a'],[10,-44,'#6a1b9a'],[0,-58,'#6a1b9a']])}${tree(P,250,120,1.25,'grass2',[])}
+ ${man(P,50,100,1,'red','cap',1,`<path d="M20 0l24-10" stroke="url(#${P}red)" stroke-width="7" stroke-linecap="round"/><path d="M-2-15l4 2" stroke="#a03030" stroke-width="2"/>`)}
+ <g font-size="12" fill="#c62828" font-weight="900"><text x="66" y="44">哼！</text></g>
+ ${man(P,250,106,.75,'blue','cap',-1,`<path d="M-26-32l-4-6M-20-36l0-8" stroke="#d32f2f" stroke-width="2"/>`)}
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="120" y="142" text-anchor="middle">桑樹</text><text x="250" y="142" text-anchor="middle">槐樹</text></g>`));
+
+/* 21 假痴不癲 */
+A('假痴不癲','假裝被雷聲嚇掉筷子，心裡其實什麼都清楚',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="#5c6b80"/><g fill="#7d8ca3"><ellipse cx="70" cy="22" rx="40" ry="14"/><ellipse cx="200" cy="18" rx="50" ry="14"/></g>
+ <path d="M150 6l-10 22h10l-8 22l20-28h-11l8-16z" fill="${f('yellow')}"/>
+ <rect y="118" width="300" height="32" fill="${f('wood2')}"/>${table(P,110,100,80)}
+ <g transform="translate(150 96)"><path d="M-8 0h16l-2-8h-12z" fill="url(#${P}white)"/><path d="M-5-8q5-4 10 0" stroke="#9aa" fill="none"/></g>
+ ${man(P,88,98,1,'green','cap',1,`<path d="M3-23l1 2M-4-23l1 2" stroke="#3a2a20" stroke-width="1.5"/><g transform="translate(26 26) rotate(30)"><path d="M0 0h18M2 3h18" stroke="#8b5a2b" stroke-width="1.8"/></g>`)}
+ ${man(P,214,98,1,'purple','crown',-1)}
+ <g font-size="10" fill="#fff" font-weight="900"><text x="66" y="54">（嚇！）</text></g>`));
+
+/* 22 樹上開花 */
+A('樹上開花','在光禿禿的樹上黏滿紙花，看起來花開滿樹',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('grass2')}"/>
+ ${tree(P,150,120,1.8,null,[[-22,-40,'#f06292'],[-12,-52,'#ff8a65'],[4,-58,'#f06292'],[18,-48,'#ffd54f'],[24,-36,'#f48fb1'],[-28,-28,'#ffd54f'],[8,-42,'#ff8a65'],[-4,-36,'#f48fb1']])}
+ <g transform="translate(206 120) rotate(-14)"><path d="M0 0v-62M16 0v-62" stroke="url(#${P}wood)" stroke-width="4"/>${[-12,-26,-40,-54].map(y=>`<path d="M0 ${y}h16" stroke="url(#${P}wood2)" stroke-width="3"/>`).join('')}</g>
+ ${man(P,212,76,.75,'blue','cap',-1,`<g transform="translate(22 2)"><circle r="5" fill="#f06292"/><circle r="2" fill="#fff3b0"/></g>`)}
+ <g transform="translate(60 112)"><rect x="-16" y="-14" width="32" height="14" rx="2" fill="url(#${P}paper)" stroke="#d8c29a"/>${[-8,0,8].map(x=>`<circle cx="${x}" cy="-7" r="3.5" fill="${['#f06292','#ffd54f','#ff8a65'][(x+8)/8]}"/>`).join('')}</g>`,'sky'));
+
+/* 23 反客為主 */
+A('反客為主','客人一步一步，最後坐上了主人的位子',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ <g><rect x="190" y="46" width="70" height="74" rx="6" fill="${f('red')}"/><rect x="198" y="54" width="54" height="40" rx="4" fill="${f('gold')}"/><rect x="186" y="96" width="78" height="10" rx="3" fill="${f('wood')}"/></g>
+ <rect x="40" y="86" width="40" height="34" rx="4" fill="${f('wood')}"/><rect x="36" y="82" width="48" height="8" rx="3" fill="${f('wood2')}"/>
+ ${man(P,224,92,1,'blue','cap',1,`<path d="M-4-15q4 3 8 0" stroke="#a03030" stroke-width="1.4" fill="none"/>`)}
+ ${man(P,110,98,.9,'yellow','crown',1,`<path d="M-24-32l-4-6M-18-36l0-8" stroke="#d32f2f" stroke-width="2"/>`)}
+ <path d="M70 70q60-40 130-10" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="4 3" fill="none"/><path d="M196 56l8 5l-9 3z" fill="#7a5a3a"/>
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="60" y="140" text-anchor="middle">客人的座位</text><text x="225" y="140" text-anchor="middle">主人的座位</text></g>`));
+
+/* 24 空城計 */
+A('空城計','城門大開，在城樓上悠閒彈琴，敵人反而不敢進來',(P,f)=>frame(P,`
+ <rect y="120" width="300" height="30" fill="${f('ground')}"/>
+ <rect x="20" y="60" width="150" height="62" fill="${f('stone')}"/>${[72,84,96,108].map(y=>`<path d="M20 ${y}h150" stroke="rgba(90,60,30,.3)"/>`).join('')}
+ <path d="M74 122v-34a21 21 0 0 1 42 0v34z" fill="#3a2a20"/><path d="M74 122v-34l-12 4v30zM116 122v-34l12 4v30z" fill="${f('wood2')}"/>
+ <path d="M40 60h110l-12-18h-86z" fill="${f('roof')}"/><rect x="52" y="42" width="86" height="4" fill="#4a1a12"/>
+ ${man(P,95,36,.6,'white','cap',1,`<g transform="translate(0 10)"><rect x="-22" y="-3" width="44" height="6" rx="3" fill="url(#${P}wood)"/>${[-14,-6,2,10].map(x=>`<path d="M${x}-3v6" stroke="#ffe082" stroke-width="1"/>`).join('')}</g>`)}
+ <g fill="#7a5a3a" font-size="10"><text x="120" y="22">♪</text><text x="132" y="14">♫</text></g>
+ ${man(P,40,108,.6,'ink','none',1,`<path d="M18 6l12-16" stroke="url(#${P}wood)" stroke-width="3"/>`)}
+ ${[220,246,272].map((x,i)=>soldier(P,x,112+i%2*6,'red',-1)).join('')}${man(P,236,100,.7,'purple','helm',-1,`<path d="M-26-32l-4-6M-20-36v-8" stroke="#d32f2f" stroke-width="2"/>`)}
+ <g font-size="11" fill="#c62828" font-weight="900"><text x="200" y="58">有埋伏？</text></g>`));
+
+/* 25 苦肉計 */
+A('苦肉計','故意讓自己受苦，讓敵人相信他真的投降',(P,f)=>frame(P,`
+ <rect y="118" width="300" height="32" fill="${f('ground')}"/>${tent(P,250,118,'blue')}
+ ${man(P,130,104,1,'blue','helm',1,`<rect x="-6" y="-26" width="12" height="4" rx="1" fill="#fff" opacity=".9"/><path d="M-10 4l8 4M8 0l6 6" stroke="#e57373" stroke-width="2"/><path d="M-4-16q4-2 8 0" stroke="#a03030" stroke-width="1.4" fill="none"/>`)}
+ ${man(P,70,96,1,'purple','cap',1,`<path d="M20 6l22-22" stroke="url(#${P}wood)" stroke-width="4" stroke-linecap="round"/>`)}
+ ${sweat(146,62)}<g fill="#ffcdd2">${[[150,90],[120,96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>
+ ${man(P,206,108,.7,'red','helm',-1,`<path d="M-26-30q-6-4-4-10" stroke="#5a3d22" stroke-width="1.6" fill="none"/>`)}
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="206" y="142" text-anchor="middle">敵方探子看見了</text></g>`));
+
+/* 26 連環計 */
+A('連環計','把戰船一艘艘用鐵鍊鎖住，一把火就全燒了',(P,f)=>frame(P,`
+ <rect y="90" width="300" height="60" fill="${f('sea')}"/>${[100,116,132].map((y,i)=>`<path d="M${i*8} ${y}${Array.from({length:16},()=>'q10-4 20 0').join('')}" stroke="rgba(255,255,255,.4)" stroke-width="1.5" fill="none"/>`).join('')}
+ ${[30,110,190].map(x=>`<g><path d="M${x} 94h64l-10 16h-44z" fill="url(#${P}wood)"/><rect x="${x+30}" y="54" width="4" height="40" fill="url(#${P}wood)"/><path d="M${x+34} 58q22 14 0 32z" fill="url(#${P}cloth)"/></g>`).join('')}
+ ${[94,174].map(x=>`<path d="M${x} 102h16" stroke="url(#${P}iron)" stroke-width="3" stroke-dasharray="4 2"/>`).join('')}
+ ${flame(P,60,92,.9)}${flame(P,140,90,1.1)}${flame(P,220,92,1)}
+ <g transform="translate(272 70)"><path d="M0 0l-10 18" stroke="#8b5a2b" stroke-width="2"/>${flame(P,-12,22,.5)}</g>
+ <g fill="#9e9e9e" opacity=".45"><circle cx="130" cy="30" r="14"/><circle cx="160" cy="22" r="10"/><circle cx="220" cy="34" r="12"/></g>`,'sky2'));
+
+/* 27 走為上計 */
+A('走為上計','打不贏的時候先撤退，保住實力才能再來',(P,f)=>frame(P,`
+ <rect y="112" width="300" height="38" fill="${f('grass2')}"/><path d="M0 134q150-10 300 4" stroke="#c9a46c" stroke-width="12" fill="none"/>
+ <g opacity=".85">${castle(P,214,66,60,46,'敵','red')}</g>${soldier(P,200,106,'red',-1)}${soldier(P,186,110,'red',-1)}
+ ${man(P,70,102,1,'blue','helm',-1,`<g transform="translate(-20 -8)"><ellipse rx="10" ry="8" fill="url(#${P}sack)"/></g><path d="M-6 28l-10 4M6 28l10-4" stroke="#5a3d22" stroke-width="3"/>`)}${man(P,114,104,.85,'blue','helm',-1)}
+ <g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".6"><path d="M92 86h16M96 96h14M138 90h14M140 100h12"/></g>
+ <g fill="#bfa57a" opacity=".6"><circle cx="150" cy="128" r="6"/><circle cx="162" cy="124" r="4"/></g>`));
+
 window.JIART=ART;
 })();
