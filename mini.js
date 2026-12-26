@@ -1070,7 +1070,7 @@ def({id:'rulu',name:'如履薄冰',icon:'🧊',bg:'sea',kind:'time',limit:()=>60
 def({id:'zuoyou',name:'左右逢源',icon:'🛤️',bg:'bamboo',kind:'score',limit:()=>30,par:[260,300,340],cat:'ctrl',
   mean:'原指學問深厚，到處都能找到源頭；後來形容做事得心應手、處處順利。',
   desc:'三條路上總有兩條排著金幣！左右換道把金幣撿光，躲開石頭，比誰撿得多。',
-  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換道。每一段路${cK('三條裡有兩條排著金幣')}，看清楚再換過去！🪙 ${cG('+10')}、${cY('💰 錢袋')} ${cG('+30')}；撞到 🪨 ${cR('-20')} 會暈一下。撿到 ${cY('😇 福神')}：一段時間內${cG('金幣加倍')}；撿到 👻 衰神：一段時間內${cR('金幣減半')}，要躲開！${lv>=2?cK('🔀 岔路')+'：中間是樹叢，只能走左或右，'+cG('一邊排滿金幣')+'、另一邊什麼都沒有'+'，岔路裡不會有石頭。路上也會出現 🚫 封路，只剩一條能走。':''}${lv>=3?cR('🔄 左右顛倒')+'：畫面會先倒數 2 秒，顛倒時按左會往右！':''}`,
+  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換道。每一段路${cK('三條裡有兩條排著金幣')}，看清楚再換過去！🪙 ${cG('+10')}、${cY('💰 錢袋')} ${cG('+30')}；撞到 🪨 ${cR('-20')} 會暈一下。撿到 ${cY('😇 福神')}：一段時間內${cG('金幣加倍')}；撿到 👻 衰神：一段時間內${cR('金幣減半')}，要躲開！${lv>=2?cK('🔀 岔路')+'：中間是樹叢，只能走左或右，'+cG('一邊排滿金幣')+'、另一邊什麼都沒有'+'，岔路裡不會有石頭；中間樹叢有時會留一段 '+cY('↔ 通路')+'（還放著加分道具），可以從這裡換邊。路上也會出現 🚫 封路，只剩一條能走。':''}${lv>=3?cR('🔄 左右顛倒')+'：畫面會先倒數 2 秒，顛倒時按左會往右！':''}`,
   tip:lv=>'🛤️ 換到有 🪙 的那條路，躲開 🪨 和 👻',
   legend:lv=>[['🪙','+10'],['💰','+30'],['😇 福神','金幣加倍'],['🪨','-20'],['👻 衰神','金幣減半'],...(lv>=2?[['🔀 岔路','一邊有金幣'],['🚫 封路','只剩一條路']]:[]),...(lv>=3?[['🔄 左右顛倒','先倒數再顛倒']]:[])],
   init(A){const L=3,W=330,Hh=440,lw=W/L,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','right']);
@@ -1078,7 +1078,7 @@ def({id:'zuoyou',name:'左右逢源',icon:'🛤️',bg:'bamboo',kind:'score',lim
     const GOD_T=[7,6,6][A.lv-1];
     if(A.lv>=2)every(A,[0,11000,9000][A.lv-1],()=>{if(fork||gate||rev>0)return;gate={open:Math.floor(A.R()*L),warn:2.2,y:null,len:[0,380,480][A.lv-1],hit:false};quiet=2.4;warnBox(A,'🚫 前方只剩一條路，快換過去！',1400);},12000);
     if(A.lv>=2)every(A,[0,8500,7000][A.lv-1],()=>{if(fork||gate)return;quiet=1.3;A.after(1100,()=>{if(A.ended||gate)return;const len=[0,420,520][A.lv-1],bonus=A.R()<.5?0:L-1,dead=A.lv>=3?L-1-bonus:-1;
-      fork={y:-len-10,len,dead:-1,hit:false};for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.y<120&&(o.ty==='r'||o.ty==='g-'||o.ty==='g+'||o.l===1))obs.splice(i,1);}for(let k=0;k*48<len-40;k++)obs.push({l:bonus,y:-len-10+20+k*48,ty:k%6===5?'b':'c',f:1});warnBox(A,'🔀 岔路！哪一邊有金幣？',1100);});},5000);
+      fork={y:-len-10,len,dead:-1,hit:false,gap:A.R()<.5?{o:len*(.3+A.R()*.3),h:64}:null};for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.y<120&&(o.ty==='r'||o.ty==='g-'||o.ty==='g+'||o.l===1))obs.splice(i,1);}for(let k=0;k*48<len-40;k++)obs.push({l:bonus,y:-len-10+20+k*48,ty:k%6===5?'b':'c',f:1});if(fork.gap){obs.push({l:1,y:-len-10+fork.gap.o+fork.gap.h/2,ty:A.R()<.5?'b':'c',f:1});}warnBox(A,'🔀 岔路！哪一邊有金幣？',1100);});},5000);
     const mv=d=>{if(A.ended||stun>0)return;if(rev>0)d=-d;lane=Math.max(0,Math.min(L-1,lane+d));snd(500,.03,'triangle',.04);};
     A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')mv(-1);if(k==='right')mv(1);};cv.addEventListener('pointerdown',e=>{e.preventDefault();const [cx]=cvPos(cv,e);mv(cx<px?-1:1);});
     let revW=0;if(A.lv>=3)every(A,8000,()=>{if(fork||gate||quiet>0||rev>0||revW>0)return;revW=2;snd(440,.12,'square',.06);snd(440,.12,'square',.06,.5);snd(440,.12,'square',.06,1);snd(660,.25,'square',.07,1.5);},9000);
@@ -1097,7 +1097,7 @@ def({id:'zuoyou',name:'左右逢源',icon:'🛤️',bg:'bamboo',kind:'score',lim
       godAcc+=dt;if(godAcc>[6,5.5,5][A.lv-1]&&(!fork||fork.y>200)){godAcc=0;const bad=A.R()<[.4,.5,.55][A.lv-1];const go={l:Math.floor(A.R()*L),y:-30,ty:bad?'g-':'g+'};if(bad)addHz(go);else obs.push(go);}
       obs.forEach(o=>o.y+=v*dt);
       if(fork){fork.y+=v*dt;const top=fork.y,bot=fork.y+fork.len,pyT=Hh-95,pyB=Hh-45;
-        const hitNow=(lane===1&&bot>pyT&&top<pyB)||(lane===fork.dead&&top+30>pyT&&top<pyB);
+        const inGap=fork.gap&&(()=>{const g0=top+fork.gap.o,g1=g0+fork.gap.h;return pyT>=g0-6&&pyB<=g1+20;})();const hitNow=(lane===1&&bot>pyT&&top<pyB&&!inGap)||(lane===fork.dead&&top+30>pyT&&top<pyB);
         if(!fork.hit&&hitNow&&!(stun>0||inv>0)){fork.hit=true;A.miss(20,[px,Hh-70]);stun=.5;snd(140,.2,'sawtooth',.07);lane=lane===1?(fork.dead===0?L-1:0):(lane===0?L-1:0);}
         if(top>Hh+20){fork=null;}}
       if(gate){if(gate.warn>0){gate.warn-=dt;if(gate.warn<=0)gate.y=-gate.len;}else{gate.y+=v*dt;const top=gate.y,bot=gate.y+gate.len,pyT=Hh-95,pyB=Hh-45;
@@ -1114,7 +1114,9 @@ def({id:'zuoyou',name:'左右逢源',icon:'🛤️',bg:'bamboo',kind:'score',lim
       x.fillStyle='#d8c39a';x.fillRect(0,0,W,Hh);x.fillStyle='#c9b184';for(let i=0;i<L;i++)x.fillRect(i*lw+4,0,lw-8,Hh);
       x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=4;x.setLineDash([22,18]);x.lineDashOffset=-t*v;for(let i=1;i<L;i++){x.beginPath();x.moveTo(i*lw,0);x.lineTo(i*lw,Hh);x.stroke();}x.setLineDash([]);
       if(god){x.fillStyle=god.k==='fu'?'rgba(255,215,0,.16)':'rgba(90,60,140,.18)';x.fillRect(0,0,W,Hh);}
-      if(fork){const top=fork.y,len=fork.len;x.fillStyle='#6a9a4a';x.fillRect(lw+6,top,lw-12,len);x.font='24px serif';x.textAlign='center';x.textBaseline='middle';for(let yy=top+20;yy<top+len;yy+=44)x.fillText(['🌳','🌲','🎋'][((yy-top)/44|0)%3],lw*1.5,yy);
+      if(fork){const top=fork.y,len=fork.len,G=fork.gap;x.fillStyle='#6a9a4a';x.fillRect(lw+6,top,lw-12,len);x.font='24px serif';x.textAlign='center';x.textBaseline='middle';
+        if(G){x.fillStyle='#e8d6a8';x.fillRect(lw+6,top+G.o,lw-12,G.h);x.strokeStyle='#8a6a3a';x.lineWidth=2;x.setLineDash([5,5]);x.beginPath();x.moveTo(lw+10,top+G.o+G.h/2);x.lineTo(2*lw-10,top+G.o+G.h/2);x.stroke();x.setLineDash([]);}
+        for(let yy=top+20;yy<top+len;yy+=44){if(G&&yy>top+G.o-14&&yy<top+G.o+G.h+14)continue;x.fillText(['🌳','🌲','🎋'][((yy-top)/44|0)%3],lw*1.5,yy);}
         x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText('⬅️ 岔路 ➡️',lw*1.5,top+len+16);
         if(fork.dead>=0){x.fillStyle='#8b5a2b';x.fillRect(fork.dead*lw+6,top,lw-12,30);x.font='24px serif';x.fillText('🚧',fork.dead*lw+lw/2,top+15);x.font='22px serif';x.fillText('🚫 封路',fork.dead*lw+lw/2,top+len+16);}}
       if(gate&&gate.y!=null){for(let i=0;i<L;i++){if(i===gate.open)continue;x.fillStyle='#8b5a2b';x.fillRect(i*lw+6,gate.y,lw-12,gate.len);x.font='24px serif';x.textAlign='center';x.textBaseline='middle';for(let yy=gate.y+20;yy<gate.y+gate.len;yy+=46)x.fillText('🚧',i*lw+lw/2,yy);}}
@@ -1122,8 +1124,8 @@ def({id:'zuoyou',name:'左右逢源',icon:'🛤️',bg:'bamboo',kind:'score',lim
         x.fillStyle='rgba(46,139,87,.28)';x.fillRect(gate.open*lw+3,0,lw-6,150);x.font='bold 14px sans-serif';x.fillStyle='#fff';x.fillText('走這條！',gate.open*lw+lw/2,40);x.font='30px serif';x.fillText('⬆️',gate.open*lw+lw/2,82);x.globalAlpha=.85;x.fillText('⬆️',gate.open*lw+lw/2,124);x.globalAlpha=1;}
       x.textAlign='center';x.textBaseline='middle';obs.forEach(o=>{const cx=o.l*lw+lw/2;if(o.ty==='g+'||o.ty==='g-'){x.save();x.shadowColor=o.ty==='g+'?'#ffd700':'#7b5ea7';x.shadowBlur=16;x.font='34px serif';x.fillText(o.ty==='g+'?'😇':'👻',cx,o.y+Math.sin(t*6+o.y)*3);x.restore();return;}
         x.font=o.ty==='b'?'34px serif':'30px serif';x.fillText(o.ty==='r'?'🪨':o.ty==='b'?'💰':'🪙',cx,o.y);if(god&&god.k==='fu'&&o.ty!=='r'){x.font='bold 12px sans-serif';x.fillStyle='#b8860b';x.fillText('×2',cx+16,o.y-14);}});
-      if(revW>0){const on=Math.floor(t*6)%2;x.fillStyle=`rgba(217,52,43,${on?.28:.12})`;x.fillRect(0,0,W,Hh);x.fillStyle='rgba(255,255,255,.92)';x.fillRect(20,Hh/2-70,W-40,110);x.strokeStyle='#d32f2f';x.lineWidth=5;x.strokeRect(20,Hh/2-70,W-40,110);x.font='bold 26px sans-serif';x.fillStyle='#b71c1c';x.fillText('⚠️ 左右要顛倒了！',W/2,Hh/2-38);x.font='bold 44px sans-serif';x.fillText(String(Math.ceil(revW)),W/2,Hh/2+8);}
-      if(rev>0){const on=Math.floor(t*4)%2;x.fillStyle='rgba(217,52,43,.2)';x.fillRect(0,0,W,Hh);x.strokeStyle=on?'#ff1744':'#ff8a80';x.lineWidth=10;x.strokeRect(5,5,W-10,Hh-10);x.fillStyle='rgba(183,28,28,.9)';x.fillRect(W/2-100,30,200,40);x.font='bold 20px sans-serif';x.fillStyle='#fff';x.fillText(`🔄 顛倒中 ${rev.toFixed(1)}`,W/2,50);x.font='bold 28px sans-serif';x.globalAlpha=.55;x.fillText('⬅️➡️',W/2,Hh/2);x.globalAlpha=1;}
+      if(revW>0){x.save();x.lineJoin='round';x.strokeStyle='#fff';x.fillStyle='#c62828';x.font='bold 26px sans-serif';x.lineWidth=6;x.strokeText('⚠️ 左右要顛倒了！',W/2,Hh/2-38);x.fillText('⚠️ 左右要顛倒了！',W/2,Hh/2-38);x.font='bold 54px sans-serif';x.lineWidth=8;x.strokeText(String(Math.ceil(revW)),W/2,Hh/2+14);x.fillText(String(Math.ceil(revW)),W/2,Hh/2+14);x.restore();}
+      if(rev>0){const end=rev<1.2,on=Math.floor(t*(end?10:4))%2;if(!end||on){x.fillStyle='rgba(217,52,43,.2)';x.fillRect(0,0,W,Hh);}if(end){x.save();x.lineJoin='round';x.font='bold 18px sans-serif';x.strokeStyle='#fff';x.lineWidth=5;x.fillStyle='#2e7d32';x.strokeText('✅ 快恢復了！',W/2,92);x.fillText('✅ 快恢復了！',W/2,92);x.restore();}x.strokeStyle=on?'#ff1744':'#ff8a80';x.lineWidth=10;x.strokeRect(5,5,W-10,Hh-10);x.fillStyle='rgba(183,28,28,.9)';x.fillRect(W/2-100,30,200,40);x.font='bold 20px sans-serif';x.fillStyle='#fff';x.fillText(`🔄 顛倒中 ${rev.toFixed(1)}`,W/2,50);x.font='bold 28px sans-serif';x.globalAlpha=.55;x.fillText('⬅️➡️',W/2,Hh/2);x.globalAlpha=1;}
       if(god){const fu=god.k==='fu';x.fillStyle=fu?'rgba(255,243,176,.95)':'rgba(217,200,240,.95)';x.fillRect(W/2-90,40,180,30);x.strokeStyle=fu?'#f0b429':'#7b5ea7';x.lineWidth=2;x.strokeRect(W/2-90,40,180,30);x.fillStyle=fu?'#f0b429':'#7b5ea7';x.fillRect(W/2-88,64,176*(god.t/GOD_T),4);
         x.font='bold 15px sans-serif';x.fillStyle=fu?'#8a5a00':'#4a2c7a';x.fillText(fu?`😇 金幣加倍 ${god.t.toFixed(1)}s`:`👻 金幣減半 ${god.t.toFixed(1)}s`,W/2,54);}
       x.globalAlpha=stun>0?.5:inv>0?(Math.floor(t*12)%2?.35:1):1;drawAv(x,A.img,px,Hh-70,52);x.globalAlpha=1;if(stun>0){x.font='22px serif';x.fillText('💫',px,Hh-104);}
@@ -1939,7 +1941,7 @@ async function play(g,lv,seed,who,opt){
   ov.classList.add('big');stripShow(g,lv);H.sc.textContent='🏅 0';
   return await new Promise(resolve=>{
     let ended=false,score=0,raf=0;let t0=mgNow();let last=t0;const timers=[];let hp=HP,softN=0,nextHeal=500,hurtAt=-9e9,lastGain=0,stg=0,dead=0,stg0=mgNow(),restarting=false;
-    const scTxt=()=>'🏅 '+score+(HP?'　'+'❤️'.repeat(Math.max(0,hp))+'🤍'.repeat(Math.max(0,HP-hp)):'');
+    const scTxt=()=>'🏅 '+score+(HP?'　'+(hp>3?'❤️×'+hp:'❤️'.repeat(Math.max(0,hp))+'🤍'.repeat(Math.max(0,Math.min(3,HP)-hp))):'');
     const pos=at=>{if(at&&at.getBoundingClientRect){const r=at.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/3];}
       if(Array.isArray(at)&&A.cv){const r=A.cv.getBoundingClientRect();return [r.left+at[0]*r.width/(A.cv._lw||A.cv.width),r.top+at[1]*r.height/(A.cv._lh||A.cv.height)];}
       const r=H.b.getBoundingClientRect();return [r.left+r.width/2,r.top+60];};
