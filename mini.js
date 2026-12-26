@@ -335,11 +335,11 @@ const def=g=>GAMES.push(g);
 css.textContent+=`
 .mgseq span.gold{background:#fff3c4;border-color:#f0b429;box-shadow:0 0 10px #f0b429}
 .mgcell.gold{background:#fff3c4;border-color:#f0b429;box-shadow:0 0 10px #f0b429}
-.mgwarn{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;background:#d9342b;color:#fff;font-weight:900;border-radius:14px;padding:4px 14px;font-size:18px;pointer-events:none;animation:mgblink .4s infinite alternate}
+.mgwarn{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:4;background:#d9342b;color:#fff;font-weight:900;border-radius:14px;padding:3px 12px;font-size:16px;white-space:nowrap;pointer-events:none;animation:mgblink .4s infinite alternate}
 @keyframes mgblink{from{opacity:1}to{opacity:.55}}
 `;
 /* 畫面上方的提示（干擾、特殊狀況） */
-function warnBox(A,txt,ms){const w=mk('div');w.className='mgwarn';w.textContent=txt;A.stage.appendChild(w);A.after(ms||1400,()=>w.remove());}
+function warnBox(A,txt,ms){const w=mk('div');w.className='mgwarn';w.textContent=txt;A.stage.appendChild(w);try{const mx=((A.cv&&A.cv.offsetWidth)||A.stage.offsetWidth||320)*.96;let fs=16;w.style.fontSize=fs+'px';while(w.offsetWidth>mx&&fs>10){fs--;w.style.fontSize=fs+'px';}}catch(e){}A.after(ms||1400,()=>w.remove());}
 /* 每隔一段時間做一件事（干擾） */
 function every(A,ms,fn,first){const f=()=>{if(A.ended)return;fn();A.after(ms*(.8+A.R()*.4),f);};A.after(first!=null?first:ms,f);}
 
@@ -1503,7 +1503,7 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
     const isFall=ty=>!!FALL[ty];let nC=0;
     const pickFall=()=>{const lv=A.lv;if(nC<2&&A.R()<[.12,.14,.16][lv-1]){nC++;return 'fallC';}const w=lv===1?[['fall',5],['fallA',5]]:lv===2?[['fall',35],['fallA',35],['fallB',30]]:[['fall',30],['fallA',35],['fallB',35]];let r=A.R()*w.reduce((a,b)=>a+b[1],0);for(const [k,v] of w){if((r-=v)<0)return k;}return 'fallA';};
     const mkZone=()=>{const lv=A.lv,r=A.R();let z;
-      if(lv>=2&&r<[0,.22,.3][lv-1]+BO*.03){const ty=lv>=3?['fast','slow','dry']:pickR([['fast','slow','n'],['fast','slow','dry']],A.R);z={len:380+A.R()*120,t:shuffleR(ty,A.R),fork:1,pre:260};warnBox(A,'🔀 前方分岔！三條水流不一樣，先選好！',1300);}
+      if(lv>=2&&r<[0,.22,.3][lv-1]+BO*.03){const ty=lv>=3?['fast','slow','dry']:pickR([['fast','slow','n'],['fast','slow','dry']],A.R);z={len:380+A.R()*120,t:shuffleR(ty,A.R),fork:1,pre:260};warnBox(A,'🔀 前方分岔，先選好水道！',1300);}
       else if(r<.52){let ty=pickR(['fast','slow','fast','slow','fall'],A.R);if(ty==='fall'){ty=pickFall();if(ty==='fallC'&&A.lv>=3){const l=Math.floor(A.R()*L),tt=['n','n','n'];tt[l]=ty;z={len:FALL[ty].len,t:tt};}else z={len:FALL[ty].len,t:[ty,ty,ty]};}else z={len:240+A.R()*180,t:[ty,ty,ty]};}
       else if(r<.78){const ty=pickR(['fast','slow','dry'],A.R),l=Math.floor(A.R()*L),tt=['n','n','n'];tt[l]=ty;z={len:280+A.R()*220,t:tt};}
       else{let ty=pickR(['fast','slow','dry','fall','fall'],A.R);if(ty==='fall')ty=pickFall();const l=Math.floor(A.R()*L),tt=['n','n','n'];tt[l]=ty;z={len:isFall(ty)?FALL[ty].len:70+A.R()*80,t:tt};}
@@ -1571,7 +1571,10 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       Z.forEach(z=>{for(let l=0;l<L;l++){const ty=z.t[l];if(ty==='n')continue;const X0=l*lw+(l===0?14:2),X1=(l+1)*lw-(l===L-1?14:2),y0=z.y,h=z.len;
           if(ty==='fast'){x.fillStyle='rgba(8,52,110,.55)';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;for(let yy=y0+40-((t*260)%40);yy<y0+h-8;yy+=40){x.beginPath();x.moveTo((X0+X1)/2-10,yy+8);x.lineTo((X0+X1)/2,yy-2);x.lineTo((X0+X1)/2+10,yy+8);x.stroke();}x.font='bold 13px sans-serif';x.fillStyle='#fff';x.fillText('⏫ 急流',(X0+X1)/2,y0+h-12);}
           else if(ty==='slow'){x.fillStyle='rgba(215,245,255,.62)';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='rgba(214,110,40,.9)';x.lineWidth=3;for(let yy=y0+((t*60)%40);yy<y0+h-8;yy+=40){x.beginPath();x.moveTo((X0+X1)/2-10,yy);x.lineTo((X0+X1)/2,yy+10);x.lineTo((X0+X1)/2+10,yy);x.stroke();}x.font='bold 13px sans-serif';x.fillStyle='#a0521c';x.fillText('⏬ 逆流',(X0+X1)/2,y0+h-12);}
-          else if(ty==='dry'){x.fillStyle='#d9bf86';x.fillRect(X0,y0,X1-X0,h);x.strokeStyle='#a8874f';x.lineWidth=1.5;for(let yy=y0+14;yy<y0+h;yy+=26){x.beginPath();x.moveTo(X0+8,yy);x.lineTo(X0+20,yy+8);x.lineTo(X0+34,yy-2);x.lineTo(X1-8,yy+6);x.stroke();}x.font='22px serif';for(let yy=y0+24;yy<y0+h-10;yy+=70){if(z.gap&&yy>y0+z.gap[0]-14&&yy<y0+z.gap[1]+14)continue;x.fillText('🏜️',(X0+X1)/2,yy);}x.font='bold 13px sans-serif';x.fillStyle='#7a4a12';x.fillText('乾枯',(X0+X1)/2,y0+h-12);
+          else if(ty==='dry'){const wd=X1-X0;x.fillStyle='#8a6a45';x.fillRect(X0,y0,wd,h);x.strokeStyle='#4e3824';x.lineWidth=1.8;x.lineJoin='round';
+            for(let yy=y0+12,k=0;yy<y0+h-6;yy+=28,k++){const sh=(k*37)%11;x.beginPath();x.moveTo(X0+4,yy+sh%5);x.lineTo(X0+wd*.22,yy+6);x.lineTo(X0+wd*.38,yy+1);x.lineTo(X0+wd*.58,yy+9);x.lineTo(X0+wd*.76,yy+3);x.lineTo(X1-4,yy+8);x.stroke();x.beginPath();const bx=X0+wd*(.3+(sh%4)*.12);x.moveTo(bx,yy+4);x.lineTo(bx-4,yy+15);x.lineTo(bx+3,yy+24);x.stroke();}
+            x.fillStyle='#6b5236';for(let yy=y0+22,k=0;yy<y0+h-8;yy+=46,k++){x.beginPath();x.ellipse(X0+wd*(k%2?.72:.26),yy,4+(k%3),3,0,0,7);x.fill();}
+            x.font='bold 13px sans-serif';x.fillStyle='#f3e2c4';x.fillText('乾枯',(X0+X1)/2,y0+h-12);
             if(z.gap){const g0=y0+z.gap[0],g1=y0+z.gap[1];x.fillStyle='#6fb9cc';x.fillRect(X0,g0,X1-X0,g1-g0);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;for(let yy=g0+12;yy<g1-6;yy+=22){x.beginPath();x.moveTo(X0+10,yy);x.quadraticCurveTo((X0+X1)/2,yy+6,X1-10,yy);x.stroke();}x.font='bold 12px sans-serif';x.fillStyle='#0d4f6b';x.fillText('↔ 可通過',(X0+X1)/2,(g0+g1)/2);}}
           else if(isFall(ty))drawFall(ty,X0,X1,y0,h,z.used);}
         if(z.fork){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;x.setLineDash([14,12]);for(let l=1;l<L;l++){x.beginPath();x.moveTo(l*lw,z.y);x.lineTo(l*lw,z.y+z.len);x.stroke();}x.setLineDash([]);x.font='bold 14px sans-serif';x.fillStyle='#fff';x.fillText('🔀 分岔水道',W/2,z.y+z.len+14);}});
