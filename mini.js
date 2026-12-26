@@ -202,8 +202,10 @@ function padBtns(keys,opt){
     b.textContent={up:'⬆️',down:'⬇️',left:'⬅️',right:'➡️',a:(opt&&opt.aLabel)||'Ⓐ',b:(opt&&opt.bLabel)||'Ⓑ'}[k]||k;
     const dn=e=>{e.preventDefault();window.__mgPadT=Date.now();IN.hold[k]=true;IN.fn&&IN.fn(k,true);},up=e=>{e.preventDefault();window.__mgPadT=Date.now();if(!IN.hold[k])return;IN.hold[k]=false;IN.fn&&IN.fn(k,false);};
     b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
-    H.f.appendChild(b);});
+    b.classList.add('k-'+k);H.f.appendChild(b);});
+  H.f.classList.add('fill');H.f.classList.toggle('six',keys.length===6);
 }
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:760px){#mgOv .mgf.fill{gap:6px;padding-left:8px!important;padding-right:8px!important;justify-content:stretch}#mgOv .mgf.fill>.mgbtn{flex:1 1 0;min-width:0;max-width:none!important;width:auto}#mgOv .mgf.fill.six>.mgbtn{flex:1 1 calc(25% - 6px)}#mgOv .mgf.fill.six>.mgbtn.k-a,#mgOv .mgf.fill.six>.mgbtn.k-b{flex:1 1 calc(50% - 6px);order:-1}#mgOv .mgf.fill.six>.k-left{order:1}#mgOv .mgf.fill.six>.k-up{order:2}#mgOv .mgf.fill.six>.k-down{order:3}#mgOv .mgf.fill.six>.k-right{order:4}}';document.head.appendChild(st);})();
 
 /* 方向鍵和下方「暫停／跳出…」離太近：剛按完方向鍵 0.8 秒內，或手指不是從那顆按鈕按下去的，都不算按到下方按鈕 */
 (function(){const sel='#mgOv .mgx button';
@@ -1933,7 +1935,7 @@ async function play(g,lv,seed,who,opt){
   setHead(`${g.icon} ${g.name}`,HP?`${lvLab(lv,Math.max(0,LV0-3))}　❤️×${HP}・不限時`:`${lvLab(lv,0)}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');setBar(1);
   H.b.innerHTML=`<div class="mgintro"><div class="big">${g.icon}</div><h3>${esc(g.name)}</h3><div class="mglv lv${lv}">難度：${lvLab(lv,Math.max(0,LV0-3))} ${LV0>3?'':LVN[lv]}${HP?(EN?'<small>（不換關，一直玩下去，每 25 秒速度加快，越來越難）</small>':'<small>（每 2 關升一級，困難之後進入極難，越來越難）</small>'):''}</div>${g.mean?`<div class="idiom">📜 <b>${esc(g.name)}</b>：${g.mean}</div>`:''}<div class="how mgguide">${guideHTML(g,lv,HP?'':g.kind==='time'?'全部完成後，剩下的秒數還會加分':'時間內分數越高越好')}</div>${shotsHTML(g)}${HP?`<div class="lim" style="line-height:1.5">🎯 分數模式：有 <b style="color:#d9342b">${'❤️'.repeat(HP)}</b> ${HP} 條命・<b>不限時間</b><br><small style="font-size:15px">做錯、被打到、漏掉就少 1 條命（命用完就結束）・${g.kind==='time'?'完成一關會接著下一關 '+cG('+'+(20+10*lv)):'撐越久越難'}${g.hpSoft?`・這款要錯 ${g.hpSoft} 次才少 1 命`:''}${g.hpTimed?`・每關限時 ${lim0/1000} 秒，時間到少 1 命並換一張新迷宮`:''}${g.cat==='ctrl'?'・每得 500 分補 1 命（最多 5 命）':''}・太久沒得分也會少命</small></div>`:`<div class="lim">⏱️ 限時 <b style="color:#d9342b">${lim/1000} 秒</b></div>`}${who||cid?`<div style="font-size:20px;font-weight:800">${cid?avHTML(cid,54):''} ${who?'輪到：'+esc(who):''}</div>`:''}</div>`;
   CUR.hp=HP;CUR.lv0=LV0;try{if(window.MGSCORE&&!opt.auto){H.t.innerHTML=MGSCORE.head(g.id,HP);H.w.style.display='none';H.t.classList.add('mgscH');}}catch(e){}
-  H.f.innerHTML='';
+  H.f.innerHTML='';H.f.classList.remove('fill','six');
   window.MG_PAD=true;
   await new Promise(res=>{
     if(opt.auto){let k=Math.ceil((opt.auto||3000)/1000);const s=mk('div');s.className='mgmsg';H.b.appendChild(s);const tk=()=>{if(PAUSE.on){setTimeout(tk,300);return;}s.textContent='即將開始…';cnt(k);if(k--<=0){cnt(null);return res();}setTimeout(tk,1000);};tk();return;}
@@ -1944,7 +1946,7 @@ async function play(g,lv,seed,who,opt){
     let left=15;const s=mk('div','font-size:14px');s.className='mgmsg';H.b.appendChild(s);
     s.textContent='（左上角倒數完會自動開始・T／Ⓧ、Y／Ⓨ 上下捲動說明）';const tk=()=>{if(done){cnt(null);return;}if(PAUSE.on||document.getElementById('mgZoom')){setTimeout(tk,300);return;}cnt(left);if(left--<=0){cnt(null);return go();}setTimeout(tk,1000);};tk();
   });
-  H.f.innerHTML='';
+  H.f.innerHTML='';H.f.classList.remove('fill','six');
   H.b.innerHTML='';
   const outer=mk('div','position:relative;flex-shrink:0');const inner=mk('div');inner.className='mgin';outer.appendChild(inner);H.b.appendChild(outer);
   ov.classList.add('big');stripShow(g,lv);H.sc.textContent='🏅 0';
@@ -1984,7 +1986,7 @@ async function play(g,lv,seed,who,opt){
       try{setHead(`${g.icon} ${g.name}`,`${lvLab(lv,nb)}　❤️ 第 ${stg+1} 關`,who?`👤 ${who}`:'');H.tp.innerHTML=legHTML(g,lv);}catch(e){}
       const o=mk('div');o.className='mgtr';o.innerHTML=`<div>${clear?`✅ 過關！+${b}`:'🏁 這輪結束'}</div>${up?`<div style="color:#ffd54f;font-size:.8em">⬆️ 難度提升！</div>`:''}<small>第 ${stg+1} 關・${lvLab(lv,nb)}・準備中…</small>`;ov.querySelector('.mgp').appendChild(o);try{(SFX0.good)();}catch(e){}
       setTimeout(()=>{o.remove();if(ended)return;try{A.cleanup&&A.cleanup();}catch(e){}A._rem=null;timers.length=0;A.onKey=null;A.onTick=null;A.cleanup=null;A.cv=null;A.block=0;A.streak=0;inner.innerHTML='';inner.style.cssText='';
-        H.f.innerHTML='';t0=mgNow();last=t0;stg0=t0;lastGain=t0;A._rem=null;restarting=false;A.ended=false;
+        H.f.innerHTML='';H.f.classList.remove('fill','six');t0=mgNow();last=t0;stg0=t0;lastGain=t0;A._rem=null;restarting=false;A.ended=false;
         try{g.init(A);}catch(e){console.error(e);finish(true,'end');return;}if(!A.onKey&&!['ganlin','xianxiang'].includes(g.id))vcStart();else vcStop();fit();requestAnimationFrame(fit);},1300);}
     let lastFit=0,rampAt=0;const fit=(soft)=>{if(ended)return;const s0=A.scale;outer.style.width='';outer.style.height='';inner.style.transform='';inner.style.width='';
       const hid=[...inner.querySelectorAll('.mgwarn,.mgmsg.live,.mgpop,.mgcdT')].filter(e=>e.style.display!=='none');hid.forEach(e=>e.style.display='none');
@@ -1994,7 +1996,7 @@ async function play(g,lv,seed,who,opt){
     function finish(ok,why){if(ended)return;IN.useB=false;vcStop();ov.classList.remove('big');window.__noBgm=0;window.removeEventListener('resize',onRs);ended=true;A.ended=true;cancelAnimationFrame(raf);IN.fn=null;IN.hold={};CUR.quit=null;CUR.A=null;try{A.cleanup&&A.cleanup();}catch(e){}
       const out={ok:why==='done'||why==='dead'||(g.kind==='score'&&why!=='quit'),ms:Math.round(HP?mgNow()-T00:A.t()),score,quit:why==='quit'};if(HP){out.hp=1;out.stg=stg;}
       try{if(!out.quit&&window.MGREC)MGREC(g,LV0,HP,out);}catch(e){}
-      H.f.innerHTML='';H.x.innerHTML='';H.top.innerHTML='';H.tp.innerHTML='';cnt(null);
+      H.f.innerHTML='';H.f.classList.remove('fill','six');H.x.innerHTML='';H.top.innerHTML='';H.tp.innerHTML='';cnt(null);
       setTimeout(()=>{if(EXITING)return;H.b.innerHTML=`<div class="mgres">${why==='dead'?'💔 命用完了！':why==='done'?'🎉 完成！':why==='quit'?'🚪 跳出':why==='end'?'🏁 結束！':'⏰ 時間到！'}<br>🏅 ${score} 分${why==='done'&&g.kind==='time'?`<br><small>✅ ${(out.ms/1000).toFixed(1)} 秒完成</small>`:''}</div>`;try{(score>0?SFX0.good:SFX0.badfx)();}catch(e){}},why==='done'?650:50);
       setTimeout(()=>{if(!EVT)window.MG_PAD=false;resolve(out);},why==='done'?2200:1700);}
     window.__noBgm=!!g.noBgm;CUR.A=A;CUR.quit=()=>finish(false,'quit');const T00=mgNow();lastGain=T00;H.sc.textContent=scTxt();
@@ -2150,7 +2152,7 @@ function bcast(o){if(isNet())netSend(o);}
 function board(g,rows,msg){
   H.b.innerHTML=`<div class="mgboard">${rows.map((r,i)=>`<div class="row ${i===0&&r.v>0?'top':''}"><span class="rk">${r.v>0?['🥇','🥈','🥉','4'][i]||i+1:'—'}</span>${r.c?avHTML(r.c,34):''}<span class="nm">${esc(r.name)}</span><span>${esc(r.txt)}</span></div>`).join('')}</div><div class="mgmsg" style="background:#fffdf7;border-radius:12px;padding:4px 12px">${esc(msg||'')}</div>`;
 }
-function showBoard(g,rows,msg){ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}・成績`,'','');setBar(0);H.f.innerHTML='';board(g,rows,msg);
+function showBoard(g,rows,msg){ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}・成績`,'','');setBar(0);H.f.innerHTML='';H.f.classList.remove('fill','six');board(g,rows,msg);
   bcast({t:'mgst',g:g.id,rows:rows.map(r=>({name:r.name,txt:r.txt,v:r.v,c:r.c})),msg:msg||''});}
 async function askAnswer(p,q,opts){
   const html=`<div class="mgq"><div class="mgtag">🎪 小遊戲搶答・${esc(p.name)} 搶答！</div><div class="qq">${q[0]}</div><div class="opts">${opts.map((o,i)=>`<button data-v="${i}">${'ABCD'[i]}. ${o}</button>`).join('')}</div><div class="tbar"><i style="animation-duration:12s"></i></div><div style="font-size:13px;opacity:.7;margin-top:4px">限時 12 秒・答錯不扣分</div></div>`;
@@ -2177,7 +2179,7 @@ async function runEvent(ctx){if(ctx&&ctx.mode==='mono')SOLO=null;
     const locals=players.filter(p=>!p.cpu&&!p.remote);
     for(const p of locals){if(g0!==GAME)return;res[p.idx]=await play(g,lv,base+p.idx*7919,locals.length>1||remotes.length?p.name:'',{char:p.char&&p.char.id,shake:cfg().shake,hp:QM&&(SOLO==='gym'||isVS())&&+mgc().hp?3:0});}
     const R=mulberry(base^0x5bd1e995);players.filter(p=>p.cpu).forEach(p=>res[p.idx]=cpuRes(g,lv,R));
-    if(remotes.length){CUR={g,lv,who:''};ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}`,'','');H.f.innerHTML='';H.sc.textContent='';
+    if(remotes.length){CUR={g,lv,who:''};ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}`,'','');H.f.innerHTML='';H.f.classList.remove('fill','six');H.sc.textContent='';
       const wb=()=>{H.b.innerHTML=`<div class="mgmsg">⏳ 等待連線玩家完成…<br><small>${remotes.map(p=>`${esc(p.name)} ${(MGW[id]||{})[p.remote]?'✅':'🎮'}`).join('　')}</small></div>`;};
       const pb=mk('button');pb.textContent='⏸️ 暫停';pb.onclick=()=>pauseSet(true,myName(),true);H.x.appendChild(pb);
       let until=mgNow()+(g.limit(lv)+30)*1000;
@@ -2280,12 +2282,12 @@ if(typeof hostMsg==='function'){
       if(m.t==='mgclose'){closeModal();return;}
       if(m.t==='mgend'){PAUSE.on=false;pzShow();if(!window.MG_PAD){ovShow(false);CUR=null;}return;}
       const g=GAMES.find(x=>x.id===m.g);if(!g)return;
-      if(m.t==='mgst'){if(window.MG_PAD)return;ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}・成績`,'','');setBar(0);H.f.innerHTML='';board(g,(m.rows||[]).map(r=>({name:String(r.name||''),txt:String(r.txt||''),v:+r.v||0,c:typeof r.c==='string'&&/^[a-z0-9_]+$/i.test(r.c)?r.c:''})),String(m.msg||''));return;}
+      if(m.t==='mgst'){if(window.MG_PAD)return;ovShow(true);setBg('paper');H.x.innerHTML='';setHead(`${g.icon} ${g.name}・成績`,'','');setBar(0);H.f.innerHTML='';H.f.classList.remove('fill','six');board(g,(m.rows||[]).map(r=>({name:String(r.name||''),txt:String(r.txt||''),v:+r.v||0,c:typeof r.c==='string'&&/^[a-z0-9_]+$/i.test(r.c)?r.c:''})),String(m.msg||''));return;}
       const me=(m.players||[]).find(x=>x[0]===NET.me);if(!me)return;
       PAUSE.on=false;PAUSE.acc=0;pzShow();
       const cid=typeof me[3]==='string'&&/^[a-z0-9_]+$/i.test(me[3])?me[3]:'';
       (async()=>{const r=await play(g,Math.max(1,Math.min(3,+m.lv||1)),(+m.seed||1)+(+me[1]||0)*7919,'',{auto:3000,char:cid,shake:!!m.sh});netSend({t:'mgr',id:m.id,r});
-        if(ov.classList.contains('on')){CUR={g,lv:+m.lv||1};setHead(`${g.icon} ${g.name}`,'','');H.f.innerHTML='';H.x.innerHTML='';H.b.innerHTML='<div class="mgmsg">⏳ 等待其他玩家完成…</div>';
+        if(ov.classList.contains('on')){CUR={g,lv:+m.lv||1};setHead(`${g.icon} ${g.name}`,'','');H.f.innerHTML='';H.f.classList.remove('fill','six');H.x.innerHTML='';H.b.innerHTML='<div class="mgmsg">⏳ 等待其他玩家完成…</div>';
           const pb=mk('button');pb.textContent='⏸️ 暫停';pb.onclick=()=>pauseSet(true,myName(),true);H.x.appendChild(pb);}})();
       return;}
     return _cm.apply(this,arguments);};
