@@ -50,7 +50,7 @@ css.textContent=`
 #gdOv .gdbk{font:inherit;font-size:15px;font-weight:800;border:2px solid #c9a66b;background:#fff;border-radius:14px;padding:5px 12px;cursor:pointer;color:#5a3d22;margin-bottom:8px}
 #gdOv .gdf{padding:5px 12px;font-size:12px;text-align:center;color:#7a5a3a;background:#f6e6c4;border-top:2px solid #e2cfa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ttGuide{background:#4f6b7a!important;box-shadow:0 5px 0 #33495a,0 8px 20px rgba(0,0,0,.18)!important}#ttStory{background:#a23a5a!important;box-shadow:0 5px 0 #6e2340,0 8px 20px rgba(0,0,0,.18)!important}#ttEncy{background:#5b4a9a!important;box-shadow:0 5px 0 #3c2f6e,0 8px 20px rgba(0,0,0,.18)!important}
-.jiBox{margin-top:8px;text-align:left;font-size:14px;line-height:1.6;background:#fff6e3;border:2px solid #f0d39a;border-radius:12px;padding:6px 10px;color:#5a3d22}.jiBox b{color:#b5522e}.jiNo{display:inline-block;font-size:12px;font-weight:800;background:#7a3b12;color:#fff;border-radius:99px;padding:0 8px;margin-right:2px}.jiS{margin-top:4px;font-size:13px;border-top:1px dashed #f0d39a;padding-top:4px}.jiS b{color:#7a3b12}
+.jiBox{margin-top:8px;text-align:left;font-size:14px;line-height:1.6;background:#fff6e3;border:2px solid #f0d39a;border-radius:12px;padding:6px 10px;color:#5a3d22}.jiBox b{color:#b5522e}.jiL{margin-top:6px;font-weight:800}.jiT{color:#8a4a12}.jiV{padding-left:4px}.jiQ{color:#2e7d32;font-weight:700}.jiP{color:#1d4ed8;font-weight:700}.jiHd{margin-bottom:-2px}.jiArt{margin-top:8px;border:2px solid #ecdcbb;border-radius:14px;overflow:hidden;background:#fff}.jiArt svg{max-height:230px;width:auto!important;max-width:100%;margin:0 auto}.jiCap{text-align:center;font-size:14px;font-weight:800;color:#2e7d32;padding:5px 6px 6px;background:#f5fbef}#efx.ji .ebox{width:min(760px,94vw);max-width:min(760px,94vw);box-sizing:border-box}#efx.ji .eic{font-size:60px}.jiNo{display:inline-block;font-size:12px;font-weight:800;background:#7a3b12;color:#fff;border-radius:99px;padding:0 8px;margin-right:2px}.jiS{margin-top:4px;font-size:13px;border-top:1px dashed #f0d39a;padding-top:4px}.jiS b{color:#7a3b12}
 #efx .ebox{max-width:min(520px,90vw)}#efx.ji.on{animation-duration:7s!important}
 #gdOv .gdfx{font-size:13.5px;background:#effaf1;border:1.5px solid #9fd8b6;border-radius:10px;padding:3px 9px;color:#1f6640}
 #gdOv .sv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
@@ -110,7 +110,10 @@ const JI36={
 };
 window.JI36=JI36;
 const jiFind=s=>{s=String(s||'');for(const k in JI36)if(s.includes(k))return k;return null;};
-const jiHTML=(k,short)=>{const j=JI36[k];if(!j)return '';return `<div class="jiBox"><div><span class="jiNo">第 ${j[0]} 計</span> 💡 <b>意思</b>：${j[1]}</div>${short?'':`<div class="jiS">📜 <b>典故</b>：${j[2]}</div>`}</div>`;};
+const JINAMES=['官渡之戰','赤壁之戰','長平之戰','夷陵之戰','唐太宗','薛仁貴','司馬懿','諸葛亮','孔子','子貢','吳王','魏收','曹操','袁紹','烏巢','孫策','廬江','劉勳','王魯','南唐','白起','趙括','劉表','劉琦','勾踐','西施','夫差','蔣幹','周瑜','蔡瑁','張允','姜維','孫臏','邯鄲','大梁','桂陵','陸遜','劉備','班超','莎車','龜茲','齊國','魯國','吳國','越國','魏國','趙國','秦'];
+const jiCol=s=>{s=String(s).replace(/「([^」]{1,60})」/g,'<span class="jiQ">「$1」</span>').replace(/《([^》]{1,24})》/g,'<span class="jiP">《$1》</span>');const re=new RegExp('('+JINAMES.join('|')+')(?![^<]*>)','g');return s.replace(re,'<span class="jiP">$1</span>');};
+const jiHTML=(k,short)=>{const j=JI36[k];if(!j)return '';const art=!short&&window.JIART&&JIART[k];
+  return `<div class="jiBox"><div class="jiHd"><span class="jiNo">第 ${j[0]} 計</span></div><div class="jiL">💡 <span class="jiT">意思</span></div><div class="jiV">${j[1]}</div>${short?'':`<div class="jiL">📜 <span class="jiT">典故</span></div><div class="jiV">${jiCol(j[2])}</div>`}${art?`<div class="jiArt">${art.svg()}<div class="jiCap">${art.cap}</div></div>`:''}</div>`;};
 
 /* ---------- 共用小工具 ---------- */
 const K=(...ks)=>ks.map(k=>`<kbd>${k}</kbd>`).join(' ');
