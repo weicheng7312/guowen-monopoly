@@ -1759,7 +1759,7 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[5
     let t=0;const off=p=>p.mv?Math.sin(t*1.3+p.ph)*38*p.mv:0;
     const SP=[118,132,146][A.lv-1]+BO*10,G=1700,JV=-560;
     let wk=0,px=W/2,py=0,dir=1,vy=0,on=P[0],camY=-Hh+46,best=0,inv=0,hold=0,offT=0,wallT=0,won=false,ts=0;
-    const press=big=>{if(A.ended||won)return;const J=big?JV*1.42:JV;
+    const press=big=>{if(A.ended||won||wk>0)return;const J=big?JV*1.42:JV;
       if(on||offT>0){vy=J;on=null;offT=0;snd(big?440:560,.08,'triangle',.06);if(big)snd(660,.1,'triangle',.04,.05);}
       else if(wallT>0&&!big){vy=J*1.05;wallT=0;A.msg('🧱 蹬牆！');snd(760,.08,'square',.05);snd(1020,.08,'triangle',.04,.05);}};
     A.useB=true;IN.useB=true;A.onKey=(k,dn)=>{if(!dn)return;if(k==='a')press(false);else if(k==='up'||k==='b')press(true);};
