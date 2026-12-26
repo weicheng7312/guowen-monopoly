@@ -2695,15 +2695,20 @@ function musicPicker(){
   const d=document.createElement('div');d.className='muspk';
   d.innerHTML=`<div class="mpbox"><div class="mpt">🎵 選擇背景音樂</div><div style="font-size:13px;opacity:.7;margin-bottom:8px">遊戲中隨時可以換（遊戲不會暫停）；這局結束後回到自動</div><div class="mpg">
     <button class="${on&&cur==='auto'?'on':''}" data-v="auto">🎲 自動（依難度）</button><button class="${!on?'on':''}" data-v="off">🔇 關閉音樂</button>
-    ${SONG_LIST.map(([k,n])=>`<button class="${on&&cur===k?'on':''}" data-v="${k}">${n}</button>`).join('')}</div><button class="mpx" data-v="x">關閉</button></div>`;
-  document.body.appendChild(d);
-  d.onclick=e=>{const b=e.target.closest('[data-v]');if(e.target===d){d.remove();return;}if(!b)return;d.remove();pickSong(b.dataset.v);};}
-function pickSong(v){
+    ${SONG_LIST.map(([k,n])=>`<button class="${on&&cur===k?'on':''}" data-v="${k}">${n}</button>`).join('')}</div><div class="mpok" style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="mpx" data-v="ok" style="background:#2e8b57;color:#fff;border-color:#1f6640">✅ 確定</button><button class="mpx" data-v="x">✖ 取消</button></div><div style="font-size:12px;opacity:.65;margin-top:4px">點曲目可以先試聽，確定了再按「確定」</div></div>`;
+  document.body.appendChild(d);const prev={bgm:SND.bgm,pick:MUS.pick};let changed=false;
+  const close=ok=>{d.remove();if(ok){if(changed)toast(`🎵 ${!SND.bgm?'音樂已關閉':MUS.pick?SONG_LIST.find(x=>x[0]===MUS.pick)[1]:'自動（依難度）'}`,1200,true);return;}
+    if(!changed)return;if(!prev.bgm)pickSong('off',true);else pickSong(prev.pick||'auto',true);};
+  d._cancel=()=>close(false);
+  d.onclick=e=>{const b=e.target.closest('[data-v]');if(e.target===d){close(false);return;}if(!b)return;const v=b.dataset.v;
+    if(v==='ok'){close(true);return;}if(v==='x'){close(false);return;}
+    changed=true;d.querySelectorAll('.mpg button').forEach(x=>x.classList.toggle('on',x===b));pickSong(v,true);};}
+function pickSong(v,quiet){
   if(!v||v==='x')return;
-  if(v==='off'){SND.bgm=false;saveSnd();sndUI();musicStop();toast('🔇 音樂已關閉',1200,true);return;}
+  if(v==='off'){SND.bgm=false;saveSnd();sndUI();musicStop();if(!quiet)toast('🔇 音樂已關閉',1200,true);return;}
   SND.bgm=true;saveSnd();sndUI();MUS.pick=v==='auto'?null:v;
   const tmp=document.querySelector('.screen.on')?.id==='quiz'&&QZ&&QZ.style==='buzz'&&!MUS.pick?1.12:1;
-  musicStop();musicPlay(MUS.pick||autoSong(),tmp);toast(`🎵 ${v==='auto'?'自動（依難度）':SONG_LIST.find(x=>x[0]===v)[1]}`,1200,true);
+  musicStop();musicPlay(MUS.pick||autoSong(),tmp);if(!quiet)toast(`🎵 ${v==='auto'?'自動（依難度）':SONG_LIST.find(x=>x[0]===v)[1]}`,1200,true);
   $('#qzBgm')&&($('#qzBgm').style.opacity=1);}
 $('#bgmBtn').onclick=()=>musicPicker();
 $('#sndHome').onclick=()=>{SND.on=!SND.on;saveSnd();sndUI();};
@@ -3505,7 +3510,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261226zj"></script>
+<script src="net.js?v=20261226zk"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3514,14 +3519,14 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261226zj"></script>
-<script src="mini.js?v=20261226zj"></script>
-<script src="cos.js?v=20261226zj"></script>
-<script src="cup.js?v=20261226zj"></script>
-<script src="story.js?v=20261226zj"></script>
-<script src="cards.js?v=20261226zj"></script>
-<script src="maps2.js?v=20261226zj"></script>
-<script src="maps3.js?v=20261226zj"></script>
-<script src="guide.js?v=20261226zj"></script>
+<script src="ext.js?v=20261226zk"></script>
+<script src="mini.js?v=20261226zk"></script>
+<script src="cos.js?v=20261226zk"></script>
+<script src="cup.js?v=20261226zk"></script>
+<script src="story.js?v=20261226zk"></script>
+<script src="cards.js?v=20261226zk"></script>
+<script src="maps2.js?v=20261226zk"></script>
+<script src="maps3.js?v=20261226zk"></script>
+<script src="guide.js?v=20261226zk"></script>
 </body>
 </html>
