@@ -231,7 +231,7 @@ function sMsg(m){
   C.lastMsg=Date.now();if(m.to&&m.to!==C.me)return;
   if(m.t==='ping'){sSend({t:'pong',ts:m.ts});return;}
   if(m.t==='msg'){toast(String(m.a||'').slice(0,60),2600);return;}
-  if(m.t==='ros'){C.counts=Array.isArray(m.counts)?m.counts:C.counts;const me=(m.list||[]).find(r=>r.peer===C.me);C.ack=!!(me&&C.myReg&&me.name===C.myReg.name&&String(me.seat)===String(C.myReg.seat));if(me){C.myTeam=me.team;if(C.myReg)C.myReg.team=me.team;}if($c('#cupS.on'))sRender();return;}
+  if(m.t==='ros'){C.counts=Array.isArray(m.counts)?m.counts:C.counts;const me=(m.list||[]).find(r=>r.peer===C.me);C.ack=!!(me&&C.myReg&&me.name===C.myReg.name&&String(me.seat)===String(C.myReg.seat));if(me){C.myTeam=me.team;if(C.myReg)C.myReg.team=me.team;}if($c('#cupS.on'))sUpdate();return;}
   if(m.t==='go'){sGo(m);return;}
   if(m.t==='std'){C.std=m.S;sBanner();return;}
   if(m.t==='end'){if(C.isHost&&G&&G.players&&!G.over){G.rounds=Math.min(G.rounds,G.round);try{log('⏰ 房主宣布結算：這一輪結束後結算');}catch(e){}netSend({t:'fx',k:'toast',a:'⏰ 房主宣布結算：這一輪結束後結算'});}toast('⏰ 房主宣布結算：這一輪結束後結算',3000);return;}
@@ -239,22 +239,26 @@ function sMsg(m){
   if(m.t==='bye'){toast('🏫 房主結束了團體戰');return;}
 }
 function sTick(){if(C.role!=='student')return;if(C.myReg&&!C.ack&&!C.inTable&&Date.now()-(C.regAt||0)>2500){C.regAt=Date.now();sSend({t:'reg',...C.myReg,team:C.myTeam});}const ok=Date.now()-C.lastMsg<6000;const e=$c('#cupConn');if(e)e.innerHTML=ok?'🟢 已連上房主':'🔴 連線中斷，請檢查網路';if(C.inTable)sWatch();}
+function teamBtns(){const T=C.myTeam;return TEAMS.map((t,i)=>{const n=C.counts[i]||0,mine=T===i,full=n>=TSIZE&&!mine;return `<button style="background:${t[1]}" data-tm="${i}" class="${mine?'on':''}" ${full?'disabled':''}>${t[0]} (${n})${full?' 滿':''}</button>`;}).join('');}
+function regInfo(){const T=C.myTeam;return C.myReg?`${teamChip(T)} ${esc(C.myReg.name)}・${tName(T)}<br><small style="opacity:.7">等待房主分桌、開始比賽…</small>`:'';}
 function sRender(){
-  const r=C.myReg||{},T=C.myTeam;
+  const r=C.myReg||{};
   SS.innerHTML=`<div class="wrap" style="max-width:520px"><div class="cupbox"><div style="text-align:center;font-size:22px;font-weight:900">🎫 隊伍團體戰報到</div><div style="text-align:center;font-size:13px;opacity:.75;margin-bottom:8px">比賽碼 ${C.code}</div>
-    <div>座號</div><input class="cupin" id="cupSeat" maxlength="4" inputmode="numeric" value="${esc(r.seat||'')}">
-    <div>名字</div><input class="cupin" id="cupName" maxlength="10" value="${esc(r.name||'')}">
+    <div>座號</div><input class="cupin" id="cupSeat" maxlength="4" inputmode="numeric" autocomplete="off" value="${esc(r.seat||'')}">
+    <div>名字</div><input class="cupin" id="cupName" maxlength="10" autocomplete="off" value="${esc(r.name||'')}">
     <div style="margin:4px 0">選擇隊伍 <small style="opacity:.7">（括號為人數，滿 ${TSIZE} 人不能選；也可以等房主自動分隊）</small></div>
-    <div class="cupteam">${TEAMS.map((t,i)=>{const n=C.counts[i]||0,mine=T===i,full=n>=TSIZE&&!mine;return `<button style="background:${t[1]}" data-tm="${i}" class="${mine?'on':''}" ${full?'disabled':''}>${t[0]} (${n})${full?' 滿':''}</button>`;}).join('')}</div>
+    <div class="cupteam" id="cupTeams">${teamBtns()}</div>
     <div id="cupConn" style="margin-top:10px;background:#e7f3e3;border-radius:10px;padding:6px 10px;font-size:14px">🟢 已連上房主</div>
     <button class="btn green" id="cupReg" style="width:100%;margin-top:10px">${C.myReg?'✅ 已報到（可修改後再按一次）':'✅ 報到'}</button>
-    ${C.myReg?`<div style="text-align:center;margin-top:8px;font-size:15px">${teamChip(T)} ${esc(C.myReg.name)}・${tName(T)}<br><small style="opacity:.7">等待房主分桌、開始比賽…</small></div>`:''}
+    <div id="cupInfo" style="text-align:center;margin-top:8px;font-size:15px">${regInfo()}</div>
     <button class="btn sec" id="cupLeave" style="width:100%;margin-top:8px">離開</button></div></div>`;
 }
+/* 只更新隊伍按鈕與報到資訊，不重畫輸入框（避免打到一半的名字消失） */
+function sUpdate(){const tb=$c('#cupTeams');if(!tb){sRender();return;}tb.innerHTML=teamBtns();const inf=$c('#cupInfo');if(inf)inf.innerHTML=regInfo();const rb=$c('#cupReg');if(rb)rb.textContent=C.myReg?'✅ 已報到（可修改後再按一次）':'✅ 報到';}
 SS.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tm]');if(t){C.myTeam=+t.dataset.tm;const s=$c('#cupSeat').value,n=$c('#cupName').value;C.myReg=C.myReg?{...C.myReg,seat:s,name:n}:null;sRender();$c('#cupSeat').value=s;$c('#cupName').value=n;if(C.myReg)sSend({t:'reg',...C.myReg,team:C.myTeam});return;}
+  const t=e.target.closest('[data-tm]');if(t){C.myTeam=+t.dataset.tm;if(C.myReg){C.myReg={...C.myReg,seat:$c('#cupSeat').value.trim()||C.myReg.seat,name:$c('#cupName').value.trim()||C.myReg.name};C.ack=false;sSend({t:'reg',...C.myReg,team:C.myTeam});}sUpdate();return;}
   if(e.target.closest('#cupReg')){const seat=$c('#cupSeat').value.trim(),name=$c('#cupName').value.trim();if(!seat||!name){toast('請輸入座號和名字');return;}
-    C.myReg={seat,name,team:C.myTeam};C.ack=false;C.regAt=Date.now();sSend({t:'reg',seat,name,team:C.myTeam});try{sfx.good();}catch(_){}sRender();return;}
+    C.myReg={seat,name,team:C.myTeam};C.ack=false;C.regAt=Date.now();sSend({t:'reg',seat,name,team:C.myTeam});try{sfx.good();}catch(_){}sUpdate();return;}
   if(e.target.closest('#cupLeave'))sLeave(true);
 });
 
