@@ -1489,15 +1489,15 @@ const SWJZ_W=['思想','江湖','清晨','森林','時間','新聞','開花','�
 def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()=>60,bonus:4,par:[150,165,180],cat:'ctrl',
   mean:'順著水流的方向推船，比喻順著情勢去做事，不費力就能成功。',
   desc:'撐竹筏順溪而下，比誰最快划到終點 🏁！挑對水道：急流快、逆流慢、乾掉的河道會擱淺。',
-  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換水道。${cK('越快到終點越好')}，剩下的秒數會加分。水道有不同水流：${cB('⏫ 急流')}（很快）、一般水流、${cR('⏬ 逆流')}（很慢）、${cR('🏜️ 乾枯河道')}（擱淺，${cR('扣時間')}，從乾枯區後面重新出發）、瀑布（飛起來往前衝，空中可以左右移動，${cG('什麼都不怕')}）：💦 小瀑布跳一下、${cY('🌊 石崖瀑布')}飛最久、${cY('🪜 階梯瀑布')}連跳兩下、${cY('🌈 彩虹瀑布')}很稀有，額外 ${cG('+20')}（血量模式再補 1 命）。水流有時${cK('整片')}、有時${cK('只有一條')}、有時${cK('只有幾格')}。撿到 ${cY('🛶 木筏')}會加速一陣子（遇到急流更快）；撿到 🗿 石像會變慢（遇到逆流更慢）。撞到 🪨🪵 會停頓一下。${lv>=2?cK('🔀 分岔水道')+'：三條水流都不同，裡面可以換道，但'+cR('🏜️ 乾枯')+'的河道進不去（中間有一段 '+cB('↔ 有水')+' 可以穿過）！分岔水道裡和前後一段'+cG('不會有礁石、浮木')+'，只可能出現 🛶 木筏。':''}${lv>=2?'🦐 大蝦、⚫ 大黑魚、🌀 漩渦會擋路！':'🦐 大蝦會擋路！'}${lv>=3?'🦀 螃蟹會左右橫走！':''}`,
+  how:lv=>`按 ⬅️／➡️（A／D）、下面按鈕，或點畫面左右邊換水道。${cK('越快到終點越好')}，剩下的秒數會加分。水道有不同水流：${cB('⏫ 急流')}（很快）、一般水流、${cR('⏬ 逆流')}（很慢）、${cR('🏜️ 乾枯河道')}（${cR('扣時間')}，竹筏會變透明直接穿過乾枯區再恢復）、瀑布（飛起來往前衝，空中可以左右移動，${cG('什麼都不怕')}）：💦 小瀑布跳一下、${cY('🌊 石崖瀑布')}飛最久、${cY('🪜 階梯瀑布')}連跳兩下、${cY('🌈 彩虹瀑布')}很稀有，額外 ${cG('+20')}（血量模式再補 1 命）。水流有時${cK('整片')}、有時${cK('只有一條')}、有時${cK('只有幾格')}。撿到 ${cY('🛶 木筏')}會加速一陣子（遇到急流更快）；撿到 🗿 石像會變慢（遇到逆流更慢）。撞到 🪨🪵 會停頓一下。${lv>=2?cK('🔀 分岔水道')+'：三條水流都不同，裡面可以換道，但'+cR('🏜️ 乾枯')+'的河道進不去（中間有一段 '+cB('↔ 有水')+' 可以穿過）！分岔水道裡和前後一段'+cG('不會有礁石、浮木')+'，只可能出現 🛶 木筏。':''}${lv>=2?'🦐 大蝦、⚫ 大黑魚、🌀 漩渦會擋路！':'🦐 大蝦會擋路！'}${lv>=3?'🦀 螃蟹會左右橫走！':''}`,
   tip:lv=>'🛶 挑 ⏫ 急流、撿 🛶 木筏，最快划到 🏁',
-  legend:lv=>[['🏁 終點','+剩秒×4'],['⏫ 急流','+速度×1.75'],['💦 小瀑布','+跳一下'],['🌊 石崖瀑布','+飛最久、無敵'],['🪜 階梯瀑布','+連跳兩下'],['🌈 彩虹瀑布','+20、補命'],['🛶 木筏','+加速 4 秒（急流更快）'],['⏬ 逆流','-速度×0.4'],['🏜️ 乾枯河道','-2.5 秒，擱淺'],['🗿 石像','-減速 4 秒（逆流更慢）'],['🪨／🪵','-停頓一下'],['🦐 大蝦','突然往下衝'],...(lv>=2?[['🔀 分岔水道','乾枯河道進不去'],['↔ 乾枯中的水','可以穿過'],['⚫ 大黑魚（黑色魚影）','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[])],
+  legend:lv=>[['🏁 終點','+剩秒×4'],['⏫ 急流','+速度×1.75'],['💦 小瀑布','+跳一下'],['🌊 石崖瀑布','+飛最久、無敵'],['🪜 階梯瀑布','+連跳兩下'],['🌈 彩虹瀑布','+20、補命'],['🛶 木筏','+加速 4 秒（急流更快）'],['⏬ 逆流','-速度×0.4'],['🏜️ 乾枯河道','-2.5 秒，隱身穿過'],['🗿 石像','-減速 4 秒（逆流更慢）'],['🪨／🪵','-停頓一下'],['🦐 大蝦','突然往下衝'],...(lv>=2?[['🔀 分岔水道','乾枯河道進不去'],['↔ 乾枯中的水','可以穿過'],['⚫ 大黑魚（黑色魚影）','跳到旁邊'],['🌀 漩渦','捲到旁邊']]:[]),...(lv>=3?[['🦀 螃蟹','左右橫走']]:[])],
   init(A){const L=3,W=330,Hh=440,lw=W/L,PY=Hh-74,cv=document.createElement('canvas'),x=canvasFit(cv,W,Hh);A.cv=cv;A.stage.appendChild(cv);padBtns(['left','right']);
     const EN=!!A.endless,BO=A.boost||0,D=EN?Infinity:[5200,6400,7600][A.lv-1]+BO*900;const BL=()=>EN?(A.boost||0):BO;
     const bg=document.createElement('canvas');bg.width=W;bg.height=Hh*2;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#3f8f6e');gr.addColorStop(.12,'#5fa9b8');gr.addColorStop(.5,'#7cc3d1');gr.addColorStop(.88,'#5fa9b8');gr.addColorStop(1,'#3f8f6e');b.fillStyle=gr;b.fillRect(0,0,W,Hh*2);
       b.fillStyle='#6b8f3e';b.fillRect(0,0,14,Hh*2);b.fillRect(W-14,0,14,Hh*2);b.font='22px serif';b.textAlign='center';b.textBaseline='middle';for(let yy=10;yy<Hh*2;yy+=46){b.fillText(['🎋','🌿','🎍','🌾'][(yy/46|0)%4],8,yy);b.fillText(['🌾','🎋','🌿','🎍'][(yy/46|0)%4],W-8,yy+20);}
       b.strokeStyle='rgba(255,255,255,.35)';b.lineWidth=2;for(let yy=0;yy<Hh*2;yy+=34){for(let k=0;k<3;k++){const xx=30+k*110+((yy/34|0)%2)*30;b.beginPath();b.moveTo(xx,yy);b.quadraticCurveTo(xx+12,yy+6,xx+24,yy);b.stroke();}}}
-    let airMax=1.25,airMul=2.1,hop2=false;let lane=1,px=lw*1.5,t=0,stun=0,inv=0,scroll=0,s=0,air=0,boostT=0,slowT=0,freeze=0,nextZ=260,nextO=120,nextI=500,mark=0,lastV=0;const obs=[],Z=[];
+    let ghost=0,airMax=1.25,airMul=2.1,hop2=false;let lane=1,px=lw*1.5,t=0,stun=0,inv=0,scroll=0,s=0,air=0,boostT=0,slowT=0,freeze=0,nextZ=260,nextO=120,nextI=500,mark=0,lastV=0;const obs=[],Z=[];
     const TER={n:{m:1},fast:{m:1.75},slow:{m:.42},dry:{m:0},fall:{m:1},fallA:{m:1},fallB:{m:1},fallC:{m:1}};
     const FALL={fall:{air:.8,mul:1.5,len:44,msg:'💦 小瀑布！跳一下'},fallA:{air:1.25,mul:2.1,len:58,msg:'🌊 石崖瀑布！飛起來了！'},fallB:{air:.75,mul:1.8,len:92,msg:'🪜 階梯瀑布！連跳兩下！'},fallC:{air:1.25,mul:2.1,len:58,msg:'🌈 彩虹瀑布！'}};
     const isFall=ty=>!!FALL[ty];let nC=0;
@@ -1544,10 +1544,10 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       if(freeze>0){freeze-=dt;if(freeze<=0){A.msg('🛶 重新出發！');inv=1;}}
       if(!air&&freeze<=0&&isFall(ter)&&zc&&!zc.used){zc.used=1;const F=FALL[ter];air=airMax=F.air;airMul=F.mul;hop2=ter==='fallB';A.msg(F.msg);snd(520,.25,'sine',.07);snd(780,.3,'sine',.05,.1);
         if(ter==='fallC'){A.hit(20,[px,PY-40]);if(A.hpMode&&A.heal)A.heal([px,PY-60]);snd(1046,.2,'sine',.06,.15);snd(1318,.25,'sine',.05,.3);}}
-      if(!air&&freeze<=0&&ter==='dry'&&zc){const delta=(PY-zc.y)+36;A.cut(2500,[px,PY-30]);A.msg('🏜️ 河道乾了，擱淺！扣時間');snd(150,.35,'sawtooth',.07);freeze=1;
-        obs.forEach(o=>o.y+=delta);Z.forEach(z=>z.y+=delta);s+=delta;for(let i=obs.length-1;i>=0;i--)if(obs[i].y>PY-60)obs.splice(i,1);}
+      if(!air&&!ghost&&ter==='dry'&&zc){A.cut(2500,[px,PY-30]);A.msg('🏜️ 河道乾了！扣時間，隱身穿過去');snd(150,.35,'sawtooth',.07);ghost=1;}
+      if(ghost&&ter!=='dry'){ghost=0;inv=.7;A.msg('🛶 恢復了，繼續前進！');}
       if(air>0){air-=dt;if(air<=0){if(hop2){hop2=false;air=airMax=.7;airMul=2.2;snd(640,.15,'sine',.06);}else{air=0;inv=.4;}}}
-      let m=air>0?airMul:TER[ter].m;if(boostT>0)m*=ter==='fast'&&!air?1.45:1.3;if(slowT>0)m*=ter==='slow'&&!air?.55:.65;if(stun>0)m*=.25;if(freeze>0)m=0;
+      let m=air>0?airMul:ghost?1:TER[ter].m;if(boostT>0)m*=ter==='fast'&&!air?1.45:1.3;if(slowT>0)m*=ter==='slow'&&!air?.55:.65;if(stun>0)m*=.25;if(freeze>0)m=0;
       const v=([175,195,215][A.lv-1]+BO*12)*m;lastV=m;const dy=v*dt;s+=dy;scroll=(scroll+dy)%Hh;
       obs.forEach(o=>o.y+=dy);Z.forEach(z=>z.y+=dy);for(let i=Z.length-1;i>=0;i--)if(Z[i].y>Hh+20)Z.splice(i,1);
       nextZ-=dy;if(nextZ<=0&&D-s>Hh)nextZ=mkZone();nextO-=dy;if(nextO<=0&&D-s>Hh*.8){nextO=Math.max(125+BL()*6,[160,140,128][A.lv-1]+A.R()*60);if(!nearFork(-30))spawnObs();}
@@ -1562,7 +1562,7 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       for(let i=obs.length-1;i>=0;i--){const o=obs[i];const inL=o.age!=null?Math.abs(o.fx-(lane*lw+lw/2))<lw*.5:lane>=o.l&&lane<o.l+o.span;if(inL&&o.y>PY-26&&o.y<PY+26&&freeze<=0){
           if(o.ty==='raft'){boostT=4;slowT=0;A.msg('🛶 撿到木筏，加速！');snd(880,.15,'triangle',.06);obs.splice(i,1);continue;}
           if(o.ty==='moai'){if(air>0)continue;slowT=4;boostT=0;A.msg('🗿 撈到石像，好重…變慢了');snd(180,.3,'sawtooth',.06);obs.splice(i,1);continue;}
-          if(air>0||stun>0||inv>0)continue;
+          if(air>0||ghost||stun>0||inv>0)continue;
           if(o.ty==='whirl'){const d=lane===0?1:lane===L-1?-1:(A.R()<.5?-1:1);if(!dryNear(lane+d,PY))lane+=d;stun=.3;A.msg('🌀 被漩渦捲住了！');snd(300,.3,'sine',.06);obs.splice(i,1);continue;}
           stun=.55;A.msg('💥 撞到了！');snd(120,.22,'sawtooth',.07);if(EN)A.cut(800,[px,PY-30]);obs.splice(i,1);continue;}
         if(o.y>Hh+40)obs.splice(i,1);}
@@ -1591,7 +1591,7 @@ def({id:'shunshui',name:'順水推舟',icon:'🛶',bg:'sea',kind:'time',limit:()
       const lift=air>0?Math.sin(Math.min(1,(airMax-air)/airMax)*Math.PI)*(airMax>1?46:32):0,sc=1+lift/120;
       if(air>0){x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(px,PY+20,26,8,0,0,7);x.fill();}
       const sway=stun>0?Math.sin(t*40)*6:Math.sin(t*3)*2;x.save();x.translate(px+sway,PY-lift);x.scale(sc,sc);x.fillStyle='#c9a15a';x.fillRect(-26,6,52,30);x.strokeStyle='#8b6b2e';x.lineWidth=2;for(let k=-20;k<=20;k+=10){x.beginPath();x.moveTo(k,6);x.lineTo(k,36);x.stroke();}x.restore();
-      x.globalAlpha=freeze>0?(Math.floor(t*10)%2?.3:.7):stun>0?.55:inv>0?(Math.floor(t*12)%2?.35:1):1;drawAv(x,A.img,px+sway,PY-10-lift,50*sc);x.globalAlpha=1;
+      x.globalAlpha=ghost?.35:freeze>0?(Math.floor(t*10)%2?.3:.7):stun>0?.55:inv>0?(Math.floor(t*12)%2?.35:1):1;drawAv(x,A.img,px+sway,PY-10-lift,50*sc);x.globalAlpha=1;
       if(stun>0){x.font='20px serif';x.fillText('💫',px,PY-44);}if(freeze>0){x.font='26px serif';x.fillText('🏜️',px+26,PY-40);}if(boostT>0){x.font='18px serif';x.fillText('💨',px-30,PY+20);}if(slowT>0){x.font='18px serif';x.fillText('🗿',px+30,PY+14);}
       x.fillStyle='rgba(255,255,255,.85)';x.fillRect(20,8,W-40,12);x.fillStyle='#2e8b57';x.fillRect(20,8,(W-40)*Math.min(1,s/D),12);x.strokeStyle='#5a3a1a';x.lineWidth=1.5;x.strokeRect(20,8,W-40,12);x.font='16px serif';x.fillText('🏁',W-14,14);x.fillText('🛶',20+(W-40)*Math.min(1,s/D),14);
       const tl={n:'',fast:'⏫ 急流',slow:'⏬ 逆流',dry:'🏜️ 乾枯'}[ter]||'';x.font='bold 14px sans-serif';x.fillStyle='#fff';x.strokeStyle='#123';x.lineWidth=3;const lab=`${air>0?'🌊 飛起來了！':tl}${boostT>0?' 🛶加速':''}${slowT>0?' 🗿變慢':''}  ×${lastV.toFixed(1)}`;x.strokeText(lab,W/2,34);x.fillText(lab,W/2,34);
@@ -1758,7 +1758,7 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[5
     for(let i=1;i<=NF;i++)addP(i);
     let t=0;const off=p=>p.mv?Math.sin(t*1.3+p.ph)*38*p.mv:0;
     const SP=[118,132,146][A.lv-1]+BO*10,G=1700,JV=-560;
-    let px=W/2,py=0,dir=1,vy=0,on=P[0],camY=-Hh+46,best=0,inv=0,hold=0,offT=0,wallT=0,won=false,ts=0;
+    let wk=0,px=W/2,py=0,dir=1,vy=0,on=P[0],camY=-Hh+46,best=0,inv=0,hold=0,offT=0,wallT=0,won=false,ts=0;
     const press=big=>{if(A.ended||won)return;const J=big?JV*1.42:JV;
       if(on||offT>0){vy=J;on=null;offT=0;snd(big?440:560,.08,'triangle',.06);if(big)snd(660,.1,'triangle',.04,.05);}
       else if(wallT>0&&!big){vy=J*1.05;wallT=0;A.msg('🧱 蹬牆！');snd(760,.08,'square',.05);snd(1020,.08,'triangle',.04,.05);}};
@@ -1766,11 +1766,11 @@ def({id:'bubu',name:'步步高升',icon:'🪜',bg:'ink',kind:'time',limit:lv=>[5
     cv.addEventListener('pointerdown',e=>{e.preventDefault();press(false);});
     const bg=document.createElement('canvas');bg.width=W;bg.height=Hh;{const b=bg.getContext('2d');const gr=b.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#3b2a22');gr.addColorStop(1,'#5a3b2a');b.fillStyle=gr;b.fillRect(0,0,W,Hh);}
     const respawn=()=>{const k=Math.max(0,best-1),p=P[k];p.x1=WALL;p.x2=W-WALL;p.mv=0;p.sp=null;p.g=1;
-      on=p;py=p.y;px=W/2;vy=0;inv=1.6;hold=2.5;ts=0;camY=p.y-Hh+46;A.msg(`😱 掉下去了！從第 ${k} 層重新開始`);};
+      on=p;py=p.y;px=W/2;vy=0;inv=1.6;hold=2.5;ts=0;wk=.5;camY=p.y-Hh+46;A.msg(`😱 掉下去了！從第 ${k} 層重新開始`);};
     const grab=p=>{if(!p||!p.it)return;const o=off(p);if(Math.abs(p.x1+o+p.it.o-px)<22){const k=p.it.k;p.it=null;A.hit(k==='peach'?25:10,[px,py-camY-30]);}};
     A.onTick=(dt)=>{t+=dt;if(inv>0)inv-=dt;if(offT>0)offT-=dt;if(wallT>0)wallT-=dt;
       if(on&&on.mv){const o0=on._o==null?off(on):on._o;px+=off(on)-o0;}P.forEach(p=>{if(p.mv)p._o=off(p);});
-      px+=dir*SP*dt;if(px>W-WALL-12){px=W-WALL-12;dir=-1;if(!on)wallT=.22;}if(px<WALL+12){px=WALL+12;dir=1;if(!on)wallT=.22;}
+      if(wk>0)wk-=dt;else px+=dir*SP*dt;if(px>W-WALL-12){px=W-WALL-12;dir=-1;if(!on)wallT=.22;}if(px<WALL+12){px=WALL+12;dir=1;if(!on)wallT=.22;}
       if(on){const o=off(on);if(px<on.x1+o-8||px>on.x2+o+8){on=null;vy=0;offT=.09;}}
       if(!on){vy+=G*dt;const ny=py+vy*dt;
         if(vy>0){for(const p of P){const o=off(p);if(py<=p.y+1&&ny>=p.y&&px>=p.x1+o-8&&px<=p.x2+o+8){on=p;break;}}}
