@@ -502,7 +502,7 @@ async function finish(){const d=ld(),st=d.cur,S=STORY[st.cid];closeModal();
   d.done=d.done||{};d.done[st.cid]={stamps:st.stamps,ts:Date.now()};d.cur=null;sv(d);
   await lateCard(st.cid,st.stamps);book();}
 function lateCard(cid,stamps){const S=STORY[cid],c=CHARS.find(x=>x.id===cid);
-  return modal({local:true,cls:'wide',title:`🌟 ${S.late.t}`,html:`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div style="width:84px;flex:none">${avatar(cid)}</div><div><div style="font-size:20px;font-weight:900;color:#7a3b12">${c.name}・${c.ttl}</div><div class="stmp">${(stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</div></div></div><div class="stlate">${S.late.x.map(p=>`<p style="margin:4px 0">${p}</p>`).join('')}</div>`,buttons:[{t:'📜 收進人物圖鑑',v:1}]});}
+  return modal({local:true,cls:'wide',title:`🌟 ${S.late.t}`,html:`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px;text-align:center"><div style="width:84px">${avatar(cid)}</div><div style="font-size:20px;font-weight:900;color:#7a3b12">${c.name}・${c.ttl}</div><div class="stmp">${(stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</div></div><div class="stlate" style="text-align:center">${S.late.x.map(p=>`<p style="margin:4px 0">${p}</p>`).join('')}</div>`,buttons:[{t:'📜 收進人物圖鑑',v:1}]});}
 
 /* ---------- 選角色（整頁）、圖鑑（整頁） ---------- */
 const storyChars=()=>CHARS.filter(c=>!c.hidden||(window.CARDS_API&&CARDS_API.hasKey?CARDS_API.hasKey(c.hidden):(typeof UNLOCK==='object'&&UNLOCK[c.hidden])));
