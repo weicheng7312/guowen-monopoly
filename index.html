@@ -1771,7 +1771,8 @@ function renderPanel(){
   $('#roundInfo').innerHTML=`第 <b>${Math.min(G.round,G.rounds)}</b> / ${G.rounds} 回合 <small>・${G.M.name}（${SIZES[G.size||'m'].n}・${G.cust?'自訂':DIFFN[G.diff]}）</small>`;
   {const ab=$('#actbox');if(ab&&ab.parentNode!==$('#panel'))$('#panel').insertBefore(ab,$('#players'));}
   const NP=G.players.length,ordOf=p=>(p.idx-G.cur+NP)%NP;
-  $('#players').innerHTML=[...G.players].sort((a,b)=>ordOf(a)-ordOf(b)).map(p=>{
+  const mineTop=p=>(!p.cpu&&ctrlMine(p))?0:1;
+  $('#players').innerHTML=[...G.players].sort((a,b)=>mineTop(a)-mineTop(b)||ordOf(a)-ordOf(b)).map(p=>{
     const st=[];if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🪞 望月鏡');if(p.amuletUntil>=G.round)st.push('🧧 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');if(p.staff)st.push('🏏 哨棒');if(p.mfx&&window.MFXN)Object.keys(p.mfx).forEach(k=>{if(p.mfx[k]>=G.round&&MFXN[k])st.push(MFXN[k]);});if(p.cacao&&G.cacao)st.push(`🍫 可可 ${p.cacao} 顆`);
     const items=Object.entries(p.items).filter(([k,v])=>v>0).map(([k,v])=>ITEMS[k].icon+(v>1?v:'')).join('');
     return `<div class="pc ${p.idx===G.cur?'on':''}" style="--pc:${p.color}"><span class="pord" title="第 ${ordOf(p)+1} 個移動">${ordOf(p)+1}</span>
@@ -3525,7 +3526,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261227a"></script>
+<script src="net.js?v=20261227b"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3534,14 +3535,14 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261227a"></script>
-<script src="mini.js?v=20261227a"></script>
-<script src="cos.js?v=20261227a"></script>
-<script src="cup.js?v=20261227a"></script>
-<script src="story.js?v=20261227a"></script>
-<script src="cards.js?v=20261227a"></script>
-<script src="maps2.js?v=20261227a"></script>
-<script src="maps3.js?v=20261227a"></script>
-<script src="guide.js?v=20261227a"></script>
+<script src="ext.js?v=20261227b"></script>
+<script src="mini.js?v=20261227b"></script>
+<script src="cos.js?v=20261227b"></script>
+<script src="cup.js?v=20261227b"></script>
+<script src="story.js?v=20261227b"></script>
+<script src="cards.js?v=20261227b"></script>
+<script src="maps2.js?v=20261227b"></script>
+<script src="maps3.js?v=20261227b"></script>
+<script src="guide.js?v=20261227b"></script>
 </body>
 </html>
