@@ -72,6 +72,9 @@ css.textContent=`
 .mgintro .lim{font-size:18px;font-weight:800}
 .mgintro .av{width:64px;height:64px;vertical-align:middle}
 .mgcd{font-size:96px;font-weight:900;color:#d9534f;text-shadow:0 4px 0 #fff}
+.mgcdT{font-size:min(130px,28vw);font-weight:900;color:rgba(217,83,79,.72);text-shadow:0 0 14px rgba(255,255,255,.95),0 4px 0 rgba(255,255,255,.7);animation:mgcdP .6s ease-out;pointer-events:none;line-height:1}
+.mgcdT.go{font-size:min(80px,18vw);color:rgba(46,139,87,.85);animation:mgcdG .55s ease-out forwards}
+@keyframes mgcdP{0%{transform:scale(1.6);opacity:0}35%{opacity:1}100%{transform:scale(1)}}@keyframes mgcdG{0%{transform:scale(.7);opacity:0}30%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.3)}}
 .mgres{font-size:30px;font-weight:900;text-align:center;background:#fffdf7;border:3px solid #e2cfa6;border-radius:20px;padding:14px 26px;line-height:1.5}
 .mgres small{font-size:17px;font-weight:700;color:#7a5a3a}
 .mgboard{width:100%;max-width:540px}
@@ -1876,8 +1879,7 @@ async function play(g,lv,seed,who,opt){
     s.textContent='（左上角倒數完會自動開始・T／Ⓧ、Y／Ⓨ 上下捲動說明）';const tk=()=>{if(done){cnt(null);return;}if(PAUSE.on||document.getElementById('mgZoom')){setTimeout(tk,300);return;}cnt(left);if(left--<=0){cnt(null);return go();}setTimeout(tk,1000);};tk();
   });
   H.f.innerHTML='';
-  for(const c of ['3','2','1']){H.b.innerHTML=`<div class="mgcd">${c}</div>`;snd(523,.12,'square',.07);await wait(650);while(PAUSE.on)await wait(200);}
-  H.b.innerHTML='';snd(1046,.18,'square',.08);
+  H.b.innerHTML='';
   const outer=mk('div','position:relative;flex-shrink:0');const inner=mk('div');inner.className='mgin';outer.appendChild(inner);H.b.appendChild(outer);
   ov.classList.add('big');stripShow(g,lv);H.sc.textContent='🏅 0';
   return await new Promise(resolve=>{
@@ -1929,12 +1931,20 @@ async function play(g,lv,seed,who,opt){
       setTimeout(()=>{if(!EVT)window.MG_PAD=false;resolve(out);},why==='done'?2200:1700);}
     window.__noBgm=!!g.noBgm;CUR.A=A;CUR.quit=()=>finish(false,'quit');const T00=mgNow();lastGain=T00;H.sc.textContent=scTxt();
     IN.hold={};IN.raw=false;IN.fn=(k,dn)=>{if(VC.on&&k!=='pause'&&!PAUSE.on&&A.t()>=A.block&&vcKey(k,dn))return;if(k==='x'||k==='y'||(k==='b'&&!A.useB))return;if(k!=='pause'&&A.t()<A.block)return;if(k==='pause'){if(dn)pauseSet(!PAUSE.on,myName(),true);return;}if(PAUSE.on){if(dn&&k==='a')pauseSet(false,myName(),true);return;}A.onKey&&A.onKey(k,dn);};
-    A.endless=EN;A.hpMode=!!HP;
+    A.endless=EN;A.hpMode=!!HP;A.block=0;
     try{g.init(A);}catch(e){console.error(e);finish(false,'end');return;}
     if(!A.onKey&&!['ganlin','xianxiang'].includes(g.id))vcStart();
     fit();requestAnimationFrame(fit);
+    /* 開始倒數：直接疊在遊戲畫面上（半透明），倒數時遊戲暫停、不能操作 */
+    const CDMS=1950;t0+=CDMS;lastGain+=CDMS;last=mgNow();let cdN=-1;
+    const cdo=mk('div','position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(255,255,255,.06)');outer.appendChild(cdo);
+    ['pointerdown','click','touchstart'].forEach(ev=>cdo.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();},{passive:false}));
+    try{A.onTick&&A.onTick(0,-CDMS);}catch(e){}
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);if(PAUSE.on){last=mgNow();return;}
-      const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;const el=t-t0;if(restarting)return;if(HP){setBar(hp/HP);if(el-lastFit>350){lastFit=el;fit();}if(!g.hpTimed&&t-lastGain>15000)hurt(null,'💤 太久沒得分 -1 命');else if(!EN&&g.kind!=='score'&&el>lim0*2&&t-hurtAt>12000)hurt(null,'😮‍💨 體力不支 -1 命');if(ended)return;if(EN){if(el-rampAt>25000){rampAt=el;A.boost=Math.min(8,(A.boost||0)+1);try{A.msg(`⬆️ 速度加快！（第 ${A.boost+1} 段）`);snd(660,.1,'triangle',.07);snd(880,.12,'triangle',.07,.1);setHead(`${g.icon} ${g.name}`,`${lvLab(lv,0)}・速度 ×${(1+.15*A.boost).toFixed(2)}　❤️ 無限挑戰`,who?`👤 ${who}`:'');}catch(e){}}}else if(g.kind==='score'&&el>lim0){nextStage(true);return;}if(g.hpTimed&&el>lim0&&!restarting){hurt(null,'⌛ 時間到 -1 命');if(!ended)nextStage(false);return;}const rs=Math.max(0,Math.ceil((lim0-el)/1000));if(!EN&&(g.kind==='score'||g.hpTimed)&&rs!==A._rem){A._rem=rs;cnt(rs);}}else{setBar(1-el/lim);if(el-lastFit>350){lastFit=el;fit();}const rem=Math.max(0,Math.ceil((lim-el)/1000));if(rem!==A._rem){A._rem=rem;cnt(rem);}}
+      const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;const el=t-t0;if(restarting)return;
+      if(el<0){const n=Math.ceil(-el/650);if(n!==cdN&&n>=1&&n<=3){cdN=n;cdo.innerHTML=`<div class="mgcdT">${n}</div>`;snd(523,.12,'square',.07);}return;}
+      if(cdo.parentNode){cdo.innerHTML='<div class="mgcdT go">開始！</div>';cdo.style.pointerEvents='none';cdo.style.background='none';snd(1046,.18,'square',.08);setTimeout(()=>cdo.remove(),550);}
+if(HP){setBar(hp/HP);if(el-lastFit>350){lastFit=el;fit();}if(!g.hpTimed&&t-lastGain>15000)hurt(null,'💤 太久沒得分 -1 命');else if(!EN&&g.kind!=='score'&&el>lim0*2&&t-hurtAt>12000)hurt(null,'😮‍💨 體力不支 -1 命');if(ended)return;if(EN){if(el-rampAt>25000){rampAt=el;A.boost=Math.min(8,(A.boost||0)+1);try{A.msg(`⬆️ 速度加快！（第 ${A.boost+1} 段）`);snd(660,.1,'triangle',.07);snd(880,.12,'triangle',.07,.1);setHead(`${g.icon} ${g.name}`,`${lvLab(lv,0)}・速度 ×${(1+.15*A.boost).toFixed(2)}　❤️ 無限挑戰`,who?`👤 ${who}`:'');}catch(e){}}}else if(g.kind==='score'&&el>lim0){nextStage(true);return;}if(g.hpTimed&&el>lim0&&!restarting){hurt(null,'⌛ 時間到 -1 命');if(!ended)nextStage(false);return;}const rs=Math.max(0,Math.ceil((lim0-el)/1000));if(!EN&&(g.kind==='score'||g.hpTimed)&&rs!==A._rem){A._rem=rs;cnt(rs);}}else{setBar(1-el/lim);if(el-lastFit>350){lastFit=el;fit();}const rem=Math.max(0,Math.ceil((lim-el)/1000));if(rem!==A._rem){A._rem=rem;cnt(rem);}}
       for(let i=timers.length-1;i>=0;i--)if(timers[i].t<=el){const f=timers.splice(i,1)[0].fn;try{f();}catch(e){console.error(e);}if(ended)return;}
       if(A.onTick)try{A.onTick(dt*(1+.15*(A.boost||0)),el);}catch(e){console.error(e);}
       if(el>=lim)finish(g.kind==='score','time');};
