@@ -48,7 +48,17 @@ function castle(P,x,y,w,h,flag,flagCol){const f=k=>`url(#${P+k})`;let m='';for(l
 function soldier(P,x,y,col,dir){const f=k=>`url(#${P+k})`;dir=dir||1;return `<g transform="translate(${x} ${y}) scale(${dir} 1)">
    <path d="M-5 14l1-11h8l1 11z" fill="${f(col)}"/><circle cx="0" cy="-2" r="4.5" fill="${f('face')}"/><path d="M-5-3q5-8 10 0z" fill="${f('ironT')}"/>
    <path d="M6-12v26" stroke="#6b4020" stroke-width="1.4"/><path d="M4.5-12l1.5-5l1.5 5z" fill="${f('steel')}"/></g>`;}
-const frame=(P,inner,bg)=>`<svg viewBox="0 0 300 150" width="100%" role="img" style="display:block;border-radius:12px">${defs(P)}<rect width="300" height="150" fill="url(#${P+(bg||'sky')})"/>${inner}</svg>`;
+/* 背景點綴：雲朵＋遠山（畫在最底層，不蓋到主圖）；位置依內容雜湊固定 */
+const cloud=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><ellipse cx="0" cy="4" rx="22" ry="7" fill="#fff"/><circle cx="-9" cy="0" r="8" fill="#fff"/><circle cx="4" cy="-3" r="11" fill="#fff"/><circle cx="15" cy="2" r="7" fill="#fff"/><ellipse cx="0" cy="8" rx="20" ry="3" fill="rgba(180,205,225,.45)"/></g>`;
+function scenery(P,bg,seed){let h=seed;const r=()=>{h=(h*9301+49297)%233280;return h/233280;};
+  const warm=bg==='sky2',far=warm?['#e9d6b0','#d9c095']:['#cfe0d6','#a9c4b4'],near=warm?['#dcc79c','#c7ad7e']:['#b8d3a8','#8fb57f'];
+  let o=`<linearGradient id="${P}far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${far[0]}"/><stop offset="1" stop-color="${far[1]}"/></linearGradient><linearGradient id="${P}near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${near[0]}"/><stop offset="1" stop-color="${near[1]}"/></linearGradient>`;
+  const ridge=(base,amp,n)=>{let d=`M0 ${base}`;for(let i=0;i<=n;i++){const x=i*300/n;d+=`Q${x-150/n} ${base-amp*(0.4+r())} ${x} ${base-amp*0.25*r()}`;}return d+'V150H0z';};
+  o+=`<path d="${ridge(112,34,4)}" fill="url(#${P}far)" opacity=".75"/><path d="${ridge(122,20,6)}" fill="url(#${P}near)" opacity=".65"/>`;
+  const n=3;for(let i=0;i<n;i++){o+=cloud(20+i*100+r()*60,14+r()*26,.7+r()*.5,warm?.75:.9);}
+  return o;}
+const frame=(P,inner,bg,deco)=>{bg=bg||'sky';let sc='';if(deco!==false&&(bg==='sky'||bg==='sky2')&&!/<rect (y="0" )?width="300" height="150"/.test(inner)){let h=0;for(let i=0;i<inner.length;i+=7)h=(h*31+inner.charCodeAt(i))%233280;sc=scenery(P,bg,h);}
+  return `<svg viewBox="0 0 300 150" width="100%" role="img" style="display:block;border-radius:12px">${defs(P)}<rect width="300" height="150" fill="url(#${P+bg})"/>${sc}${inner}</svg>`;};
 const ART={};
 const A=(name,cap,fn)=>{ART[name]={cap,svg:()=>{const P='j'+(++SEQ)+'_';return fn(P,k=>`url(#${P+k})`);}};};
 
@@ -300,23 +310,24 @@ A('李代桃僵','蟲子都跑去咬李樹，旁邊的桃樹就保住了',(P,f)=
  <g font-size="9" fill="#5a3d22" font-weight="700"><text x="90" y="142" text-anchor="middle">桃樹・平安</text><text x="210" y="142" text-anchor="middle">李樹・被蟲咬</text></g>`));
 
 /* 12 借屍還魂 */
-A('借屍還魂','借用舊的名號和身分，讓自己重新站起來',(P,f)=>frame(P,`
- <rect width="300" height="150" fill="#2d3557"/><rect width="300" height="150" fill="url(#${P}sky2)" opacity=".18"/>
- <circle cx="252" cy="30" r="17" fill="#fff4c9"/><circle cx="252" cy="30" r="26" fill="url(#${P}glow)" opacity=".6"/><circle cx="246" cy="26" r="3" fill="#efe0a8"/><circle cx="258" cy="35" r="2" fill="#efe0a8"/>
- ${[[24,18],[70,10],[196,16],[118,8],[290,60],[14,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join('')}
- <path d="M0 110l40-40l30 24l40-44l46 46l50-34l50 30l44-26v60h-300z" fill="#3f4a6e"/><path d="M0 120l60-26l50 22l70-30l60 24l60-18v40h-300z" fill="#525d82"/>
- <g transform="translate(190 118)"><rect x="0" y="-44" width="96" height="44" fill="url(#${P}wall)"/><path d="M-12-42l60-24l60 24z" fill="url(#${P}roof)"/><path d="M-14-42h124" stroke="#3a120c" stroke-width="3"/><path d="M-14-42q-4-4-2-8M110-42q4-4 2-8" stroke="#3a120c" stroke-width="2.5" fill="none"/>
-  ${[10,74].map(x=>`<rect x="${x}" y="-44" width="8" height="44" fill="url(#${P}pillar)"/>`).join('')}<rect x="34" y="-30" width="28" height="30" fill="#4a2a1a"/><rect x="38" y="-26" width="20" height="26" fill="url(#${P}glow)"/>
-  <rect x="38" y="-62" width="20" height="10" rx="1" fill="url(#${P}gold)"/><text x="48" y="-54" font-size="7" text-anchor="middle" fill="#7a1a1a" font-weight="900">祠</text></g>
- ${[[176,92],[294,92]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0-10v6" stroke="#5a3d22"/><ellipse cx="0" cy="2" rx="6" ry="7" fill="url(#${P}red)"/><circle cx="0" cy="2" r="9" fill="url(#${P}glow)" opacity=".7"/></g>`).join('')}
- <g fill="#fff" opacity=".18"><ellipse cx="60" cy="116" rx="70" ry="6"/><ellipse cx="200" cy="124" rx="90" ry="5"/></g>
- <rect y="118" width="300" height="32" fill="${f('stone2')}"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*40} 118v32M${i*40+20} 134h0" stroke="rgba(40,30,20,.3)"/>`).join('')}<path d="M0 134h300" stroke="rgba(40,30,20,.3)"/>
- <g transform="translate(110 118)"><rect x="-8" y="-12" width="16" height="12" rx="2" fill="url(#${P}gold)"/>${[-4,0,4].map(x=>`<path d="M${x}-12v-14" stroke="#7a3b12" stroke-width="1"/><circle cx="${x}" cy="-26" r="1.2" fill="#ff7043"/><path d="M${x}-28q4-8 0-14q-4-6 2-12" stroke="rgba(255,255,255,.35)" fill="none"/>`).join('')}</g>
- <g><rect x="140" y="56" width="8" height="64" fill="${f('wood')}"/><rect x="124" y="114" width="40" height="6" fill="${f('wood2')}"/></g>
- ${man(P,144,88,1.1,'yellow','crown',1)}
- <g opacity=".85"><path d="M60 60q20-30 50-8q16 12 30 6" stroke="url(#${P}glow)" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M60 60q20-30 50-8q16 12 30 6" stroke="#fff6c4" stroke-width="3" fill="none" stroke-dasharray="4 5"/></g>
- <g transform="translate(52 64)"><circle r="12" fill="url(#${P}glow)"/><circle r="6" fill="#fffbe0"/></g>
- <g fill="#ffe082">${[[120,40],[170,48],[160,30],[132,26]].map(([x,y])=>`<path d="M${x} ${y-4}l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5z"/>`).join('')}</g>`,'sky2'));
+A('借屍還魂','法師在廟裡施法，讓飄走的魂魄回到身體，重新站起來',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/>
+ <rect y="0" width="300" height="16" fill="${f('roof')}"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${i*32} 16q16 10 32 0" fill="url(#${P}yellow)"/>`).join('')}
+ <g transform="translate(150 22)"><rect x="-30" y="0" width="60" height="16" rx="2" fill="url(#${P}red)"/><rect x="-27" y="3" width="54" height="10" fill="none" stroke="url(#${P}gold)" stroke-width="1.2"/><text x="0" y="12" font-size="9" text-anchor="middle" fill="#ffe28a" font-weight="900">還魂廟</text></g>
+ ${[16,284].map(x=>`<rect x="${x-9}" y="16" width="18" height="102" fill="url(#${P}pillar)"/><rect x="${x-11}" y="110" width="22" height="8" rx="2" fill="url(#${P}stone)"/><path d="M${x-4} 28v80" stroke="rgba(255,220,180,.35)" stroke-width="3"/>`).join('')}
+ ${[[44,40],[256,40]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0-22v10" stroke="#5a3d22" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="10" ry="12" fill="url(#${P}red)"/><path d="M-10 0h20M0-12v24" stroke="rgba(120,20,20,.4)"/><circle r="15" fill="url(#${P}glow)" opacity=".55"/><path d="M-2 12v7M2 12v7" stroke="#f0a500" stroke-width="1.2"/></g>`).join('')}
+ <g transform="translate(232 118)"><rect x="-34" y="-30" width="68" height="30" rx="2" fill="url(#${P}wood)"/><rect x="-38" y="-34" width="76" height="6" rx="2" fill="url(#${P}red)"/><path d="M-30-22h60" stroke="url(#${P}gold)" stroke-width="1.5"/>
+  ${[-22,22].map(x=>`<g transform="translate(${x} -34)"><rect x="-2.5" y="-14" width="5" height="14" fill="#fff4dc"/><path d="M0-14q-4-6 0-11q4 5 0 11z" fill="url(#${P}fire)"/></g>`).join('')}
+  <g transform="translate(0 -34)"><rect x="-8" y="-9" width="16" height="9" rx="2" fill="url(#${P}gold)"/>${[-4,0,4].map(x=>`<path d="M${x}-9v-10" stroke="#7a3b12"/><circle cx="${x}" cy="-19" r="1.2" fill="#ff7043"/>`).join('')}<path d="M0-21q6-8 0-14q-6-6 2-12" stroke="rgba(150,150,150,.5)" fill="none"/></g></g>
+ <rect y="118" width="300" height="32" fill="${f('stone2')}"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*40} 118v32" stroke="rgba(40,30,20,.28)"/>`).join('')}<path d="M0 134h300" stroke="rgba(40,30,20,.28)"/>
+ <g transform="translate(150 128)"><ellipse rx="56" ry="11" fill="none" stroke="#ffd54f" stroke-width="2.2"/><ellipse rx="44" ry="8" fill="none" stroke="#ffe082" stroke-width="1.2" stroke-dasharray="4 3"/><ellipse rx="56" ry="11" fill="url(#${P}glow)" opacity=".55"/>
+  ${[0,60,120,180,240,300].map(a=>{const x=Math.cos(a*Math.PI/180)*50,y=Math.sin(a*Math.PI/180)*9;return `<text x="${x}" y="${y+3}" font-size="7" text-anchor="middle" fill="#c77700" font-weight="900">☯</text>`;}).join('')}</g>
+ ${man(P,150,106,1,'green','none',1,`<path d="M-6-21q6 3 12 0" stroke="#3a2a20" stroke-width="1.3" fill="none"/><path d="M-3-22l-2 1M3-22l2 1" stroke="#3a2a20"/>`)}
+ <g transform="translate(150 58)"><circle r="16" fill="url(#${P}glow)"/><path d="M-10 4q0-16 10-16q10 0 10 16q-3-3-5 0q-2-3-5 0q-3-3-5 0q-2-3-5 0z" fill="#fffef5"/><circle cx="-3.5" cy="-3" r="1.4" fill="#333"/><circle cx="3.5" cy="-3" r="1.4" fill="#333"/><path d="M-2 1q2 2 4 0" stroke="#333" stroke-width="1" fill="none"/><circle cx="-6" cy="0" r="1.6" fill="#f8bbd0"/><circle cx="6" cy="0" r="1.6" fill="#f8bbd0"/></g>
+ <path d="M150 74v6" stroke="#ffe082" stroke-width="2"/><path d="M146 79l4 5l4-5z" fill="#ffd54f"/>
+ ${man(P,82,104,1.05,'yellow','bun',1,`<g transform="translate(22 -4) rotate(-30)"><rect x="-2" y="-30" width="4" height="30" rx="1.5" fill="url(#${P}plank)"/><rect x="-5" y="-2" width="10" height="3" fill="url(#${P}wood)"/></g><g transform="translate(-22 -6) rotate(-12)"><rect x="-6" y="-12" width="12" height="24" fill="#ffe14d" stroke="#e0a800"/><path d="M-3-7h6M-3-2h6M0-9v16M-3 4l3 3l3-3" stroke="#c62828" stroke-width="1.2" fill="none"/></g>`)}
+ <g fill="#ffe082">${[[110,40],[188,36],[124,24],[176,58],[100,64]].map(([x,y])=>`<path d="M${x} ${y-4}l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5z"/>`).join('')}</g>
+ <path d="M104 70q20-24 30-20" stroke="#ffd54f" stroke-width="1.6" fill="none" stroke-dasharray="2 3"/>`));
 
 /* 13 欲擒故縱 */
 A('欲擒故縱','抓到了又故意放走，最後讓他心服口服',(P,f)=>frame(P,`
@@ -357,13 +368,13 @@ A('渾水摸魚','把水攪混，魚看不清方向，就容易摸到了',(P,f)=
 
 /* 17 遠交近攻 */
 A('遠交近攻','跟遠方的國家交朋友，先攻打旁邊的國家',(P,f)=>frame(P,`
- <rect width="300" height="150" fill="${f('sky2')}"/><path d="M0 150v-40q150-20 300 0v40z" fill="${f('ground')}"/>
+ <path d="M0 150v-40q150-20 300 0v40z" fill="${f('ground')}"/>
  ${castle(P,10,74,52,40,'秦','red')}${castle(P,120,80,46,34,'近','purple')}${castle(P,240,64,50,40,'遠','green')}
  <path d="M64 96q30-6 52 0" stroke="#c62828" stroke-width="3" fill="none"/><path d="M112 92l8 5l-9 3z" fill="#c62828"/>
  ${soldier(P,80,108,'red')}${soldier(P,94,112,'red')}
  <path d="M50 52q100-50 200 4" stroke="#2e7d32" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
  <g transform="translate(150 24)"><path d="M-14 0q6-6 14 0q8-6 14 0q-6 10-14 12q-8-2-14-12z" fill="url(#${P}pink)"/></g>
- <g font-size="9" fill="#5a3d22" font-weight="700"><text x="90" y="132" text-anchor="middle">打近的</text><text x="150" y="44" text-anchor="middle">和遠的交好</text></g>`));
+ <g font-size="9" fill="#5a3d22" font-weight="700"><text x="90" y="132" text-anchor="middle">打近的</text><text x="150" y="44" text-anchor="middle">和遠的交好</text></g>`,'sky2'));
 
 /* 18 假道伐虢 */
 A('假道伐虢','向虞國借路去打虢國，回來時順便把虞國也拿下',(P,f)=>frame(P,`
