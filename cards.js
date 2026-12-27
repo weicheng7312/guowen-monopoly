@@ -117,7 +117,7 @@ function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;cons
   if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
   if((v==='0707'||v==='7070')&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
-  setTimeout(()=>{HOLD=0;const o=document.getElementById('unlockOv');if(!o||!o.classList.contains('on')){apply();return;}
+  setTimeout(()=>{HOLD=0;
     Object.keys(UNLOCK||{}).forEach(k=>{if(UNLOCK[k]&&!bu[k])SESS.u[k]=1;});
     Object.keys(CHEAT||{}).forEach(k=>{if(CHEAT[k]&&!bc[k]){SESS.c[k]=1;if(k==='rich')delete SESS.c.poor;if(k==='poor')delete SESS.c.rich;}});apply();try{setupBar();}catch(e){}},30);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#codeCharBtn,#codeMapBtn,#stCodeBtn');if(b)grab(b.id,e);},true);
