@@ -222,7 +222,8 @@ function applyData(o,mode){backupNow();const D=o.data,cur=curData();
   const has=g=>SK[g].some(k=>D[k]!=null);
   if(has('game')){SK.game.forEach(k=>LS.set(k,D[k]!=null?D[k]:null));}
   if(D.gwCards1!=null){if(mode==='merge'&&cur.gwCards1){try{const a=JSON.parse(cur.gwCards1),b=JSON.parse(D.gwCards1);const st={...(a.st||{})},bs=b.st||{};
-      ['games','wins'].forEach(k=>st[k]=Math.max(st[k]||0,bs[k]||0));st.maps={...(a.st&&a.st.maps||{}),...(bs.maps||{})};LS.set('gwCards1',JSON.stringify({got:{...(a.got||{}),...(b.got||{})},st}));}catch(e){LS.set('gwCards1',D.gwCards1);}}
+      Object.keys(bs).forEach(k=>{const x=st[k],y=bs[k];if(typeof y==='number')st[k]=Math.max(+x||0,y);else if(y&&typeof y==='object'){const o={...(x&&typeof x==='object'?x:{})};Object.keys(y).forEach(j=>{o[j]=typeof y[j]==='number'&&typeof o[j]==='number'?Math.max(o[j],y[j]):(o[j]||y[j]);});st[k]=o;}else if(x==null)st[k]=y;});
+      const nd={...b,...a,got:{...(a.got||{}),...(b.got||{})},st};nd.ok={...(a.ok||{}),...(b.ok||{})};if(!a.okInit||!b.okInit){delete nd.okInit;}nd.on={...(b.on||{}),...(a.on||{})};LS.set('gwCards1',JSON.stringify(nd));}catch(e){LS.set('gwCards1',D.gwCards1);}}
     else LS.set('gwCards1',D.gwCards1);}
   if(D.gwStory1!=null&&has('story')){if(mode==='merge'&&cur.gwStory1){try{const a=JSON.parse(cur.gwStory1),b=JSON.parse(D.gwStory1);const done={...(a.done||{})};
       Object.keys(b.done||{}).forEach(c=>{const x=done[c],y=b.done[c];const n=z=>(z&&z.stamps||[]).filter(Boolean).length;if(!x||n(y)>n(x)||(n(y)===n(x)&&(y.ts||0)>(x.ts||0)))done[c]=y;});
