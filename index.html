@@ -115,7 +115,7 @@ button{font-family:inherit}
 .leave{border:0;background:#ffe1e1;color:#c0392b;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:14px}
 .pc{display:flex;gap:8px;background:var(--card);border-radius:18px;padding:7px 9px;border:2.5px solid var(--line);position:relative}
 .pc.on{border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
-.pc{flex-wrap:wrap}#players>.pc.on{grid-column:1/-1}.pc>.actbox{flex:1 1 100%;margin:4px 0 0;border:0;background:transparent;padding:0}.pc>.actbox .turnhint{font-size:13.5px;margin:2px 0 4px}
+.pc{flex-wrap:wrap}#players>.pc.wide{grid-column:1/-1}.pc>.actbox{flex:1 1 100%;margin:4px 0 0;border:0;background:transparent;padding:0}.pc>.actbox .turnhint{font-size:13.5px;margin:2px 0 4px}
 .pord{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--pc);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.25);z-index:3;pointer-events:none}
 .pc.on .pord{background:#ff8a00;width:26px;height:26px;font-size:15px;top:2px;left:2px;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.3)}
 .pav{width:58px;height:58px;flex:none;border-radius:50%;border:3px solid var(--pc);background:#fff;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -645,10 +645,10 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
   <div class="gwrap">
     <div id="boardWrap"><div id="board"><div id="deco"></div><svg id="bsvg"></svg><div id="cells"></div><div id="toks"></div><div id="fxl"></div></div></div>
     <div id="panel">
-      <div class="topbar"><div class="rd" id="roundInfo"></div><div class="zoom"><button id="sndBtn" title="音效">🔊</button><button id="bgmBtn" title="背景音樂">🎵</button><button id="panoBtn" title="全景圖">🗺️</button><button id="fitBtn" title="縮小看全部地圖" style="width:auto;padding:0 8px;font-size:13px">🔍全圖</button><button id="zoomOut">➖</button><button id="zoomIn">➕</button></div><button class="leave" id="saveBtn" style="background:#2f8a6a;color:#fff;margin-right:6px">💾 存檔</button><button class="leave" id="leaveBtn">🚪 離開</button></div>
+      <div class="topbar"><div class="rd" id="roundInfo"></div><div class="zoom"><button id="infoBtn" title="本關資訊：地圖、集章、特殊空地" style="width:auto;padding:0 8px;font-size:13px">📋本關</button><button id="sndBtn" title="音效">🔊</button><button id="bgmBtn" title="背景音樂">🎵</button><button id="panoBtn" title="全景圖">🗺️</button><button id="fitBtn" title="縮小看全部地圖" style="width:auto;padding:0 8px;font-size:13px">🔍全圖</button><button id="zoomOut">➖</button><button id="zoomIn">➕</button></div><button class="leave" id="saveBtn" style="background:#2f8a6a;color:#fff;margin-right:6px">💾 存檔</button><button class="leave" id="leaveBtn">🚪 離開</button></div>
       <div class="actbox" id="actbox"></div>
       <div class="players" id="players"></div>
-      <div class="cellinfo" id="cellinfo">💡 點格子看簡介，按住 1 秒看詳細效果</div>
+      <div class="cellinfo" id="cellinfo">💡 點格子看簡介，按住 1 秒看詳細效果・按「📋本關」看集章和特殊空地</div>
       <div class="logbox" id="logbox"></div>
     </div>
   </div>
@@ -1044,7 +1044,7 @@ const CHARS=[
 const SKILLS={
   model:{name:'秋風破屋',icon:'🍂',desc:'八月秋高風怒號！指定一位玩家，下回合不能使用道具',target:1},
   food:{name:'聲聲慢',icon:'🌼',desc:'尋尋覓覓、冷冷清清……其他玩家全部暫停 1 回合'},
-  baseball:{name:'行到水窮',icon:'☁️',desc:'行到水窮處，坐看雲起時：本回合移動步數自由控制'},
+  baseball:{name:'行到水窮',icon:'☁️',desc:'行到水窮處，坐看雲起時：本回合自己決定走 1～12 步'},
   candy:{name:'東坡肉',icon:'🍖',desc:'香噴噴的東坡肉下肚：生命值 +2，本回合擲出的點數 +2'},
   car:{name:'琵琶行',icon:'🎶',desc:'大珠小珠落玉盤，本回合移動力 2 倍'},
   drink:{name:'將進酒',icon:'🍶',desc:'會須一飲三百杯！本回合可以行動 2 次'},
@@ -1688,17 +1688,18 @@ function startGame(){
   pickStamps();renderAll();
   if(window.__stStart||NET.role==='client')gameLoop();else openingCard().then(()=>gameLoop());
 }
-async function openingCard(){const g=GAME;const ov=document.createElement('div');ov.id='opOv';
+async function openingCard(again){const g=GAME;if(document.getElementById('opOv'))return;const ov=document.createElement('div');ov.id='opOv';
   const SS=spSet(),D=SPD[G.spKey];
-  ov.innerHTML=`<div id="opBox"><div class="hd">🎉 遊戲開始！</div>
+  ov.innerHTML=`<div id="opBox"><div class="hd">📋 本關資訊</div>
   <div class="sec op1"><div class="lb">🗺️ 本局設定</div><div class="g3"><div><small>地圖</small><b>${G.M.name}</b></div><div><small>難度</small><b>${G.cust?'自訂':DIFFN[G.diff]}</b></div><div><small>回合</small><b>${G.rounds} 回合</b></div></div></div>
   ${G.stamps&&G.stamps.length?`<div class="sec op2"><div class="lb">📮 本局集章（停在這些地形各一次）</div><div class="stp">${G.stamps.map(t=>`<span>${CT[t].i} ${CT[t].n}</span>`).join('')}</div><div class="op-s">全部蓋到 → 結算 <b style="color:#c62828">+10,000 兩</b></div></div>`:''}
   ${SS.length?`<div class="sec op3"><div class="lb">🏯 本局特殊空地（分散在地圖四方）</div><div class="stp"><span class="spk">${D.i} ${D.n} ×${SS.length}</span></div><div class="op-s">佔一半以上地價 ×1.5・買齊${D.t.replace('每回合','每回合')}・保住到結算地價 ×2</div></div>`:''}
-  <button class="go">出發！</button><div class="op-auto"></div></div>`;
-  document.body.appendChild(ov);try{sfx.fanfare&&sfx.fanfare();}catch(e){}
+  <button class="go">${again?'關閉':'出發！'}</button><div class="op-auto"></div></div>`;
+  document.body.appendChild(ov);if(!again)try{sfx.fanfare&&sfx.fanfare();}catch(e){}
   return new Promise(res=>{let done=false;const end=()=>{if(done)return;done=true;ov.classList.add('out');setTimeout(()=>ov.remove(),300);res();};
-    ov.querySelector('.go').onclick=end;const secs=[...ov.querySelectorAll('.sec')];secs.forEach((s,i)=>{s.style.animationDelay=(i*.45)+'s';});
-    const wait=secs.length*450+2500;let left=Math.ceil(wait/1000);const au=ov.querySelector('.op-auto');const tk=setInterval(()=>{if(done||g!==GAME){clearInterval(tk);if(g!==GAME)end();return;}left--;au.textContent=left>0?`${left} 秒後自動開始`:'';},1000);au.textContent=`${left} 秒後自動開始`;
+    ov.querySelector('.go').onclick=end;const secs=[...ov.querySelectorAll('.sec')];secs.forEach((s,i)=>{s.style.animationDelay=(again?0:i*.45)+'s';});
+    if(again){ov.onclick=e=>{if(e.target===ov)end();};ov.querySelector('.op-auto').textContent='按「📋 本關」可以隨時再看';return;}
+    const wait=5000;let left=5;const au=ov.querySelector('.op-auto');const tk=setInterval(()=>{if(done||g!==GAME){clearInterval(tk);if(g!==GAME)end();return;}left--;au.textContent=left>0?`${left} 秒後自動開始（按「出發！」可以跳過）`:'';},1000);au.textContent=`${left} 秒後自動開始（按「出發！」可以跳過）`;
     setTimeout(end,wait);});}
 function makeDeco(){
   const M=G.M,occ=new Set(G.nodes.map(n=>n.x+','+n.y));G.deco=[];
@@ -1870,10 +1871,10 @@ function renderPanel(){
   {const ab=$('#actbox');if(ab&&ab.parentNode!==$('#panel'))$('#panel').insertBefore(ab,$('#players'));}
   const NP=G.players.length,ordOf=p=>(p.idx-G.cur+NP)%NP;
   const mineTop=p=>(!p.cpu&&ctrlMine(p))?0:1;
-  $('#players').innerHTML=[...G.players].sort((a,b)=>mineTop(a)-mineTop(b)||ordOf(a)-ordOf(b)).map(p=>{
+  $('#players').innerHTML=[...G.players].sort((a,b)=>mineTop(a)-mineTop(b)||a.idx-b.idx).map(p=>{
     const st=[];if(p.jiadao)st.push('🛤️ 假道伐虢待發動');if(landGuarded(p))st.push(`🏯 護地到第${p.landGuardUntil}回合`);if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🪞 望月鏡');if(p.amuletUntil>=G.round)st.push('🧧 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');if(p.staff)st.push('🏏 哨棒');if(p.mfx&&window.MFXN)Object.keys(p.mfx).forEach(k=>{if(p.mfx[k]>=G.round&&MFXN[k])st.push(MFXN[k]);});if(p.cacao&&G.cacao)st.push(`🍫 可可 ${p.cacao} 顆`);
     const items=Object.entries(p.items).filter(([k,v])=>v>0).map(([k,v])=>ITEMS[k].icon+(v>1?v:'')).join('');
-    return `<div class="pc ${p.idx===G.cur?'on':''}" style="--pc:${p.color}"><span class="pord" title="第 ${ordOf(p)+1} 個移動">${ordOf(p)+1}</span>
+    return `<div class="pc ${p.idx===G.cur?'on':''} ${mineTop(p)===0||(p.idx===G.cur&&!p.cpu)?'wide':''}" style="--pc:${p.color}"><span class="pord" title="第 ${ordOf(p)+1} 個移動">${ordOf(p)+1}</span>
       <div class="pav" data-i="${p.idx}">${avatar(p.char.id)}<svg class="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30"/></svg></div>
       <div class="pinfo"><div class="pname"><span class="pn">P${p.slot+1}</span>${p.name}${tmTag(p)}<span class="tag">${p.cpu?'🤖':p.remote?(NET.role==='client'&&p.remote===NET.me?'📱你':'📱'):'🙋'}</span></div>${p.nick?`<div class="pnick" style="font-size:12.5px;color:${p.lostRemote?'#a32d2d':'#7a5a3a'};margin-top:-2px">${p.lostRemote?'📴 ':'🙋 '}${p.nick}${p.lostRemote?'（斷線，電腦代打中）':''}</div>`:''}
       <div class="pmoney">💰 ${fmt(p.money)}${landVal(p)?` <small style="font-size:12px;color:#7a9a3a">🏠${fmt(landVal(p))}</small>`:''}</div>
@@ -2004,7 +2005,7 @@ async function computeSteps(p){
   const vb=p.noVeh?0:vehBonus(p);if(p.noVeh){p.noVeh--;log(`🚫 ${p.name} 這次不能使用坐騎`);}let s,desc;
   if(p.fixedSteps){s=p.fixedSteps;p.fixedSteps=0;desc=`🕊️ 被飛鴿傳書指定走 ${s} 步`;await rollAnim(s,s,desc);}
   else if(p.t.free){
-    const max=(p.move+vb)*(p.t.dbl?2:1);
+    const max=((p.t.freeMax||p.move)+vb)*(p.t.dbl?2:1);
     s=p.cpu?cpuPickSteps(p,max):+(await askNumber(`🎯 ${p.name} 要走幾步？`,1,max));
     desc=`🎯 自己選擇 ${s} 步`;await rollAnim(s,max,desc);
   }else{
@@ -2638,7 +2639,7 @@ function applySkill(p,t,ov){
       const s2=SKILLS[o.char.sk];log(`🖌️ ${p.name} 臨摹 ${o.name} 的「${s2.name}」`);showEffect({icon:'🖌️',kind:'✨ 技能',title:`${p.name} 臨摹「${s2.name}」`,text:`學 ${o.name} 的技能：${s2.desc}`,color:'#a35bff',user:p,target:null});
       setTimeout(()=>applySkill(p,ov.t2||null,{k:o.char.sk,free:1,land:ov.land}),900);renderAll();return;}
     case 'food':G.players.forEach(o=>{if(o!==p){if(skillSafe(o))log(`💎 ${o.name} 有玉珮保護，不受影響`);else o.rest+=1;}});break;
-    case 'baseball':p.t.free=true;break;
+    case 'baseball':p.t.free=true;p.t.freeMax=12;break;
     case 'candy':p.t.mult=1.5;break;
     case 'oil':p.t.mult=2;break;
     case 'car':p.t.dbl=true;break;
@@ -2746,6 +2747,7 @@ function showDetail(p){
     </div></div>`;
   modal({title:'📋 個人資訊',html,cls:'wide dwide',local:true,buttons:[{t:'關閉',v:1,cls:'sec'}]});
 }
+$('#infoBtn').onclick=()=>{if(G&&G.nodes&&!G.over)openingCard(true);};
 $('#players').addEventListener('click',e=>{const b=e.target.closest('[data-det]');if(b&&G&&!MR&&!G.picking)showDetail(G.players[+b.dataset.det]);});
 
 /* ===== 秘技：按住頭像 3 秒 ===== */
@@ -3728,7 +3730,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261227m"></script>
+<script src="net.js?v=20261227n"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3737,15 +3739,15 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261227m"></script>
-<script src="mini.js?v=20261227m"></script>
-<script src="cos.js?v=20261227m"></script>
-<script src="cup.js?v=20261227m"></script>
-<script src="story.js?v=20261227m"></script>
-<script src="cards.js?v=20261227m"></script>
-<script src="maps2.js?v=20261227m"></script>
-<script src="maps3.js?v=20261227m"></script>
-<script src="guide.js?v=20261227m"></script>
-<script src="ji36art.js?v=20261227m"></script>
+<script src="ext.js?v=20261227n"></script>
+<script src="mini.js?v=20261227n"></script>
+<script src="cos.js?v=20261227n"></script>
+<script src="cup.js?v=20261227n"></script>
+<script src="story.js?v=20261227n"></script>
+<script src="cards.js?v=20261227n"></script>
+<script src="maps2.js?v=20261227n"></script>
+<script src="maps3.js?v=20261227n"></script>
+<script src="guide.js?v=20261227n"></script>
+<script src="ji36art.js?v=20261227n"></script>
 </body>
 </html>
