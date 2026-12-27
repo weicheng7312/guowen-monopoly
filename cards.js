@@ -52,6 +52,7 @@ const CARDS=[
  {id:'o9168',cat:'other',code:'9168',ic:'🎒',name:'百寶袋',eff:'每位玩家每種道具各 1 個',at:'map',tv:'91「68」——一路發，每樣寶貝都先拿一個！',ob:T.games(20)},
  {id:'o0000',cat:'other',code:'0000',ic:'💸',name:'窮書生',eff:'所有玩家（含電腦）資金只剩 1000 兩',at:'map',tv:'大家都變成窮書生，一切從零開始！',ob:T.games(12)},
  {id:'o1925',cat:'other',code:'1925',ic:'🗝️',name:'萬能鑰匙',eff:'一次解鎖所有隱藏角色',at:'char',tv:'恭喜收集完成！這就是傳說中的萬能鑰匙。',ob:null,secret:1},
+ {id:'o0707',cat:'other',code:'0707',ic:'🧹',name:'洗心革面',eff:'清除所有秘技，只留下自己達成的卡片',at:'char',tv:'用了秘技想重新來過？輸入這組暗號，一切回到自己的真本事！',ob:null,secret:1,noTick:1},
 ];
 CARDS.forEach((c,i)=>c.no=i+1);
 const OB={c0353:T.chars(3),c1394:T.mp(1),c1689:T.maps(3),c0227:T.story('gorilla'),c1001:T.story('dad'),c1224:T.story('kid'),c1492:T.maps(5),
@@ -69,7 +70,7 @@ const AT={char:'人物頁面輸入',map:'地圖頁面輸入'};
 const CAT={all:'全部',char:'人物',map:'地圖',other:'其他'};
 const others=CARDS.filter(c=>!c.secret);
 T.all={t:'收集其他全部卡片',ok:d=>others.every(c=>d.ok?d.ok[c.id]:d.got[c.id])};
-CARDS.find(c=>c.id==='o1925').ob=T.all;
+CARDS.find(c=>c.id==='o1925').ob=T.all;CARDS.find(c=>c.id==='o0707').ob=T.all;
 
 /* 檢查條件，回傳新拿到的卡 */
 /* d.ok[id]=1 表示「條件真的達成」；用暗號拿到的卡只有 d.got，沒有 d.ok */
@@ -111,7 +112,7 @@ let pend=null;
 const SRC={codeCharBtn:'codeChar',codeChar:'codeChar',stCodeBtn:'stCode',stCode:'stCode',codeMapBtn:'codeMap',codeMap:'codeMap'};
 function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;const v=el.value.trim();if(!v)return;
   if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
-  if(v==='7070'&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
+  if((v==='0707'||v==='7070')&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
   setTimeout(()=>{HOLD=0;const o=document.getElementById('unlockOv');if(!o||!o.classList.contains('on')){apply();return;}
     Object.keys(UNLOCK||{}).forEach(k=>{if(UNLOCK[k]&&!bu[k])SESS.u[k]=1;});
@@ -253,6 +254,8 @@ const st=document.createElement('style');st.textContent=`
 .rec-li:first-of-type{border-top:0}.rec-li b{color:var(--tc)}
 @media(max-width:420px){.cdx-tabs button{padding:6px 14px;font-size:15px}.rec-li{font-size:14px}}
 @media(max-width:420px){.cdx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cdx-bm button{font-size:13px;padding:5px 9px 7px}.cdx-code{font-size:19px;letter-spacing:4px}}
+.cdx-card.chk{position:relative}.cdx-card.chk .cdx-in{filter:saturate(.55)}
+.cdx-chk{position:absolute;top:-12px;right:14px;background:linear-gradient(#ffb74d,#f57c00);color:#fff;font-weight:900;font-size:12px;padding:3px 10px 3px 8px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.25);z-index:3;pointer-events:none;white-space:nowrap}
 `;document.head.appendChild(st);
 
 let CUR='all';
@@ -261,7 +264,8 @@ function cardHTML(c,d){const got=!!d.got[c.id];
     if(c.secret&&!others.every(x=>d.got[x.id]))return `<div class="cdx-card lock other" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">????</div><div class="cdx-pic">❔</div><div class="cdx-nm">傳說中的卡片</div><div class="cdx-eff">🔑 取得方式<br>收集其他全部卡片後出現</div></div></div>`;
     return `<div class="cdx-card lock" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">????</div><div class="cdx-pic">🔒</div><div class="cdx-nm">？？？</div><div class="cdx-eff">🔑 取得方式<br>${c.ob?c.ob.t:'—'}</div>${pr?`<div class="cdx-prog">進度 ${Math.min(pr[0],pr[1])} / ${pr[1]}</div>`:''}</div></div>`;}
   const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
-  return `<div class="cdx-card ${c.cat==='char'?'':c.cat} ${on?'on':''}" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer"><button class="cdx-ck" data-ck="${c.id}" aria-label="勾選${c.name}">${on?'✓':''}</button>${on?'<span class="cdx-use2">使用中</span>':''}<div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 使用方式：${AT[c.at]}</div>${c.id==='o9999'?'<div class="cdx-x">⚠️ 跟「窮書生」只能二選一</div>':c.id==='o0000'?'<div class="cdx-x">⚠️ 跟「十萬兩」只能二選一</div>':''}<div class="cdx-tv">💡 ${c.tv}</div></div></div>`;}
+  const chk=!(d.ok&&d.ok[c.id]);
+  return `<div class="cdx-card ${c.cat==='char'?'':c.cat} ${on?'on':''} ${chk?'chk':''}" data-cid="${c.id}" onclick="window.CARDS_UI&&CARDS_UI.prev('${c.id}')" style="cursor:pointer">${c.noTick?'':`<button class="cdx-ck" data-ck="${c.id}" aria-label="勾選${c.name}">${on?'✓':''}</button>`}${chk?'<span class="cdx-chk">🔑 暗號取得</span>':''}${on?'<span class="cdx-use2">使用中</span>':''}<div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 使用方式：${AT[c.at]}</div>${c.id==='o9999'?'<div class="cdx-x">⚠️ 跟「窮書生」只能二選一</div>':c.id==='o0000'?'<div class="cdx-x">⚠️ 跟「十萬兩」只能二選一</div>':''}<div class="cdx-tv">💡 ${c.tv}</div></div></div>`;}
 function render(box){LASTBOX=box;const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);
   const cnt=k=>{const L=k==='all'?CARDS:CARDS.filter(c=>c.cat===k);return `${L.filter(c=>d.got[c.id]).length}/${L.length}`;};
   const L=CUR==='all'?CARDS:CARDS.filter(c=>c.cat===CUR);
@@ -284,14 +288,14 @@ const nov=document.createElement('div');nov.className='uov';nov.id='ncOv';docume
 let NIDX=0,NSHOW=false;
 function safeNow(){try{if(document.querySelector('#mgOv.on,#stOv.on,#modal.on,#gdOv.on,#unlockOv.on,#rhOv.on,.celeb,#endov.on'))return false;const sc=document.querySelector('.screen.on');const id=sc&&sc.id;return !id||['title','home','setup','over','story'].includes(id);}catch(e){return false;}}
 function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;NIDX=0;drawN();nov.classList.add('on');cheer();}
-function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448';const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
+function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448',noT=!!c.noTick;const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
   const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');
-  nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">${LATE.has(c.id)?'🏅 條件達成！正式取得':'🃏 獲得新卡片！'}</div>
+  nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">${LATE.has(c.id)?'🏅 條件達成！取得卡片！':'🃏 獲得新卡片！'}</div>
    <div style="font-size:13px;color:#8a6a4a">達成：${c.ob?c.ob.t:'收集完成'}</div>
    <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat}" style="max-width:190px;margin:8px auto 0"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div></div></div></div>
    ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
-   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ${cheatC||on?'sec':'green'}" data-nc="ck" style="flex:1;margin:0;min-width:0${cheatC?';opacity:.45;cursor:not-allowed':''}" ${cheatC?'disabled':''}>${on?'☑️ 已勾選':'☑️ 勾選使用'}</button>${NQ.length>1&&NIDX<NQ.length-1?'<button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button>':''}</div>
-   ${cheatC?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':''}
+   <div style="display:flex;gap:8px;margin-top:10px">${noT?'':`<button class="btn ${cheatC||on?'sec':'green'}" data-nc="ck" style="flex:1;margin:0;min-width:0${cheatC?';opacity:.45;cursor:not-allowed':''}" ${cheatC?'disabled':''}>${on?'☑️ 已勾選':'☑️ 勾選使用'}</button>`}${NQ.length>1&&NIDX<NQ.length-1?'<button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button>':''}</div>
+   ${cheatC&&!noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">在人物頁的暗號欄輸入 0707 就能使用</div>':''}
    <button class="btn green" data-nc="ok" style="width:100%;margin:8px 0 0">確認</button></div>`;}
 nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const k=b.dataset.nc;
   if(k==='ck'){toggle(NQ[NIDX].id,true);try{sfx.coin();}catch(_){}drawN();try{renderHome();}catch(_){}}
@@ -378,7 +382,7 @@ function full(c,d){const got=!!d.got[c.id];if(!got)return cardHTML(c,d);const pi
   return `<div class="cdx-card ${c.cat==='char'?'':c.cat}"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 使用方式：${AT[c.at]}</div>${c.id==='o9999'?'<div class="cdx-x">⚠️ 跟「窮書生」只能二選一</div>':c.id==='o0000'?'<div class="cdx-x">⚠️ 跟「十萬兩」只能二選一</div>':''}<div class="cdx-tv">💡 ${c.tv}</div><div class="cdx-tv" style="border-top-style:dotted">🔑 取得方式：${c.ob?c.ob.t:'—'}</div></div></div>`;}
 async function prev(id){const c=CARDS.find(x=>x.id===id);if(!c)return;try{sfx.click();}catch(e){}
   for(;;){const d=ld(),got=!!d.got[c.id];const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);PREV=c.id;
-    const bt=got?[{t:on?'⬜ 移除勾選（M）':'☑️ 勾選使用（M）',v:'ck',cls:on?'sec':'green'},{t:'關閉',v:'x',cls:'sec'}]:[{t:'關閉',v:'x',cls:'sec'}];
+    const bt=got&&!c.noTick?[{t:on?'⬜ 移除勾選（M）':'☑️ 勾選使用（M）',v:'ck',cls:on?'sec':'green'},{t:'關閉',v:'x',cls:'sec'}]:[{t:'關閉',v:'x',cls:'sec'}];
     const v=await (typeof localModal==='function'?localModal:modal)({title:got?`🃏 ${c.name}`:'🃏 尚未取得的卡片',cls:'cdxpv',html:`<div class="cdx-big">${full(c,d)}</div>`,buttons:bt});
     PREV=null;if(v==='ck'){toggle(c.id);try{sfx.coin();}catch(e){}refresh(LASTBOX);continue;}
     return;}}
