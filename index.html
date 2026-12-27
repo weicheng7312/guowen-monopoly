@@ -205,7 +205,7 @@ button{font-family:inherit}
 .dbody{background:#fff;border:2px solid color-mix(in srgb,var(--pc) 55%,#fff);border-top:0;border-radius:0 0 16px 16px;padding:8px 10px;display:grid;grid-template-columns:66px 1fr;gap:7px 8px;align-items:start;color:#3d2b1f;font-size:13.5px;line-height:1.55}
 .dlab{font-size:12.5px;font-weight:800;border-radius:8px;padding:2px 0;text-align:center}
 .dst{display:inline-block;border-radius:8px;padding:2px 8px;margin:0 4px 4px 0;font-size:12.5px;font-weight:700}.dst.good{background:#e3f4e6;color:#1f6b33;border:1px solid #a6d8b0}.dst.bad{background:#fde7e7;color:#a32d2d;border:1px solid #f2b3b3}
-.dveh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.dvc{border:2px solid #e2cfa6;border-radius:10px;background:#fff;padding:5px 2px;text-align:center;line-height:1.25;display:flex;flex-direction:column;align-items:center}.dvc .vi{font-size:22px}.dvc b{font-size:12.5px}.dvc small{font-size:10.5px;color:#7a6650}.dvc.no{background:#f3efe8;border-style:dashed;opacity:.5;filter:grayscale(1)}.dvc.on{border-color:#ff8a00;box-shadow:0 0 0 3px rgba(255,138,0,.35),0 0 12px rgba(255,170,60,.85);background:#fff8ec}.vtag{margin-top:2px;background:#ff8a00;color:#fff;border-radius:7px;padding:0 6px;font-size:10.5px}
+.dveh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.dvc{border:2px solid #e2cfa6;border-radius:10px;background:#fff;padding:5px 2px;text-align:center;line-height:1.25;display:flex;flex-direction:column;align-items:center}.dvc .vi{font-size:22px}.dvc b{font-size:12.5px}.dvc small{font-size:10.5px;color:#7a6650}.dvc.no{background:#f3efe8;border-style:dashed;opacity:.5;filter:grayscale(1)}.dvc.on{border-color:#ff8a00;box-shadow:0 0 0 3px rgba(255,138,0,.35),0 0 12px rgba(255,170,60,.85);background:#fff8ec}.vtag{margin-top:2px;background:#ff8a00;color:#fff;border-radius:7px;padding:0 6px;font-size:10.5px}
 .ditem{display:grid;grid-template-columns:26px 1fr auto;gap:0 6px;align-items:center;border-top:1px dashed #ecdcbb;padding:5px 0}.ditem:first-child{border-top:0}.ditem .dii{font-size:20px;grid-row:1/3}.ditem .diq{font-weight:800;color:#b26b00}.ditem small{grid-column:2/4;font-size:12px;color:#7a6650;line-height:1.4}
 .dhead{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 65%,#fff));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}.dhead .dav{width:62px;height:62px;flex:none;background:#fff;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
 .dchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.dchip{border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.2}.dchip span{font-size:18px}.dchip b{font-size:14px}.dchip small{font-size:11px;opacity:.7}
@@ -1045,7 +1045,7 @@ const SKILLS={
   model:{name:'秋風破屋',icon:'🍂',desc:'八月秋高風怒號！指定一位玩家，下回合不能使用道具',target:1},
   food:{name:'聲聲慢',icon:'🌼',desc:'尋尋覓覓、冷冷清清……其他玩家全部暫停 1 回合'},
   baseball:{name:'行到水窮',icon:'☁️',desc:'行到水窮處，坐看雲起時：本回合自己決定走 1～12 步'},
-  candy:{name:'東坡肉',icon:'🍖',desc:'香噴噴的東坡肉下肚：生命值 +2，本回合擲出的點數 +2'},
+  candy:{name:'東坡肉',icon:'🍖',desc:'香噴噴的東坡肉下肚：生命值 +2，本回合骰子範圍 +2（1～9）'},
   car:{name:'琵琶行',icon:'🎶',desc:'大珠小珠落玉盤，本回合移動力 2 倍'},
   drink:{name:'將進酒',icon:'🍶',desc:'會須一飲三百杯！本回合可以行動 2 次'},
   abacus:{name:'五斗米',icon:'🌾',desc:'不為五斗米折腰，本回合購買金額減半'},
@@ -1125,7 +1125,9 @@ const VEH={
   ev:{name:'駿馬',icon:'🐎',bonus:2,price:1500},
   car:{name:'馬車',icon:'🛞',bonus:3,price:2000},
   plane:{name:'大鵬鳥',icon:'🦅',bonus:5,price:5000},
+  chitu:{name:'赤兔馬',icon:'🏇',bonus:0,two:1,rk:6,price:8000},
 };
+const vehRankK=k=>k&&VEH[k]?(VEH[k].rk||VEH[k].bonus):0;const vehRank=p=>p.veh?vehRankK(p.veh):0;
 const CT={
   start:{n:'起點',i:'🏁',c:'#ffe08a',d:'出發的地方，第一個繞一圈回來的人可得 5000 兩'},
   road:{n:'道路',i:'',c:'#f4eee2',d:'什麼都沒有發生'},
@@ -1435,7 +1437,7 @@ $('#diffOpts').addEventListener('input',e=>{const r=e.target.closest('[data-cr]'
   const lab=$('#cv_'+k);if(lab)lab.textContent=k==='money'?fmt(v)+' 兩':k==='hp'?v+' 血':'×'+v.toFixed(2);if(k==='money'||k==='hp'){r.classList.remove('dim');document.querySelector(`[data-cu="${k}"]`)?.classList.remove('on');}});
 function codeMap(){
   const v=$('#codeMap').value.trim();$('#codeMap').value='';
-  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec'};
+  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec','0220':'sanguo'};
   let msg='';
   if(MP[v]){const k=MP[v];UNLOCK[k]=true;msg='🔓 隱藏地圖「'+((MAPS[k]&&MAPS[k].name)||k)+'」出現了！';}
   else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}msg='💜 小遊戲密技：開啟「💜 極難」，隱藏小遊戲出現了！';}
@@ -1551,9 +1553,9 @@ const myLands=p=>G.nodes.filter(n=>n.type==='land'&&n.owner===p.idx);
 /* ===== 特殊空地 ===== */
 const SPD={gutemple:{n:'古剎',i:'🛕',e:'goods',t:'每回合得到 1 個物品'},horse:{n:'馬場',i:'🐎',e:'goods',t:'每回合得到 1 個物品'},camp:{n:'兵營',i:'⚔️',e:'plan',t:'每回合得到 1 個三十六計'},
   tea:{n:'茶園',i:'🍵',e:'food',t:'每回合得到 1 個食物'},fish:{n:'漁場',i:'🎣',e:'food',t:'每回合得到 1 個食物'},academy:{n:'書院',i:'📚',e:'book',t:'每回合得到 1 本書籍'},
-  flower:{n:'花圃',i:'🌸',e:'hp',t:'每回合生命值 +1'},bank:{n:'錢莊',i:'💰',e:'money',t:'每回合 +1,000 兩'},pyramid:{n:'金字塔',i:'🏛️',e:'goods',t:'每回合得到 1 個物品'}};
-const SP_MAP={taipei:'horse',taichung:'academy',kaohsiung:'bank',penghu:'fish',nantou:'tea',hsinchu:'academy',lin:'tea',jin:'gutemple',dun:'gutemple',su:'flower',heian:'gutemple',roma:'camp',aztec:'pyramid'};
-const BIG_MAP=['heian','roma','aztec'];
+  flower:{n:'花圃',i:'🌸',e:'hp',t:'每回合生命值 +1'},bank:{n:'錢莊',i:'💰',e:'money',t:'每回合 +1,000 兩'},pyramid:{n:'金字塔',i:'🏛️',e:'goods',t:'每回合得到 1 個物品'},tuntian:{n:'屯田',i:'🌾',e:'foodmoney',t:'每回合得到 1 個食物和 1,000 兩'}};
+const SP_MAP={taipei:'horse',taichung:'academy',kaohsiung:'bank',penghu:'fish',nantou:'tea',hsinchu:'academy',lin:'tea',jin:'gutemple',dun:'gutemple',su:'flower',heian:'gutemple',roma:'camp',aztec:'pyramid',sanguo:'tuntian'};
+const BIG_MAP=['heian','roma','aztec','sanguo'];
 const spSet=()=>G.nodes.filter(n=>n.sp);
 const spOwn=pi=>spSet().filter(n=>n.owner===pi).length;
 function spMul(n){const S=spSet(),k=spOwn(n.owner);return k>=S.length?2:k*2>=S.length?1.5:1.2;}
@@ -1568,7 +1570,8 @@ function placeSpecial(){if(MODE==='quiz')return;const nodes=G.nodes,key=SP_MAP[G
   const DIRN=['西北','東北','西南','東南'],D=SPD[key];
   chosen.forEach((n,i)=>{const q=(n.x>=cx?1:0)+(n.y>=cy?2:0);n.type='land';n.owner=null;n.level=0;n.sp=key;n.price=rnd(8,12)*500;n.fixedName=1;n.name=(i<4?DIRN[q]:'中央')+D.n;});}
 async function spTurn(p){if(!spFull(p))return;const D=SPD[G.spKey];let txt='';
-  if(D.e==='hp'){heal(p,1);txt='生命值 +1';}else if(D.e==='money'){p.money+=1000;fx(p,'+1,000','#1f9d55');txt='+1,000 兩';}
+  if(D.e==='foodmoney'){p.money+=1000;fx(p,'+1,000','#1f9d55');const L=Object.keys(ITEMS).filter(k=>ITEMS[k].cat==='food'),k=pick(L);addItem(p,k);txt=`獲得 ${ITEMS[k].icon} ${ITEMS[k].name}、+1,000 兩`;}
+  else if(D.e==='hp'){heal(p,1);txt='生命值 +1';}else if(D.e==='money'){p.money+=1000;fx(p,'+1,000','#1f9d55');txt='+1,000 兩';}
   else{const L=Object.keys(ITEMS).filter(k=>ITEMS[k].cat===D.e);if(L.length){const k=pick(L);addItem(p,k);txt=`獲得 ${ITEMS[k].icon} ${ITEMS[k].name}`;}}
   if(txt){log(`${D.i} ${p.name} 擁有整組${D.n}：${txt}`);toast(`${D.i} ${p.name} 的${D.n}：${txt}`);renderPanel();await sleep(600);}}
 /* ===== 集章 ===== */
@@ -1590,6 +1593,7 @@ const total=p=>p.money+p.hp*1000+landVal(p)+((p.cacao&&G&&G.cacao)?p.cacao*G.cac
 function hzAt(id,type){return G.hazards&&G.hazards.some(h=>h.type===type&&h.cells.includes(id)&&h.until>=G.round);}
 const label=n=>n.name||CT[n.type].n;
 const vehBonus=p=>p.veh?VEH[p.veh].bonus:0;
+const vehOk=p=>{try{return !(p.vsick&&p.vsick>=G.round);}catch(e){return true;}};
 function log(msg){G.log.unshift(msg);if(G.log.length>80)G.log.pop();const lb=$('#logbox');if(lb)lb.innerHTML=G.log.map(m=>`<div>${m}</div>`).join('');}
 function fx(p,text,color,nonet){if(!nonet)netFx('fx',[p.idx,text,color]);
   const n=G.nodes[p.pos],cs=G.cs,d=document.createElement('div');
@@ -1628,7 +1632,7 @@ function addItem(p,k,n=1){const have=p.items[k]||0,room=Math.max(0,ITEM_MAX-have
 function giveVeh(p,k,until=Infinity){
   const g=p.garage.find(x=>x.k===k);
   if(g){g.until=Math.max(g.until,until);}else p.garage.push({k,until});
-  if(vehBonus(p)<VEH[k].bonus)p.veh=k;
+  if(vehRank(p)<vehRankK(k))p.veh=k;
 }
 function hurt(p,n,lethal,floor){
   if(hasGod(p,'tudi')){log(`👴 ${p.name} 有土地公保佑，沒有受傷！`);fx(p,'👴','#3d8bfd');return false;}
@@ -1672,7 +1676,7 @@ function startGame(){
   });
   {let qd=setup.qdiff||'self';const rq=qd==='rand';if(rq)qd=pick(['easy','mid','hard']);const D=QZD[qd];
    G.qcfg={diff:qd,rnd:rq,fav:D.fav?(setup.qfav||[]).slice(0,D.fav):[],lvs:qd==='self'?(setup.qlv||[]).slice():[],les:qd==='self'?(setup.qles||[]).slice():[]};
-   const ev=setup.ev||evDefault();G.evcfg={pool:ev.pool,news:ev.news,god:ev.god,list:evList(ev).map(x=>x.t)};G.pqcfg=Object.assign(pqDefault(),setup.pq||{});}
+   const ev=setup.ev||evDefault();G.evcfg={pool:ev.pool,news:ev.news,god:ev.god,sg:ev.sg?1:0,list:evList(ev).map(x=>x.t)};G.pqcfg=Object.assign(pqDefault(),setup.pq||{});}
   shuffle(G.players);G.players.forEach((p,i)=>p.idx=i);
   show('game');
   $('#logbox').innerHTML='';
@@ -1862,7 +1866,7 @@ function follow(p){
 }
 function buffText(p){
   const b=[];const t=p.t||{};
-  if(t.mult>1)b.push(`💸 資金×${t.mult}`);if(t.plus)b.push(`🍖 點數+${t.plus}`);if(t.zen)b.push('🌉 不受地形影響');if(t.perStep)b.push(`🚶 每格+${t.perStep}`);if(t.free)b.push('🎯 自選步數');if(t.dbl)b.push('⏩ 移動×2');if(t.extra)b.push(`🔁 再行動 ${t.extra}`);if(t.half)b.push('🧮 購買半價');
+  if(t.mult>1)b.push(`💸 資金×${t.mult}`);if(t.plus)b.push(`🍖 點數+${t.plus}`);if(t.rng)b.push(`🎲 骰子1～${p.move+t.rng}`);if(t.zen)b.push('🌉 不受地形影響');if(t.perStep)b.push(`🚶 每格+${t.perStep}`);if(t.free)b.push('🎯 自選步數');if(t.dbl)b.push('⏩ 移動×2');if(t.extra)b.push(`🔁 再行動 ${t.extra}`);if(t.half)b.push('🧮 購買半價');
   if(p.shield)b.push('📜 無敵');if(t.blocked)b.push('🚫 禁用道具');if(t.skillBlocked)b.push('📡 禁用技能');
   return b;
 }
@@ -1966,6 +1970,8 @@ async function playTurn(){
   const p=curP();
   p.shield=false;p.died=false;
   p.t={skillUsed:false,mult:1,half:false,free:false,dbl:false,extra:0,blocked:p.noItem>0,det:false};
+  if(p.rngNext){p.t.rng=p.rngNext;p.rngNext=0;}if(p.zenNext){p.t.zen=true;p.zenNext=0;}
+  if(p.wake){p.wake=0;heal(p,2);p.t.rng=(p.t.rng||0)+2;p.t.mult=Math.max(p.t.mult,1.5);log(`🦅 ${p.name} 鷹視狼顧醒來：生命值 +2、骰子範圍 +2、本回合資金 ×1.5`);toast(`🦅 ${p.name} 醒來了！骰子 1～${p.move+p.t.rng}`);}
   if(p.noItem>0)p.noItem--;
   p.t.skillBlocked=p.noSkill>0;if(p.noSkill>0)p.noSkill--;
   G.phase='idle';renderAll();
@@ -2003,19 +2009,19 @@ async function doMove(p){
   await checkGods();
 }
 async function computeSteps(p){
-  const vb=p.noVeh?0:vehBonus(p);if(p.noVeh){p.noVeh--;log(`🚫 ${p.name} 這次不能使用坐騎`);}let s,desc;
+  const nvh=!!p.noVeh,vb=p.noVeh?0:vehBonus(p);if(p.noVeh){p.noVeh--;log(`🚫 ${p.name} 這次不能使用坐騎`);}let s,desc;
   if(p.fixedSteps){s=p.fixedSteps;p.fixedSteps=0;desc=`🕊️ 被飛鴿傳書指定走 ${s} 步`;await rollAnim(s,s,desc);}
   else if(p.t.free){
-    const max=((p.t.freeMax||p.move)+vb)*(p.t.dbl?2:1);
+    const max=((p.t.freeMax||p.move+(p.t.rng||0))+vb)*(p.t.dbl?2:1);
     s=p.cpu?cpuPickSteps(p,max):+(await askNumber(`🎯 ${p.name} 要走幾步？`,1,max));
     desc=`🎯 自己選擇 ${s} 步`;await rollAnim(s,max,desc);
   }else{
-    const d=rnd(1,p.move),pl=p.t.plus||0;p.t.plus=0;s=d+vb+p.nextMod+pl;
-    let parts=[`🎲${d}`];if(vb)parts.push(`${VEH[p.veh].icon}+${vb}`);else if(p.veh&&vehBonus(p))parts.push('🌿坐騎生病中');if(p.nextMod)parts.push(`👟${p.nextMod>0?'+':''}${p.nextMod}`);if(pl)parts.push(`🍖+${pl}`);
+    const DM=p.move+(p.t.rng||0),two=!nvh&&p.veh&&VEH[p.veh]&&VEH[p.veh].two,d=rnd(1,DM),d2=two?rnd(1,DM):0,pl=p.t.plus||0;p.t.plus=0;s=d+d2+vb+p.nextMod+pl;
+    let parts=[two?`🎲${d}＋🎲${d2}（🏇赤兔馬）`:`🎲${d}`];if(p.t.rng)parts.push(`（骰子 1～${DM}）`);if(vb)parts.push(`${VEH[p.veh].icon}+${vb}`);else if(p.veh&&vehBonus(p))parts.push('🌿坐騎生病中');if(p.nextMod)parts.push(`👟${p.nextMod>0?'+':''}${p.nextMod}`);if(pl)parts.push(`🍖+${pl}`);
     for(let h=0;h<Math.min(2,p.halfNext||0);h++){s=Math.ceil(s/2);parts.push('÷2');}
     if(p.t.dbl){s*=2;parts.push('🎶×2');}
     s=Math.max(1,s);desc=parts.join(' ')+` ＝ ${s} 步`;
-    await rollAnim(d,p.move,desc);
+    await rollAnim(d,DM,desc);
   }
   p.nextMod=0;p.halfNext=0;
   log(`🎲 ${p.name}：${desc}`);
@@ -2321,10 +2327,10 @@ async function shopItems(p,keys,title,mul=1){
   toast(`🛍️ 購買完成！`);renderPanel();
 }
 async function vehShop(p,rent){
-  const E={};Object.entries(VEH).forEach(([k,v])=>{const own=p.garage.find(g=>g.k===k);E[k]={icon:v.icon,name:v.name,desc:`移動力 +${v.bonus}${rent?'・租 3 回合':''}`,price:priceOf(p,rent?Math.round(v.price*.4):v.price),max:own&&own.until===Infinity?0:1,note:own?(own.until===Infinity?'已擁有':'租用中'):''};});
+  const E={};Object.entries(VEH).forEach(([k,v])=>{const own=p.garage.find(g=>g.k===k);E[k]={icon:v.icon,name:v.name,desc:`${v.two?'擲兩顆骰子（點數相加）':'移動力 +'+v.bonus}${rent?'・租 3 回合':''}`,price:priceOf(p,rent?Math.round(v.price*.4):v.price),max:own&&own.until===Infinity?0:1,note:own?(own.until===Infinity?'已擁有':'租用中'):''};});
   const lines=await cartShop(p,rent?'🐴 租馬行':'🐎 馬市',E);if(!lines)return;
   lines.forEach(([k])=>{pay(p,E[k].price);giveVeh(p,k,rent?G.round+2:Infinity);log(`${VEH[k].icon} ${p.name} ${rent?'租了':'買了'}${VEH[k].name}`);});
-  const best=lines.map(([k])=>k).sort((a,b)=>VEH[b].bonus-VEH[a].bonus)[0];if(VEH[best].bonus>=vehBonus(p))p.veh=best;
+  const best=lines.map(([k])=>k).sort((a,b)=>vehRankK(b)-vehRankK(a))[0];if(vehRankK(best)>=vehRank(p))p.veh=best;
   toast(`${VEH[best].icon} ${rent?'租馬':'買馬'}完成！`);renderPanel();
 }
 const Q_SUB={school:['翰林第一冊','翰林第二冊','康軒第三冊','康軒第四冊','段考精選'],cityhall:['國學常識','詩詞曲','文言文','文學家','會考精選'],culture:['字音字形', '成語詞語', '修辭技巧', '文法句型', '國學常識', '詩詞曲', '文言文', '文學家', '應用文', '段考精選']};
@@ -2623,7 +2629,7 @@ function applySkill(p,t,ov){
   const hp0=t?t.hp:0;let res=null;
   switch(K){
     case 'model':t.noItem=1;break;
-    case 'candy':heal(p,2);p.t.plus=(p.t.plus||0)+2;res='生命值 +2，本回合擲出的點數 +2';break;
+    case 'candy':heal(p,2);p.t.rng=(p.t.rng||0)+2;res=`生命值 +2，本回合骰子 1～${p.move+p.t.rng}`;break;
     case 'phone':{p.t.mult=Math.max(p.t.mult||1,1.5);const ks=t?Object.keys(t.items).filter(x=>t.items[x]>0):[];
       if(!ks.length){res=`本回合資金 ×1.5；${t?t.name+' 身上沒有道具可以沒收':''}`;break;}const x=pick(ks);t.items[x]--;addItem(p,x);log(`📵 ${p.name} 沒收了 ${t.name} 的 ${ITEMS[x].name}`);res=`本回合資金 ×1.5，沒收 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`;break;}
     case 'bell':{p.t.mult=Math.max(p.t.mult||1,1.25);const pool=Object.keys(ITEMS).filter(x=>!['plan','charm'].includes(ITEMS[x].cat)),got=[];for(let i=0;i<2;i++){const x=pick(pool);addItem(p,x);got.push(ITEMS[x].icon+ITEMS[x].name);}
@@ -2743,7 +2749,7 @@ function showDetail(p){
     <div style="font-size:13px;margin:6px 2px 2px">總資產 <b>${fmt(tot)}</b>（<span style="color:#b38600">■</span>現金 ${fmt(p.money)}＋<span style="color:#e5484d">■</span>血量 ${p.hp}×1,000＋<span style="color:#2e8b57">■</span>地產 ${fmt(lv)}${cc>0?`＋<span style="color:#8b5a2b">■</span>可可 ${fmt(cc)}`:''}）</div>
     <div class="dbar"><i style="width:${pcv(p.money)}%;background:#e8b10a"></i><i style="width:${pcv(hpv)}%;background:#ff5a6e"></i><i style="width:${pcv(lv)}%;background:#2e8b57"></i><i style="width:${pcv(cc)}%;background:#8b5a2b"></i></div>
     <div class="dgrid"><div>
-    ${box(`🚗 坐騎（${VK.filter(own).length} / ${VK.length} 種${p.veh?'':'・步行中'}）`,`<div class="dveh">${VK.map(k=>{const g=own(k),V=VEH[k];return `<div class="dvc ${g?'':'no'} ${p.veh===k?'on':''}"><span class="vi">${V.icon}</span><b>${V.name}</b><small>+${V.bonus} 步${g?(g.until===Infinity?'・自有':''):''}</small>${g&&g.until!==Infinity?`<small style="color:#c2410c">租到第 ${g.until} 回合</small>`:''}${!g?'<small>未擁有</small>':''}${p.veh===k?'<span class="vtag">使用中</span>':''}</div>`;}).join('')}</div>`)}
+    ${box(`🚗 坐騎（${VK.filter(own).length} / ${VK.length} 種${p.veh?'':'・步行中'}）`,`<div class="dveh">${VK.map(k=>{const g=own(k),V=VEH[k];return `<div class="dvc ${g?'':'no'} ${p.veh===k?'on':''}"><span class="vi">${V.icon}</span><b>${V.name}</b><small>${V.two?'🎲🎲':'+'+V.bonus+' 步'}${g?(g.until===Infinity?'・自有':''):''}</small>${g&&g.until!==Infinity?`<small style="color:#c2410c">租到第 ${g.until} 回合</small>`:''}${!g?'<small>未擁有</small>':''}${p.veh===k?'<span class="vtag">使用中</span>':''}</div>`;}).join('')}</div>`)}
     ${box(`🚩 土地與房子（${L.length} 塊）`,L.length?`<table class="dt"><tr><th>地點</th><th>房子</th><th>過路費</th><th>價值</th></tr>${L.map(n=>`<tr><td>${n.name}</td><td>${n.level?'🏠'.repeat(n.level):'空地'}</td><td>${fmt(toll(n))}</td><td>${fmt(landWorth(n))}${n.level>=2?' ⭐':''}</td></tr>`).join('')}</table>`:'<small style="opacity:.6">還沒有土地</small>')}
     </div><div>
     ${box(`🎒 道具（${ks.length} 種・${ks.reduce((a,k)=>a+p.items[k],0)} 個）`,ks.length?ks.map(k=>`<div class="ditem"><span class="dii">${ITEMS[k].icon}</span><b>${ITEMS[k].name}</b><span class="diq">×${p.items[k]}</span><small>${ITEMS[k].desc}</small></div>`).join(''):'<small style="opacity:.6">沒有道具</small>')}
@@ -2840,8 +2846,8 @@ async function cpuShop(p,keys,mul=1){
   for(let n=0;n<rnd(1,2)&&cand.length;n++){const k=pick(cand);pay(p,PR(k));addItem(p,k);log(`🛍️ ${p.name} 買了 ${ITEMS[k].name}`);toast(`🛍️ ${p.name} 買了 ${ITEMS[k].icon}${ITEMS[k].name}`);renderPanel();await sleep(700);cand=cand.filter(x=>p.money-PR(x)>=3000);}
 }
 async function cpuVeh(p,rent){
-  const cur=vehBonus(p);
-  const opts=Object.entries(VEH).filter(([k,v])=>v.bonus>cur&&p.money-priceOf(p,rent?v.price*.4:v.price)>=3000).sort((a,b)=>b[1].bonus-a[1].bonus);
+  const cur=vehRank(p);
+  const opts=Object.entries(VEH).filter(([k,v])=>vehRankK(k)>cur&&p.money-priceOf(p,rent?v.price*.4:v.price)>=3000).sort((a,b)=>vehRankK(b[0])-vehRankK(a[0]));
   if(!opts.length||Math.random()<.25){toast(`${rent?'🔑':'🚗'} ${p.name} 看了看就走了`);return sleep(700);}
   const [k,v]=opts[0];const c=priceOf(p,Math.round(rent?v.price*.4:v.price));pay(p,c);giveVeh(p,k,rent?G.round+2:Infinity);p.veh=k;
   log(`${v.icon} ${p.name} ${rent?'租了':'買了'}${v.name}`);toast(`${v.icon} ${p.name} ${rent?'租了':'買了'}${v.name}`);renderPanel();await sleep(800);
@@ -3514,7 +3520,7 @@ function renderMonoBank(){
 const EV_POOL={all:['🌈','全部事件','所有生活事件與三十六計都會出現'],good:['😊','只有好事','只抽到加分、獲得銀兩道具等好事件'],life:['🏮','生活趣事','不含三十六計，只有吃喝玩樂、讀書考試等生活事件'],plan:['⚔️','只有三十六計','園林、算命攤只會抽到三十六計'],self:['🎯','自選','自己勾選要出現的事件（至少 1 個）']};
 const EV_FREQ=[[0,'🚫 不出現'],[.5,'🐢 偶爾'],[1,'🙂 標準'],[2,'🔥 經常']];
 const isPlanEv=e=>e.d.startsWith('【三十六計】');
-function evDefault(){return {pool:'all',news:1,god:1,pick:EVENTS.map(e=>e.t)};}
+function evDefault(){return {pool:'all',news:1,god:1,sg:0,pick:EVENTS.map(e=>e.t)};}
 function evList(c){c=c||evDefault();let L=EVENTS;
   if(c.pool==='good')L=EVENTS.filter(e=>!BAD_EV.has(e.t));else if(c.pool==='life')L=EVENTS.filter(e=>!isPlanEv(e));else if(c.pool==='plan')L=EVENTS.filter(isPlanEv);else if(c.pool==='self')L=EVENTS.filter(e=>(c.pick||[]).includes(e.t));
   return L.length?L:EVENTS;}
@@ -3525,6 +3531,7 @@ function renderEvents(){
    +`<div style="width:100%;font-size:13.5px;opacity:.8;margin-top:4px">${P[0]} ${P[1]}：${P[2]}（共 ${n} 種）</div>`
    +(c.pool==='self'?`<div style="width:100%;margin-top:4px"><button class="opt sm" data-evq="all">全選</button><button class="opt sm" data-evq="good">只選好事</button><button class="opt sm" data-evq="life">只選生活</button><button class="opt sm" data-evq="plan">只選三十六計</button></div>`
      +EVENTS.map(e=>`<button class="opt sm ${(c.pick||[]).includes(e.t)?'on':''}" data-evt="${e.t}" title="${e.d}" style="font-size:13px;padding:5px 9px">${e.i} ${e.t}${BAD_EV.has(e.t)?' <span style="color:#e05a4f">▼</span>':''}</button>`).join(''):'')
+   +`<b style="width:100%;font-size:15px;margin-top:8px">📖 三國事件</b><button class="opt ${c.sg?'on':''}" data-evsg="1">${c.sg?'✅ 開啟':'⬜ 關閉'}</button><div style="width:100%;font-size:12.5px;opacity:.7;margin:-2px 0 4px">開啟後所有地圖都會出現「📖 說書亭」，停下來會發生三國事件（共 ${window.SGEV?SGEV.length:24} 種）；三國地圖一定會有</div>`
    +'<b style="width:100%;font-size:15px;margin-top:8px">📣 每回合突發事件</b>'
    +fr('news','📺 朝廷邸報','颶風、淹水、道路坍塌、颱風、錢莊大豐收／倒閉潮')
    +fr('god','✨ 神蹟降臨','財神、窮神等神明出現在地圖上，碰到會被附身 3 回合');
@@ -3532,6 +3539,7 @@ function renderEvents(){
 $('#evOpts').addEventListener('click',e=>{const c=setup.ev=setup.ev||evDefault();let b;
   if(b=e.target.closest('[data-evp]')){c.pool=b.dataset.evp;if(c.pool==='self'&&!(c.pick||[]).length)c.pick=EVENTS.map(x=>x.t);}
   else if(b=e.target.closest('[data-evf]'))c[b.dataset.evf]=+b.dataset.v;
+  else if(b=e.target.closest('[data-evsg]'))c.sg=c.sg?0:1;
   else if(b=e.target.closest('[data-evq]')){const q=b.dataset.evq;c.pick=EVENTS.filter(x=>q==='all'||(q==='good'?!BAD_EV.has(x.t):q==='life'?!isPlanEv(x):isPlanEv(x))).map(x=>x.t);}
   else if(b=e.target.closest('[data-evt]')){const t=b.dataset.evt,f=c.pick=c.pick||[];if(f.includes(t)){if(f.length<=1){toast('至少要保留 1 個事件喔！');return;}f.splice(f.indexOf(t),1);}else f.push(t);}
   else return;renderSetup();});
@@ -3733,7 +3741,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261227p"></script>
+<script src="net.js?v=20261228a"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3742,15 +3750,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261227p"></script>
-<script src="mini.js?v=20261227p"></script>
-<script src="cos.js?v=20261227p"></script>
-<script src="cup.js?v=20261227p"></script>
-<script src="story.js?v=20261227p"></script>
-<script src="cards.js?v=20261227p"></script>
-<script src="maps2.js?v=20261227p"></script>
-<script src="maps3.js?v=20261227p"></script>
-<script src="guide.js?v=20261227p"></script>
-<script src="ji36art.js?v=20261227p"></script>
+<script src="ext.js?v=20261228a"></script>
+<script src="mini.js?v=20261228a"></script>
+<script src="cos.js?v=20261228a"></script>
+<script src="cup.js?v=20261228a"></script>
+<script src="story.js?v=20261228a"></script>
+<script src="cards.js?v=20261228a"></script>
+<script src="maps2.js?v=20261228a"></script>
+<script src="maps3.js?v=20261228a"></script>
+<script src="maps4.js?v=20261228a"></script>
+<script src="guide.js?v=20261228a"></script>
+<script src="ji36art.js?v=20261228a"></script>
 </body>
 </html>
