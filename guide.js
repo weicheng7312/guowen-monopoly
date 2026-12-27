@@ -164,7 +164,7 @@ ${Object.values(M).some(m=>m.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[m.hidden
 /* ---------- 4. 道具 ---------- */
 function pgItems(){let I={};try{I=ITEMS;}catch(e){}const G0=[['food','🍗 食物','補血或讓別人扣血'],['goods','🧰 物品','各種實用的工具'],['book','📚 書籍','文人的法寶'],['fun','🎐 娛樂','好玩又有用'],['plan','🗡️ 三十六計','高價的計策，效果強；每張都有意思和典故'],['charm','🧧 符咒','跟神明有關，寺廟可以拿到']];
 try{if(ITEMS.steal)ITEMS.steal.cat='goods';}catch(e){}
-return `<h3>🎒 大富翁道具</h3><div class="gdl">在市集、雜貨鋪、書肆、米糧行、瓦舍、寺廟等地方取得；遊戲中按 ${K('T')}／${K('Ⓧ')} 打開道具。</div>`+G0.map(([c,t,d])=>{const ks=Object.keys(I).filter(k=>I[k].cat===c);if(!ks.length)return '';
+return `<h3>🎒 大富翁道具</h3><div class="gdl">在市集、雜貨鋪、米糧行、書肆、兵書閣購買，寺廟求得符咒；遊戲中按 ${K('T')}／${K('Ⓧ')} 打開道具。</div>`+G0.map(([c,t,d])=>{const ks=Object.keys(I).filter(k=>I[k].cat===c);if(!ks.length)return '';
   return `<h3>${t} <small style="font-size:13px;opacity:.65;font-weight:400">${d}</small></h3><div class="gdg">${ks.map(k=>{const it=I[k];return `<div class="gdc"><div class="gdct"><span class="gdic">${it.icon}</span>${esc(it.name)}<span class="gdtag">${c==='charm'?'寺廟':`💰 ${Number(it.price).toLocaleString()}`}</span></div><div class="gdcd">${esc(it.desc)}${it.target?`<br><small style="opacity:.65">🎯 ${it.target===2?'可以對自己或別人用':'要選一位對手'}</small>`:''}</div>${c==='plan'&&JI36[it.name]?jiHTML(it.name):''}</div>`;}).join('')}</div>`;}).join('');}
 
 /* ---------- 5. 地形 ---------- */

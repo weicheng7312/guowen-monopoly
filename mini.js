@@ -2445,6 +2445,7 @@ roundStart=async function(){const r=await _rs.apply(this,arguments);try{if(G&&!G
   renderTokens();try{netState&&netState(true);}catch(e){}}}catch(e){console.error(e);}return r;};
 /* 被動物攻擊 */
 async function attack(p,k,why){const B=BEAST[k];let dead=false,txt='';
+  if(p&&p.t&&p.t.zen){log(`🌉 ${p.name} ${why}遇到${B.n}，從旁邊繞過去了`);await notify(p,'🌉',`繞過${B.n}`,`${why}遇到 ${B.i} ${B.n}——此橋不可過，我走中間！`,'沒有受傷',['🌉',B.i,'💨'],'#e6f4dc','good');return false;}
   /* 🏏 哨棒：擋一次（電腦玩家身上有哨棒時自動拿出來用） */
   if(p&&!p.staff&&p.cpu&&p.items&&p.items.staff>0){p.items.staff--;p.staff=1;}
   if(p&&p.staff){p.staff=0;log(`🏏 ${p.name} ${why}遇到${B.n}，用哨棒把牠趕走了`);renderAll();try{sfx.good&&sfx.good();}catch(e){}
