@@ -209,6 +209,7 @@ const st=document.createElement('style');st.textContent=`
 .cdx-tv{border-top:1.5px dashed var(--bd);margin-top:6px;padding-top:5px;font-size:12px;color:var(--sub);line-height:1.55;width:100%}
 .cdx-prog{font-size:11px;color:#a08a6a;margin-top:3px}
 
+#nov .nc-ob,.nc-ob{margin:6px 4px 0;padding:4px 6px;border-radius:9px;background:#fff3d6;color:#8a4b12;font-size:12.5px;font-weight:800;line-height:1.4}
 #newNote{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:9000;pointer-events:none;font-size:clamp(20px,5.4vw,40px);font-weight:900;color:rgba(122,36,16,.55);text-shadow:0 2px 0 rgba(255,250,235,.8);letter-spacing:2px;width:min(92vw,720px);text-align:center;line-height:1.4;opacity:0;transition:opacity .5s,transform .5s}
 #newNote.on{opacity:1;transform:translate(-50%,-50%) scale(1);animation:nnPulse 1.8s ease-in-out infinite}@keyframes nnPulse{50%{color:rgba(166,75,35,.4)}}
 #expRem{display:flex;align-items:center;gap:8px;max-width:520px;margin:12px auto 0;background:rgba(255,248,238,.95);border:2px dashed #e0b070;border-radius:14px;padding:7px 10px;font-size:15px;color:#5a3a1a}
@@ -287,12 +288,11 @@ function cheer(){try{sfx.fanfare();}catch(e){}try{const c=ac();if(!c||!SND.on)re
 const nov=document.createElement('div');nov.className='uov';nov.id='ncOv';document.body.appendChild(nov);
 let NIDX=0,NSHOW=false;
 function safeNow(){try{if(document.querySelector('#mgOv.on,#stOv.on,#modal.on,#gdOv.on,#unlockOv.on,#rhOv.on,.celeb,#endov.on'))return false;const sc=document.querySelector('.screen.on');const id=sc&&sc.id;return !id||['title','home','setup','over','story'].includes(id);}catch(e){return false;}}
-function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;NIDX=0;drawN();nov.classList.add('on');cheer();}
+function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;try{tn.classList.remove('on');}catch(_){}NIDX=0;drawN();nov.classList.add('on');cheer();}
 function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448',noT=!!c.noTick;const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
   const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');
   nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">${LATE.has(c.id)?'🏅 條件達成！取得卡片！':'🃏 獲得新卡片！'}</div>
-   <div style="font-size:13px;color:#8a6a4a">達成：${c.ob?c.ob.t:'收集完成'}</div>
-   <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat}" style="max-width:190px;margin:8px auto 0"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div></div></div></div>
+   <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat}" style="max-width:190px;margin:8px auto 0"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div><div class="nc-ob">🎯 取得條件：${c.ob?c.ob.t:'收集完成'}</div></div></div></div>
    ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
    <div style="display:flex;gap:8px;margin-top:10px">${noT?'':`<button class="btn ${cheatC||on?'sec':'green'}" data-nc="ck" style="flex:1;margin:0;min-width:0${cheatC?';opacity:.45;cursor:not-allowed':''}" ${cheatC?'disabled':''}>${on?'☑️ 已勾選':'☑️ 勾選使用'}</button>`}${NQ.length>1&&NIDX<NQ.length-1?'<button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button>':''}</div>
    ${cheatC&&!noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">在人物頁的暗號欄輸入 0707 就能使用</div>':''}
@@ -307,7 +307,7 @@ setInterval(()=>{try{if(NSHOW)return;if(safeNow()){const d=ld();const b0=JSON.st
 const tn=document.createElement('div');tn.id='newNote';tn.innerHTML='🃏 獲得新卡片！<br>請至圖鑑查看！';document.body.appendChild(tn);
 function noteHide(){if(tn.classList.contains('on')){tn.classList.remove('on');}}
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,noteHide,true));
-try{const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{if(id==='title'&&localStorage.getItem('gwNewNote')==='1'){localStorage.removeItem('gwNewNote');setTimeout(()=>{if(!document.querySelector('#title.on'))return;tn.classList.add('on');try{[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.1));}catch(_){}},400);}
+try{const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{if(id==='title'&&localStorage.getItem('gwNewNote')==='1'){localStorage.removeItem('gwNewNote');setTimeout(()=>{if(!document.querySelector('#title.on')||NSHOW||NQ.length)return;tn.classList.add('on');try{[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.1));}catch(_){}},400);}
   if(id==='title')setTimeout(expRemind,600);}catch(e){}return r;};}catch(e){}
 
 /* ---------- 標題：記得匯出 ---------- */

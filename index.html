@@ -1056,7 +1056,7 @@ const SKILLS={
   dart:{name:'莊周夢蝶',icon:'🦋',desc:'指定一位玩家夢見自己變成蝴蝶，停止活動 3 回合',target:1},
   phone:{name:'沒收手機',icon:'📵',desc:'上課不准滑手機！本回合獲得的資金 ×1.5，並從指定一位玩家身上沒收 1 個道具',target:1},
   bell:{name:"Let's go!",icon:'🙌',desc:"Let's go! 出發囉～本回合獲得的資金 ×1.25，並隨機獲得 2 個道具"},
-  newland:{name:'發現新大陸',icon:'🧭',desc:'插旗新大陸！用原價（含房子）強制買下別人的一塊土地，錢付給原地主'},
+  newland:{name:'發現新大陸',icon:'🧭',desc:'插旗新大陸！用原價買下地圖上任一塊土地：空地直接買；別人的地連房子一起買，錢付給原地主'},
   logic:{name:'逍遙學派',icon:'🚶',desc:'邊散步邊講學：本回合每走一格得 500 兩'},
   veni:{name:'我來我見我征服',icon:'🏛️',desc:'擲一次骰子，每位玩家都要付「點數 ×200」兩給凱撒（沒錢的付到 0 為止）'},
   zen:{name:'此橋不可過',icon:'🌉',desc:'「那我走中間！」本回合不受坑洞、水坑、禁行令、野生動物等地形影響，也不用付過路費'},
@@ -2254,7 +2254,7 @@ function othersLands(p,f){return G.nodes.filter(n=>n.type==='land'&&n.owner!=nul
 async function pickLand(p,title,list,note){
   if(!list.length){if(!p.cpu)await modal({title,html:'<div style="text-align:center">沒有可以選的土地</div>',buttons:[{t:'好',v:1}]});return null;}
   if(p.cpu)return list.slice().sort((a,b)=>landInv(b)-landInv(a))[0];
-  const v=await modal({title,cls:'wide',html:`${note?`<div style="text-align:center;margin-bottom:6px">${note}</div>`:''}<div class="tlist">${list.map(n=>{const o=G.players[n.owner];return `<button data-v="${n.id}"><span style="font-size:26px">🚩</span><div><b>${n.name}</b>${o?` <small style="color:${o.color}">（${o.name}）</small>`:''}<br><small>地價 ${fmt(n.price)}・房子 ${n.level||0} 棟・投資額 ${fmt(landInv(n))}${n.guard?`・🗿×${n.guard}`:''}</small></div></button>`;}).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});
+  const v=await modal({title,cls:'wide',html:`${note?`<div style="text-align:center;margin-bottom:6px">${note}</div>`:''}<div class="tlist">${list.map(n=>{const o=G.players[n.owner];return `<button data-v="${n.id}"><span style="font-size:26px">${n.sp?SPD[n.sp].i:'🚩'}</span><div><b>${n.name}</b>${o?` <small style="color:${o.color}">（${o.name}）</small>`:' <small style="color:#2f7a3a">（空地）</small>'}<br><small>地價 ${fmt(n.price)}・房子 ${n.level||0} 棟・投資額 ${fmt(landInv(n))}${n.guard?`・🗿×${n.guard}`:''}</small></div></button>`;}).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});
   return v==='x'?null:G.nodes[+v];}
 function takeLand(p,n){const o=G.players[n.owner];n.owner=p.idx;n.guard=0;renderBoard(false);return o;}
 async function landCell(p,c){
@@ -2628,7 +2628,9 @@ function applySkill(p,t,ov){
       if(!ks.length){res=`本回合資金 ×1.5；${t?t.name+' 身上沒有道具可以沒收':''}`;break;}const x=pick(ks);t.items[x]--;addItem(p,x);log(`📵 ${p.name} 沒收了 ${t.name} 的 ${ITEMS[x].name}`);res=`本回合資金 ×1.5，沒收 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`;break;}
     case 'bell':{p.t.mult=Math.max(p.t.mult||1,1.25);const pool=Object.keys(ITEMS).filter(x=>!['plan','charm'].includes(ITEMS[x].cat)),got=[];for(let i=0;i<2;i++){const x=pick(pool);addItem(p,x);got.push(ITEMS[x].icon+ITEMS[x].name);}
       log(`🙌 ${p.name} 獲得 ${got.join('、')}`);res=`本回合資金 ×1.25，獲得 ${got.join('、')}！`;break;}
-    case 'newland':{const n=ov&&ov.land;if(!n){res='沒有可以徵收的土地';break;}const o=G.players[n.owner],cost=landInv(n);const why=landBlock(n);
+    case 'newland':{const n=ov&&ov.land;if(!n){res='沒有可以買的土地';break;}
+      if(n.owner==null){pay(p,n.price);n.owner=p.idx;renderBoard(false);log(`🧭 ${p.name} 插旗買下空地 ${n.name}（${fmt(n.price)} 兩）`);res=`插旗！用 ${fmt(n.price)} 兩買下空地 ${n.name}`;break;}
+      const o=G.players[n.owner],cost=landInv(n);const why=landBlock(n);
       if(why){res=why;break;}pay(p,cost);o.money+=cost;fx(o,'+'+fmt(cost),'#1f9d55');takeLand(p,n);log(`🧭 ${p.name} 用 ${fmt(cost)} 兩買下 ${o.name} 的 ${n.name}`);res=`付給 ${o.name} ${fmt(cost)} 兩，${n.name} 變成 ${p.name} 的地！`;break;}
     case 'logic':p.t.perStep=500;res='本回合每走一格得 500 兩';break;
     case 'veni':{const d=rnd(1,6),a=d*200;let sum=0;G.players.forEach(o=>{if(o===p)return;if(skillSafe(o)){log(`💎 ${o.name} 有玉珮保護，不用付`);return;}sum+=pay(o,a,p);});
@@ -2694,9 +2696,9 @@ async function openSkill(p){
 /* 技能需要的選擇（對象、土地、臨摹對象）；CPU 也用 */
 async function skillPrep(p,k,depth=0){
   const sk=SKILLS[k],ov={};let t=null;
-  if(k==='newland'){const list=othersLands(p,n=>!skillSafe(G.players[n.owner]));const aff=list.filter(n=>landInv(n)<=p.money);
-    if(!aff.length){if(!p.cpu)await modal({title:'🧭 發現新大陸',html:`<div style="text-align:center">${list.length?'錢不夠，買不起任何一塊別人的地…':'目前沒有別人的土地可以徵收'}</div>`,buttons:[{t:'好',v:1}]});return null;}
-    const n=await pickLand(p,'🧭 發現新大陸：要徵收哪一塊地？',aff,'用原價（地價＋房子）買下，錢付給原地主');if(!n)return null;ov.land=n;ov.k=k;return {t:null,ov};}
+  if(k==='newland'){const list=othersLands(p,n=>!skillSafe(G.players[n.owner])).concat(G.nodes.filter(n=>n.type==='land'&&n.owner==null));const aff=list.filter(n=>(n.owner==null?n.price:landInv(n))<=p.money);
+    if(!aff.length){if(!p.cpu)await modal({title:'🧭 發現新大陸',html:`<div style="text-align:center">${list.length?'錢不夠，買不起任何一塊別人的地…':'目前沒有可以買的土地'}</div>`,buttons:[{t:'好',v:1}]});return null;}
+    const n=await pickLand(p,'🧭 發現新大陸：要買哪一塊地？',aff,'空地付地價；別人的地付原價（地價＋房子）給原地主');if(!n)return null;ov.land=n;ov.k=k;return {t:null,ov};}
   if(k==='callig'&&depth===0){const os=G.players.filter(o=>o!==p);
     let o;if(p.cpu)o=pick(os);else{const v=await modal({title:'🖌️ 臨摹：要學誰的技能？',html:`<div class="tlist">${os.map(o=>{const s2=SKILLS[o.char.sk];return `<button data-v="${o.idx}">${avatar(o.char.id)}<div><b style="color:${o.color}">${o.name}</b>　${s2.icon} ${s2.name}<br><small>${o.char.sk==='callig'?'選王羲之：改成擲骰 ×500 兩':s2.desc}</small></div></button>`;}).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});if(v==='x')return null;o=G.players[+v];}
     ov.copy=o;if(o.char.sk!=='callig'){const sub=await skillPrep(p,o.char.sk,1);if(sub===null)return null;ov.t2=sub.t;ov.land=sub.ov&&sub.ov.land;}return {t:null,ov};}
@@ -3731,7 +3733,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261227o"></script>
+<script src="net.js?v=20261227p"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3740,15 +3742,15 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261227o"></script>
-<script src="mini.js?v=20261227o"></script>
-<script src="cos.js?v=20261227o"></script>
-<script src="cup.js?v=20261227o"></script>
-<script src="story.js?v=20261227o"></script>
-<script src="cards.js?v=20261227o"></script>
-<script src="maps2.js?v=20261227o"></script>
-<script src="maps3.js?v=20261227o"></script>
-<script src="guide.js?v=20261227o"></script>
-<script src="ji36art.js?v=20261227o"></script>
+<script src="ext.js?v=20261227p"></script>
+<script src="mini.js?v=20261227p"></script>
+<script src="cos.js?v=20261227p"></script>
+<script src="cup.js?v=20261227p"></script>
+<script src="story.js?v=20261227p"></script>
+<script src="cards.js?v=20261227p"></script>
+<script src="maps2.js?v=20261227p"></script>
+<script src="maps3.js?v=20261227p"></script>
+<script src="guide.js?v=20261227p"></script>
+<script src="ji36art.js?v=20261227p"></script>
 </body>
 </html>
