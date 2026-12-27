@@ -263,5 +263,10 @@ END.caesar=['#f4b878','#fbe8cc',()=>SUN(330,56,20)+CLS(50,.8)+
   [14,386].map(x=>`<g transform="translate(${x} 232)"><rect x="-2" y="-10" width="4" height="12" fill="#6b4a2a"/><ellipse cx="0" cy="-40" rx="9" ry="34" fill="#3f6a3a"/></g>`).join('')+
   `<rect x="0" y="230" width="400" height="70" fill="#d8b890"/>${Array.from({length:10},(_,i)=>`<path d="M${i*44} 230 l-30 70" stroke="#c4a07a" stroke-width="1.5"/>`).join('')}<path d="M0 252 H400" stroke="#c4a07a" stroke-width="1.5"/>`+FALL(5,'#8aa86a',50,2.5),'#d8b890','羅馬・我來，我見，我征服'];
 Object.keys(END).forEach(k=>{const f=END[k][2],b=XB[k]||'',t=XT[k]||'';if(b||t)END[k][2]=()=>b+f()+t;});
+/* 司馬懿：三國魏 深紫官袍，五丈原軍營 */
+COS.sima={dy:40,front:'desk',sty:'yuan',robe:'#4b3a72',edge:'#2a1f45',belt:'#1d1b22',plate:'#c9a227',shoe:'#1d1b22',sl:'n',r:''};
+END.sima=['#d9b27a','#fbecd2',()=>MTN(210,'#b89668',.7)+CLS(56,.8)+BIRD(3,64,'#5a4030',20)+`<rect x="0" y="230" width="400" height="70" fill="#c9a26a"/>
+  ${[70,330].map((x,i)=>`<g transform="translate(${x} 232)"><path d="M-46 0 L0 -54 L46 0Z" fill="${i?'#6a4a8a':'#4b3a72'}"/><path d="M-12 0 L0 -18 L12 0Z" fill="#2a1f45"/><path d="M0 -54 v-20" stroke="#5a3a22" stroke-width="2.5"/><path d="M0 -74 h22 l-5 6 l5 6 h-22z" fill="#2a3e8a"/><text x="10" y="-63" font-size="9" text-anchor="middle" fill="#fff" font-weight="bold">魏</text></g>`).join('')}
+  ${[150,250].map(x=>`<g transform="translate(${x} 200)"><path d="M0 0 v30" stroke="#5a3a22" stroke-width="3"/><path d="M0 0 h26 l-6 7 l6 7 h-26z" fill="#a01818"/><animateTransform attributeName="transform" type="translate" values="${x} 200;${x+2} 199;${x} 200" dur="2s" repeatCount="indefinite"/></g>`).join('')}`,'#c9a26a','五丈原・沉住氣'];
 window.COS_API={body,END,COS};
 })();

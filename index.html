@@ -1007,6 +1007,14 @@ AV.ikkyu=()=>person({noHair:true,skin:'#ffe6cc',
   mouth:`<path d="M44 72 Q50 79 56 72" stroke="#a0522d" stroke-width="2.4" fill="#ff9a9a" stroke-linecap="round"/>`,
   front:`<g fill="#8b4513">${[...Array(9)].map((_,i)=>{const a=Math.PI*(0.15+i*0.0875);return `<circle cx="${(50+28*Math.cos(a)).toFixed(1)}" cy="${(70+24*Math.sin(a)).toFixed(1)}" r="2.6"/>`;}).join('')}</g>`});
 /* 松尾芭蕉：灰色頭巾、老爺爺、旅人斗笠、青蛙 */
+/* 司馬懿：黑色進賢冠、細長鬍鬚、斜眼看人的銳利眼神、肩上的小鷹 */
+AV.sima=()=>person({hair:'#26222a',
+    brow:`<path d="M32 50 L44 53.5 M56 53.5 L68 50" stroke="#26222a" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    eyes:`<path d="M34 60.5 Q39.5 57 45 60.5 Q39.5 62.5 34 60.5Z" fill="#fff" stroke="#3a2a20" stroke-width="1.6"/><circle cx="42.3" cy="60.2" r="1.9" fill="#2a1d16"/><path d="M55 60.5 Q60.5 57 66 60.5 Q60.5 62.5 55 60.5Z" fill="#fff" stroke="#3a2a20" stroke-width="1.6"/><circle cx="63.3" cy="60.2" r="1.9" fill="#2a1d16"/>`,
+    beard:stache('#3a3540')+`<path d="M45 77 Q48 92 50 101 Q52 92 55 77 Q50 81 45 77Z" fill="#3a3540"/>`,
+    mouth:`<path d="M46 74 Q51 76.5 55.5 72.5" stroke="#a0522d" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    hat:`<path d="M29 33 Q50 21 71 33 L67 39 Q50 32 33 39Z" fill="#1d1b22"/><path d="M38 28 L41 9 Q50 4 59 9 L62 28Z" fill="#1d1b22"/><path d="M41 12 Q50 7 59 12" stroke="#3b3742" stroke-width="2" fill="none"/><rect x="37" y="26" width="26" height="3.2" rx="1" fill="#c9a227"/>`,
+    front:`<g transform="translate(84 84)"><ellipse cx="0" cy="4" rx="8" ry="10" fill="#8a5a33"/><path d="M-8 2 Q-14 10 -6 14 M8 2 Q14 10 6 14" fill="#6b4426"/><circle cx="0" cy="-8" r="6" fill="#f4efe6"/><path d="M3 -8 L9 -6 L3 -4Z" fill="#f0b400"/><circle cx="1.5" cy="-9" r="1.2" fill="#222"/></g>`});
 AV.basho=()=>person({noHair:true,skin:'#f6d7b8',
   back:`<path d="M24 100 Q50 84 76 100Z" fill="#4e5d4f"/>`,
   brow:`<path d="M33 52 Q38.5 49 44 52 M56 52 Q61.5 49 67 52" stroke="#bdbdc7" stroke-width="3" fill="none" stroke-linecap="round"/>`,
@@ -1018,7 +1026,7 @@ AV.basho=()=>person({noHair:true,skin:'#f6d7b8',
 const avatar=(id,cls='av')=>`<svg class="${cls}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${AV[id]()}</svg>`;
 
 /* ================= 資料 ================= */
-const SK_ALIAS={phone:'model',bell:'car',newland:'baseball',logic:'s686',veni:'oil',zen:'food',frog:'car'};const skB=p=>SK_ALIAS[p.char.sk]||p.char.sk;
+const SK_ALIAS={hawk:'drink',phone:'model',bell:'car',newland:'baseball',logic:'s686',veni:'oil',zen:'food',frog:'car'};const skB=p=>SK_ALIAS[p.char.sk]||p.char.sk;
 const CHARS=[
   {id:'dad',name:'杜甫',ttl:'詩聖',move:8,hp:20,money:10000,skill:2,sk:'model',intro:'唐代詩人，字子美，人稱「詩聖」。一生關心百姓的苦難，詩作真實記錄了當時的社會，被稱為「詩史」。代表作〈春望〉〈茅屋為秋風所破歌〉。'},
   {id:'mom',name:'李清照',ttl:'千古才女',move:6,hp:15,money:12000,skill:2,sk:'food',intro:'宋代女詞人，號易安居士，是婉約派的代表，被稱為「千古第一才女」。代表作〈聲聲慢〉〈如夢令〉。'},
@@ -1038,6 +1046,7 @@ const CHARS=[
   {id:'arist',name:'亞里斯多德',ttl:'哲學家',move:7,hp:20,money:20000,skill:3,sk:'logic',hidden:'h2',intro:'古希臘哲學家，柏拉圖的學生、亞歷山大大帝的老師。研究邏輯、物理、生物、政治、詩學等，是西方學術史上非常重要的學者。'},
   {id:'caesar',name:'凱撒大帝',ttl:'羅馬統帥',move:9,hp:22,money:25000,skill:2,sk:'veni',hidden:'h3',intro:'古羅馬的軍事家與政治家，曾說出名言「我來，我見，我征服」，還寫下了記錄戰爭經過的《高盧戰記》。'},
   {id:'ikkyu',name:'一休和尚',ttl:'禪僧',move:8,hp:14,money:12000,skill:3,sk:'zen',hidden:'h4',intro:'日本室町時代的禪僧，法號一休宗純。個性灑脫、機智幽默，留下許多詩作和有趣的故事。'},
+  {id:'sima',name:'司馬懿',ttl:'冢虎',move:7,hp:22,money:18000,skill:2,sk:'hawk',hidden:'h6',intro:'三國時代魏國的政治家、軍事家，字仲達。善於忍耐、深謀遠慮，是諸葛亮北伐時最大的對手；他的孫子司馬炎建立了晉朝。'},
   {id:'basho',name:'松尾芭蕉',ttl:'俳聖',move:8,hp:15,money:15000,skill:3,sk:'frog',hidden:'h5',intro:'日本江戶時代的俳句詩人，被尊為「俳聖」。最有名的作品是描寫青蛙跳進古池的俳句，還寫下旅行遊記《奧之細道》。'},
   {id:'shadow',name:'莊子',ttl:'逍遙遊',move:12,hp:25,money:30000,skill:1,sk:'dart',hidden:'e',intro:'戰國時代思想家，名周，是道家的代表人物，文章充滿想像力。「莊周夢蝶」「庖丁解牛」的故事都出自他的書。'},
 ];
@@ -1060,6 +1069,7 @@ const SKILLS={
   logic:{name:'逍遙學派',icon:'🚶',desc:'邊散步邊講學：本回合每走一格得 500 兩'},
   veni:{name:'我來我見我征服',icon:'🏛️',desc:'擲一次骰子，每位玩家都要付「點數 ×200」兩給凱撒（沒錢的付到 0 為止）'},
   zen:{name:'此橋不可過',icon:'🌉',desc:'「那我走中間！」本回合不受坑洞、水坑、禁行令、野生動物等地形影響，也不用付過路費'},
+  hawk:{name:'鷹視狼顧',icon:'🦅',desc:'先忍一忍：這回合原地休息；下回合醒來生命值 +2、骰子範圍 +2、資金收入 ×1.5'},
   frog:{name:'閑寂',icon:'🐸',desc:'閑かさや——2 回合內不受其他玩家道具和技能影響（可以疊加）'},
   leek:{name:'束脩',icon:'🎁',desc:'自行束脩以上！指定一位玩家，交出 10% 資金當學費給孔子',target:1},
 };
@@ -1374,7 +1384,7 @@ function codeChar(){
   const v=$('#codeChar').value.trim();$('#codeChar').value='';
   if(v==='1111'){UNLOCK.a=UNLOCK.a1=UNLOCK.a2=true;unlockPop('🔓 隱藏文學家「諸葛亮」「王羲之」出現了！');}
   else if(v==='1212'){UNLOCK.b=true;unlockPop('🔓 隱藏文學家「孔子」出現了！');}
-  else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
+  else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5','h6'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
   else if(v==='????'||v==='？？？？'){UNLOCK.e=true;unlockPop('🔓 神秘的「莊子」從夢中醒來了……');}
   else if(v==='1010'){UNLOCK.h=UNLOCK.h1=UNLOCK.h2=UNLOCK.h3=UNLOCK.h4=UNLOCK.h5=true;unlockPop('🔓 世界名人「哥倫布」「亞里斯多德」「凱撒大帝」「一休和尚」「松尾芭蕉」來了！');}
   else if(v==='0227'){UNLOCK.a1=true;unlockPop('🔓 隱藏文學家「諸葛亮」出現了！');}
@@ -1900,7 +1910,7 @@ function renderPanel(){
     <div class="acts"><button class="abtn" data-act="item">🎒<span>道具 ${n}</span></button>
     <button class="abtn" data-act="skill" ${ok?'':'disabled'}>${sk.icon}<span>${sk.name} ×${p.skill}</span></button>
     <button class="abtn" data-act="veh">${p.veh?VEH[p.veh].icon:'👟'}<span>坐騎</span></button></div>
-    <button class="btn big roll" data-act="roll">${p.t.stay?'🧺 原地野餐（結束回合）':'🎲 擲骰子'}</button>`;
+    <button class="btn big roll" data-act="roll">${p.t.hawk?'🦅 隱忍等待（結束回合）':p.t.stay?'🧺 原地野餐（結束回合）':'🎲 擲骰子'}</button>`;
     const b=buffText(p);if(b.length)a+=`<div class="buffs">${b.map(x=>`<span>${x}</span>`).join('')}</div>`;
   }
   $('#actbox').innerHTML=a;
@@ -1992,7 +2002,7 @@ async function humanTurn(p){
     G.phase='action';renderPanel();
     await new Promise(r=>G.onRoll=r);
     G.phase='moving';renderPanel();
-    if(p.t.stay){log(`🧺 ${p.name} 在原地野餐，結束回合`);break;}
+    if(p.t.stay){log(p.t.hawk?`🦅 ${p.name} 隱忍等待，結束回合`:`🧺 ${p.name} 在原地野餐，結束回合`);break;}
     await doMove(p);
     acts--;acts+=p.t.extra;p.t.extra=0;
     if(p.died)break;
@@ -2641,6 +2651,7 @@ function applySkill(p,t,ov){
     case 'logic':p.t.perStep=500;res='本回合每走一格得 500 兩';break;
     case 'veni':{const d=rnd(1,6),a=d*200;let sum=0;G.players.forEach(o=>{if(o===p)return;if(skillSafe(o)){log(`💎 ${o.name} 有玉珮保護，不用付`);return;}sum+=pay(o,a,p);});
       if(sum)fx(p,'+'+fmt(sum),'#1f9d55');log(`🏛️ ${p.name} 擲出 ${d}，每人付 ${fmt(a)} 兩，共收 ${fmt(sum)} 兩`);res=`🎲 擲出 ${d}！每人付 ${fmt(a)} 兩，共收到 ${fmt(sum)} 兩`;break;}
+    case 'hawk':p.wake=1;p.t.stay=true;p.t.hawk=true;res='先忍一忍，這回合原地休息；下回合醒來：生命值 +2、骰子範圍 +2、資金收入 ×1.5';break;
     case 'zen':p.t.zen=true;res='本回合不受地形影響，也不用付過路費';break;
     case 'frog':{const add=q=>Math.max(q||0,G.round-1)+2;p.amuletUntil=add(p.amuletUntil);p.crystalUntil=add(p.crystalUntil);res=`到第 ${p.crystalUntil} 回合前不受其他玩家道具和技能影響`;break;}
     case 'callig':{const o=ov&&ov.copy;if(!o){res='沒有可以臨摹的對象';break;}
@@ -3170,7 +3181,7 @@ const fh=n=>Math.round(n*10)/10;
 const mapsName=ks=>!ks||!ks.length?'各地':ks.length>2?`${ks.length} 地`:ks.map(k=>MAPS[k].name).join('／');
 const subName=s=>s==='特色名產'?`${QZ?QZ.M.name:mapsName(setup.qmaps)}特產`:s;
 const ALLMAP=()=>({name:'各地',spots:[...new Set(Object.values(MAPS).flatMap(m=>m.spots||[]))]});
-const QSK_S={phone:'換一題',bell:'作答時間 ×2',newland:'自選秒數 5～15',logic:'指定 2 類出題（2 題）',veni:'答對回血 ×2',zen:'自選題庫換題',frog:'作答時間 ×2',model:'換一題',food:'自選題庫換題',baseball:'自選秒數 5～15',candy:'答對回血 ×1.5',car:'作答時間 ×2',drink:'答錯可再答一次',abacus:'答錯扣血減半',oil:'答對回血 ×2',callig:'分數 ×2（2 題）',barrett:'指定程度出題（2 題）',s686:'指定 2 類出題（2 題）',dart:'連續 3 題直接過關',leek:'指定題庫＋回血 2（2 題）'};
+const QSK_S={hawk:'答錯可以再答一次',phone:'換一題',bell:'作答時間 ×2',newland:'自選秒數 5～15',logic:'指定 2 類出題（2 題）',veni:'答對回血 ×2',zen:'自選題庫換題',frog:'作答時間 ×2',model:'換一題',food:'自選題庫換題',baseball:'自選秒數 5～15',candy:'答對回血 ×1.5',car:'作答時間 ×2',drink:'答錯可再答一次',abacus:'答錯扣血減半',oil:'答對回血 ×2',callig:'分數 ×2（2 題）',barrett:'指定程度出題（2 題）',s686:'指定 2 類出題（2 題）',dart:'連續 3 題直接過關',leek:'指定題庫＋回血 2（2 題）'};
 function qzSkBtn(p,attr){const k=skB(p),sk=SKILLS[p.char.sk];return `<button class="qzsk2" ${attr}><span class="t">${sk.icon} ${sk.name}<small>剩 ${p.skill}</small></span><span class="d">${QSK_S[k]}</span></button>`;}
 const QSK={
   newland:{d:'自選秒數：本題作答時間改成 5～15 秒，重新計時'},
@@ -3741,7 +3752,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228a"></script>
+<script src="net.js?v=20261228b"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3750,16 +3761,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228a"></script>
-<script src="mini.js?v=20261228a"></script>
-<script src="cos.js?v=20261228a"></script>
-<script src="cup.js?v=20261228a"></script>
-<script src="story.js?v=20261228a"></script>
-<script src="cards.js?v=20261228a"></script>
-<script src="maps2.js?v=20261228a"></script>
-<script src="maps3.js?v=20261228a"></script>
-<script src="maps4.js?v=20261228a"></script>
-<script src="guide.js?v=20261228a"></script>
-<script src="ji36art.js?v=20261228a"></script>
+<script src="ext.js?v=20261228b"></script>
+<script src="mini.js?v=20261228b"></script>
+<script src="cos.js?v=20261228b"></script>
+<script src="cup.js?v=20261228b"></script>
+<script src="story.js?v=20261228b"></script>
+<script src="cards.js?v=20261228b"></script>
+<script src="maps2.js?v=20261228b"></script>
+<script src="maps3.js?v=20261228b"></script>
+<script src="maps4.js?v=20261228b"></script>
+<script src="guide.js?v=20261228b"></script>
+<script src="ji36art.js?v=20261228b"></script>
 </body>
 </html>

@@ -174,6 +174,26 @@ function pgTerrain(){let C={},GD={};try{C=CT;}catch(e){}try{GD=GODS;}catch(e){}
   `;}
 
 /* ---------- 5b. 事件 ---------- */
+/* ⚔️ 36計：事件＋道具，照計數排列 */
+function pg36(){let EV=[],IT={};try{EV=EVENTS;}catch(e){}try{IT=ITEMS;}catch(e){}
+  const evN=new Set(EV.filter(e=>/三十六計/.test(e.d)).map(e=>e.t)),itN={};Object.keys(IT).forEach(k=>{if(IT[k].cat==='plan')itN[IT[k].name]=IT[k];});
+  const names=Object.keys(JI36).sort((a,b)=>JI36[a][0]-JI36[b][0]);
+  return `<h3>⚔️ 三十六計</h3><div class="gdl">中國古代的兵法謀略，一共三十六條。遊戲裡有的是算命攤、園林抽到的<b>事件</b>，有的是可以在兵書閣買的<b>道具</b>；點進去看插圖和典故。</div>
+  <div class="gdg">${names.map(n=>{const tags=[evN.has(n)?'🔮 事件':'',itN[n]?'🎒 道具':''].filter(Boolean).join('・');const it=itN[n];
+    return `<div class="gdc"><div class="gdct"><span class="gdic">${it?it.icon:'🗡️'}</span>第 ${JI36[n][0]} 計・${esc(n)}${tags?`<span class="gdtag">${tags}</span>`:''}</div>${it?`<div class="gdcd">道具效果：${esc(String(it.desc).replace('【三十六計】',''))}</div>`:''}${jiHTML(n)}</div>`;}).join('')}</div>`;}
+/* 📖 三國：解鎖三國地圖，且在大富翁模式玩完 3 局三國地圖才打開 */
+function sgCount(){try{const d=JSON.parse(localStorage.getItem('gwCards1')||'{}');return ((d.st||{}).mapn||{}).sanguo||0;}catch(e){return 0;}}
+function sgOpen(){try{return !!(window.UNLOCK&&UNLOCK.sanguo||typeof UNLOCK==='object'&&UNLOCK.sanguo)&&sgCount()>=3;}catch(e){return false;}}
+function pgSanguo(){
+  if(!sgOpen()){let un=false;try{un=!!UNLOCK.sanguo;}catch(e){}
+    return `<div style="text-align:center;padding:40px 10px;background:#1d1b22;color:#ddd;border-radius:16px;line-height:2"><div style="font-size:54px">🔒</div><b style="font-size:20px;color:#fff">三國（尚未開放）</b><br>
+    ${un?`已解鎖三國地圖！在大富翁模式玩完 <b style="color:#ffd27a">3 局</b>三國地圖就能打開（目前 ${Math.min(3,sgCount())} / 3 局）`:'先解鎖隱藏地圖「三國」，再到大富翁模式玩完 3 局三國地圖，就能在這裡看三國事件和典故。'}</div>`;}
+  const E=window.SGEV||[],X=(window.MAPX||{}).sanguo||{cells:[],ev:[]};let CTX={};try{CTX=CT;}catch(e){}
+  const art=e=>window.SGART&&SGART[e.t]?`<div class="jiArt">${SGART[e.t].svg()}</div>`:'';
+  return `<h3>📖 三國</h3><div class="gdl">天下三分：北邊是魏、西南是蜀、東南是吳，荊州在正中間。</div>
+  <h3>🗺️ 地圖特色</h3><div class="gdg">${X.ev.map(([i,t,d])=>`<div class="gdc"><div class="gdct"><span class="gdic">${i}</span>${esc(t)}</div><div class="gdcd">${esc(d)}</div></div>`).join('')}</div>
+  <h3>🧱 三國限定地形</h3><div class="gdg">${X.cells.filter(k=>CTX[k]).map(k=>`<div class="gdc"><div class="gdct"><span class="gdic">${CTX[k].i}</span>${esc(CTX[k].n)}</div><div class="gdcd">${esc(String(CTX[k].d).replace('【三國限定】',''))}</div></div>`).join('')}</div>
+  <h3>📜 三國事件 <small style="font-size:13px;opacity:.6;font-weight:400">共 ${E.length} 個，停在說書亭會抽到</small></h3><div class="gdg">${E.map(e=>`<div class="gdc"><div class="gdct"><span class="gdic">${e.i}</span>${esc(e.t)}<span class="gdtag">${e.g?'😊 好事':'😣 壞事'}</span></div>${art(e)}<div class="gdcd"><b>效果：</b>${esc(e.eff)}</div><div class="gdcd"><b>典故：</b>${esc(e.st)}</div><div class="gdcd" style="color:#1f6f43">📚 ${esc(e.kw)}</div></div>`).join('')}</div>`;}
 function pgEvents(){let EV=[],GD={},BAD=new Set();try{EV=EVENTS;}catch(e){}try{GD=GODS;}catch(e){}try{BAD=BAD_EV;}catch(e){}
   const ji=EV.filter(e=>/三十六計/.test(e.d)),rest=EV.filter(e=>!/三十六計/.test(e.d)),good=rest.filter(e=>!BAD.has(e.t)),bad=rest.filter(e=>BAD.has(e.t));
   const card=(e,tag)=>`<div class="gdc"><div class="gdct"><span class="gdic">${e.i}</span>${esc(e.t)}${tag?`<span class="gdtag">${tag}</span>`:''}</div><div class="gdcd">${esc(String(e.d).replace('【三十六計】',''))}</div>${JI36[e.t]?jiHTML(e.t):''}</div>`;
@@ -186,7 +206,7 @@ function pgEvents(){let EV=[],GD={},BAD=new Set();try{EV=EVENTS;}catch(e){}try{G
    ${C('🔮','算命攤・🌸 園林','停在這兩種格子，會從下面的隨機事件裡抽一個。')}</div>
   <h3>👍 好事 <small style="font-size:13px;opacity:.6;font-weight:400">算命攤、園林可能抽到</small></h3><div class="gdg">${good.map(e=>card(e)).join('')}</div>
   <h3>👎 壞事 <small style="font-size:13px;opacity:.6;font-weight:400">算命攤、園林可能抽到</small></h3><div class="gdg">${bad.map(e=>card(e)).join('')}</div>
-  <h3>🗡️ 三十六計事件 <small style="font-size:13px;opacity:.6;font-weight:400">共 ${ji.length} 計，算命攤、園林可能抽到</small></h3><div class="gdg">${ji.map(e=>card(e,JI36[e.t]?`第 ${JI36[e.t][0]} 計`:'')).join('')}</div>
+  <h3>🗡️ 三十六計</h3><div class="gdl">三十六計（算命攤、園林可能抽到 ${ji.length} 計，另有三十六計道具）都整理在「⚔️ 36計」分頁，有插圖和典故。</div>
   <h3>🙏 神明附身</h3><div class="gdl">神明會出現在地圖上，碰到就會附身幾回合；寺廟或送神符可以請祂離開。</div><div class="gdg">${Object.keys(GD).map(k=>{const g=GD[k];return C(g.i&&g.i.length<5?g.i:'🙏',esc(g.n),esc(g.d),g.good?'好神':'壞神');}).join('')}</div>
   <h3>🐾 野生動物</h3><div class="gdg">
    ${C('🐕','野狗','停在牠的格子：生命值 -1。')}${C('🐍','毒蛇','停在牠的格子：生命值 -2。')}${C('🐻','黑熊','停在牠的格子：生命值 -3，還要就醫休養 1 回合。')}
@@ -299,12 +319,13 @@ function pgMini(){const GS=(window.MG&&MG.GAMES)||[];
    Object.keys(CATN).filter(c=>by[c]).map(c=>`<h3>${CATN[c][0]} ${CATN[c][1]} <small style="font-size:13px;opacity:.6;font-weight:400">${by[c].length} 款</small></h3><div class="gdg">${by[c].map(g=>`<button class="gdc" data-gmg="${g.id}"><div class="gdct"><span class="gdic">${g.icon}</span>${esc(g.name)}<span class="gdtag">${g.kind==='time'?'闖關':'拿分'}</span></div><div class="gdcd">${g.desc||''}</div></button>`).join('')}</div>`).join('');}
 
 /* ---------- 視窗與分頁 ---------- */
-const TABS=[['modes','🎮 模式',pgModes],['maps','🗺️ 地圖',pgMaps],['items','🎒 道具',pgItems],['terr','🧱 地形',pgTerrain],['events','🎲 事件',pgEvents],['mini','🕹️ 小遊戲',pgMini],['keys','⌨️ 操作說明',pgKeys],['save','💾 檔案保存',pgSave]];
+const TABS=[['modes','🎮 模式',pgModes],['maps','🗺️ 地圖',pgMaps],['items','🎒 道具',pgItems],['terr','🧱 地形',pgTerrain],['events','🎲 事件',pgEvents],['ji36','⚔️ 36計',pg36],['sanguo','📖 三國',pgSanguo],['mini','🕹️ 小遊戲',pgMini],['keys','⌨️ 操作說明',pgKeys],['save','💾 檔案保存',pgSave]];
 const ov=document.createElement('div');ov.id='gdOv';
 ov.innerHTML=`<div class="gdp"><div class="gdh"><h2>📋 遊戲說明</h2><button class="gdx" data-gclose="1">✖ 關閉（H）</button></div><div class="gdt">${TABS.map(t=>`<button data-gtab="${t[0]}">${t[1]}</button>`).join('')}<small>U／J・LB／RB 換分頁</small></div><div class="gdb"></div><div class="gdf">⬆️⬇️⬅️➡️ 選擇 · G／Ⓐ 打開 · H／Ⓑ 返回 · T／Y 捲動 · U／J・LB／RB 換分頁</div></div>`;
 document.body.appendChild(ov);
+{const st=document.createElement('style');st.textContent='.gdt button.lock{background:#1d1b22!important;color:#9a9a9a!important;border-color:#1d1b22!important}';document.head.appendChild(st);}
 const body=ov.querySelector('.gdb');let TAB='keys',KF=null,onClose=null,prevPad={mg:false,st:false};
-function render(scrollTo){const t=TABS.find(x=>x[0]===TAB)||TABS[0];ov.querySelectorAll('[data-gtab]').forEach(b=>b.classList.toggle('on',b.dataset.gtab===TAB));
+function render(scrollTo){const t=TABS.find(x=>x[0]===TAB)||TABS[0];ov.querySelectorAll('[data-gtab]').forEach(b=>b.classList.toggle('on',b.dataset.gtab===TAB));{const sb=ov.querySelector('[data-gtab="sanguo"]');if(sb){const o=sgOpen();sb.classList.toggle('lock',!o);sb.textContent=o?'📖 三國':'🔒 三國';}}
   body.innerHTML=t[2]();body.scrollTop=0;if(scrollTo){const e=body.querySelector('#'+scrollTo);if(e)setTimeout(()=>{body.scrollTop=e.offsetTop-8;},30);}
   setKF(null);}
 function open(tab,anchor,cb,sub){TAB=tab||'modes';MGSEL=null;SVV=sub||'main';SVOUT='';SVIN=null;SVMSG='';onClose=cb||null;prevPad={mg:!!window.MG_PAD};window.GD_PAD=true;ov.classList.add('on');render(anchor);
