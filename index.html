@@ -1694,6 +1694,7 @@ async function openingCard(again){const g=GAME;if(document.getElementById('opOv'
   <div class="sec op1"><div class="lb">🗺️ 本局設定</div><div class="g3"><div><small>地圖</small><b>${G.M.name}</b></div><div><small>難度</small><b>${G.cust?'自訂':DIFFN[G.diff]}</b></div><div><small>回合</small><b>${G.rounds} 回合</b></div></div></div>
   ${G.stamps&&G.stamps.length?`<div class="sec op2"><div class="lb">📮 本局集章（停在這些地形各一次）</div><div class="stp">${G.stamps.map(t=>`<span>${CT[t].i} ${CT[t].n}</span>`).join('')}</div><div class="op-s">全部蓋到 → 結算 <b style="color:#c62828">+10,000 兩</b></div></div>`:''}
   ${SS.length?`<div class="sec op3"><div class="lb">🏯 本局特殊空地（分散在地圖四方）</div><div class="stp"><span class="spk">${D.i} ${D.n} ×${SS.length}</span></div><div class="op-s">佔一半以上地價 ×1.5・買齊${D.t.replace('每回合','每回合')}・保住到結算地價 ×2</div></div>`:''}
+  <div class="sec op4"><div class="lb">🎲 行動順序</div><div class="ord">${G.players.map((q,i)=>`${i?'<span class="ar">→</span>':''}<div class="o" style="--c:${q.color}"><div class="av">${avatar(q.char.id)}</div><div class="n">${q.name}</div><span class="k">${i+1}・${q.cpu?'🤖':q.remote?'📱':'🙋'}</span></div>`).join('')}</div></div>
   <button class="go">${again?'關閉':'出發！'}</button><div class="op-auto"></div></div>`;
   document.body.appendChild(ov);if(!again)try{sfx.fanfare&&sfx.fanfare();}catch(e){}
   return new Promise(res=>{let done=false;const end=()=>{if(done)return;done=true;ov.classList.add('out');setTimeout(()=>ov.remove(),300);res();};
@@ -3730,7 +3731,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261227n"></script>
+<script src="net.js?v=20261227o"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3739,15 +3740,15 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261227n"></script>
-<script src="mini.js?v=20261227n"></script>
-<script src="cos.js?v=20261227n"></script>
-<script src="cup.js?v=20261227n"></script>
-<script src="story.js?v=20261227n"></script>
-<script src="cards.js?v=20261227n"></script>
-<script src="maps2.js?v=20261227n"></script>
-<script src="maps3.js?v=20261227n"></script>
-<script src="guide.js?v=20261227n"></script>
-<script src="ji36art.js?v=20261227n"></script>
+<script src="ext.js?v=20261227o"></script>
+<script src="mini.js?v=20261227o"></script>
+<script src="cos.js?v=20261227o"></script>
+<script src="cup.js?v=20261227o"></script>
+<script src="story.js?v=20261227o"></script>
+<script src="cards.js?v=20261227o"></script>
+<script src="maps2.js?v=20261227o"></script>
+<script src="maps3.js?v=20261227o"></script>
+<script src="guide.js?v=20261227o"></script>
+<script src="ji36art.js?v=20261227o"></script>
 </body>
 </html>
