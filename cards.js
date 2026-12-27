@@ -53,6 +53,7 @@ const CARDS=[
  {id:'o9999',cat:'other',code:'9999',ic:'💰',name:'十萬兩',eff:'所有玩家開始資金 100000 兩',at:'char',tv:'九九九九，錢多到數不完……小心別被搶走！',ob:T.wins(10)},
  {id:'o9168',cat:'other',code:'9168',ic:'🎒',name:'百寶袋',eff:'每位玩家每種道具各 1 個',at:'map',tv:'91「68」——一路發，每樣寶貝都先拿一個！',ob:T.games(20)},
  {id:'o0000',cat:'other',code:'0000',ic:'💸',name:'窮書生',eff:'所有玩家（含電腦）資金只剩 1000 兩',at:'map',tv:'大家都變成窮書生，一切從零開始！',ob:T.games(12)},
+ {id:'o0208',cat:'other',code:'0208',ic:'📖',name:'說書人',eff:'開放事件設定「📖 三國事件」：所有地圖都會出現說書亭',at:'map',tv:'西元 208 年的赤壁之戰，是《三國演義》裡最精彩的一段。',ob:{t:'大富翁玩完 3 局三國地圖',ok:d=>((d.st.mapn||{}).sanguo||0)>=3,p:d=>[Math.min(3,(d.st.mapn||{}).sanguo||0),3]}},
  {id:'o1925',cat:'other',code:'1925',ic:'🗝️',name:'萬能鑰匙',eff:'一次解鎖所有隱藏角色',at:'char',tv:'恭喜收集完成！這就是傳說中的萬能鑰匙。',ob:null,secret:1},
  {id:'o0707',cat:'other',code:'0707',ic:'🧹',name:'洗心革面',eff:'清除所有秘技，只留下自己達成的卡片',at:'char',tv:'用了秘技想重新來過？輸入這組暗號，一切回到自己的真本事！',ob:null,secret:1,noTick:1},
 ];
@@ -65,7 +66,7 @@ const OB={c0353:T.chars(3),c1394:T.mp(1),c1689:T.maps(3),c0227:T.story('gorilla'
 CARDS.forEach(c=>{if(OB[c.id])c.ob=OB[c.id];});
 /* 卡片 → 效果 */
 const EKEY={c1212:'b',c1001:'c',c1224:'d','c????':'e',c0227:'a1',c0353:'a2',c5411:'f',c5438:'g',c1492:'h1',c0384:'h2',c0047:'h3',c1394:'h4',c1689:'h5',c0179:'h6',
- m1204:'nantou',m1114:'hsinchu',m1127:'lin',m0229:'jin',m0366:'dun',m0514:'su',m0794:'heian',m0753:'roma',m1325:'aztec',m0220:'sanguo',o9448:'mg'};
+ m1204:'nantou',m1114:'hsinchu',m1127:'lin',m0229:'jin',m0366:'dun',m0514:'su',m0794:'heian',m0753:'roma',m1325:'aztec',m0220:'sanguo',o0208:'sgev',o9448:'mg'};
 const CHK={o9999:'rich',o9168:'items',o0000:'poor'};
 const GRP={o1111:['c0227','c0353'],o1010:['c1492','c0384','c0047','c1394','c1689'],o1925:CARDS.filter(c=>c.cat==='char').map(c=>c.id)};
 const AT={char:'人物頁面輸入',map:'地圖頁面輸入'};

@@ -468,5 +468,165 @@ A('走為上計','打不贏的時候先撤退，保住實力才能再來',(P,f)=
  <g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".6"><path d="M92 86h16M96 96h14M138 90h14M140 100h12"/></g>
  <g fill="#bfa57a" opacity=".6"><circle cx="150" cy="128" r="6"/><circle cx="162" cy="124" r="4"/></g>`));
 
+
+/* ===================== 三國事件插圖 SGART ===================== */
+const SGA={};
+const B=(name,cap,fn)=>{SGA[name]={cap,svg:()=>{const P='s'+(++SEQ)+'_';return fn(P,k=>`url(#${P+k})`);}};};
+const star=(x,y,c)=>`<path d="M${x} ${y-4}l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5z" fill="${c||'#ffe082'}"/>`;
+const peach=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><circle r="6" fill="#f8a5a5"/><circle cx="-2" cy="-2" r="2.5" fill="#ffd6d6"/><path d="M0-6q4-5 8-2q-4 3-8 2z" fill="#7cb342"/></g>`;
+const cup=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-5 0h10l-2 7h-6z" fill="#d7c39a" stroke="#8a6a3a" stroke-width=".8"/></g>`;
+const jar=(P,x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="10" ry="12" fill="url(#${P}shell)"/><rect x="-5" y="-15" width="10" height="5" rx="2" fill="url(#${P}red)"/><text x="0" y="4" font-size="8" text-anchor="middle" fill="#7a3b12" font-weight="900">酒</text></g>`;
+const flag=(x,y,t,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0v-36" stroke="#5a3d22" stroke-width="2"/><path d="M0-36h18l-4 6l4 6h-18z" fill="${c}"/><text x="8" y="-26" font-size="8" text-anchor="middle" fill="#fff" font-weight="900">${t}</text></g>`;
+const dice=(x,y,n)=>{const D={1:[[0,0]],2:[[-3,-3],[3,3]],3:[[-3,-3],[0,0],[3,3]],4:[[-3,-3],[3,-3],[-3,3],[3,3]],5:[[-3,-3],[3,-3],[0,0],[-3,3],[3,3]],6:[[-3,-3],[3,-3],[-3,0],[3,0],[-3,3],[3,3]]}[n];
+  return `<g transform="translate(${x} ${y})"><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#fff" stroke="#999"/>${D.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.6" fill="${n===1?'#c62828':'#333'}"/>`).join('')}</g>`;};
+const boat2=(P,x,y,s,sail)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><path d="M-34 0h68l-10 14h-48z" fill="url(#${P}wood)"/><rect x="-2" y="-40" width="4" height="40" fill="url(#${P}wood)"/><path d="M2-38q24 16 0 34z" fill="url(#${P}${sail||'cloth'})"/></g>`;
+const horse=(P,x,y,s,col,dir)=>`<g transform="translate(${x} ${y}) scale(${(s||1)*(dir||1)} ${s||1})"><ellipse cx="0" cy="0" rx="20" ry="9" fill="url(#${P}${col||'wood2'})"/><path d="M14-4l10-14l6 2l-4 14z" fill="url(#${P}${col||'wood2'})"/><circle cx="28" cy="-14" r="1.3" fill="#222"/><path d="M16-14q6-6 8-2" stroke="#3a2a20" stroke-width="3" fill="none"/>
+  ${[-14,-6,8,15].map(l=>`<path d="M${l} 6v14" stroke="url(#${P}${col||'wood2'})" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M-20-2q-10 4-8 14" stroke="#3a2a20" stroke-width="3" fill="none"/></g>`;
+
+B('桃園結義','劉備、關羽、張飛在桃花樹下結拜為兄弟',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('grass')}"/>${tree(P,40,118,1.4,'leaf',[[-10,-50,'#f48fb1'],[8,-56,'#f8bbd0'],[16,-40,'#f48fb1'],[-18,-36,'#f8bbd0'],[0,-44,'#f48fb1']])}${tree(P,262,118,1.3,'leaf',[[-8,-48,'#f48fb1'],[10,-42,'#f8bbd0'],[0,-56,'#f48fb1']])}
+ ${table(P,120,104,60)}${jar(P,136,96)}${cup(160,98)}${cup(170,98)}
+ ${man(P,104,98,.95,'yellow','cap',1,`<path d="M20 9l14-16" stroke="#c9a46c" stroke-width="2"/>`)}${man(P,150,82,.95,'green','none',1,`<path d="M-4-12q4 10 8 0" fill="#3a2a20"/>`)}${man(P,198,98,.95,'ink','none',-1)}
+ ${[[90,40],[150,30],[214,44]].map(([x,y])=>peach(x,y,.8)).join('')}${star(130,52,'#fff3b0')}${star(176,50,'#fff3b0')}`,'sky'));
+B('煮酒論英雄','曹操和劉備一邊煮酒一邊談論天下英雄',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ ${[20,280].map(x=>`<rect x="${x-8}" y="0" width="16" height="118" fill="url(#${P}pillar)"/>`).join('')}
+ <g transform="translate(150 70)"><circle r="22" fill="#9ccc65" opacity=".25"/>${[[-14,-6],[0,-14],[14,-4],[-6,8],[10,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#8bc34a"/>`).join('')}</g>
+ ${table(P,110,104,80)}<g transform="translate(150 96)"><path d="M-12 0h24l-3 8h-18z" fill="url(#${P}iron)"/>${flame(P,-6,12,.35)}<path d="M-4-2q2-8 0-12M4-2q2-8 0-12" stroke="#ccc" fill="none"/></g>
+ ${man(P,92,96,1.05,'purple','crown',1,`<path d="M20 9l6-6" stroke="#333"/>`)}${man(P,212,98,1,'yellow','cap',-1,`<g transform="translate(-26 24) rotate(40)"><path d="M0 0h18M2 3h18" stroke="#8b5a2b" stroke-width="1.8"/></g>`)}
+ <text x="62" y="40" font-size="10" fill="#6a1b9a" font-weight="900">天下英雄…</text><path d="M222 54l3-6M230 56l5-5" stroke="#d32f2f" stroke-width="2"/>`));
+B('空城計','諸葛亮大開城門在城樓彈琴，司馬懿起疑退兵',(P,f)=>frame(P,`
+ <rect y="120" width="300" height="30" fill="${f('ground')}"/>
+ <rect x="20" y="62" width="150" height="60" fill="${f('stone')}"/><path d="M74 122v-32a21 21 0 0 1 42 0v32z" fill="#3a2a20"/><path d="M74 122v-32l-12 4v28zM116 122v-32l12 4v28z" fill="${f('wood2')}"/>
+ <path d="M38 62h114l-12-18h-90z" fill="${f('roof')}"/>${man(P,95,40,.6,'white','none',1,`<g transform="translate(0 10)"><rect x="-20" y="-3" width="40" height="6" rx="3" fill="url(#${P}wood)"/></g>`)}
+ <g fill="#7a5a3a" font-size="11"><text x="120" y="24">♪</text><text x="134" y="16">♫</text></g>
+ ${[205,232,260].map((x,i)=>soldier(P,x,112+i%2*5,'blue',-1)).join('')}${man(P,232,98,.75,'purple','cap',-1,`<path d="M-26-32l-4-6M-20-36v-8" stroke="#d32f2f" stroke-width="2"/>`)}
+ <text x="200" y="56" font-size="11" fill="#c62828" font-weight="900">有埋伏？</text>`,'sky2'));
+B('三顧茅廬','劉備第三次到隆中，終於請到諸葛亮',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('grass2')}"/>
+ <path d="M160 116v-34h90v34z" fill="${f('wall')}"/><path d="M150 84l55-30l55 30z" fill="${f('sack')}"/><path d="M152 84q53-4 106 0" stroke="#a37f4a" stroke-width="3" fill="none"/><rect x="196" y="92" width="16" height="24" fill="${f('wood')}"/>
+ ${tree(P,276,118,1,'leaf')}${[0,1,2].map(i=>`<path d="M${20+i*22} 132l10-8" stroke="#a37f4a" stroke-width="2" opacity="${.3+i*.25}"/>`).join('')}
+ ${man(P,122,102,.95,'yellow','crown',1,`<path d="M20 4q8-2 10-8" stroke="url(#${P}skin)" stroke-width="3"/>`)}${man(P,96,104,.8,'green','none',1)}${man(P,74,104,.8,'ink','none',1)}
+ ${man(P,206,98,.9,'white','none',-1,`<g transform="translate(22 -2)"><path d="M0 0c-8-4-8-14 0-16c8 2 8 12 0 16z" fill="#fff" stroke="#c5d4e8"/></g>`)}
+ <g font-size="10" font-weight="900" fill="#7a3b12"><text x="40" y="48">第三次</text></g>`,'sky'));
+B('鞠躬盡瘁','諸葛亮在五丈原挑燈批改公文，一心為國',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="#2b3150"/><circle cx="256" cy="28" r="12" fill="#fff6c4"/>${[[30,20],[90,14],[180,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join('')}
+ ${tent(P,150,124,'cloth')}<path d="M90 124l60-76l60 76z" fill="${f('cloth')}"/><path d="M150 48v76" stroke="rgba(0,0,0,.15)"/>
+ <circle cx="150" cy="96" r="40" fill="url(#${P}glow)"/>${table(P,118,104,64)}
+ ${[0,1,2].map(i=>`<rect x="${124+i*6}" y="${96-i*4}" width="22" height="5" rx="1" fill="url(#${P}paper)" stroke="#d8c29a"/>`).join('')}
+ <g transform="translate(176 92)"><rect x="-3" y="0" width="6" height="12" fill="#fff4dc"/><path d="M0 0q-4-6 0-10q4 4 0 10z" fill="url(#${P}fire)"/></g>
+ ${man(P,150,100,.9,'white','none',1,`<path d="M-4-16q4-2 8 0" stroke="#3a2a20" stroke-width="1.2" fill="none"/>`)}
+ <rect y="124" width="300" height="26" fill="${f('dirt')}"/><text x="40" y="140" font-size="10" fill="#fff3d6" font-weight="900">五丈原</text>`));
+B('七步成詩','曹植在七步之內作出〈七步詩〉',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ ${[0,1,2,3,4,5,6].map(i=>`<g transform="translate(${40+i*30} 128)"><ellipse rx="7" ry="3" fill="#8a6a3a" opacity=".5"/><text y="12" font-size="7" text-anchor="middle" fill="#7a3b12" font-weight="900">${i+1}</text></g>`).join('')}
+ ${man(P,240,100,1,'blue','cap',-1,`<g transform="translate(18 -4)"><rect x="-10" y="-4" width="20" height="14" rx="1" fill="url(#${P}paper)" stroke="#d8c29a"/></g>`)}${man(P,60,96,1.05,'purple','crown',1)}
+ <g transform="translate(150 50)"><rect x="-56" y="-26" width="112" height="44" rx="6" fill="#fffaf0" stroke="#d8c29a"/><text x="0" y="-10" font-size="9" text-anchor="middle" fill="#5a3d22">煮豆燃豆萁</text><text x="0" y="3" font-size="9" text-anchor="middle" fill="#5a3d22">豆在釜中泣</text><text x="0" y="14" font-size="7" text-anchor="middle" fill="#a37f4a">……</text></g>
+ <g transform="translate(150 100)"><path d="M-12 0h24l-3 10h-18z" fill="url(#${P}iron)"/>${[-6,0,6].map(x=>`<circle cx="${x}" cy="-2" r="2.5" fill="#c9a46c"/>`).join('')}${flame(P,-6,16,.32)}</g>`));
+B('望梅止渴','曹操說前面有梅林，口渴的士兵想到酸梅就流口水',(P,f)=>frame(P,`
+ <rect y="112" width="300" height="38" fill="${f('ground')}"/><circle cx="262" cy="26" r="14" fill="#ffd54f"/><path d="M0 124q150-8 300 0" stroke="#c9a46c" stroke-width="10" fill="none"/>
+ ${man(P,60,96,1,'purple','helm',1,`<path d="M20 0l26-26" stroke="url(#${P}skin)" stroke-width="3"/>`)}
+ ${soldier(P,120,108,'red')}${soldier(P,140,112,'red')}${soldier(P,160,108,'red')}${sweat(116,92)}${sweat(158,92)}
+ <g transform="translate(230 52)"><circle r="34" fill="#fff" opacity=".8"/><circle r="34" fill="none" stroke="#e0d2b6" stroke-width="2"/>${tree(P,0,24,.7,'leaf')}${[[-12,-18],[6,-24],[14,-12],[-4,-10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#9ccc65" stroke="#5f8a2a"/>`).join('')}</g>
+ ${[[186,86],[200,96],[194,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join('')}<path d="M124 84q2 6 0 8M162 84q2 6 0 8" stroke="#7cc4dc" stroke-width="1.5"/>`,'sky2'));
+B('刮目相看','呂蒙努力讀書，魯肅再見到他時大吃一驚',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ <g transform="translate(40 50)">${[0,1,2,3].map(i=>`<rect x="${i*8}" y="${50-i*10}" width="34" height="9" rx="1" fill="url(#${P}${['blue','red','green','yellow'][i]})"/>`).join('')}</g>
+ ${man(P,110,98,1,'red','helm',1,`<g transform="translate(20 4)"><rect x="-6" y="-8" width="16" height="12" rx="1" fill="url(#${P}paper)" stroke="#d8c29a"/><path d="M2-8v12" stroke="#d8c29a"/></g>`)}
+ ${man(P,212,100,1,'blue','cap',-1,`<circle cx="4" cy="-20" r="3.4" fill="#fff" stroke="#3a2a20"/><circle cx="-3" cy="-20" r="3.4" fill="#fff" stroke="#3a2a20"/><circle cx="4" cy="-20" r="1.4" fill="#222"/><circle cx="-3" cy="-20" r="1.4" fill="#222"/>`)}
+ <text x="226" y="46" font-size="16" fill="#c62828" font-weight="900">！</text>${star(150,40)}${star(166,58)}${star(138,62)}`));
+B('舌戰群儒','諸葛亮一個人和東吳的謀士們辯論',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ <rect x="0" y="10" width="300" height="10" fill="${f('roof')}"/>${[40,260].map(x=>`<rect x="${x-7}" y="20" width="14" height="98" fill="url(#${P}pillar)"/>`).join('')}
+ ${man(P,80,98,1.05,'white','none',1,`<g transform="translate(22 -2)"><path d="M0 0c-8-4-8-14 0-16c8 2 8 12 0 16z" fill="#fff" stroke="#c5d4e8"/></g>`)}
+ ${[[170,100,'red'],[200,104,'green'],[230,100,'purple'],[256,106,'blue']].map(([x,y,c])=>man(P,x,y,.75,c,'cap',-1)).join('')}
+ <g transform="translate(124 52)"><rect x="-22" y="-14" width="44" height="22" rx="8" fill="#fff" stroke="#c9a46c"/><path d="M-12 8l-6 8l12-8" fill="#fff" stroke="#c9a46c"/><text x="0" y="1" font-size="9" text-anchor="middle" fill="#5a3d22" font-weight="900">聯吳抗曹</text></g>
+ ${[[176,58],[210,54],[240,60]].map(([x,y])=>`<text x="${x}" y="${y}" font-size="12" fill="#c62828" font-weight="900">？</text>`).join('')}`));
+B('樂不思蜀','劉禪在洛陽吃喝玩樂，忘了想念蜀國',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ ${table(P,80,104,140)}${[[100,96],[130,94],[170,96],[200,94]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="12" ry="4" fill="#fff"/>${i%2?`<circle cx="-4" cy="-3" r="3" fill="#f8a5a5"/><circle cx="3" cy="-3" r="3" fill="#ffd54f"/>`:`<path d="M-8-2q8-8 16 0z" fill="#c47c52"/>`}</g>`).join('')}
+ ${man(P,150,92,1.05,'yellow','crown',1,`<path d="M-5-17q5 4 10 0" stroke="#a03030" stroke-width="1.6" fill="none"/><path d="M-6-22q2-2 4 0M2-22q2-2 4 0" stroke="#3a2a20" stroke-width="1.4" fill="none"/>`)}
+ ${[[40,96,'pink'],[260,96,'red']].map(([x,y,c],i)=>man(P,x,y,.8,c,'bun',i?-1:1,`<path d="M18-2q8-8 14 0" stroke="url(#${P}gold)" stroke-width="2" fill="none"/>`)).join('')}
+ <g font-size="11" fill="#c62828" font-weight="900"><text x="96" y="42">此間樂</text><text x="166" y="36">不思蜀～</text></g>${star(70,40)}${star(238,44)}`));
+B('七擒孟獲','諸葛亮抓了孟獲七次又放了他七次',(P,f)=>frame(P,`
+ <rect y="114" width="300" height="36" fill="${f('grass')}"/>${tree(P,24,116,1,'leaf')}${tree(P,282,116,.9,'leaf')}
+ ${tent(P,70,114,'blue')}${man(P,130,98,1,'white','none',1,`<g transform="translate(22 -2)"><path d="M0 0c-8-4-8-14 0-16c8 2 8 12 0 16z" fill="#fff" stroke="#c5d4e8"/></g>`)}
+ ${man(P,210,100,1,'leaf','none',-1,`<path d="M-11-30l-4-10l6 6l4-12l4 12l6-6l-4 10z" fill="url(#${P}red)"/><path d="M-18 4q-6 8-2 14" stroke="#c9a46c" stroke-width="2" fill="none"/>`)}
+ <path d="M228 90q30-4 50 10" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="4 3" fill="none"/><path d="M274 96l7 6l-9 1z" fill="#7a5a3a"/>
+ <g transform="translate(150 40)"><rect x="-28" y="-14" width="56" height="22" rx="6" fill="#fff" stroke="#c9a46c"/><text x="0" y="1" font-size="11" text-anchor="middle" fill="#7a3b12" font-weight="900">第 7 次</text></g>`));
+B('臥龍鳳雛','臥龍諸葛亮、鳳雛龐統，得一人可安天下',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('sky2')}"/><rect y="118" width="300" height="32" fill="${f('grass2')}"/>
+ <g transform="translate(86 62)"><path d="M-50 10q20-30 50-10q20 14 46-6q-6 26-40 26q-30 2-56-10z" fill="url(#${P}green)"/><circle cx="40" cy="-4" r="9" fill="url(#${P}green)"/><circle cx="43" cy="-6" r="1.6" fill="#222"/><path d="M48-10l8-6M46-12l4-8" stroke="#2e7d32" stroke-width="2"/>${[-30,-14,2,18].map(x=>`<path d="M${x} 4l4-6l4 6" fill="#a5d6a7"/>`).join('')}</g>
+ <g transform="translate(222 62)"><path d="M-20 0q10-26 34-14q10 6 6 18q-16 8-40-4z" fill="url(#${P}red)"/><circle cx="16" cy="-14" r="7" fill="url(#${P}red)"/><path d="M22-14l7 2l-7 3z" fill="#ffd54f"/><circle cx="17" cy="-15" r="1.4" fill="#222"/>
+  <path d="M-20 0q-24 4-30 20q16-6 26-10M-20 2q-18 12-18 26q10-10 20-18" fill="url(#${P}gold)"/><path d="M8-20q-2-14 8-18" stroke="url(#${P}gold)" stroke-width="3" fill="none"/></g>
+ ${man(P,86,108,.75,'white','none',1)}${man(P,222,108,.75,'ink','none',-1)}<g font-size="11" font-weight="900" fill="#5a3d22"><text x="70" y="142">臥龍</text><text x="206" y="142">鳳雛</text></g>${star(150,40)}${star(150,70,'#fff3b0')}`));
+B('錦囊妙計','諸葛亮給趙雲三個錦囊，遇到困難時打開',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('ground')}"/>
+ ${man(P,90,98,1,'white','none',1,`<g transform="translate(22 0)"><path d="M-6-4q6-6 12 0v10h-12z" fill="url(#${P}red)"/><path d="M-6-4h12" stroke="url(#${P}gold)" stroke-width="2"/></g>`)}
+ ${man(P,200,98,1,'blue','helm',-1)}
+ ${[0,1,2].map(i=>`<g transform="translate(${130+i*20} ${56-i*6})"><path d="M-8-8q8-8 16 0v14q-8 4-16 0z" fill="url(#${P}${['red','green','purple'][i]})"/><path d="M-8-6h16" stroke="url(#${P}gold)" stroke-width="2"/><text x="0" y="5" font-size="7" text-anchor="middle" fill="#fff" font-weight="900">${['一','二','三'][i]}</text></g>`).join('')}
+ ${star(120,30)}${star(184,24)}<circle cx="150" cy="46" r="30" fill="url(#${P}glow)"/>`,'sky'));
+B('一身是膽','趙雲大開營門，一個人擊退曹軍',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('ground')}"/>
+ <path d="M30 116v-44h70v44" fill="${f('wood2')}"/><path d="M50 116v-30h30v30z" fill="#3a2a20"/>${flag(40,72,'漢','url(#'+P+'red)')}
+ ${horse(P,140,100,1.1,'white')}${man(P,140,82,.85,'white','helm',1,`<path d="M16 2l30-24" stroke="url(#${P}steel)" stroke-width="3"/><path d="M44-24l6-6" stroke="#c62828" stroke-width="3"/>`)}
+ ${[220,244,268].map((x,i)=>soldier(P,x,110+i%2*4,'blue',1)).join('')}<g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".6"><path d="M206 98h12M204 108h14"/></g>
+ <g transform="translate(140 40)"><circle r="16" fill="url(#${P}glow)"/><text x="0" y="5" font-size="13" text-anchor="middle" fill="#c62828" font-weight="900">膽</text></g>`,'sky2'));
+B('刮骨療毒','華佗替關羽刮骨去毒，關羽一邊下棋一邊談笑',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('wall')}"/><rect y="118" width="300" height="32" fill="${f('wood2')}"/>
+ ${table(P,150,100,70)}<g transform="translate(185 96)"><rect x="-18" y="-4" width="36" height="6" fill="#e6c88a"/>${[[-10,-6,'#fff'],[0,-6,'#222'],[8,-6,'#fff'],[-4,-6,'#222']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="${c}" stroke="#555" stroke-width=".5"/>`).join('')}</g>
+ ${man(P,120,96,1.1,'green','none',1,`<path d="M-4 -10q4 14 8 0" fill="#2a1e18"/><path d="M-4-16q4 3 8 0" stroke="#a03030" stroke-width="1.4" fill="none"/><path d="M-16 9l-14 6" stroke="url(#${P}skin)" stroke-width="5" stroke-linecap="round"/>`)}
+ ${man(P,64,102,.9,'white','bun',1,`<path d="M20 9l10-8" stroke="url(#${P}steel)" stroke-width="2"/>`)}<path d="M96 112l-6 6M92 108l-6 4" stroke="#e57373" stroke-width="1.5"/>
+ ${man(P,250,104,.85,'blue','helm',-1,`<path d="M-26-30l-4-6M-20-34v-8" stroke="#d32f2f" stroke-width="2"/>`)}<text x="226" y="42" font-size="10" fill="#c62828" font-weight="900">好痛…</text>`));
+B('白帝託孤','劉備在白帝城把兒子託付給諸葛亮',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('sky2')}"/><path d="M0 120l40-60l40 40l50-70l60 80l50-50l60 60v30h-300z" fill="${f('mtn')}"/>
+ ${castle(P,180,74,90,46,'白帝','red')}<rect y="120" width="300" height="30" fill="${f('water')}"/>
+ <rect x="30" y="98" width="110" height="22" rx="4" fill="${f('wood2')}"/><rect x="28" y="94" width="114" height="6" rx="3" fill="url(#${P}cloth)"/>
+ ${man(P,60,94,.8,'yellow','crown',1,`<path d="M18 6l16-6" stroke="url(#${P}skin)" stroke-width="3"/>`)}${man(P,118,96,.9,'white','none',-1)}${man(P,96,104,.55,'yellow','none',1)}
+ <g transform="translate(100 46)"><circle r="20" fill="url(#${P}glow)"/></g>`));
+B('說曹操曹操就到','才剛提到曹操，他就出現了',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('ground')}"/>
+ ${man(P,70,98,.9,'green','cap',1)}${man(P,110,98,.9,'blue','cap',-1)}
+ <g transform="translate(90 48)"><rect x="-36" y="-14" width="72" height="22" rx="8" fill="#fff" stroke="#c9a46c"/><text x="0" y="1" font-size="9" text-anchor="middle" fill="#5a3d22" font-weight="900">聽說曹操…</text></g>
+ <g opacity=".85"><path d="M180 70q20-20 40 0q20-20 40 0" stroke="#c5b8e8" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+ ${man(P,230,98,1.1,'purple','crown',-1,`<path d="M-4-16q4 2 8 0" stroke="#a03030" stroke-width="1.4" fill="none"/>`)}${star(200,50)}${star(264,46)}${star(250,74,'#fff3b0')}
+ <g font-size="18" font-weight="900" fill="#c62828"><text x="132" y="80">！</text></g>`,'sky'));
+B('割鬚棄袍','曹操被馬超追趕，脫掉紅袍、割掉鬍子逃走',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('ground')}"/>
+ ${horse(P,90,100,1,'wood2',-1)}${man(P,92,80,.8,'ink','crown',-1,`<path d="M-4-12l3 3l3-3" stroke="#fff" stroke-width="1"/>`)}
+ <g transform="translate(150 106)"><path d="M-14 0q14-14 28 0l-4 10h-20z" fill="url(#${P}red)"/></g><path d="M168 96q4 2 6 8M172 92q4 4 4 10" stroke="#3a2a20" stroke-width="1.6"/>
+ ${horse(P,232,100,1,'white',-1)}${man(P,232,80,.8,'leaf','helm',-1,`<path d="M-16 2l-26-22" stroke="url(#${P}steel)" stroke-width="3"/>`)}
+ <g stroke="#7a5a3a" stroke-width="2" fill="none" opacity=".6"><path d="M120 92h14M118 102h18M260 92h12"/></g><text x="196" y="44" font-size="10" fill="#c62828" font-weight="900">穿紅袍的是曹操！</text>`,'sky2'));
+B('既生瑜何生亮','周瑜嘆道：既生瑜，何生亮！',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('water')}"/>${boat2(P,90,112,1,'red')}${boat2(P,220,112,1,'cloth')}
+ ${man(P,90,86,.85,'red','helm',1,`<path d="M-4-16q4-3 8 0" stroke="#a03030" stroke-width="1.4" fill="none"/>`)}${man(P,220,86,.85,'white','none',-1,`<g transform="translate(22 -2)"><path d="M0 0c-8-4-8-14 0-16c8 2 8 12 0 16z" fill="#fff" stroke="#c5d4e8"/></g>`)}
+ ${dice(140,60,3)}${dice(170,56,6)}<text x="70" y="44" font-size="10" fill="#c62828" font-weight="900">既生瑜…</text><text x="196" y="40" font-size="10" fill="#2e7d32" font-weight="900">何生亮！</text>`,'sky'));
+B('賠了夫人又折兵','周瑜的計策失敗，劉備娶了夫人平安回去',(P,f)=>frame(P,`
+ <rect y="116" width="300" height="34" fill="${f('water')}"/>${boat2(P,230,110,1.1,'cloth')}
+ ${man(P,214,88,.75,'yellow','crown',1)}${man(P,244,88,.75,'pink','bun',-1)}<path d="M236 70c-4-4-8 0 0 6c8-6 4-10 0-6z" fill="#f06292"/>
+ <rect x="0" y="100" width="110" height="16" fill="${f('ground')}"/>${man(P,60,90,.9,'red','helm',1,`<path d="M-6-17q6-4 12 0" stroke="#3a2a20" stroke-width="1.4" fill="none"/>`)}${soldier(P,26,104,'red',1)}${soldier(P,92,106,'red',1)}${sweat(52,66)}
+ <g stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"><path d="M140 126q10-4 20 0M180 132q10-4 20 0"/></g>`,'sky'));
+B('失街亭','馬謖在山上紮營，街亭失守，諸葛亮揮淚斬馬謖',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="${f('sky2')}"/><path d="M120 120l70-80l70 80z" fill="${f('mtn')}"/>${tent(P,190,60,'red')}
+ <rect y="116" width="300" height="34" fill="${f('ground')}"/>${[200,222,246,268].map((x,i)=>soldier(P,x,112+i%2*4,'blue',-1)).join('')}
+ ${man(P,70,96,1,'white','none',1,`<path d="M-3-16l-1 5M3-16l1 5" stroke="#7cc4dc" stroke-width="1.5"/>`)}${man(P,118,104,.8,'red','none',1)}
+ ${flag(150,116,'街亭','url(#'+P+'red)')}<path d="M152 82l12 8" stroke="#3a2a20" stroke-width="2"/>`));
+B('走麥城','關羽大意失荊州，敗走麥城',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="#59607a"/><path d="M0 120l60-40l60 30l70-50l60 40l50-20v60h-300z" fill="#4a5068"/>
+ <rect x="200" y="70" width="80" height="50" fill="${f('stone2')}"/><text x="240" y="100" font-size="11" text-anchor="middle" fill="#fff" font-weight="900">麥城</text>
+ <rect y="120" width="300" height="30" fill="${f('dirt')}"/>${horse(P,110,104,1,'red',-1)}${man(P,110,84,.85,'green','none',-1,`<path d="M-4-10q4 12 8 0" fill="#2a1e18"/><path d="M-16 2l-18-26" stroke="url(#${P}steel)" stroke-width="3"/>`)}
+ ${[30,52].map(x=>soldier(P,x,118,'blue',1)).join('')}${[[70,30],[150,24],[230,36]].map(([x,y])=>`<path d="M${x} ${y}l-2 6" stroke="#cfd8e6"/>`).join('')}`));
+B('大意失荊州','關羽輕視東吳，被呂蒙白衣渡江偷襲',(P,f)=>frame(P,`
+ <rect y="96" width="300" height="54" fill="${f('water')}"/>${castle(P,190,52,90,44,'荊州','green')}<rect x="180" y="96" width="120" height="8" fill="${f('ground')}"/>
+ ${boat2(P,70,118,1,'white')}${boat2(P,140,126,.8,'white')}${man(P,64,100,.65,'white','cap',1)}${man(P,136,112,.55,'white','cap',1)}
+ <g transform="translate(236 40)">${flame(P,0,10,.5)}</g><text x="20" y="40" font-size="10" fill="#5a3d22" font-weight="900">白衣渡江</text>
+ <g stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"><path d="M20 140q10-4 20 0M200 136q10-4 20 0"/></g>`,'sky'));
+B('赤壁之戰','孫劉聯軍用火攻，燒了曹操連在一起的戰船',(P,f)=>frame(P,`
+ <rect width="300" height="150" fill="#3a2f4a"/><rect y="90" width="300" height="60" fill="${f('sea')}"/>
+ ${[50,120,190,260].map(x=>`${boat2(P,x,100,.9,'cloth')}${flame(P,x-10,96,.9)}`).join('')}${[86,156,226].map(x=>`<path d="M${x} 104h16" stroke="url(#${P}iron)" stroke-width="3" stroke-dasharray="3 2"/>`).join('')}
+ <g fill="#9e9e9e" opacity=".4"><circle cx="90" cy="30" r="16"/><circle cx="160" cy="22" r="12"/><circle cx="230" cy="34" r="14"/></g>
+ <path d="M10 60q30-8 60 0" stroke="#cfe8f7" stroke-width="2" fill="none"/><text x="14" y="54" font-size="9" fill="#cfe8f7" font-weight="900">東風</text>
+ <rect x="0" y="80" width="40" height="10" fill="#8a3b2e" opacity=".8"/><text x="20" y="88" font-size="8" text-anchor="middle" fill="#fff" font-weight="900">赤壁</text>`));
+window.SGART=SGA;
 window.JIART=ART;
 })();

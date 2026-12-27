@@ -110,7 +110,7 @@ window.SGEV=SGEV;
 
 async function storyTeller(p){const E=PK(SGEV);let res='';
   try{sfx.event();}catch(e){}
-  if(!p.cpu)await modal({title:`📖 說書亭：${E.i} ${E.t}`,html:`<div class="sgev"><div class="sgart">${window.SGART&&SGART[E.t]?SGART[E.t].svg():`<div style="font-size:64px;text-align:center">${E.i}</div>`}</div><div class="sgst">${esc(E.st)}</div><div class="sgkw">📚 ${esc(E.kw)}</div><div class="sgeff">${E.g?'😊':'😣'} ${esc(E.eff)}</div></div>`,cls:'wide',buttons:[{t:'看結果',v:1}]});
+  if(!p.cpu)await modal({title:`📖 說書亭：${E.i} ${E.t}`,html:`<div class="sgev"><div class="sgart">${window.SGART&&SGART[E.t]?SGART[E.t].svg()+`<div style="text-align:center;font-size:13px;color:#7a5a3a;margin-top:4px">${esc(SGART[E.t].cap)}</div>`:`<div style="font-size:64px;text-align:center">${E.i}</div>`}</div><div class="sgst">${esc(E.st)}</div><div class="sgkw">📚 ${esc(E.kw)}</div><div class="sgeff">${E.g?'😊':'😣'} ${esc(E.eff)}</div></div>`,cls:'wide',buttons:[{t:'看結果',v:1}]});
   try{res=await E.f(p);}catch(e){console.error(e);}
   log(`📖 ${p.name} 在說書亭聽到「${E.t}」：${res}`);renderAll();
   return notify(p,E.i,`說書亭：${E.t}`,E.st,res,['📖',E.i,'🏮'],'#f7e7c8',E.g?'good':'bad');}

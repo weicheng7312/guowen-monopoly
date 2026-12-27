@@ -183,13 +183,14 @@ function pg36(){let EV=[],IT={};try{EV=EVENTS;}catch(e){}try{IT=ITEMS;}catch(e){
     return `<div class="gdc"><div class="gdct"><span class="gdic">${it?it.icon:'🗡️'}</span>第 ${JI36[n][0]} 計・${esc(n)}${tags?`<span class="gdtag">${tags}</span>`:''}</div>${it?`<div class="gdcd">道具效果：${esc(String(it.desc).replace('【三十六計】',''))}</div>`:''}${jiHTML(n)}</div>`;}).join('')}</div>`;}
 /* 📖 三國：解鎖三國地圖，且在大富翁模式玩完 3 局三國地圖才打開 */
 function sgCount(){try{const d=JSON.parse(localStorage.getItem('gwCards1')||'{}');return ((d.st||{}).mapn||{}).sanguo||0;}catch(e){return 0;}}
-function sgOpen(){try{return !!(window.UNLOCK&&UNLOCK.sanguo||typeof UNLOCK==='object'&&UNLOCK.sanguo)&&sgCount()>=3;}catch(e){return false;}}
+function sgHave(){try{if(typeof UNLOCK==='object'&&UNLOCK.sanguo)return true;const d=JSON.parse(localStorage.getItem('gwCards1')||'{}');return !!(d.got&&d.got.m0220);}catch(e){return false;}}
+function sgOpen(){return sgHave()&&sgCount()>=3;}
 function pgSanguo(){
-  if(!sgOpen()){let un=false;try{un=!!UNLOCK.sanguo;}catch(e){}
+  if(!sgOpen()){const un=sgHave();
     return `<div style="text-align:center;padding:40px 10px;background:#1d1b22;color:#ddd;border-radius:16px;line-height:2"><div style="font-size:54px">🔒</div><b style="font-size:20px;color:#fff">三國（尚未開放）</b><br>
     ${un?`已解鎖三國地圖！在大富翁模式玩完 <b style="color:#ffd27a">3 局</b>三國地圖就能打開（目前 ${Math.min(3,sgCount())} / 3 局）`:'先解鎖隱藏地圖「三國」，再到大富翁模式玩完 3 局三國地圖，就能在這裡看三國事件和典故。'}</div>`;}
   const E=window.SGEV||[],X=(window.MAPX||{}).sanguo||{cells:[],ev:[]};let CTX={};try{CTX=CT;}catch(e){}
-  const art=e=>window.SGART&&SGART[e.t]?`<div class="jiArt">${SGART[e.t].svg()}</div>`:'';
+  const art=e=>window.SGART&&SGART[e.t]?`<div class="jiArt">${SGART[e.t].svg()}<div class="jiCap">${esc(SGART[e.t].cap)}</div></div>`:'';
   return `<h3>📖 三國</h3><div class="gdl">天下三分：北邊是魏、西南是蜀、東南是吳，荊州在正中間。</div>
   <h3>🗺️ 地圖特色</h3><div class="gdg">${X.ev.map(([i,t,d])=>`<div class="gdc"><div class="gdct"><span class="gdic">${i}</span>${esc(t)}</div><div class="gdcd">${esc(d)}</div></div>`).join('')}</div>
   <h3>🧱 三國限定地形</h3><div class="gdg">${X.cells.filter(k=>CTX[k]).map(k=>`<div class="gdc"><div class="gdct"><span class="gdic">${CTX[k].i}</span>${esc(CTX[k].n)}</div><div class="gdcd">${esc(String(CTX[k].d).replace('【三國限定】',''))}</div></div>`).join('')}</div>
