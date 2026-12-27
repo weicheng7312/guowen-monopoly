@@ -1393,6 +1393,7 @@ function codeChar(){
   else if(v==='0384'){UNLOCK.h2=true;unlockPop('🔓 哲學家「亞里斯多德」散步過來了！');}
   else if(v==='0047'){UNLOCK.h3=true;unlockPop('🔓 「我來，我見，我征服！」凱撒大帝出現了！');}
   else if(v==='1394'){UNLOCK.h4=true;unlockPop('🔓 「休息一下！」一休和尚出現了！');}
+  else if(v==='0179'){UNLOCK.h6=true;unlockPop('🔓 「冢虎」司馬懿出現了！');}
   else if(v==='1689'){UNLOCK.h5=true;unlockPop('🔓 俳聖「松尾芭蕉」旅行到這裡了！');}
   else if(v==='5411'){UNLOCK.f=true;unlockPop('🔓 隱藏角色「李老師」來上課了！');}
   else if(v==='5438'){UNLOCK.g=true;unlockPop('🔓 隱藏角色「陳老師」來上英文課了！Hello, everyone!');}
@@ -1451,6 +1452,7 @@ function codeMap(){
   let msg='';
   if(MP[v]){const k=MP[v];UNLOCK[k]=true;msg='🔓 隱藏地圖「'+((MAPS[k]&&MAPS[k].name)||k)+'」出現了！';}
   else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}msg='💜 小遊戲密技：開啟「💜 極難」，隱藏小遊戲出現了！';}
+  else if(v==='0208'){UNLOCK.sgev=true;msg='📖 說書人：事件設定開放「三國事件」，所有地圖都會出現說書亭！';}
   else if(v==='9168'){CHEAT.items=true;msg='🎒 秘技：玩家每種道具各 1 個！';}
   else if(v==='0000'){CHEAT.poor=true;CHEAT.rich=false;msg='💸 秘技：所有玩家（含電腦）資金都只剩 1000 兩！';}
   else{sfx.badfx();toast('🤔 暗號好像不對…');return;}
@@ -3752,7 +3754,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228c"></script>
+<script src="net.js?v=20261228d"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3761,16 +3763,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228c"></script>
-<script src="mini.js?v=20261228c"></script>
-<script src="cos.js?v=20261228c"></script>
-<script src="cup.js?v=20261228c"></script>
-<script src="story.js?v=20261228c"></script>
-<script src="cards.js?v=20261228c"></script>
-<script src="maps2.js?v=20261228c"></script>
-<script src="maps3.js?v=20261228c"></script>
-<script src="maps4.js?v=20261228c"></script>
-<script src="guide.js?v=20261228c"></script>
-<script src="ji36art.js?v=20261228c"></script>
+<script src="ext.js?v=20261228d"></script>
+<script src="mini.js?v=20261228d"></script>
+<script src="cos.js?v=20261228d"></script>
+<script src="cup.js?v=20261228d"></script>
+<script src="story.js?v=20261228d"></script>
+<script src="cards.js?v=20261228d"></script>
+<script src="maps2.js?v=20261228d"></script>
+<script src="maps3.js?v=20261228d"></script>
+<script src="maps4.js?v=20261228d"></script>
+<script src="guide.js?v=20261228d"></script>
+<script src="ji36art.js?v=20261228d"></script>
 </body>
 </html>
