@@ -18,7 +18,7 @@ const T={
   mp:n=>({t:`多人連線遊玩 ${n} 場`,ok:d=>(d.st.mp||0)>=n,p:d=>[d.st.mp||0,n]}),
   qn:n=>({t:`自修累積 ${n} 題`,ok:d=>(d.st.qn||0)>=n,p:d=>[d.st.qn||0,n]}),
   mgk:n=>({t:`小遊戲玩過 ${n} 款`,ok:d=>Object.keys(d.st.mg||{}).length>=n,p:d=>[Object.keys(d.st.mg||{}).length,n]}),
-  cards:(ids,t)=>({t,ok:d=>ids.every(i=>d.got[i])}),
+  cards:(ids,t)=>({t,ok:d=>ids.every(i=>d.ok?d.ok[i]:d.got[i])}),
   games:n=>({t:`完成 ${n} 場大富翁`,ok:d=>(d.st.games||0)>=n}),wins:n=>({t:`大富翁贏 ${n} 場`,ok:d=>(d.st.wins||0)>=n}),
 };
 /* 卡片：id、類別、暗號、圖示（人物用頭像）、名稱、效果、輸入位置、小知識、取得方式 */
@@ -68,11 +68,16 @@ const GRP={o1111:['c0227','c0353'],o1010:['c1492','c0384','c0047','c1394','c1689
 const AT={char:'人物頁面輸入',map:'地圖頁面輸入'};
 const CAT={all:'全部',char:'人物',map:'地圖',other:'其他'};
 const others=CARDS.filter(c=>!c.secret);
-T.all={t:'收集其他全部卡片',ok:d=>others.every(c=>d.got[c.id])};
+T.all={t:'收集其他全部卡片',ok:d=>others.every(c=>d.ok?d.ok[c.id]:d.got[c.id])};
 CARDS.find(c=>c.id==='o1925').ob=T.all;
 
 /* 檢查條件，回傳新拿到的卡 */
-function check(d){const nw=[];for(let k=0;k<3;k++){let ch=false;CARDS.forEach(c=>{if(!d.got[c.id]&&c.ob&&c.ob.ok(d)){d.got[c.id]=1;nw.push(c);ch=true;}});if(!ch)break;}return nw;}
+/* d.ok[id]=1 表示「條件真的達成」；用暗號拿到的卡只有 d.got，沒有 d.ok */
+const LATE=new Set();
+function check(d){const nw=[];const init=!d.okInit;d.ok=d.ok||{};
+  for(let k=0;k<6;k++){let ch=false;CARDS.forEach(c=>{if(d.ok[c.id]||!c.ob||!c.ob.ok(d))return;d.ok[c.id]=1;ch=true;
+    if(!d.got[c.id]){d.got[c.id]=1;nw.push(c);}else if(!init){LATE.add(c.id);nw.push(c);}});if(!ch)break;}
+  if(init)d.okInit=1;return nw;}
 let NQ=[];function gain(list){if(!list.length)return;list.forEach(c=>{if(!NQ.includes(c))NQ.push(c);});try{localStorage.setItem('gwNewNote','1');localStorage.setItem('gwDirty','1');}catch(e){}setTimeout(flush,300);}
 function markCode(page,code){const c=CARDS.find(x=>x.code===code&&x.at===page);if(!c)return;const d=ld();const nw=[];if(!d.got[c.id]){d.got[c.id]=1;nw.push(c);}nw.push(...check(d));sv(d);gain(nw);}
 window.CARDS_API={list:CARDS,load:ld,check:()=>{const d=ld();const nw=check(d);sv(d);return nw;}};
@@ -92,10 +97,21 @@ function toggle(id,force){const d=ld();d.on=d.on||{};const ids=GRP[id]?GRP[id].f
   const v=force!=null?force:!(GRP[id]?ids.every(x=>d.on[x]):d.on[id]);ids.forEach(x=>{if(v)d.on[x]=1;else delete d.on[x];});
   if(v&&id==='o9999')delete d.on.o0000;if(v&&id==='o0000')delete d.on.o9999;sv(d);apply();}
 function grantAll(){try{localStorage.setItem('gwDev','1');}catch(e){}const d=ld();d.on=d.on||{};CARDS.forEach(c=>{d.got[c.id]=1;if(c.cat!=='other')d.on[c.id]=1;});sv(d);apply();try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}}
+/* 7070：清除所有秘技（只留下真的達成條件的卡片） */
+async function clearCheats(){const d=ld();check(d);sv(d);const rm=CARDS.filter(c=>d.got[c.id]&&!(d.ok&&d.ok[c.id]));
+  let dev=false;try{dev=localStorage.getItem('gwDev')==='1';}catch(e){}const ses=Object.keys(SESS.u).length+Object.keys(SESS.c).length;
+  if(!rm.length&&!dev&&!ses){try{unlockPop('✅ 目前沒有任何秘技效果，卡片都是自己達成的');}catch(e){}return;}
+  const list=rm.slice(0,12).map(c=>c.name).join('、')+(rm.length>12?` 等 ${rm.length} 張`:'');
+  const yes=typeof ask==='function'?await ask(null,'🧹 清除所有秘技？',`<div style="text-align:left;line-height:1.8">會收回用暗號拿到、但條件還沒達成的卡片${rm.length?`（共 <b>${rm.length}</b> 張）：<br><small style="color:#8a6a4a">${list}</small>`:'（目前沒有）'}<br>暗號臨時開啟的人物、地圖和秘技也會一起關掉。<br><b>自己破關、達成條件拿到的卡片都會保留。</b><br>之後真的達成條件，還是會再拿到卡片。</div>`,'確定清除','取消'):confirm('清除所有秘技？');
+  if(!yes)return;const d2=ld();d2.on=d2.on||{};rm.forEach(c=>{delete d2.got[c.id];delete d2.on[c.id];});sv(d2);
+  try{localStorage.removeItem('gwDev');}catch(e){}SESS.u={};SESS.c={};apply();
+  try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}try{setupBar();}catch(e){}try{if(LASTBOX&&document.body.contains(LASTBOX))render(LASTBOX);}catch(e){}
+  try{sfx.click();}catch(e){}try{unlockPop(`🧹 秘技已全部清除${rm.length?`，收回 ${rm.length} 張卡片`:''}；破關拿到的卡片都還在`);}catch(e){}}
 let pend=null;
 const SRC={codeCharBtn:'codeChar',codeChar:'codeChar',stCodeBtn:'stCode',stCode:'stCode',codeMapBtn:'codeMap',codeMap:'codeMap'};
 function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;const v=el.value.trim();if(!v)return;
   if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
+  if(v==='7070'&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
   setTimeout(()=>{HOLD=0;const o=document.getElementById('unlockOv');if(!o||!o.classList.contains('on')){apply();return;}
     Object.keys(UNLOCK||{}).forEach(k=>{if(UNLOCK[k]&&!bu[k])SESS.u[k]=1;});
@@ -270,7 +286,7 @@ function safeNow(){try{if(document.querySelector('#mgOv.on,#stOv.on,#modal.on,#g
 function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;NIDX=0;drawN();nov.classList.add('on');cheer();}
 function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448';const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
   const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');
-  nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">🃏 獲得新卡片！</div>
+  nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">${LATE.has(c.id)?'🏅 條件達成！正式取得':'🃏 獲得新卡片！'}</div>
    <div style="font-size:13px;color:#8a6a4a">達成：${c.ob?c.ob.t:'收集完成'}</div>
    <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat}" style="max-width:190px;margin:8px auto 0"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div></div></div></div>
    ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
@@ -280,8 +296,8 @@ function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448
 nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const k=b.dataset.nc;
   if(k==='ck'){toggle(NQ[NIDX].id,true);try{sfx.coin();}catch(_){}drawN();try{renderHome();}catch(_){}}
   else if(k==='next'){NIDX++;drawN();try{sfx.click();}catch(_){}}
-  else if(k==='ok'){nov.classList.remove('on');NQ=[];NSHOW=false;}});
-setInterval(()=>{try{if(NSHOW)return;if(safeNow()){const d=ld();const nw=check(d);if(nw.length){sv(d);gain(nw);}else flush();}}catch(e){}},1500);
+  else if(k==='ok'){nov.classList.remove('on');NQ.forEach(c=>LATE.delete(c.id));NQ=[];NSHOW=false;}});
+setInterval(()=>{try{if(NSHOW)return;if(safeNow()){const d=ld();const b0=JSON.stringify(d.ok||{})+d.okInit;const nw=check(d);if(nw.length||JSON.stringify(d.ok||{})+d.okInit!==b0)sv(d);if(nw.length)gain(nw);else flush();}}catch(e){}},1500);
 
 /* ---------- 回到標題：半透明提醒 ---------- */
 const tn=document.createElement('div');tn.id='newNote';tn.innerHTML='🃏 獲得新卡片！<br>請至圖鑑查看！';document.body.appendChild(tn);
