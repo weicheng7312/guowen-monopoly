@@ -336,10 +336,20 @@ function items(){
 }
 const ctr=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
 const keyOf=e=>e.id?'#'+e.id:e.dataset.c?'c:'+e.dataset.c:e.dataset.v!=null?'v:'+e.dataset.v:e.dataset.mode?'m:'+e.dataset.mode:e.dataset.o!=null?'o:'+e.dataset.p+':'+e.dataset.o:e.dataset.id?'cell:'+e.dataset.id:'t:'+e.textContent.trim().slice(0,12);
+
+/* 游標移到最下面一排時，把所在的捲動區（含整頁）捲到底；並避開畫面底部固定的提示列 */
+window.kfBottom=function(e,L){if(!e||e.closest('#boardWrap'))return;const r=e.getBoundingClientRect();
+  const last=!L||!L.length||L.every(o=>o===e||o.getBoundingClientRect().bottom<=r.bottom+4);
+  const scs=[];for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+2)scs.push(n);}
+  const se=document.scrollingElement||document.documentElement;
+  if(last){scs.forEach(n=>n.scrollTop=n.scrollHeight);se.scrollTop=se.scrollHeight;return;}
+  let cover=0;document.querySelectorAll('body *').forEach(x=>{if(x.offsetParent===null&&getComputedStyle(x).position!=='fixed')return;const cs=getComputedStyle(x);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')return;const b=x.getBoundingClientRect();if(b.height>0&&b.height<120&&b.bottom>=innerHeight-2&&b.width>innerWidth*.5&&!x.contains(e))cover=Math.max(cover,innerHeight-b.top);});
+  const r2=e.getBoundingClientRect(),over=r2.bottom-(innerHeight-cover-8);if(over>0){const t=scs[0];if(t)t.scrollTop+=over;else se.scrollTop+=over;}};
 function setF(e){
   if(KN.el)KN.el.classList.remove('kfocus');
   KN.el=e;if(!e)return;KN.key=keyOf(e);KN.pos=ctr(e);KN.scr=(document.querySelector('.screen.on')||{}).id+($('#modal').classList.contains('on')?'M':'')+(document.querySelector('.uov.on')?'C'+document.querySelector('.uov.on').id:'')+(document.querySelector('.muspk')?'P':'');e.classList.add('kfocus');
   try{e.scrollIntoView({block:'nearest',inline:'nearest'});}catch(_){}
+  try{window.kfBottom&&window.kfBottom(e,items());}catch(_){}
   const sc=e.closest('#boardWrap');if(sc){const r=e.getBoundingClientRect(),b=sc.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom||r.left<b.left||r.right>b.right)e.scrollIntoView({block:'center',inline:'center'});}
   if(/^(INPUT|SELECT)$/.test(e.tagName))e.focus();else if(document.activeElement&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName))document.activeElement.blur();
 }

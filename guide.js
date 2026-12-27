@@ -322,7 +322,7 @@ ov.addEventListener('click',e=>{const t=e.target.closest('[data-gtab],[data-gclo
 
 /* ---------- 鍵盤／手把 ---------- */
 function items(){return [...ov.querySelectorAll('[data-gtab],[data-gclose],[data-gmg],[data-gback],[data-gact],#gdOv textarea,#gdOv .chk input')].filter(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});}
-function setKF(e){ov.querySelectorAll('.gdkf').forEach(x=>x.classList.remove('gdkf'));KF=e;if(e){e.classList.add('gdkf');try{e.scrollIntoView({block:'nearest',inline:'nearest'});}catch(_){}}}
+function setKF(e){ov.querySelectorAll('.gdkf').forEach(x=>x.classList.remove('gdkf'));KF=e;if(e){e.classList.add('gdkf');try{e.scrollIntoView({block:'nearest',inline:'nearest'});window.kfBottom&&window.kfBottom(e,[...ov.querySelectorAll('[data-gmg],[data-gtab],[data-gback],button,.gdc')].filter(x=>x.offsetParent));}catch(_){}}}
 function mv(dx,dy){const L=items();if(!L.includes(KF)){setKF(ov.querySelector(`[data-gtab="${TAB}"]`));return;}
   const r0=KF.getBoundingClientRect(),x0=r0.left+r0.width/2,y0=r0.top+r0.height/2;let best=null,bs=1e9;
   for(const e of L){if(e===KF)continue;const r=e.getBoundingClientRect(),vx=r.left+r.width/2-x0,vy=r.top+r.height/2-y0,main=dx?vx*dx:vy*dy,side=dx?Math.abs(vy):Math.abs(vx);if(main<=4||side>main*3+40)continue;const s=main+side*2.2;if(s<bs){bs=s;best=e;}}
