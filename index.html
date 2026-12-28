@@ -1074,7 +1074,7 @@ const SKILLS={
   dart:{name:'莊周夢蝶',icon:'🦋',desc:'指定一位玩家夢見自己變成蝴蝶，停止活動 3 回合',target:1},
   phone:{name:'沒收手機',icon:'📵',desc:'上課不准滑手機！本回合獲得的資金 ×1.5，並從指定一位玩家身上沒收 1 個道具',target:1},
   bell:{name:"Let's go!",icon:'🙌',desc:"Let's go! 出發囉～本回合獲得的資金 ×1.25，並隨機獲得 2 個道具"},
-  newland:{name:'發現新大陸',icon:'🧭',desc:'插旗新大陸！用原價買下地圖上任一塊土地：空地直接買；別人的地連房子一起買，錢付給原地主'},
+  newland:{name:'發現新大陸',icon:'🧭',desc:'插旗新大陸！用 95 折買下地圖上任一塊土地：空地直接買；別人的地連房子一起買，錢付給原地主'},
   logic:{name:'逍遙學派',icon:'🚶',desc:'邊散步邊講學：本回合每走一格得 500 兩'},
   veni:{name:'我來我見我征服',icon:'🏛️',desc:'擲一次骰子，每位玩家都要付「點數 ×200」兩給凱撒（沒錢的付到 0 為止）'},
   zen:{name:'此橋不可過',icon:'🌉',desc:'「那我走中間！」本回合不受坑洞、水坑、禁行令、野生動物等地形影響，也不用付過路費'},
@@ -1911,8 +1911,14 @@ function renderTokens(){
   });
   document.querySelectorAll('#toks .godt').forEach(e=>e.remove());
   (G.gods||[]).forEach(g=>{const n=G.nodes[g.pos],d=document.createElement('div');d.className='godt'+(GODS[g.k].good?'':' bad');d.innerHTML=godIcon(g.k);d.style.cssText=`left:${(n.x+1.5)*cs}px;top:${(n.y+1.5)*cs}px;font-size:${cs*.62}px`;$('#toks').appendChild(d);});
+  if(G.horse){const n=G.nodes[G.horse.pos],d=document.createElement('div');d.className='godt';d.innerHTML='🐎';d.style.cssText=`left:${(n.x+1.5)*cs}px;top:${(n.y+1.5)*cs}px;font-size:${cs*.62}px`;$('#toks').appendChild(d);}
   if(!G.over)follow(curP());
   netPos();
+}
+async function stayCell(p){
+  if(!G||G.over||!p||p.died||p.out)return;const c=G.nodes[p.pos];if(!c)return;
+  log(`📍 ${p.name} 還停在 ${label(c)}，這一格的效果再發生一次`);
+  await resolveCell(p);
 }
 function follow(p){
   if(G.fit)return;
@@ -1985,6 +1991,7 @@ function showPanorama(mark){
   HZ.forEach(h=>h.cells.forEach(id=>{s+=mk2(G.nodes[id],h.icon||(h.type==='flood'?'🌊':'💥'),h.type==='flood'?'#9fd3f5':h.type==='wall'?'#ffe08a':'#e7b48a',.75);}));
   G.barriers.forEach(id=>{s+=mk2(G.nodes[id],'⛔','#ffd166',.75);});
   const BZ={dog:['🐕','野狗'],snake:['🐍','毒蛇'],bear:['🐻','黑熊']};(G.beasts||[]).forEach(b=>{const n=G.nodes[b.pos];if(n&&BZ[b.k])s+=mk2(n,BZ[b.k][0],'#ffc9bd',.95);});
+  if(G.horse&&G.nodes[G.horse.pos])s+=mk2(G.nodes[G.horse.pos],'🐎','#ffd9b0',.95);
   (G.gods||[]).forEach(g=>{const n=G.nodes[g.pos],gd=GODS[g.k];s+=`<circle cx="${n.x*u+u/2}" cy="${n.y*u+u/2}" r="${u*1.05}" fill="${gd.good?'#fff3b0':'#d9c8f0'}" stroke="${gd.good?'#f0b429':'#7b5ea7'}" stroke-width="2" class="pgod" pointer-events="none"/><text x="${n.x*u+u/2}" y="${n.y*u+u/2+u*.42}" font-size="${u*1.2}" text-anchor="middle" pointer-events="none">${gd.i}</text>`;});
   const grp={};G.players.forEach(p=>(grp[p.pos]=grp[p.pos]||[]).push(p));
   G.players.forEach(p=>{const n=G.nodes[p.pos],k=grp[p.pos].indexOf(p),o=[[0,0],[4,0],[0,4],[4,4]][k];s+=`<circle cx="${n.x*u+u/2+o[0]-2}" cy="${n.y*u+u/2+o[1]-2}" r="${u*.42}" fill="${p.color}" stroke="#fff" stroke-width="2" pointer-events="none"${p.idx===G.cur?' class="pnow"':''}/>`;});
@@ -1992,6 +1999,7 @@ function showPanorama(mark){
   return localModal({title:`🗺️ ${M.name}全景圖`,cls:'wide',html:`<svg viewBox="${-u} ${-u*1.5} ${(M.w+2)*u} ${(M.h+2.5)*u}" style="width:100%;max-height:58vh;background:#f3f9ee;border-radius:14px">${s}</svg><div style="font-size:13px;text-align:center;margin-top:6px">${leg}</div>${(()=>{const it=[];(G.gods||[]).forEach(g=>{const gd=GODS[g.k];it.push(`<span style="background:${gd.good?'#fff3b0':'#ece2f7'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${gd.i} <b>${gd.n}</b> 在 ${label(G.nodes[g.pos])}</span>`);});
     HZ.forEach(h=>it.push(`<span style="background:${h.type==='flood'?'#dff0fb':'#f6e3d3'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${h.name?`${h.icon} <b>${h.name}</b>`:h.type==='flood'?'🌊 <b>淹水</b>':'💥 <b>道路坍塌</b>'} ${h.cells.length} 格（到第 ${h.until} 回合）</span>`));
     const bc={};(G.beasts||[]).forEach(b=>{if(BZ[b.k])bc[b.k]=(bc[b.k]||0)+1;});Object.keys(bc).forEach(k=>it.push(`<span style="background:#ffe3dc;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${BZ[k][0]} <b>${BZ[k][1]}</b> ${bc[k]} 隻</span>`));
+    if(G.horse)it.push(`<span style="background:#ffe6cf;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">🐎 <b>赤兔馬</b> 在 ${label(G.nodes[G.horse.pos])}（到第 ${G.horse.until} 回合）</span>`);
     if(G.barriers.size)it.push(`<span style="background:#fff1c2;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">⛔ <b>路障</b> ${G.barriers.size} 個</span>`);
     return `<div style="font-size:13px;text-align:center;margin:6px 0 2px">${it.length?it.join(''):'<span style="opacity:.6">目前地圖上沒有神明或特殊事件</span>'}</div>`;})()}<div style="font-size:12px;text-align:center;opacity:.7">彩色方塊＝買下的地（數字為房子數）・黃框＝同質路段・🔶 橘框＝特殊空地・🔴 紅點＝集章格・圓形圖示＝神明／野生動物／淹水／坍塌／路障・點格子可以跳到那裡</div>`,buttons:[{t:'關閉',v:'x',cls:'sec'}]}).then(v=>{
     if(v==null||v==='x')return;const n=G.nodes[+v];if(!n)return;const w=$('#boardWrap'),b=$('#board'),cs=G.cs;
@@ -2030,6 +2038,8 @@ async function roundStart(){
   }
   G.hazards=(G.hazards||[]).filter(h=>h.until>=G.round);
   G.gods=(G.gods||[]).filter(g=>{if(g.until<G.round){log(`${GODS[g.k].i} ${GODS[g.k].n}離開了地圖`);return false;}return true;});
+  if(G.horse&&G.horse.until<G.round){G.horse=null;log('🐎 赤兔馬跑走了');}
+  if(!G.horse&&G.round>1&&horseOn()&&Math.random()<.3)spawnHorse();
   G.players.forEach(p=>{if(p.god&&p.god.until<G.round){log(`${GODS[p.god.k].i} ${GODS[p.god.k].n}離開了 ${p.name}`);p.god=null;}});
   renderAll();await sleep(700);
   if(G.round>1){const E=G.evcfg||{news:1,god:1},a=.18*E.news,b=.10*E.god,r=Math.random();if(r<a)await newsFlash();else if(r<a+b)await godAppear();}
@@ -2060,7 +2070,7 @@ async function humanTurn(p){
     G.phase='action';renderPanel();
     await new Promise(r=>G.onRoll=r);
     G.phase='moving';renderPanel();
-    if(p.t.stay){log(p.t.hawk?`🦅 ${p.name} 隱忍等待，結束回合`:`🧺 ${p.name} 在原地野餐，結束回合`);break;}
+    if(p.t.stay){log(p.t.hawk?`🦅 ${p.name} 隱忍等待，結束回合`:`🧺 ${p.name} 在原地野餐，結束回合`);await stayCell(p);break;}
     await doMove(p);
     acts--;acts+=p.t.extra;p.t.extra=0;
     if(p.died)break;
@@ -2199,6 +2209,7 @@ const ZEN_T=['pothole','puddle','typhoon','traffic','police','night','bar','gara
 const itemChance=()=>({easy:.65,mid:.5,hard:.35})[G.diff];
 async function resolveCell(p){
   const c=G.nodes[p.pos],T=c.type,M=G.mul;
+  if(G.horse&&G.horse.pos===p.pos)await takeHorse(p);
   if(MODE==='mono')stampHit(p,T);
   const col=p.t&&p.t.zen?null:hzAt(p.pos,'collapse');
   if(col&&T!=='pothole'&&T!=='puddle'){hurt(p,1,false);renderAll();await notify(p,'💥','道路坍塌！','走到坍塌的路段，扭到腳了，生命值 -1','',['🪨','⛔','🤕'],'#e8d8c4','bad');}
@@ -2473,6 +2484,25 @@ function countdown(left,nonet){
 }
 /* ================= 神明 / 新聞 ================= */
 function distMap(from,max){const d=new Map([[from,0]]),q=[from];while(q.length){const a=q.shift(),da=d.get(a);if(da>=max)continue;G.nodes[a].nb.forEach(b=>{if(!d.has(b)){d.set(b,da+1);q.push(b);}});}return d;}
+const HORSE_ROUNDS=2;
+function horseOn(){return !!(G&&(G.key==='sanguo'||(G.evcfg&&G.evcfg.sg)));}
+function spawnHorse(){
+  if(!G||G.horse||!horseOn())return null;
+  const free=G.nodes.filter(n=>n.id!==G.startId&&!G.players.some(p=>p.pos===n.id)&&!(G.gods||[]).some(g=>g.pos===n.id));
+  if(!free.length)return null;const n=pick(free);
+  G.horse={pos:n.id,until:G.round+HORSE_ROUNDS};
+  log(`🐎 赤兔馬出現在 ${label(n)}（到第 ${G.horse.until} 回合）`);toast(`🐎 赤兔馬出現在 ${label(n)}！踩到就歸你`,2800);
+  try{sfx.good();}catch(e){}renderAll();return G.horse;
+}
+async function takeHorse(p){
+  if(!G.horse||G.horse.pos!==p.pos)return;
+  G.horse=null;renderAll();
+  const had=(p.garage||[]).some(x=>x.k==='chitu');
+  if(had){const v=gain(p,Math.round((VEH.chitu.price||8000)/2));log(`🐎 ${p.name} 又遇到赤兔馬，已經有一匹了，得到 ${fmt(v)} 兩`);
+    await notify(p,'🐎','赤兔馬','又遇到一匹赤兔馬！你已經有牠的同伴了，馬商改用銀兩答謝你。',`得到 ${fmt(v)} 兩（赤兔馬半價）`,['🐎','💰','✨'],'#f8d7c0');}
+  else{giveVeh(p,'chitu');log(`🐎 ${p.name} 收服了赤兔馬！`);renderAll();
+    await notify(p,'🐎','赤兔馬','「人中呂布，馬中赤兔」！一匹渾身赤紅、日行千里的寶馬跟著你走了。','得到 🏇 赤兔馬（可以擲兩顆骰子）',['🐎','🔥','✨'],'#f8d7c0');}
+}
 function spawnGod(k){
   G.gods=G.gods||[];if(G.gods.length>=3)return null;
   const free=G.nodes.filter(n=>n.id!==G.startId&&!G.players.some(p=>p.pos===n.id)&&!G.gods.some(g=>g.pos===n.id));
@@ -2631,6 +2661,7 @@ $('#cells').addEventListener('click',e=>{
   if(n.type==='land')info+=n.owner==null?`｜售價 ${fmt(n.price)} 兩`:`｜地主：${G.players[n.owner].name}、房子 ${n.level} 棟、過路費 ${fmt(landToll(n))} 兩`;
   if(G.barriers.has(id))info+='｜⛔ 有禁行令';
   (G.hazards||[]).filter(h=>h.cells.includes(id)&&h.until>=G.round).forEach(h=>info+=h.type==='wall'?`｜${h.icon} ${h.name}（暫時不能通過）`:h.name?`｜${h.icon} ${h.name}`:h.type==='flood'?`｜🌊 淹水中（到第${h.until}回合，通過每格耗 2 步）`:`｜💥 道路坍塌（到第${h.until}回合，停留生命值 -1）`);
+  if(G.horse&&G.horse.pos===id)info+=`｜🐎 赤兔馬在這裡（到第 ${G.horse.until} 回合，停下來就歸你）`;
   const gd=(G.gods||[]).find(g=>g.pos===id);if(gd)info+=`｜${GODS[gd.k].i} ${GODS[gd.k].n}在這裡（到第${gd.until}回合，所在格與左右各 1 格的人會被附身）`;
   $('#cellinfo').innerHTML=info;
 });
@@ -2711,9 +2742,9 @@ function applySkill(p,t,ov){
     case 'bell':{p.t.mult=Math.max(p.t.mult||1,1.25);const pool=Object.keys(ITEMS).filter(x=>!['plan','charm'].includes(ITEMS[x].cat)),got=[];for(let i=0;i<2;i++){const x=pick(pool);addItem(p,x);got.push(ITEMS[x].icon+ITEMS[x].name);}
       log(`🙌 ${p.name} 獲得 ${got.join('、')}`);res=`本回合資金 ×1.25，獲得 ${got.join('、')}！`;break;}
     case 'newland':{const n=ov&&ov.land;if(!n){res='沒有可以買的土地';break;}
-      if(n.owner==null){pay(p,n.price);n.owner=p.idx;renderBoard(false);log(`🧭 ${p.name} 插旗買下空地 ${n.name}（${fmt(n.price)} 兩）`);res=`插旗！用 ${fmt(n.price)} 兩買下空地 ${n.name}`;break;}
-      const o=G.players[n.owner],cost=landInv(n);const why=landBlock(n);
-      if(why){res=why;break;}pay(p,cost);o.money+=cost;fx(o,'+'+fmt(cost),'#1f9d55');takeLand(p,n);log(`🧭 ${p.name} 用 ${fmt(cost)} 兩買下 ${o.name} 的 ${n.name}`);res=`付給 ${o.name} ${fmt(cost)} 兩，${n.name} 變成 ${p.name} 的地！`;break;}
+      if(n.owner==null){const pr=Math.round(n.price*.95);pay(p,pr);n.owner=p.idx;renderBoard(false);log(`🧭 ${p.name} 插旗買下空地 ${n.name}（95 折 ${fmt(pr)} 兩）`);res=`插旗！用 95 折 ${fmt(pr)} 兩買下空地 ${n.name}`;break;}
+      const o=G.players[n.owner],cost=Math.round(landInv(n)*.95);const why=landBlock(n);
+      if(why){res=why;break;}pay(p,cost);o.money+=cost;fx(o,'+'+fmt(cost),'#1f9d55');takeLand(p,n);log(`🧭 ${p.name} 用 95 折 ${fmt(cost)} 兩買下 ${o.name} 的 ${n.name}`);res=`用 95 折付給 ${o.name} ${fmt(cost)} 兩，${n.name} 變成 ${p.name} 的地！`;break;}
     case 'logic':p.t.perStep=500;res='本回合每走一格得 500 兩';break;
     case 'veni':{const d=rnd(1,6),a=d*200;let sum=0;G.players.forEach(o=>{if(o===p)return;if(skillSafe(o)){log(`💎 ${o.name} 有玉珮保護，不用付`);return;}sum+=pay(o,a,p);});
       if(sum)fx(p,'+'+fmt(sum),'#1f9d55');log(`🏛️ ${p.name} 擲出 ${d}，每人付 ${fmt(a)} 兩，共收 ${fmt(sum)} 兩`);res=`🎲 擲出 ${d}！每人付 ${fmt(a)} 兩，共收到 ${fmt(sum)} 兩`;break;}
@@ -2905,7 +2936,7 @@ async function cpuTurn(p){
     if(pre){applySkill(p,pre.t,pre.ov);await sleep(pre.ov&&pre.ov.copy?3600:2500);}
   }
   const best=p.garage.slice().sort((a,b)=>VEH[b.k].bonus-VEH[a.k].bonus)[0];if(best)p.veh=best.k;
-  if(p.t.stay){await sleep(700);return;}
+  if(p.t.stay){await sleep(700);await stayCell(p);return;}
   let acts=1;
   while(acts>0){
     if(pqDue(p)){await monoPreRollQuiz(p);}
@@ -3818,7 +3849,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228g"></script>
+<script src="net.js?v=20261228h"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3827,16 +3858,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228g"></script>
-<script src="mini.js?v=20261228g"></script>
-<script src="cos.js?v=20261228g"></script>
-<script src="cup.js?v=20261228g"></script>
-<script src="story.js?v=20261228g"></script>
-<script src="cards.js?v=20261228g"></script>
-<script src="maps2.js?v=20261228g"></script>
-<script src="maps3.js?v=20261228g"></script>
-<script src="maps4.js?v=20261228g"></script>
-<script src="guide.js?v=20261228g"></script>
-<script src="ji36art.js?v=20261228g"></script>
+<script src="ext.js?v=20261228h"></script>
+<script src="mini.js?v=20261228h"></script>
+<script src="cos.js?v=20261228h"></script>
+<script src="cup.js?v=20261228h"></script>
+<script src="story.js?v=20261228h"></script>
+<script src="cards.js?v=20261228h"></script>
+<script src="maps2.js?v=20261228h"></script>
+<script src="maps3.js?v=20261228h"></script>
+<script src="maps4.js?v=20261228h"></script>
+<script src="guide.js?v=20261228h"></script>
+<script src="ji36art.js?v=20261228h"></script>
 </body>
 </html>
