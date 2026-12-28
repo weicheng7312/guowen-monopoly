@@ -393,6 +393,7 @@ function back(){if(DE.on){deEnd();return;}{const co=document.querySelector('.uov
   if(m.classList.contains('on')){const bs=[...m.querySelectorAll('button')].filter(vis);let b=null;for(const re of [/繼續玩/,/取消/,/關閉/,/返回/,/知道了/,/不要|不用|算了|先不|不買|不賣|放棄|繼續走/,/離開|結束|完成/]){b=bs.find(x=>re.test(x.textContent));if(b)break;}if(!b&&bs.length===1)b=bs[0];if(b)b.click();return;}
   if($('#pickbar').classList.contains('on')){$('#pickCancel').click();return;}
   const s=document.querySelector('.screen.on');if(!s)return;
+  if(s.id==='game'&&typeof window.focusMine==='function'&&window.focusMine())return;
   const map={home:'#backTitle',setup:'#backHome',game:'#leaveBtn',quiz:'#qzLeave',over:'#homeBtn'};
   const b=map[s.id]&&$(map[s.id]);if(b&&vis(b))b.click();
 }

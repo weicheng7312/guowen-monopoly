@@ -122,6 +122,8 @@ button{font-family:inherit}
 .pc.on .pord{background:#ff8a00;width:26px;height:26px;font-size:15px;top:2px;left:2px;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.3)}
 .pav{width:58px;height:58px;flex:none;border-radius:50%;border:3px solid var(--pc);background:#fff;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pav svg.av{width:100%;height:100%;border-radius:50%}
+.pav .pin{position:absolute;right:-5px;bottom:-3px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));pointer-events:none}
+.pav{cursor:pointer}
 .pav .ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg);pointer-events:none}
 .pav .ring circle{fill:none;stroke:#ffcf3a;stroke-width:6;stroke-dasharray:189;stroke-dashoffset:189;stroke-linecap:round}
 .pav.pressing .ring circle{animation:ring 3s linear forwards}
@@ -1345,6 +1347,20 @@ function renderHome(){if(typeof UNLOCK==='object'){if(UNLOCK.a)UNLOCK.a1=UNLOCK.
 }
 /* ===== 通用長按（滑鼠＋觸控，手指輕微晃動不會中斷） ===== */
 let LPLAST=0;
+/* 點頭像把畫面捲回那個人的棋子；取消鍵（H／Ⓑ）回到自己的位置 */
+let LPFIRE=0;
+function focusPlayer(p,quiet){
+  if(!G||G.over||!p)return false;const w=$('#boardWrap'),b=$('#board'),n=G.nodes[p.pos];if(!w||!b||!n)return false;
+  const go=()=>{const cs=G.cs;w.scrollTo({left:b.offsetLeft+(n.x+1.5)*cs-w.clientWidth/2,top:b.offsetTop+(n.y+1.5)*cs-w.clientHeight/2,behavior:'smooth'});
+    const el=document.querySelector(`.cell[data-id="${n.id}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600);}};
+  if(G.fit){setFit(false);setTimeout(go,60);}else go();
+  G.noFollowUntil=Date.now()+4000;if(!quiet)toast(`📍 ${p.name} 在 ${label(n)}`,1300);return true;}
+function myPlayer(){if(!G||!G.players)return null;return G.players.find(p=>!p.cpu&&ctrlMine(p))||G.players[G.cur]||null;}
+window.focusMine=()=>{const s=document.querySelector('.screen.on');if(!s||s.id!=='game')return false;
+  if($('#modal').classList.contains('on')||$('#pickbar').classList.contains('on'))return false;
+  return focusPlayer(myPlayer());};
+document.addEventListener('click',e=>{const av=e.target.closest&&e.target.closest('.pav');if(!av||!G||G.over)return;
+  if(Date.now()-LPFIRE<900)return;const p=G.players[+av.dataset.i];if(p)focusPlayer(p);});
 function longPress(root,sel,ms,cls,start,fire){
   let st=null;
   const begin=(e,x,y)=>{const el=e.target.closest(sel);if(!el||!root.contains(el))return;if(!start(el))return;
@@ -1725,15 +1741,38 @@ async function openingCard(again){const g=GAME;if(document.getElementById('opOv'
     if(again){ov.onclick=e=>{if(e.target===ov)end();};ov.querySelector('.op-auto').textContent='按「📋 本關」可以隨時再看';return;}
     const wait=5000;let left=5;const au=ov.querySelector('.op-auto');const tk=setInterval(()=>{if(done||g!==GAME){clearInterval(tk);if(g!==GAME)end();return;}left--;au.textContent=left>0?`${left} 秒後自動開始（按「出發！」可以跳過）`:'';},1000);au.textContent=`${left} 秒後自動開始（按「出發！」可以跳過）`;
     setTimeout(end,wait);});}
+/* 地圖裝飾：同一種地形會連成一片（山區、森林、水域、田地…），再零星放幾個動物之類的點綴 */
+const TERG=[['mt',['⛰️','🏔️','🗻','🌋','🪨']],['water',['🌊','💧','🫧','🏞️','⛲','🪷','🏖️']],
+  ['forest',['🌲','🌳','🎋','🌴','🌿','🍃','🌵','🪴','🍁','🌱','🍊','🍑']],
+  ['field',['🌾','🌻','🌸','🌼','🍀','🌷','🌺','🍵']],
+  ['build',['🏯','🏠','🏘️','🏢','⛩️','🏛️','🗼','🏰','🛖','🛕','⛪','🕌','🏟️','🏮','🎐','🏺']]];
+function terGroups(list){const g={},acc=[];
+  (list||[]).forEach(e=>{const t=TERG.find(t=>t[1].includes(e));if(t){const k=t[0];if(!g[k])g[k]=[];if(!g[k].includes(e))g[k].push(e);}else if(!acc.includes(e))acc.push(e);});
+  const b=Object.keys(g).map(k=>g[k]);
+  if(!b.length)return {b:[(list||[]).slice()],acc:[]};
+  return {b,acc};}
 function makeDeco(){
   const M=G.M,occ=new Set(G.nodes.map(n=>n.x+','+n.y));G.deco=[];
+  const ZC={},cells=[];
   for(let y=-1;y<=M.h;y++)for(let x=-1;x<=M.w;x++){
     if(occ.has(x+','+y))continue;
-    const z=M.zone?M.zone(x,y):'park',Z=ZONES[z];
-    const d={x,y,z,e:null};
-    if(Z.e.length&&Math.random()<Z.d){d.e=pick(Z.e);d.s=Z.big?(.62+Math.random()*.28):(.45+Math.random()*.3);d.dx=(Math.random()-.5)*.35;d.dy=(Math.random()-.5)*.3;}
-    G.deco.push(d);
+    const z=M.zone?M.zone(x,y):'park';cells.push({x,y,z});
+    if(!ZC[z]){const Z=ZONES[z]||ZONES.park||{e:[],d:.5},g=terGroups(Z.e);
+      ZC[z]={b:g.b,acc:g.acc,d:Math.max(.66,Math.min(.86,(Z.d==null?.5:Z.d)+.2)),big:Z.big};}
   }
+  const byZone={},seeds=[];
+  cells.forEach(c=>{(byZone[c.z]=byZone[c.z]||[]).push(c);});
+  Object.keys(byZone).forEach(z=>{const L=byZone[z],C=ZC[z],n=L.length;if(!n)return;
+    C.b.forEach(bk=>{const k=n>90?2:1;for(let i=0;i<k;i++){const c=L[Math.floor(Math.random()*n)];seeds.push({x:c.x,y:c.y,z,b:bk});}});});
+  cells.forEach(c=>{const C=ZC[c.z];let best=null,bd=1e9;
+    for(let i=0;i<seeds.length;i++){const s=seeds[i];if(s.z!==c.z)continue;const dd=(s.x-c.x)*(s.x-c.x)+(s.y-c.y)*(s.y-c.y);if(dd<bd){bd=dd;best=s;}}
+    const list=best?best.b:(C.b[0]||[]),d={x:c.x,y:c.y,z:c.z,e:null};
+    if(list.length&&Math.random()<C.d){d.e=pick(list);d.s=C.big?(.62+Math.random()*.28):(.45+Math.random()*.3);d.dx=(Math.random()-.5)*.35;d.dy=(Math.random()-.5)*.3;d._a=C.acc;}
+    G.deco.push(d);});
+  const dec=G.deco.filter(d=>d.e&&d._a&&d._a.length);
+  if(dec.length){const n=Math.min(dec.length,Math.round(dec.length*.07)+4);
+    for(let i=0;i<n;i++){const d=dec[Math.floor(Math.random()*dec.length)];d.e=pick(d._a);d.s=Math.max(d.s,.58);}}
+  G.deco.forEach(d=>{delete d._a;});
 }
 const CLUSTER_THEMES={
   land:{name:'建地街',icon:'🏘️',types:['land'],len:4},
@@ -1899,7 +1938,7 @@ function renderPanel(){
     const st=[];if(p.jiadao)st.push('🛤️ 假道伐虢待發動');if(landGuarded(p))st.push(`🏯 護地到第${p.landGuardUntil}回合`);if(p.rest)st.push(`😴 休息${p.rest}`);if(p.noItem)st.push('🚫 下回合禁道具');if(p.noSkill)st.push('📡 下回合禁技能');if(p.halfNext)st.push('🐢 下次減半');if(p.nextMod)st.push(`👟 下次${p.nextMod>0?'+':''}${p.nextMod}`);if(p.fixedSteps)st.push(`📟 下次${p.fixedSteps}步`);if(p.stay)st.push('🧺 下回合原地');if(p.noVeh)st.push(`🚫 坐騎停用 ${p.noVeh} 次`);if(p.god&&p.god.until>=G.round)st.push(`${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`);if(p.shield)st.push('📜 無敵');if(p.scopeUntil>=G.round)st.push('🪞 望月鏡');if(p.amuletUntil>=G.round)st.push('🧧 平安符');if(p.crystalUntil>=G.round)st.push('💎 玉珮');if(p.staff)st.push('🏏 哨棒');if(p.mfx&&window.MFXN)Object.keys(p.mfx).forEach(k=>{if(p.mfx[k]>=G.round&&MFXN[k])st.push(MFXN[k]);});if(p.cacao&&G.cacao)st.push(`🍫 可可 ${p.cacao} 顆`);
     const items=Object.entries(p.items).filter(([k,v])=>v>0).map(([k,v])=>ITEMS[k].icon+(v>1?v:'')).join('');
     return `<div class="pc ${p.idx===G.cur?'on':''} ${mineTop(p)===0||(p.idx===G.cur&&!p.cpu)?'wide':''}" style="--pc:${p.color}"><span class="pord" title="第 ${ordOf(p)+1} 個移動">${ordOf(p)+1}</span>
-      <div class="pav" data-i="${p.idx}">${avatar(p.char.id)}<svg class="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30"/></svg></div>
+      <div class="pav" data-i="${p.idx}" title="${mineTop(p)===0?'點一下回到自己的位置':'點一下看看他在哪裡'}">${avatar(p.char.id)}<svg class="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30"/></svg>${mineTop(p)===0?'<span class="pin">📌</span>':''}</div>
       <div class="pinfo"><div class="pname"><span class="pn">P${p.slot+1}</span>${p.name}${tmTag(p)}<span class="tag">${p.cpu?'🤖':p.remote?(NET.role==='client'&&p.remote===NET.me?'📱你':'📱'):'🙋'}</span></div>${p.nick?`<div class="pnick" style="font-size:12.5px;color:${p.lostRemote?'#a32d2d':'#7a5a3a'};margin-top:-2px">${p.lostRemote?'📴 ':'🙋 '}${p.nick}${p.lostRemote?'（斷線，電腦代打中）':''}</div>`:''}
       <div class="pmoney">💰 ${fmt(p.money)}${landVal(p)?` <small style="font-size:12px;color:#7a9a3a">🏠${fmt(landVal(p))}</small>`:''}</div>
       <div class="hpbar"><i style="width:${p.hp/25*100}%"></i><span>❤️ ${p.hp}/25</span></div>
@@ -2803,7 +2842,7 @@ longPress($('#game'),'.pav',3000,'pressing',av=>{
   if(+av.dataset.i!==G.cur||G.phase!=='action'||G.uiBusy||MR)return false;
   if(p.cheatRound===G.round){toast('📜 這回合已經用過秘技囉！');return false;}
   return true;
-},av=>{const p=G.players[+av.dataset.i];if(+av.dataset.i!==G.cur||G.phase!=='action')return;
+},av=>{LPFIRE=Date.now();const p=G.players[+av.dataset.i];if(+av.dataset.i!==G.cur||G.phase!=='action')return;
   if(NET.role==='client'){netSend({t:'cheat'});return;}
   doCheat(p);});
 function doCheat(p){if(p.cheatRound===G.round||G.phase!=='action')return;
@@ -3779,7 +3818,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228f"></script>
+<script src="net.js?v=20261228g"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3788,16 +3827,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228f"></script>
-<script src="mini.js?v=20261228f"></script>
-<script src="cos.js?v=20261228f"></script>
-<script src="cup.js?v=20261228f"></script>
-<script src="story.js?v=20261228f"></script>
-<script src="cards.js?v=20261228f"></script>
-<script src="maps2.js?v=20261228f"></script>
-<script src="maps3.js?v=20261228f"></script>
-<script src="maps4.js?v=20261228f"></script>
-<script src="guide.js?v=20261228f"></script>
-<script src="ji36art.js?v=20261228f"></script>
+<script src="ext.js?v=20261228g"></script>
+<script src="mini.js?v=20261228g"></script>
+<script src="cos.js?v=20261228g"></script>
+<script src="cup.js?v=20261228g"></script>
+<script src="story.js?v=20261228g"></script>
+<script src="cards.js?v=20261228g"></script>
+<script src="maps2.js?v=20261228g"></script>
+<script src="maps3.js?v=20261228g"></script>
+<script src="maps4.js?v=20261228g"></script>
+<script src="guide.js?v=20261228g"></script>
+<script src="ji36art.js?v=20261228g"></script>
 </body>
 </html>
