@@ -1336,8 +1336,27 @@ function ttNewRow(){const c=$('#ttChars');if(!c||!c.parentNode)return;
   if(!hasNewUnlock())return;markSeen();
   const r=document.createElement('div');r.className='ttnewrow';r.innerHTML='<span class="ttnew">New!</span>';
   c.parentNode.insertBefore(r,c.nextSibling);}
+/* 標題四張臉：主角群和已解鎖的隱藏角色按比例混搭，一天換一次（解鎖新角色時當場重抽） */
+function ttPickChars(){
+  const FB=['dad','mom','bro','kid'];
+  try{
+    if(UNLOCK.a)UNLOCK.a1=UNLOCK.a2=true;if(UNLOCK.h)UNLOCK.h1=UNLOCK.h2=UNLOCK.h3=UNLOCK.h4=UNLOCK.h5=true;
+    const A=CHARS.filter(c=>!c.hidden).map(c=>c.id),B=CHARS.filter(c=>c.hidden&&UNLOCK[c.hidden]).map(c=>c.id);
+    if(A.length<4&&A.length+B.length<4)return FB;
+    const d=new Date(),str=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}|${B.length}`;
+    let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+    const rnd=()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296;};
+    const take=(arr,n)=>{const a=arr.slice(),o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(rnd()*a.length),1)[0]);return o;};
+    let nB=Math.min(3,B.length,Math.round(4*B.length/(A.length+B.length)));
+    const pick=take(B,nB).concat(take(A,4-nB));
+    for(let i=pick.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=pick[i];pick[i]=pick[j];pick[j]=t;}
+    return pick.length===4?pick:FB;
+  }catch(e){return FB;}
+}
+function ttFaces(){try{const c=$('#ttChars');if(!c)return;
+  c.innerHTML=ttPickChars().map((id,i)=>avatar(id).replace('<svg ',`<svg style="animation-delay:${i*.35}s" `)).join('');}catch(e){}}
 function ttNewOff(){const r=document.querySelector('.ttnewrow');if(r)r.remove();}
-function show(id){try{if(id==='title')ttNewRow();else ttNewOff();}catch(e){}setTimeout(()=>NET.role==='host'&&netLobby(),0);$('#againBtn').style.display=NET.role==='client'?'none':'';document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
+function show(id){try{if(id==='title'){ttFaces();ttNewRow();}else ttNewOff();}catch(e){}setTimeout(()=>NET.role==='host'&&netLobby(),0);$('#againBtn').style.display=NET.role==='client'?'none':'';document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
   if(id!=='game'&&id!=='quiz')MUS.pick=null;else if(MUS.pick)return musicPlay(MUS.pick);
   if(id==='quiz')return musicPlay(quizSong(),QZ&&QZ.style==='buzz'?1.12:1);
   musicPlay(id==='game'?gameSong():id==='over'?'congrats':id==='title'?'title':MODE==='quiz'?'qhome':'home');}
@@ -3756,8 +3775,7 @@ $('#teamOpts').addEventListener('click',e=>{
 });
 
 /* ================= 初始化 ================= */
-$('#ttChars').innerHTML=['dad','mom','bro','kid'].map((id,i)=>avatar(id).replace('<svg ',`<svg style="animation-delay:${i*.35}s" `)).join('');
-try{ttNewRow();}catch(e){}
+try{ttFaces();ttNewRow();}catch(e){}
 
 $('#logoHeads').innerHTML=['dad','mom','bro','kid'].map(id=>avatar(id)).join('');
 resetAll();renderHome();sndUI();
@@ -3879,7 +3897,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228n"></script>
+<script src="net.js?v=20261228o"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3888,16 +3906,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228n"></script>
-<script src="mini.js?v=20261228n"></script>
-<script src="cos.js?v=20261228n"></script>
-<script src="cup.js?v=20261228n"></script>
-<script src="story.js?v=20261228n"></script>
-<script src="cards.js?v=20261228n"></script>
-<script src="maps2.js?v=20261228n"></script>
-<script src="maps3.js?v=20261228n"></script>
-<script src="maps4.js?v=20261228n"></script>
-<script src="guide.js?v=20261228n"></script>
-<script src="ji36art.js?v=20261228n"></script>
+<script src="ext.js?v=20261228o"></script>
+<script src="mini.js?v=20261228o"></script>
+<script src="cos.js?v=20261228o"></script>
+<script src="cup.js?v=20261228o"></script>
+<script src="story.js?v=20261228o"></script>
+<script src="cards.js?v=20261228o"></script>
+<script src="maps2.js?v=20261228o"></script>
+<script src="maps3.js?v=20261228o"></script>
+<script src="maps4.js?v=20261228o"></script>
+<script src="guide.js?v=20261228o"></script>
+<script src="ji36art.js?v=20261228o"></script>
 </body>
 </html>
