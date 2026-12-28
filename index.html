@@ -259,8 +259,8 @@ button{font-family:inherit}
 .csign{position:absolute;transform:translate(-50%,-50%);background:#fff7d6;border:2px solid #ffb703;color:#9a5a00;border-radius:99px;padding:0 8px;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 #title{padding:0;user-select:none;-webkit-user-select:none}
 .tt-sky{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 45%,#fff3d6 75%,#ffe3a8 100%);display:flex;align-items:center;justify-content:center}
-.tt-sky::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-60px;height:180px;background:#9fd67a;border-radius:50% 50% 0 0;box-shadow:inset 0 10px 0 #b8e68f}
-.tt-main{position:relative;z-index:2;text-align:center;padding:20px 14px 150px}
+.tt-sky::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-60px;height:200px;background:#9fd67a;border-radius:50% 50% 0 0;box-shadow:inset 0 10px 0 #b8e68f}
+.tt-main{position:relative;z-index:2;text-align:center;padding:20px 14px 236px}
 .tt-logo{margin:0;font-size:clamp(56px,15vw,120px);letter-spacing:6px;line-height:1.1}
 .tt-logo span{display:inline-block;color:#ff8a1f;text-shadow:4px 4px 0 #fff,8px 8px 0 #ffb35c,10px 12px 18px rgba(160,80,0,.35);animation:ttj 1.6s ease-in-out infinite}
 .tt-logo span:nth-child(2){animation-delay:.12s;color:#ff6f61}.tt-logo span:nth-child(3){animation-delay:.24s;color:#ffb703}.tt-logo span:nth-child(4){animation-delay:.36s;color:#3cc47c}.tt-logo span:nth-child(5){animation-delay:.48s;color:#3d8bfd}
@@ -283,9 +283,9 @@ button{font-family:inherit}
 .tt-cloud{position:absolute;font-size:70px;opacity:.9;animation:cloud 30s linear infinite;z-index:1}
 .tt-cloud.c1{top:6%;left:-10%}.tt-cloud.c2{top:18%;left:-30%;font-size:50px;animation-duration:42s}.tt-cloud.c3{top:32%;left:-20%;font-size:40px;animation-duration:36s;animation-delay:-12s}
 @keyframes cloud{to{transform:translateX(130vw)}}
-.tt-strip{position:absolute;left:0;bottom:70px;display:flex;width:max-content;height:clamp(150px,30vh,250px);animation:ttscroll 60s linear infinite;z-index:0;pointer-events:none}
+.tt-strip{position:absolute;left:0;bottom:86px;display:flex;width:max-content;height:clamp(185px,36vh,300px);animation:ttscroll 60s linear infinite;z-index:0;pointer-events:none}
 .tt-strip svg{height:100%;width:auto;flex:none}
-.tt-strip.far{bottom:95px;height:clamp(110px,22vh,190px);animation-duration:110s;opacity:.9}
+.tt-strip.far{bottom:120px;height:clamp(140px,27vh,230px);animation-duration:110s;opacity:.9}
 @keyframes ttscroll{to{transform:translateX(-50%)}}
 .tt-sun{position:absolute;top:4%;right:6%;font-size:70px;z-index:1;animation:spin2 20s linear infinite}
 @keyframes pnow{50%{r:8}}
@@ -3856,7 +3856,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228l"></script>
+<script src="net.js?v=20261228m"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3865,16 +3865,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228l"></script>
-<script src="mini.js?v=20261228l"></script>
-<script src="cos.js?v=20261228l"></script>
-<script src="cup.js?v=20261228l"></script>
-<script src="story.js?v=20261228l"></script>
-<script src="cards.js?v=20261228l"></script>
-<script src="maps2.js?v=20261228l"></script>
-<script src="maps3.js?v=20261228l"></script>
-<script src="maps4.js?v=20261228l"></script>
-<script src="guide.js?v=20261228l"></script>
-<script src="ji36art.js?v=20261228l"></script>
+<script src="ext.js?v=20261228m"></script>
+<script src="mini.js?v=20261228m"></script>
+<script src="cos.js?v=20261228m"></script>
+<script src="cup.js?v=20261228m"></script>
+<script src="story.js?v=20261228m"></script>
+<script src="cards.js?v=20261228m"></script>
+<script src="maps2.js?v=20261228m"></script>
+<script src="maps3.js?v=20261228m"></script>
+<script src="maps4.js?v=20261228m"></script>
+<script src="guide.js?v=20261228m"></script>
+<script src="ji36art.js?v=20261228m"></script>
 </body>
 </html>
