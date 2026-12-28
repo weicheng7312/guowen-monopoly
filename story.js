@@ -446,7 +446,7 @@ function scene(pages,{bg='open',cid=null,title='',song=null,full=false}={}){retu
 /* ---------- 加成與錦囊 ---------- */
 const RETRY=[null,{m:5000,it:1,sk:0},{m:7000,it:2,sk:0},{m:9000,it:3,sk:1}];
 const retryB=n=>RETRY[Math.min(3,n)]||null;
-const BAG={money:['💰 盤纏','下一關開場多 3,000 兩'],items:['🎒 行囊','下一關開場多 2 個好道具'],skill:['✨ 才氣','下一關技能次數 +1'],hp:['❤️ 養生','下一關生命值 +5'],luck:['🎲 好運','下一關前 3 回合，每次多走 1 步']};
+const BAG={money:['💰 盤纏','下一關開場多 3,000 兩'],items:['🎒 行囊','下一關開場多 2 個好道具'],skill:['✨ 才氣','下一關技能次數 +1'],hp:['❤️ 養生','下一關生命值 +5'],luck:['🎲 好運','下一關前 3 回合，骰子範圍 +3']};
 const goodItems=()=>{const pref=['remote','guwen','milk','shrimp','mushroom'].filter(k=>ITEMS[k]);const rest=Object.keys(ITEMS).filter(k=>!ITEMS[k].target&&!pref.includes(k)&&ITEMS[k].price);return pref.concat(rest).slice(0,10);};
 function bonusText(st){const b=retryB(st.retry),a=[];if(b)a.push(`🔁 重來加成：+${b.m.toLocaleString()} 兩、多 ${b.it} 個道具${b.sk?'、技能 +1':''}`);(st.picks||[]).forEach(k=>a.push(BAG[k][0]+'：'+BAG[k][1].replace('下一關','')));return a;}
 
@@ -467,8 +467,8 @@ function startStage(){const d=ld(),st=d.cur;if(!st)return;const S=STORY[st.cid],
     (st.picks||[]).forEach(k=>{if(k==='money')me.money+=3000;if(k==='items')give(2);if(k==='skill')me.skill+=1;if(k==='hp'){me.hp+=5;me.base.hp+=5;}if(k==='luck')me.luck=3;});
     const bt=bonusText(st);if(bt.length)log('📜 故事加成：'+bt.join('、'));renderAll();}
 }
-/* 好運：前 3 回合多走 1 步 */
-try{const _cs=computeSteps;computeSteps=async function(p){let s=await _cs.apply(this,arguments);if(G&&G.story&&p.luck&&!p.cpu&&G.round<=3&&s>0){s+=1;toast('🎲 好運錦囊：多走 1 步！',1200);}return s;};}catch(e){}
+/* 好運：前 3 回合骰子範圍 +3（例如 1～8 變 1～11） */
+try{const _cs=computeSteps;computeSteps=async function(p){try{if(G&&G.story&&p&&p.luck&&!p.cpu&&G.round<=3&&p.t&&!p.t.luckOn){p.t.luckOn=1;p.t.rng=(p.t.rng||0)+3;toast(`🎲 好運錦囊：骰子 1～${p.move+p.t.rng}！`,1400);}}catch(e){}return _cs.apply(this,arguments);};}catch(e){}
 
 /* ---------- 關卡前：劇情＋整頁關卡資訊 ---------- */
 const stName=id=>CHARS.find(c=>c.id===id).name;
