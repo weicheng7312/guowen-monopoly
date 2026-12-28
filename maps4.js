@@ -18,7 +18,7 @@ try{Object.assign(ZONES,{
 
 /* ---------- 地圖 ---------- */
 MAPS.sanguo={name:'三國',shape:'三分天下型',feat:'天下三分：北邊是魏、西南是蜀、東南是吳，荊州在正中間交界；借東風、八陣圖、千里走單騎、說書亭是這裡才有的格子',diff:'hard',w:21,h:19,hidden:'sanguo',
-  paths:()=>[raster([[0,0],[20,0],[20,18],[0,18],[0,0]]),raster([[0,9],[20,9]]),raster([[10,9],[10,18]])],start:[0,0],prev:[0,1],wm:[10,4.5,1],xst:[[10,9]],zones:[[10,5.6,'魏'],[4.5,13.5,'蜀'],[15,13.5,'吳']],
+  paths:()=>[raster([[0,0],[20,0],[20,18],[0,18],[0,0]]),raster([[0,9],[20,9]]),raster([[10,9],[10,18]])],start:[0,0],prev:[0,1],wm:[10,4.5,1],xst:[[10,9]],zones:[[10,5.6,'魏','#3a5a8a'],[4.5,13.5,'蜀','#2f7a3a'],[15,13.5,'吳','#a33a2a']],zname:{wei:['魏','#3a5a8a'],shu:['蜀','#2f7a3a'],wu:['吳','#a33a2a'],jing:['荊','#8a6a1a']},
   zone:(x,y)=>{if(x<0||y<0||x>20||y>18)return y<9?'wei':x<10?'shu':'wu';if(Math.abs(x-10)<=2.5&&Math.abs(y-9)<=2.5)return 'jing';if(y<9)return 'wei';return x<10?'shu':'wu';},
   extraW:{dongfeng:2,bazhen:2,danji:2,changban:1,huoshao:1,shuoshu:3},reqAdd:['shuoshu','shuoshu','dongfeng','bazhen','danji','changban','huoshao'],
   temples:['關帝廟','昭烈廟','白馬寺','東林寺'],

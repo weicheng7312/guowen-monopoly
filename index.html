@@ -1888,8 +1888,15 @@ function renderBoard(full){
     (M.ferry||[]).forEach(([a,b,c])=>{c=c||[(a[0]+b[0])/2,(a[1]+b[1])/2];const P=v=>(v+1.5)*cs;s=`<path fill="none" d="M${P(a[0])} ${P(a[1])} Q${P(c[0])} ${P(c[1])} ${P(b[0])} ${P(b[1])}" stroke="#3f97d9" stroke-width="${cs*.09}" stroke-dasharray="${cs*.25} ${cs*.2}" stroke-linecap="round" opacity=".7"/>`+s;});
     const bs=$('#bsvg');bs.setAttribute('width',BW);bs.setAttribute('height',BH);
     bs.innerHTML=s;
-    document.querySelectorAll('#board .wm').forEach(e=>e.remove());
+    document.querySelectorAll('#board .wm,#board .zwm').forEach(e=>e.remove());
     if(M.wm){const [x,y,sc]=M.wm;const d=document.createElement('div');d.className='wm';d.style.cssText=`left:${(x+1.5)*cs}px;top:${(y+1.5)*cs}px;font-size:${cs*sc}px`;d.innerHTML=`${M.name}<br><span style="font-size:45%">📜 國文大富翁</span>`;b.insertBefore(d,$('#cells'));}
+    /* 分區名稱（例如三國的魏蜀吳）：整片鋪開，走到哪裡都看得到自己在哪一國 */
+    if(M.zname&&M.zone){const step=6;
+      for(let zy=1;zy<M.h;zy+=step)for(let zx=2;zx<M.w;zx+=step){
+        const zn=M.zname[M.zone(zx,zy)];if(!zn)continue;
+        const d=document.createElement('div');d.className='wm zwm';
+        d.style.cssText=`left:${(zx+1.5)*cs}px;top:${(zy+1.5)*cs}px;font-size:${cs*1.9}px;color:${zn[1]};opacity:.26;font-weight:900`;
+        d.textContent=zn[0];b.insertBefore(d,$('#cells'));}}
   }
   $('#cells').innerHTML=G.nodes.map(cellHTML).join('')+(G.clusters||[]).map(c=>{const ns=c.cells.map(id=>G.nodes[id]);const mx=ns.reduce((a,n)=>a+n.x,0)/ns.length,my=ns.reduce((a,n)=>a+n.y,0)/ns.length;
     const cx=(G.M.w-1)/2,cy=(G.M.h-1)/2;let dx=cx-mx,dy=cy-my;const horiz=new Set(ns.map(n=>n.y)).size===1;const off=horiz?[0,Math.sign(dy)||1]:[Math.sign(dx)||1,0];
@@ -1986,7 +1993,7 @@ function showPanorama(mark){
     if(G.stamps&&G.stamps.includes(n.type))s+=`<circle cx="${n.x*u+u-2.4}" cy="${n.y*u+2.6}" r="2.9" fill="#e53935" stroke="#fff" stroke-width="1" pointer-events="none"/>`;
     if(MK.has(n.id))s+=`<rect x="${n.x*u-1.6}" y="${n.y*u-1.6}" width="${u+3.2}" height="${u+3.2}" rx="4" fill="none" stroke="#1e88e5" stroke-width="1.8" pointer-events="none"><animate attributeName="opacity" values="1;.25;1" dur="1.1s" repeatCount="indefinite"/></rect>`;});
   /* 地圖分區名稱（例如三國的魏蜀吳） */
-  (M.zones||[]).forEach(z=>{s+=`<text x="${z[0]*u+u/2}" y="${z[1]*u+u/2}" font-size="${u*2.6}" text-anchor="middle" dominant-baseline="middle" fill="#8a5a2b" opacity=".3" font-family="'LXGW WenKai TC','Kaiti TC',serif" pointer-events="none">${z[2]}</text>`;});
+  (M.zones||[]).forEach(z=>{s+=`<text x="${z[0]*u+u/2}" y="${z[1]*u+u/2}" font-size="${u*2.6}" text-anchor="middle" dominant-baseline="middle" fill="${z[3]||'#8a5a2b'}" opacity=".34" font-weight="900" font-family="'LXGW WenKai TC','Kaiti TC',serif" pointer-events="none">${z[2]}</text>`;});
   const HZ=(G.hazards||[]).filter(h=>h.until>=G.round),mk2=(n,ic,bg,r)=>`<circle cx="${n.x*u+u/2}" cy="${n.y*u+u/2}" r="${u*r}" fill="${bg}" stroke="#fff" stroke-width="1.2" pointer-events="none"/><text x="${n.x*u+u/2}" y="${n.y*u+u/2+u*r*.38}" font-size="${u*r*1.15}" text-anchor="middle" pointer-events="none">${ic}</text>`;
   HZ.forEach(h=>h.cells.forEach(id=>{s+=mk2(G.nodes[id],h.icon||(h.type==='flood'?'🌊':'💥'),h.type==='flood'?'#9fd3f5':h.type==='wall'?'#ffe08a':'#e7b48a',.75);}));
   G.barriers.forEach(id=>{s+=mk2(G.nodes[id],'⛔','#ffd166',.75);});
@@ -3849,7 +3856,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228i"></script>
+<script src="net.js?v=20261228j"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3858,16 +3865,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228i"></script>
-<script src="mini.js?v=20261228i"></script>
-<script src="cos.js?v=20261228i"></script>
-<script src="cup.js?v=20261228i"></script>
-<script src="story.js?v=20261228i"></script>
-<script src="cards.js?v=20261228i"></script>
-<script src="maps2.js?v=20261228i"></script>
-<script src="maps3.js?v=20261228i"></script>
-<script src="maps4.js?v=20261228i"></script>
-<script src="guide.js?v=20261228i"></script>
-<script src="ji36art.js?v=20261228i"></script>
+<script src="ext.js?v=20261228j"></script>
+<script src="mini.js?v=20261228j"></script>
+<script src="cos.js?v=20261228j"></script>
+<script src="cup.js?v=20261228j"></script>
+<script src="story.js?v=20261228j"></script>
+<script src="cards.js?v=20261228j"></script>
+<script src="maps2.js?v=20261228j"></script>
+<script src="maps3.js?v=20261228j"></script>
+<script src="maps4.js?v=20261228j"></script>
+<script src="guide.js?v=20261228j"></script>
+<script src="ji36art.js?v=20261228j"></script>
 </body>
 </html>

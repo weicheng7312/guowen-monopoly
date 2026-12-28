@@ -1039,11 +1039,11 @@ def({id:'dangji',name:'當機立斷',icon:'⚖️',bg:'sea',kind:'score',limit:(
     bL.onclick=()=>ans(0);bR.onclick=()=>ans(1);A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')ans(0);if(k==='right')ans(1);};
     setRule(pickR(avail,A.R));next();
     /* 換規則前先全部暫停，過場看清楚新規則，倒數時間也停住 */
-    const swap=()=>{const o=avail.filter(r=>r!==rule),nr=pickR(o,A.R),MS=2600;
+    const swap=()=>{const o=avail.filter(r=>r!==rule),nr=pickR(o,A.R),MS=1900;
       A.hold(MS);A.block=A.t()+MS;lock=A.t()+MS;
       const p=(A.stage.closest&&A.stage.closest('.mgp'))||A.stage;const w=mk('div');w.className='mgtr';
-      w.innerHTML=`<div>⚠️ 規則要換了！</div><div style="font-size:25px;margin-top:10px;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 16px"><span style="color:#9be07a">⬅️ ${esc(nr.l)}</span>　<span style="color:#ffb0a4">${esc(nr.r)} ➡️</span></div><div class="dgcd" style="font-size:60px;line-height:1.1;margin-top:6px">3</div><small>⏸ 倒數時間暫停中</small>`;
-      p.appendChild(w);let n=3;
+      w.innerHTML=`<div>⚠️ 規則要換了！</div><div style="font-size:25px;margin-top:10px;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 16px"><span style="color:#9be07a">⬅️ ${esc(nr.l)}</span>　<span style="color:#ffb0a4">${esc(nr.r)} ➡️</span></div><div class="dgcd" style="font-size:60px;line-height:1.1;margin-top:6px">2</div><small>⏸ 倒數時間暫停中</small>`;
+      p.appendChild(w);let n=2;
       const iv=setInterval(()=>{n--;if(n>=1){const e=w.querySelector('.dgcd');if(e)e.textContent=n;snd(523,.1,'square',.06);}},800);
       const fin=setTimeout(()=>{clearInterval(iv);w.remove();setRule(nr);next();},MS);
       const cl=A.cleanup;A.cleanup=()=>{clearInterval(iv);clearTimeout(fin);w.remove();cl&&cl();};};
