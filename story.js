@@ -645,14 +645,14 @@ function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
   pg.querySelector('#stBack3').onclick=()=>show('title');}
 /* ---------- 接上遊戲 ---------- */
 /* 遊戲中：回合資訊卡片右上角顯示「📜 第 N / 4 關」 */
-(function(){const st=document.createElement('style');st.textContent='#stBadge{position:absolute;top:8px;right:10px;z-index:3;border:2px solid;border-radius:14px;padding:2px 10px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.5}#stBadge.easy{background:#e3f6e7;border-color:#2e8b57;color:#1f6640}#stBadge.mid{background:#fff4d1;border-color:#d39a00;color:#8a5a00}#stBadge.hard{background:#ffe3e0;border-color:#d9342b;color:#a3261c}';document.head.appendChild(st);
+(function(){const st=document.createElement('style');st.textContent='#stBadge{margin-right:auto;border:2px solid;border-radius:14px;padding:2px 10px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.5}#stBadge.easy{background:#e3f6e7;border-color:#2e8b57;color:#1f6640}#stBadge.mid{background:#fff4d1;border-color:#d39a00;color:#8a5a00}#stBadge.hard{background:#ffe3e0;border-color:#d9342b;color:#a3261c}';document.head.appendChild(st);
   setInterval(()=>{try{const ri=document.getElementById('roundInfo');let b=document.getElementById('stBadge');
-    if(!ri||!G||!G.story||!STORY[G.story.cid]){if(b)b.remove();return;}
+    if(!ri||!G||!G.story||!STORY[G.story.cid]){if(b)b.remove();const br=document.getElementById('stBr');if(br)br.remove();return;}
     const S=STORY[G.story.cid],g=S.stages[G.story.stage];if(!g){if(b)b.remove();return;}const card=ri.parentElement;
-    if(!b||b.parentElement!==card){if(b)b.remove();b=document.createElement('button');b.id='stBadge';if(getComputedStyle(card).position==='static')card.style.position='relative';card.appendChild(b);
+    if(!b||b.parentElement!==card){if(b)b.remove();b=document.createElement('button');b.id='stBadge';const sv0=document.getElementById('saveBtn');if(sv0&&sv0.parentElement===card)card.insertBefore(b,sv0);else card.appendChild(b);if(!document.getElementById('stBr')){const br=document.createElement('div');br.id='stBr';br.style.cssText='flex-basis:100%;height:0';card.insertBefore(br,b);}
       b.onclick=e=>{e.stopPropagation();const d=ld(),cur=d.cur||{},bt=cur.cid===G.story.cid?bonusText(cur):[];const gg=S.stages[G.story.stage];
         localModal({title:`📜 ${gg.title}`,html:`<div style="line-height:1.9;font-size:16px">⭐ 難度：<b>${DIFFN[gg.diff]}</b><br>⏳ 回合：<b>${gg.rounds}</b> 回合<br>🗺️ 地圖：<b>${MAPS[gg.map].name}</b><br>👥 對手：<b>${gg.opp.map(stName).join('、')}</b><br>🏆 過關：<b style="color:#b3261e">總資產第一名</b>${bt.length?`<br>🎒 錦囊：${bt.join('、')}`:''}</div>`,buttons:[{t:'知道了',v:1}]});};}
-    const txt=G.story.stage===S.stages.length-1?`⚔️ 最終關（第 ${G.story.stage+1} / ${S.stages.length} 關）`:`📜 第 ${G.story.stage+1} / ${S.stages.length} 關`;if(b.textContent!==txt)b.textContent=txt;b.className=g.diff;}catch(e){}},600);})();
+    const txt=G.story.stage===S.stages.length-1?`⚔️ 最終關 ${G.story.stage+1}/${S.stages.length}`:`📜 第 ${G.story.stage+1}/${S.stages.length} 關`;if(b.textContent!==txt)b.textContent=txt;b.className=g.diff;}catch(e){}},600);})();
 try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,arguments);if(G&&G.story)setTimeout(afterGame,50);return r;};}catch(e){}
 /* 標題畫面：故事模式放第一個；單人模式加註「單人」 */
 function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mono"]');if(!mo)return;const P=mo.parentNode;let b=document.querySelector('#ttStory');

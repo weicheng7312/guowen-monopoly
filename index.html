@@ -3048,7 +3048,7 @@ $('#leaveBtn').onclick=async()=>{
 };
 $('#againBtn').onclick=()=>{if(NET.role==='client')return;if(MODE==='quiz'&&QZ){abortQuiz();startQuiz();return;}abortGame();startGame();};
 $('#homeBtn').onclick=()=>{if(NET.role==='client'){netQuit();return;}if(QZ){abortQuiz();QZ=null;resetLobby();renderHome();show('home');return;}abortGame();G=null;resetLobby();renderHome();show('home');};
-$('#startGame').onclick=()=>{sfx.confirm();if(MODE==='quiz'){if(!lineup.length){toast('至少要 1 位角色喔！');return;}if(!MAPS[setup.map].hidden||UNLOCK[MAPS[setup.map].hidden])startQuiz();return;}if(lineup.length<2){toast('至少要 2 位角色喔！');return;}if(!MAPS[setup.map].hidden||UNLOCK[MAPS[setup.map].hidden])startGame();};
+$('#startGame').onclick=()=>{sfx.confirm();if(MODE==='quiz'){if(!lineup.length){toast('至少要 1 位角色喔！');return;}startQuiz();return;}if(lineup.length<2){toast('至少要 2 位角色喔！');return;}const _mp=MAPS[setup.map];if(!setup.mapRand&&(!_mp||(_mp.hidden&&!UNLOCK[_mp.hidden]))){toast('🔒 這張地圖還沒解鎖，請換一張地圖',2600);return;}startGame();};
 
 $('#sndBtn').onclick=()=>{SND.on=!SND.on;saveSnd();sndUI();};
 $('#bgmHome').onclick=()=>{SND.bgm=!SND.bgm;saveSnd();sndUI();SND.bgm?musicPlay():musicStop();};
@@ -3382,7 +3382,7 @@ function qzEnd(){const al=QZ.players.filter(p=>!p.out).length;return al===0||(QZ
 async function qzLoop(){
   const g=GAME,T=QZ.style!=='buzz';
   try{
-    await startIntro({noOrd:!T,ps:QZ.players.map(p=>({n:p.name,c:p.color,id:p.char.id})),sub:`🧠 ${T?'輪流答題':'搶答題'}（${QZD[QZ.diff].n}）・🗺️ ${QZ.M.name}・${QZ.rounds?(T?`每人 ${QZ.rounds} 題`:`共 ${QZ.rounds} 題`):'無回合'}`},true);if(g!==GAME)return;
+    if(!setup.solo)await startIntro({noOrd:!T,ps:QZ.players.map(p=>({n:p.name,c:p.color,id:p.char.id})),sub:`🧠 ${T?'輪流答題':'搶答題'}（${QZD[QZ.diff].n}）・🗺️ ${QZ.M.name}・${QZ.rounds?(T?`每人 ${QZ.rounds} 題`:`共 ${QZ.rounds} 題`):'無回合'}`},true);if(g!==GAME)return;
     while(true){
       if(T){for(QZ.cur=0;QZ.cur<QZ.players.length;QZ.cur++){
           const p=QZ.players[QZ.cur];if(p.out)continue;
@@ -3434,8 +3434,8 @@ async function qzTurn(p){
   const st=newSt();
   renderQZ();sfx.turn();
   if(p.pass>0){p.pass--;st.pass=true;}
-  $('#qzStage').innerHTML=`<div class="qzcard qzturn">${qzHead(p,st.pass?'🦋 本題直接過關！':p.cpu?'🤖 準備答題…':'輪到你囉！')}</div>`;
-  await sleep(p.cpu?800:650);
+  if(!(setup.solo&&!st.pass)){$('#qzStage').innerHTML=`<div class="qzcard qzturn">${qzHead(p,st.pass?'🦋 本題直接過關！':p.cpu?'🤖 準備答題…':'輪到你囉！')}</div>`;
+  await sleep(p.cpu?800:650);}
   if(p.cpu&&!st.pass&&p.skill>0&&CPU_PRE.includes(skB(p))&&Math.random()<.4){if(await qzSkill(p,st))st.used=true;}
   qzApplyBuff(p,st);
   let bonus=0;const calc=()=>{let x=st.sec||QZ_SEC;if(st.time2)x*=2;return Math.max(2,Math.ceil(x))+bonus;};
@@ -3898,7 +3898,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228r"></script>
+<script src="net.js?v=20261228s"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3907,16 +3907,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228r"></script>
-<script src="mini.js?v=20261228r"></script>
-<script src="cos.js?v=20261228r"></script>
-<script src="cup.js?v=20261228r"></script>
-<script src="story.js?v=20261228r"></script>
-<script src="cards.js?v=20261228r"></script>
-<script src="maps2.js?v=20261228r"></script>
-<script src="maps3.js?v=20261228r"></script>
-<script src="maps4.js?v=20261228r"></script>
-<script src="guide.js?v=20261228r"></script>
-<script src="ji36art.js?v=20261228r"></script>
+<script src="ext.js?v=20261228s"></script>
+<script src="mini.js?v=20261228s"></script>
+<script src="cos.js?v=20261228s"></script>
+<script src="cup.js?v=20261228s"></script>
+<script src="story.js?v=20261228s"></script>
+<script src="cards.js?v=20261228s"></script>
+<script src="maps2.js?v=20261228s"></script>
+<script src="maps3.js?v=20261228s"></script>
+<script src="maps4.js?v=20261228s"></script>
+<script src="guide.js?v=20261228s"></script>
+<script src="ji36art.js?v=20261228s"></script>
 </body>
 </html>

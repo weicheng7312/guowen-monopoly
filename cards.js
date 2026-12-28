@@ -213,8 +213,8 @@ const st=document.createElement('style');st.textContent=`
 .cdx-prog{font-size:11px;color:#a08a6a;margin-top:3px}
 
 #nov .nc-ob,.nc-ob{margin:6px 4px 0;padding:4px 6px;border-radius:9px;background:#fff3d6;color:#8a4b12;font-size:12.5px;font-weight:800;line-height:1.4}
-#newNote{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:9000;pointer-events:none;font-size:clamp(20px,5.4vw,40px);font-weight:900;color:rgba(122,36,16,.55);text-shadow:0 2px 0 rgba(255,250,235,.8);letter-spacing:2px;width:min(92vw,720px);text-align:center;line-height:1.4;opacity:0;transition:opacity .5s,transform .5s}
-#newNote.on{opacity:1;transform:translate(-50%,-50%) scale(1);animation:nnPulse 1.8s ease-in-out infinite}@keyframes nnPulse{50%{color:rgba(166,75,35,.4)}}
+#newNote{display:none;text-align:center;font-size:15px;font-weight:900;color:rgba(122,36,16,.5);letter-spacing:2px;margin:2px auto 0;pointer-events:none}
+#newNote.on{display:block;animation:nnPulse 1.8s ease-in-out infinite}@keyframes nnPulse{50%{color:rgba(166,75,35,.3)}}
 #expRem{display:flex;align-items:center;gap:8px;max-width:520px;margin:12px auto 0;background:rgba(255,248,238,.95);border:2px dashed #e0b070;border-radius:14px;padding:7px 10px;font-size:15px;color:#5a3a1a}
 #expRem span{flex:1;text-align:left}#expRem .btn{margin:0;padding:5px 12px;font-size:14px}#expRem .erx{border:0;background:none;font-size:16px;color:#a08a6a;cursor:pointer}
 
@@ -307,10 +307,11 @@ nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.
 setInterval(()=>{try{if(NSHOW)return;if(safeNow()){const d=ld();const b0=JSON.stringify(d.ok||{})+d.okInit;const nw=check(d);if(nw.length||JSON.stringify(d.ok||{})+d.okInit!==b0)sv(d);if(nw.length)gain(nw);else flush();}}catch(e){}},1500);
 
 /* ---------- 回到標題：半透明提醒 ---------- */
-const tn=document.createElement('div');tn.id='newNote';tn.innerHTML='🃏 獲得新卡片！<br>請至圖鑑查看！';document.body.appendChild(tn);
-function noteHide(){if(tn.classList.contains('on')){tn.classList.remove('on');}}
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,noteHide,true));
-try{const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{if(id==='title'&&localStorage.getItem('gwNewNote')==='1'){localStorage.removeItem('gwNewNote');setTimeout(()=>{if(!document.querySelector('#title.on')||NSHOW||NQ.length)return;tn.classList.add('on');try{[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.1));}catch(_){}},400);}
+const tn=document.createElement('div');tn.id='newNote';tn.textContent='🃏 獲得新卡片';
+/* 放在標題四張臉（和 New!）的正下方，一行半透明小字，離開標題就收起來 */
+function notePlace(){try{const t=document.getElementById('title');const a=t&&(t.querySelector('.ttnewrow')||t.querySelector('#ttChars'));if(a)a.after(tn);}catch(e){}}
+try{const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{if(id==='title'&&localStorage.getItem('gwNewNote')==='1'){localStorage.removeItem('gwNewNote');setTimeout(()=>{if(!document.querySelector('#title.on')||NSHOW||NQ.length)return;notePlace();tn.classList.add('on');try{[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.1));}catch(_){}},400);}
+  if(id!=='title')tn.classList.remove('on');
   if(id==='title')setTimeout(expRemind,600);}catch(e){}return r;};}catch(e){}
 
 /* ---------- 標題：記得匯出 ---------- */
@@ -358,7 +359,8 @@ const TITLES=[[29,'文曲星','🌟'],[21,'文壇大家','🖋️'],[13,'翰林�
 function records(box){const d=ld();const nw=check(d);sv(d);if(nw.length)gain(nw);const st=d.st;
   const got=CARDS.filter(c=>d.got[c.id]).length,tt=TITLES.find(t=>got>=t[0]);
   let sd={},cur=null;try{const s=JSON.parse(localStorage.getItem('gwStory1')||'null')||{};sd=s.done||{};cur=s.cur;}catch(e){}
-  const stamps=Object.values(sd).map(x=>(x.stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')).join('');
+  const _sa=Object.values(sd).flatMap(x=>x.stamps||[]),_g=_sa.filter(s=>s==='gold').length,_s=_sa.length-_g;
+  const stamps=_sa.length?`<span style="white-space:nowrap">🌟 ×${_g}</span>${_s?`　<span style="white-space:nowrap">⭐ ×${_s}</span>`:''}`:'';
   const nChars=CHARS.length,nMaps=Object.keys(MAPS).length,nSt=Object.keys((window.STORYMODE&&STORYMODE.data)||{}).length||nChars;
   const mgTot=(window.MG&&MG.total)?MG.total():((window.MG&&MG.GAMES)||[]).length;const mgPlayed=Object.keys(st.mg||{}).length;
   const QT=qTot(),qs=st.qs||{};const qc=k=>Object.keys(qs[k]||{}).length;
