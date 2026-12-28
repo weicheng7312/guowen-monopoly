@@ -182,6 +182,11 @@ button{font-family:inherit}
 /* 使用特效 */
 #efx{position:fixed;left:50%;top:40%;z-index:42;pointer-events:none;text-align:center;opacity:0;transform:translate(-50%,-50%)}
 #efx.on{animation:efin 3.4s ease forwards}
+#efx.long{pointer-events:auto}
+#efx.long.on{animation:efin 8.5s ease forwards}
+#efx .ebox svg{max-width:100%;height:auto}
+#efx .eclose{display:block;margin:8px auto 0;background:#fff;border:3px solid var(--ec,#ff9f43);color:#8a4b00;border-radius:99px;padding:5px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+#efx .eclose:active{transform:translateY(2px)}
 @keyframes efin{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}7%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}13%{transform:translate(-50%,-50%) scale(1)}88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.95)}}
 #efx .eic{font-size:96px;line-height:1.1;display:inline-block;animation:ewig .5s ease-in-out 3 alternate;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
 @keyframes ewig{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.12)}}
@@ -1921,12 +1926,22 @@ function renderPanel(){
   if(a){const pc=$('#players .pc.on');if(pc)pc.appendChild($('#actbox'));}
 }
 function renderAll(){renderBoard(false);renderPanel();}
-function showPanorama(){
+function showPanorama(mark){
   if(!G)return;const M=G.M,u=12;let s='';
+  const MK=new Set(mark||[]);
   (G.nodes).forEach(n=>n.nb.forEach(b=>{if(b>n.id){const m=G.nodes[b];s+=`<line x1="${n.x*u+u/2}" y1="${n.y*u+u/2}" x2="${m.x*u+u/2}" y2="${m.y*u+u/2}" stroke="#e0c08a" stroke-width="${u*.4}"/>`;}}));
   (G.clusters||[]).forEach(c=>c.cells.forEach(id=>{const n=G.nodes[id];s+=`<rect x="${n.x*u-1}" y="${n.y*u-1}" width="${u+2}" height="${u+2}" rx="3" fill="#ffb703"/>`;}));
   G.nodes.forEach(n=>{const own=n.type==='land'&&n.owner!=null?G.players[n.owner].color:null;s+=`<rect data-v="${n.id}" x="${n.x*u+1}" y="${n.y*u+1}" width="${u-2}" height="${u-2}" rx="2.5" fill="${own||CT[n.type].c}" stroke="${own?'#fff':'rgba(0,0,0,.18)'}" stroke-width="${own?1.5:.6}" style="cursor:pointer"/>`;
     if(n.level)s+=`<text x="${n.x*u+u/2}" y="${n.y*u+u*.75}" font-size="${u*.6}" text-anchor="middle" fill="#fff" pointer-events="none">${n.level}</text>`;});
+  /* 特殊格子的圖示、特殊空地的金框、集章格的紅點 */
+  G.nodes.forEach(n=>{let sp=null;try{sp=n.sp?SPD[n.sp]:null;}catch(e){}
+    if(sp)s+=`<rect x="${n.x*u+.4}" y="${n.y*u+.4}" width="${u-.8}" height="${u-.8}" rx="3" fill="none" stroke="#ff8f00" stroke-width="1.8" pointer-events="none"/>`;
+    const ic=sp?sp.i:(n.type==='land'||n.type==='road'?'':(CT[n.type]||{}).i||'');
+    if(ic)s+=`<text x="${n.x*u+u/2}" y="${n.y*u+u*(sp?.45:.6)}" font-size="${u*(sp?.6:.74)}" text-anchor="middle" pointer-events="none">${ic}</text>`;
+    if(G.stamps&&G.stamps.includes(n.type))s+=`<circle cx="${n.x*u+u-2.4}" cy="${n.y*u+2.6}" r="2.9" fill="#e53935" stroke="#fff" stroke-width="1" pointer-events="none"/>`;
+    if(MK.has(n.id))s+=`<rect x="${n.x*u-1.6}" y="${n.y*u-1.6}" width="${u+3.2}" height="${u+3.2}" rx="4" fill="none" stroke="#1e88e5" stroke-width="1.8" pointer-events="none"><animate attributeName="opacity" values="1;.25;1" dur="1.1s" repeatCount="indefinite"/></rect>`;});
+  /* 地圖分區名稱（例如三國的魏蜀吳） */
+  (M.zones||[]).forEach(z=>{s+=`<text x="${z[0]*u+u/2}" y="${z[1]*u+u/2}" font-size="${u*2.6}" text-anchor="middle" dominant-baseline="middle" fill="#8a5a2b" opacity=".3" font-family="'LXGW WenKai TC','Kaiti TC',serif" pointer-events="none">${z[2]}</text>`;});
   const HZ=(G.hazards||[]).filter(h=>h.until>=G.round),mk2=(n,ic,bg,r)=>`<circle cx="${n.x*u+u/2}" cy="${n.y*u+u/2}" r="${u*r}" fill="${bg}" stroke="#fff" stroke-width="1.2" pointer-events="none"/><text x="${n.x*u+u/2}" y="${n.y*u+u/2+u*r*.38}" font-size="${u*r*1.15}" text-anchor="middle" pointer-events="none">${ic}</text>`;
   HZ.forEach(h=>h.cells.forEach(id=>{s+=mk2(G.nodes[id],h.icon||(h.type==='flood'?'🌊':'💥'),h.type==='flood'?'#9fd3f5':h.type==='wall'?'#ffe08a':'#e7b48a',.75);}));
   G.barriers.forEach(id=>{s+=mk2(G.nodes[id],'⛔','#ffd166',.75);});
@@ -1935,11 +1950,11 @@ function showPanorama(){
   const grp={};G.players.forEach(p=>(grp[p.pos]=grp[p.pos]||[]).push(p));
   G.players.forEach(p=>{const n=G.nodes[p.pos],k=grp[p.pos].indexOf(p),o=[[0,0],[4,0],[0,4],[4,4]][k];s+=`<circle cx="${n.x*u+u/2+o[0]-2}" cy="${n.y*u+u/2+o[1]-2}" r="${u*.42}" fill="${p.color}" stroke="#fff" stroke-width="2" pointer-events="none"${p.idx===G.cur?' class="pnow"':''}/>`;});
   const leg=G.players.map(p=>`<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px"><span style="width:12px;height:12px;border-radius:50%;background:${p.color};display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></span>P${p.slot+1} ${p.name}${p.idx===G.cur?' ⬅️':''}</span>`).join('');
-  localModal({title:`🗺️ ${M.name}全景圖`,cls:'wide',html:`<svg viewBox="${-u} ${-u*1.5} ${(M.w+2)*u} ${(M.h+2.5)*u}" style="width:100%;max-height:58vh;background:#f3f9ee;border-radius:14px">${s}</svg><div style="font-size:13px;text-align:center;margin-top:6px">${leg}</div>${(()=>{const it=[];(G.gods||[]).forEach(g=>{const gd=GODS[g.k];it.push(`<span style="background:${gd.good?'#fff3b0':'#ece2f7'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${gd.i} <b>${gd.n}</b> 在 ${label(G.nodes[g.pos])}</span>`);});
+  return localModal({title:`🗺️ ${M.name}全景圖`,cls:'wide',html:`<svg viewBox="${-u} ${-u*1.5} ${(M.w+2)*u} ${(M.h+2.5)*u}" style="width:100%;max-height:58vh;background:#f3f9ee;border-radius:14px">${s}</svg><div style="font-size:13px;text-align:center;margin-top:6px">${leg}</div>${(()=>{const it=[];(G.gods||[]).forEach(g=>{const gd=GODS[g.k];it.push(`<span style="background:${gd.good?'#fff3b0':'#ece2f7'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${gd.i} <b>${gd.n}</b> 在 ${label(G.nodes[g.pos])}</span>`);});
     HZ.forEach(h=>it.push(`<span style="background:${h.type==='flood'?'#dff0fb':'#f6e3d3'};border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${h.name?`${h.icon} <b>${h.name}</b>`:h.type==='flood'?'🌊 <b>淹水</b>':'💥 <b>道路坍塌</b>'} ${h.cells.length} 格（到第 ${h.until} 回合）</span>`));
     const bc={};(G.beasts||[]).forEach(b=>{if(BZ[b.k])bc[b.k]=(bc[b.k]||0)+1;});Object.keys(bc).forEach(k=>it.push(`<span style="background:#ffe3dc;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">${BZ[k][0]} <b>${BZ[k][1]}</b> ${bc[k]} 隻</span>`));
     if(G.barriers.size)it.push(`<span style="background:#fff1c2;border-radius:10px;padding:2px 8px;margin:2px;display:inline-block">⛔ <b>路障</b> ${G.barriers.size} 個</span>`);
-    return `<div style="font-size:13px;text-align:center;margin:6px 0 2px">${it.length?it.join(''):'<span style="opacity:.6">目前地圖上沒有神明或特殊事件</span>'}</div>`;})()}<div style="font-size:12px;text-align:center;opacity:.7">彩色方塊＝買下的地（數字為房子數）・黃框＝同質路段・圓形圖示＝神明／野生動物／淹水／坍塌／路障・點格子可以跳到那裡</div>`,buttons:[{t:'關閉',v:'x',cls:'sec'}]}).then(v=>{
+    return `<div style="font-size:13px;text-align:center;margin:6px 0 2px">${it.length?it.join(''):'<span style="opacity:.6">目前地圖上沒有神明或特殊事件</span>'}</div>`;})()}<div style="font-size:12px;text-align:center;opacity:.7">彩色方塊＝買下的地（數字為房子數）・黃框＝同質路段・🔶 橘框＝特殊空地・🔴 紅點＝集章格・圓形圖示＝神明／野生動物／淹水／坍塌／路障・點格子可以跳到那裡</div>`,buttons:[{t:'關閉',v:'x',cls:'sec'}]}).then(v=>{
     if(v==null||v==='x')return;const n=G.nodes[+v];if(!n)return;const w=$('#boardWrap'),b=$('#board'),cs=G.cs;
     w.scrollTo({left:b.offsetLeft+(n.x+1.5)*cs-w.clientWidth/2,top:b.offsetTop+(n.y+1.5)*cs-w.clientHeight/2,behavior:'smooth'});
     const el=document.querySelector(`.cell[data-id="${n.id}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2000);}G.noFollowUntil=Date.now()+4000;});
@@ -2135,7 +2150,7 @@ async function notify(p,icon,title,text,extra='',ex=null,bg=null,mood=null){
   const cbg=bg||(CT[G.nodes[p.pos].type]||{}).c;
   if(!p.cpu)netFx('eff',{icon:'',kind:`📍 ${p.name}`,title,text:[text,extra].filter(Boolean).join('｜'),color:'#ff9f43',scene:sceneHTML(p,icon,ex,cbg),skip:p.remote||'host'});
   if(p.remote&&NET.role==='host')showEffect({icon:'',kind:`📍 ${p.name}`,title,text:[text,extra].filter(Boolean).join('｜'),color:'#ff9f43',scene:sceneHTML(p,icon,ex,cbg)},true);
-  if(p.cpu){showEffect({icon:'',kind:`📍 ${p.name}`,title,text:[text,extra].filter(Boolean).join('｜'),color:'#ff9f43',scene:sceneHTML(p,icon,ex,cbg)});await sleep(2800);}
+  if(p.cpu){showEffect({icon:'',kind:`📍 ${p.name}`,title,text:[text,extra].filter(Boolean).join('｜'),color:'#ff9f43',scene:sceneHTML(p,icon,ex,cbg)});const _rich=EFX_RICH;await efxWait(_rich?8000:2800);if(_rich)efxClose();}
   else await modal({html:`${sceneHTML(p,icon,ex,cbg)}<div class="evcard"><div class="et">${title}</div><div class="ed">${text}</div>${extra?`<div class="er">${extra}</div>`:''}</div>`,buttons:[{t:'好！',v:1}]});
 }
 async function ask(p,title,html,yes='好',no='不要'){return (await modal({title,html,buttons:[{t:yes,v:'y'},{t:no,v:'n',cls:'sec'}]}))==='y';}
@@ -2314,8 +2329,12 @@ async function stationCell(p,c,type='station',passing=false){
     if(boat){const far=others.filter(n=>n.comp!==c.comp);const go=c.comp===G.nodes[G.startId].comp?.4:.75;if(far.length&&Math.random()<go)to=pick(far).id;}
     else if(Math.random()<.5)to=pick(others).id;
   }else{
-    const v=await modal({title:`${ic} ${passing?'路過 ':''}${c.name}`,html:`${passing?'正好經過渡口，':''}要${boat?'搭船去其他渡口':'騎驛馬去其他驛站'}嗎？${passing?'<br><small>搭船後這次移動就結束</small>':''}<div class="dirs" style="margin-top:10px">${others.map(n=>`<button class="btn" data-v="${n.id}">${ic} ${n.name}</button>`).join('')}</div>`,buttons:[{t:boat?(passing?'繼續走':'不搭船'):'不搭了',v:'x',cls:'sec'}]});
-    if(v!=='x')to=+v;
+    for(;;){
+      const v=await modal({title:`${ic} ${passing?'路過 ':''}${c.name}`,html:`${passing?'正好經過渡口，':''}要${boat?'搭船去其他渡口':'騎驛馬去其他驛站'}嗎？${passing?'<br><small>搭船後這次移動就結束</small>':''}<div class="dirs" style="margin-top:10px">${others.map(n=>`<button class="btn" data-v="${n.id}">${ic} ${n.name}</button>`).join('')}</div>`,buttons:[...(p.remote?[]:[{t:`🗺️ 看${boat?'渡口':'驛站'}位置`,v:'map',cls:'sec'}]),{t:boat?(passing?'繼續走':'不搭船'):'不搭了',v:'x',cls:'sec'}]});
+      if(v==='map'){await showPanorama(others.map(n=>n.id).concat([c.id]));continue;}
+      if(v!=='x'&&v!=null)to=+v;
+      break;
+    }
   }
   if(to!=null){boat?sfx.boat():sfx.train();p.pos=to;p.prev=null;const w=boat?'搭船':'騎驛馬';log(`${ic} ${p.name} ${w}到 ${G.nodes[to].name}`);toast(`${ic} ${p.name} ${w}到 ${G.nodes[to].name}`);renderTokens();await sleep(700);return true;}
   return false;
@@ -2500,12 +2519,16 @@ function skillBurst(icon,color,name,who,nonet){if(!nonet)netFx('skb',[icon,color
   document.body.appendChild(d);document.body.classList.remove('skshake');void document.body.offsetWidth;document.body.classList.add('skshake');
   tone(1760,.12,'sine',.06,.18);tone(2349,.18,'sine',.05,.28);
   setTimeout(()=>{d.remove();document.body.classList.remove('skshake');},1500);}
+let EFX_RICH=false,EFX_END=null;
+function efxClose(){const e=$('#efx');e.classList.remove('on');e.classList.remove('long');if(EFX_END){const f=EFX_END;EFX_END=null;f();}}
+function efxWait(ms){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;if(EFX_END===fin)EFX_END=null;res();};EFX_END=fin;setTimeout(fin,ms);});}
 function showEffect(o,nonet){if(!nonet)netFx('eff',{...o,user:o.user?o.user.idx:null,target:o.target?o.target.idx:null});
   let {icon,kind,title,text,color,user,target,scene}=o;
   const e=$('#efx');e.classList.remove('on');void e.offsetWidth;
   e.style.setProperty('--ec',color||'#ff9f43');
   let sp='';for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=90+Math.random()*50;sp+=`<span class="spark" style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px">${pick(['✨','⭐','💫','🌟'])}</span>`;}
-  e.innerHTML=`${scene?'':sp}${icon?`<div class="eic">${icon}</div>`:''}<div class="ebox">${scene||''}<span class="ekind">${kind}</span><div class="etitle">${title}</div>${text?`<div class="etext">${text}</div>`:''}</div>`;
+  const rich=/<svg/i.test(String(text||'')+String(scene||''));EFX_RICH=rich;e.classList.toggle('long',rich);
+  e.innerHTML=`${scene?'':sp}${icon?`<div class="eic">${icon}</div>`:''}<div class="ebox">${scene||''}<span class="ekind">${kind}</span><div class="etitle">${title}</div>${text?`<div class="etext">${text}</div>`:''}${rich?'<button class="eclose" onclick="efxClose()">✖ 關閉</button>':''}</div>`;
   e.classList.add('on');
   if(user){
     const [ux,uy]=tokCenter(user),cs=G.cs,fl=$('#fxl');
@@ -3756,7 +3779,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228e"></script>
+<script src="net.js?v=20261228f"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3765,16 +3788,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228e"></script>
-<script src="mini.js?v=20261228e"></script>
-<script src="cos.js?v=20261228e"></script>
-<script src="cup.js?v=20261228e"></script>
-<script src="story.js?v=20261228e"></script>
-<script src="cards.js?v=20261228e"></script>
-<script src="maps2.js?v=20261228e"></script>
-<script src="maps3.js?v=20261228e"></script>
-<script src="maps4.js?v=20261228e"></script>
-<script src="guide.js?v=20261228e"></script>
-<script src="ji36art.js?v=20261228e"></script>
+<script src="ext.js?v=20261228f"></script>
+<script src="mini.js?v=20261228f"></script>
+<script src="cos.js?v=20261228f"></script>
+<script src="cup.js?v=20261228f"></script>
+<script src="story.js?v=20261228f"></script>
+<script src="cards.js?v=20261228f"></script>
+<script src="maps2.js?v=20261228f"></script>
+<script src="maps3.js?v=20261228f"></script>
+<script src="maps4.js?v=20261228f"></script>
+<script src="guide.js?v=20261228f"></script>
+<script src="ji36art.js?v=20261228f"></script>
 </body>
 </html>

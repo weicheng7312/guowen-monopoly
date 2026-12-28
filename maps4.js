@@ -18,9 +18,9 @@ try{Object.assign(ZONES,{
 
 /* ---------- 地圖 ---------- */
 MAPS.sanguo={name:'三國',shape:'三分天下型',feat:'天下三分：北邊是魏、西南是蜀、東南是吳，荊州在正中間交界；借東風、八陣圖、千里走單騎、說書亭是這裡才有的格子',diff:'hard',w:21,h:19,hidden:'sanguo',
-  paths:()=>[raster([[0,0],[20,0],[20,18],[0,18],[0,0]]),raster([[0,9],[20,9]]),raster([[10,9],[10,18]])],start:[0,0],prev:[0,1],wm:[10,4.5,1],xst:[[10,9]],
+  paths:()=>[raster([[0,0],[20,0],[20,18],[0,18],[0,0]]),raster([[0,9],[20,9]]),raster([[10,9],[10,18]])],start:[0,0],prev:[0,1],wm:[10,4.5,1],xst:[[10,9]],zones:[[10,5.6,'魏'],[4.5,13.5,'蜀'],[15,13.5,'吳']],
   zone:(x,y)=>{if(x<0||y<0||x>20||y>18)return y<9?'wei':x<10?'shu':'wu';if(Math.abs(x-10)<=2.5&&Math.abs(y-9)<=2.5)return 'jing';if(y<9)return 'wei';return x<10?'shu':'wu';},
-  extraW:{dongfeng:2,bazhen:2,danji:2,changban:1,huoshao:1,shuoshu:3},reqAdd:['shuoshu','shuoshu','dongfeng','bazhen','danji','changban','huoshao'],
+  extraW:{dongfeng:2,bazhen:2,danji:2,changban:1,huoshao:1,shuoshu:3,chitu:2},reqAdd:['shuoshu','shuoshu','dongfeng','bazhen','danji','changban','huoshao','chitu'],
   temples:['關帝廟','昭烈廟','白馬寺','東林寺'],
   spots:['赤壁','隆中','白帝城','武侯祠','五丈原','銅雀臺','華容道','長坂坡','虎牢關','官渡','定軍山','街亭','魚腹浦','逍遙津','甘露寺','麥城'],
   lands:['許昌','洛陽','鄴城','陳留','宛城','合肥','成都','漢中','江州','綿竹','建業','柴桑','江陵','襄陽','樊城','夏口','吳郡','會稽'],
@@ -32,7 +32,8 @@ try{Object.assign(CH_NAME,{sanguo:'丞相府'});Object.assign(CU_NAME,{sanguo:'�
 Object.assign(CT,{
   dongfeng:{n:'借東風',i:'🌬️',c:'#dff0f7',d:'【三國限定】東風吹起：可以再擲一次骰子',sg:1},
   bazhen:{n:'八陣圖',i:'🪨',c:'#e6e1d6',d:'【三國限定】走進諸葛亮的石陣迷了路：被傳送到隨機一格',sg:1},
-  danji:{n:'千里走單騎',i:'🐎',c:'#f6e3c6',d:'【三國限定】關羽過五關斬六將：下一回合骰子範圍 +5，但生命值 -1',sg:1},
+  chitu:{n:'赤兔馬',i:'🐎',c:'#f8d7c0',d:'【三國限定】路上遇到名駒赤兔馬：直接得到 🏇 赤兔馬；已經有赤兔馬就得到半價 4000 兩',sg:1},
+  danji:{n:'千里走單騎',i:'🗡️',c:'#f6e3c6',d:'【三國限定】關羽過五關斬六將：下一回合骰子範圍 +5，但生命值 -1',sg:1},
   changban:{n:'長坂坡',i:'🐴',c:'#efe0cc',d:'【三國限定】趙雲單騎救主：生命值 -1，得到 2000 兩',sg:1},
   huoshao:{n:'火燒連營',i:'🔥',c:'#fbd9cc',d:'【三國限定】夷陵大火：地圖上隨機燒掉一棟房子（石敢當可以擋）',sg:1},
   shuoshu:{n:'說書亭',i:'📖',c:'#f7e7c8',d:'聽說書人講《三國演義》：隨機發生一個三國事件（三國地圖，或在事件設定打開「三國事件」）'},
@@ -113,13 +114,16 @@ async function storyTeller(p){const E=PK(SGEV);let res='';
   if(!p.cpu)await modal({title:`📖 說書亭：${E.i} ${E.t}`,html:`<div class="sgev"><div class="sgart">${window.SGART&&SGART[E.t]?SGART[E.t].svg()+`<div style="text-align:center;font-size:13px;color:#7a5a3a;margin-top:4px">${esc(SGART[E.t].cap)}</div>`:`<div style="font-size:64px;text-align:center">${E.i}</div>`}</div><div class="sgst">${esc(E.st)}</div><div class="sgkw">📚 ${esc(E.kw)}</div><div class="sgeff">${E.g?'😊':'😣'} ${esc(E.eff)}</div></div>`,cls:'wide',buttons:[{t:'看結果',v:1}]});
   try{res=await E.f(p);}catch(e){console.error(e);}
   log(`📖 ${p.name} 在說書亭聽到「${E.t}」：${res}`);renderAll();
-  return notify(p,E.i,`說書亭：${E.t}`,E.st,res,['📖',E.i,'🏮'],'#f7e7c8',E.g?'good':'bad');}
+  return notify(p,E.i,`說書亭：${E.t}`,E.st,(p.cpu&&window.SGART&&SGART[E.t]?`<div style="max-width:300px;margin:4px auto 2px">${SGART[E.t].svg()}</div>`:'')+res,['📖',E.i,'🏮'],'#f7e7c8',E.g?'good':'bad');}
 
 /* ---------- 限定地形效果 ---------- */
 const _rc=resolveCell;
 resolveCell=async function(p){const r=await _rc.apply(this,arguments);try{if(G.client||!(p.hp>0)||p.out||MODE!=='mono')return r;
   const n=G.nodes[p.pos];if(!n)return r;const T=n.type;if(p.t&&p.t.zen&&['bazhen','danji','changban','huoshao'].includes(T)){log(`🌉 ${p.name} 不受${CT[T].n}影響`);return r;}
   if(T==='shuoshu')await storyTeller(p);
+  else if(T==='chitu'){const had=(p.garage||[]).some(x=>x.k==='chitu');
+    if(had){const v=gain(p,Math.round((VEH.chitu.price||8000)/2));log(`🐎 ${p.name} 又遇到赤兔馬，已經有一匹了，得到 ${fmt(v)} 兩`);await notify(p,'🐎','赤兔馬','又遇到一匹赤兔馬！你已經有牠的同伴了，馬商改用銀兩答謝你。',`得到 ${fmt(v)} 兩（赤兔馬半價）`,['🐎','💰','✨'],'#f8d7c0');}
+    else{giveVeh(p,'chitu');log(`🐎 ${p.name} 在路上收服了赤兔馬！`);await notify(p,'🐎','赤兔馬','「人中呂布，馬中赤兔」！一匹渾身赤紅、日行千里的寶馬跟著你走了。','得到 🏇 赤兔馬（可以擲兩顆骰子）',['🐎','🔥','✨'],'#f8d7c0');renderAll();}}
   else if(T==='dongfeng'){p.t.extra=(p.t.extra||0)+1;log(`🌬️ ${p.name} 借到東風，可以再擲一次骰子`);await notify(p,'🌬️','借東風','諸葛亮在七星壇作法，借來一陣東風！','可以再擲一次骰子',['🌬️','⛵','🔥'],'#dff0f7','good');}
   else if(T==='bazhen'){const c=PK(G.nodes.filter(x=>x.id!==G.startId&&x.id!==p.pos));p.pos=c.id;p.prev=null;renderTokens();log(`🪨 ${p.name} 走進八陣圖迷了路，被傳送到 ${label(c)}`);
     await notify(p,'🪨','八陣圖','石頭排成的陣法變化無窮，一走進去就迷了路……',`被傳送到 ${label(c)}`,['🪨','🌀','❓'],'#e6e1d6','bad');await resolveCell(p);}
@@ -156,7 +160,7 @@ try{const SG=(id,s)=>{if(typeof SONGS==='object'&&!SONGS[id]){SONGS[id]=s;SONGS[
  if(Array.isArray(SONG_LIST))SONG_LIST.push(['map_sanguo','⚔️ 三國曲']);}catch(e){}
 
 /* 遊戲說明用 */
-try{window.MAPX=window.MAPX||{};MAPX.sanguo={cells:['dongfeng','bazhen','danji','changban','huoshao','shuoshu'],ev:[['🏯','三分天下','北邊是魏、西南是蜀、東南是吳，正中間的荊州是三方交界。'],['🌾','屯田','5 塊特殊空地「屯田」分散在各地，買齊後每回合得到 1 個食物和 1000 兩。'],['📖','說書亭','停下來聽說書人講《三國演義》，隨機發生 24 個三國事件之一。']]};}catch(e){}
+try{window.MAPX=window.MAPX||{};MAPX.sanguo={cells:['dongfeng','bazhen','danji','changban','huoshao','chitu','shuoshu'],ev:[['🏯','三分天下','北邊是魏、西南是蜀、東南是吳，正中間的荊州是三方交界。'],['🌾','屯田','5 塊特殊空地「屯田」分散在各地，買齊後每回合得到 1 個食物和 1000 兩。'],['📖','說書亭','停下來聽說書人講《三國演義》，隨機發生 24 個三國事件之一。']]};}catch(e){}
 
 /* 說書亭彈窗樣式 */
 (function(){const st=document.createElement('style');st.textContent='.sgev{text-align:left;line-height:1.7}.sgart svg{width:100%;height:auto;max-height:230px;display:block;border-radius:12px}.sgst{margin-top:8px;font-size:15px}.sgkw{margin-top:6px;font-size:13.5px;color:#1f6f43;background:#e7f5ea;border-radius:9px;padding:4px 8px}.sgeff{margin-top:6px;font-weight:900;color:#8a4b12;background:#fff3d6;border-radius:9px;padding:4px 8px}';document.head.appendChild(st);})();
