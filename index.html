@@ -217,6 +217,7 @@ button{font-family:inherit}
 .dveh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.dvc{border:2px solid #e2cfa6;border-radius:10px;background:#fff;padding:5px 2px;text-align:center;line-height:1.25;display:flex;flex-direction:column;align-items:center}.dvc .vi{font-size:22px}.dvc b{font-size:12.5px}.dvc small{font-size:10.5px;color:#7a6650}.dvc.no{background:#f3efe8;border-style:dashed;opacity:.5;filter:grayscale(1)}.dvc.on{border-color:#ff8a00;box-shadow:0 0 0 3px rgba(255,138,0,.35),0 0 12px rgba(255,170,60,.85);background:#fff8ec}.vtag{margin-top:2px;background:#ff8a00;color:#fff;border-radius:7px;padding:0 6px;font-size:10.5px}
 .ditem{display:grid;grid-template-columns:26px 1fr auto;gap:0 6px;align-items:center;border-top:1px dashed #ecdcbb;padding:5px 0}.ditem:first-child{border-top:0}.ditem .dii{font-size:20px;grid-row:1/3}.ditem .diq{font-weight:800;color:#b26b00}.ditem small{grid-column:2/4;font-size:12px;color:#7a6650;line-height:1.4}
 .dhead{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 65%,#fff));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}.dhead .dav{width:62px;height:62px;flex:none;background:#fff;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.stfull{display:inline-block;font-weight:900;color:#8a5a00;background:#fff3c4;border:2px solid #f0c040;border-radius:10px;padding:1px 8px;animation:stfGlow 1.1s ease-in-out infinite}@keyframes stfGlow{0%,100%{box-shadow:0 0 0 rgba(255,200,40,0);opacity:1}50%{box-shadow:0 0 14px rgba(255,190,20,.95);opacity:.75}}.dchip.skglow{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,200,30,.9);animation:skG 1.2s ease-in-out infinite}.skglow2{background:#fff1a8;border-radius:8px;padding:0 4px;box-shadow:0 0 10px rgba(255,200,30,.9);animation:skG 1.2s ease-in-out infinite}@keyframes skG{50%{filter:brightness(1.12)}}
 .dchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.dchip{border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.2}.dchip span{font-size:18px}.dchip b{font-size:14px}.dchip small{font-size:11px;opacity:.7}
 .dbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#eee;margin:2px 2px 0}.dbar i{display:block}
 .dbox{border:2px solid #ecdcbb;background:#fffaf0;border-radius:14px;padding:2px 10px 8px;margin-top:8px}.dbox>.dsec{margin:6px 0 4px}
@@ -1658,7 +1659,7 @@ function stampHit(p,T){if(!G.stamps||!G.stamps.includes(T))return;p.stamps=p.sta
   log(`📮 ${p.name} 蓋到「${CT[T].n}」章（${n}/${N}）`);try{sfx.good&&sfx.good();}catch(e){}
   toast(n>=N?`📮🎉 ${p.name} 集滿 ${N} 個章！結算時 +10,000 兩`:`📮 ${p.name} 蓋到「${CT[T].n}」章！（${n}/${N}）`,2200,n>=N);}
 function stampRow(p){if(!G.stamps||!G.stamps.length)return '';const S=p.stamps||[];return `<div class="stmp">📮${G.stamps.map(t=>`<i class="${S.includes(t)?'ok':''}" title="${CT[t].n}">${CT[t].i}</i>`).join('')}<span>${stampN(p)}/${G.stamps.length}</span></div>`;}
-function stampDet(p){let h='';if(G.stamps&&G.stamps.length){const S=p.stamps||[];h+=`<span class="dlab" style="background:#ffe3e3;color:#b3261e">📮 集章 ${stampN(p)}/${G.stamps.length}</span><div>${G.stamps.map(t=>`<span class="dst ${S.includes(t)?'good':''}" style="${S.includes(t)?'':'background:#f1ece4;color:#9a8a74;border-color:#ddd'}">${CT[t].i} ${CT[t].n} ${S.includes(t)?'✅':'⬜'}</span>`).join('')}<small style="color:#8a6a4a"> 集滿結算 +10,000 兩</small></div>`;}
+function stampDet(p){let h='';if(G.stamps&&G.stamps.length){const S=p.stamps||[];h+=`<span class="dlab" style="background:#ffe3e3;color:#b3261e">📮 集章 ${stampN(p)}/${G.stamps.length}</span><div>${G.stamps.map(t=>`<span class="dst ${S.includes(t)?'good':''}" style="${S.includes(t)?'':'background:#f1ece4;color:#9a8a74;border-color:#ddd'}">${CT[t].i} ${CT[t].n} ${S.includes(t)?'✅':'⬜'}</span>`).join('')}${stampN(p)>=G.stamps.length?'<small class="stfull">🎉 集滿結算 +10,000 兩</small>':'<small style="color:#8a6a4a"> 集滿結算 +10,000 兩</small>'}</div>`;}
   const SS=spSet();if(SS.length){const D=SPD[G.spKey],k=spOwn(p.idx);h+=`<span class="dlab" style="background:#fff4cc;color:#8a6500">${D.i} ${D.n} ${k}/${SS.length}</span><div style="font-size:13px">${k>=SS.length?`<b style="color:#2f7a3a">整組買齊！${D.t}，結算地價 ×2</b>`:k*2>=SS.length?'佔一半以上：這幾塊地結算 ×1.5':`買齊整組：${D.t}`}</div>`;}
   return h;}
 const landWorthMul=n=>n.sp?spMul(n):(n.level>=2?1.5:1.2);
@@ -1996,7 +1997,7 @@ function renderPanel(){
       <div class="pinfo"><div class="pname"><span class="pn">P${p.slot+1}</span>${p.name}${tmTag(p)}<span class="tag">${p.cpu?'🤖':p.remote?(NET.role==='client'&&p.remote===NET.me?'📱你':'📱'):'🙋'}</span></div>${p.nick?`<div class="pnick" style="font-size:12.5px;color:${p.lostRemote?'#a32d2d':'#7a5a3a'};margin-top:-2px">${p.lostRemote?'📴 ':'🙋 '}${p.nick}${p.lostRemote?'（斷線，電腦代打中）':''}</div>`:''}
       <div class="pmoney">💰 ${fmt(p.money)}${landVal(p)?` <small style="font-size:12px;color:#7a9a3a">🏠${fmt(landVal(p))}</small>`:''}</div>
       <div class="hpbar"><i style="width:${p.hp/25*100}%"></i><span>❤️ ${p.hp}/25</span></div>
-      <div class="prow">✨${p.skill}/5 ・ 🎲1-${p.move} ・ ${p.veh?VEH[p.veh].icon+'+'+VEH[p.veh].bonus:'👟步行'}</div>
+      <div class="prow">✨${p.skill}/5 ・ <span class="${p.t&&p.t.skillUsed?'skglow2':''}">🎲1-${p.move}</span> ・ ${p.veh?VEH[p.veh].icon+'+'+VEH[p.veh].bonus:'👟步行'}</div>
       <div class="prow" style="display:flex;align-items:center;gap:4px"><span>🚩${myLands(p).length}塊 🏠${myLands(p).reduce((a,n)=>a+n.level,0)}棟 🎒${Object.values(p.items).reduce((a,b)=>a+b,0)}</span><button class="pdet" data-det="${p.idx}">📋 詳情</button></div>
       ${stampRow(p)}${items?`<div class="prow" style="letter-spacing:1px">${items}</div>`:''}
       ${st.length?`<div class="badges">${st.map(s=>`<span>${s}</span>`).join('')}</div>`:''}</div></div>`;
@@ -2901,7 +2902,7 @@ function showDetail(p){
   const html=`<div class="dtop" style="--pc:${C}"><div class="dav">${avatar(p.char.id)}</div><div style="min-width:0"><div style="font-size:20px;font-weight:900">P${p.slot+1} ${p.name} <span style="font-size:15px">${p.cpu?'🤖':'🙋'}</span>${p.nick?`<span style="font-size:13px;font-weight:700"> ・🙋 ${p.nick}</span>`:''}</div><div style="font-size:13px;opacity:.95">${ord===0?'▶ 正在移動':`第 ${ord+1} 個移動`} ・ 總資產第 ${rank} 名</div></div></div>
     <div class="dbody" style="--pc:${C}"><span class="dlab" style="background:#ede4ff;color:#5b3aa6">✨ 技能</span><div>${sk.icon||''} <b style="color:#7a3b12">${sk.name||''}</b>　<small style="color:#7a6650">剩 ${p.skill}/5 次${p.t&&p.t.skillUsed?'・本回合已使用':''}</small><br>${sk.desc||''}</div>
     <span class="dlab" style="background:#fff3d6;color:#8a5a00">📌 狀態</span><div>${st.length?st.map(x=>`<span class="dst ${isGood(x)?'good':'bad'}">${x}</span>`).join(''):'<span style="color:#b8a990;font-size:12.5px">（沒有特殊狀態）</span>'}</div>${stampDet(p)}</div>
-    <div class="dchips">${chip('💰',fmt(p.money),'現金','#fff3d6')}${chip('💗',p.hp+'/25','血量','#ffe4e8')}${chip('✨',p.skill+'/5','技能','#ede4ff')}${chip('🎲','1-'+p.move,'骰子','#e0f2fe')}</div>
+    <div class="dchips">${chip('💰',fmt(p.money),'現金','#fff3d6')}${chip('💗',p.hp+'/25','血量','#ffe4e8')}${chip('✨',p.skill+'/5','技能','#ede4ff')}${chip('🎲','1-'+p.move,'骰子','#e0f2fe').replace('class="dchip"',p.t&&p.t.skillUsed?'class="dchip skglow"':'class="dchip"')}</div>
     <div style="font-size:13px;margin:6px 2px 2px">總資產 <b>${fmt(tot)}</b>（<span style="color:#b38600">■</span>現金 ${fmt(p.money)}＋<span style="color:#e5484d">■</span>血量 ${p.hp}×1,000＋<span style="color:#2e8b57">■</span>地產 ${fmt(lv)}${cc>0?`＋<span style="color:#8b5a2b">■</span>可可 ${fmt(cc)}`:''}）</div>
     <div class="dbar"><i style="width:${pcv(p.money)}%;background:#e8b10a"></i><i style="width:${pcv(hpv)}%;background:#ff5a6e"></i><i style="width:${pcv(lv)}%;background:#2e8b57"></i><i style="width:${pcv(cc)}%;background:#8b5a2b"></i></div>
     <div class="dgrid"><div>
@@ -3897,7 +3898,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228p"></script>
+<script src="net.js?v=20261228q"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3906,16 +3907,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228p"></script>
-<script src="mini.js?v=20261228p"></script>
-<script src="cos.js?v=20261228p"></script>
-<script src="cup.js?v=20261228p"></script>
-<script src="story.js?v=20261228p"></script>
-<script src="cards.js?v=20261228p"></script>
-<script src="maps2.js?v=20261228p"></script>
-<script src="maps3.js?v=20261228p"></script>
-<script src="maps4.js?v=20261228p"></script>
-<script src="guide.js?v=20261228p"></script>
-<script src="ji36art.js?v=20261228p"></script>
+<script src="ext.js?v=20261228q"></script>
+<script src="mini.js?v=20261228q"></script>
+<script src="cos.js?v=20261228q"></script>
+<script src="cup.js?v=20261228q"></script>
+<script src="story.js?v=20261228q"></script>
+<script src="cards.js?v=20261228q"></script>
+<script src="maps2.js?v=20261228q"></script>
+<script src="maps3.js?v=20261228q"></script>
+<script src="maps4.js?v=20261228q"></script>
+<script src="guide.js?v=20261228q"></script>
+<script src="ji36art.js?v=20261228q"></script>
 </body>
 </html>

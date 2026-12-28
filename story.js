@@ -487,6 +487,7 @@ function stageIntro(){return new Promise(async res=>{const d=ld(),st=d.cur,S=STO
     <li><b class="k">🎪 小遊戲</b><span>${stM()?'開（擂臺格・百戲場・每 3 回合）':'關'}</span></li>
     <li><b class="k">👥 對手</b><span class="opp">${g.opp.map(id=>`<span>${avatar(id)}${stName(id)}</span>`).join('')}</span><span style="font-size:14px;opacity:.7">（共 ${g.opp.length+1} 人）</span></li>
     <li><b class="k">🏆 過關</b><span style="color:#b3261e;font-weight:900">總資產第一名</span></li>
+    ${st.rp?`<li><b class="k">🔁 重玩</b><span>這關目前 ${(st.stamps||[])[st.stage]==='gold'?'🌟（已經是金色）':'⭐，一次就過關可以升級成 🌟'}</span></li>`:''}
     ${bt.length?`<li style="align-items:flex-start"><b class="k">🎒 錦囊</b><span>${bt.join('<br>')}</span></li>`:''}
    </ul></div>
    <div class="bar-btns"><button class="btn big" id="stGo">${st.retry?`🔁 再挑戰（第 ${st.retry+1} 次）`:'▶ 出發！'}</button><button class="btn sec" id="stHome">⏮ 返回標題</button></div></div>`;
@@ -495,25 +496,42 @@ function stageIntro(){return new Promise(async res=>{const d=ld(),st=d.cur,S=STO
   pg.querySelector('#stHome').onclick=()=>{show('title');res();};});}
 const stampIc=(st,i)=>{const s=(st.stamps||[])[i];return s==='gold'?'🌟':s==='silver'?'⭐':i===st.stage?'📍':'⚪';};
 /* ---------- 一局結束後 ---------- */
+/* 結算畫面：先讓玩家看清楚資產怎麼算，按「下一步」才往下 */
+function stNext(label){return new Promise(res=>{const bar=document.querySelector('#over .bar-btns');if(!bar){res();return;}
+  const hid=[...bar.querySelectorAll('button')].filter(b=>b.id!=='stNext');hid.forEach(b=>b.style.display='none');
+  bar.querySelectorAll('#stNext,#stNextH').forEach(e=>e.remove());
+  const h=document.createElement('div');h.id='stNextH';h.style.cssText='width:100%;text-align:center;font-size:14px;color:#8a6a4a;margin-bottom:4px';h.textContent='📊 看完上面的資產結算，再按下一步';
+  const b=document.createElement('button');b.className='btn big';b.id='stNext';b.textContent=label;
+  bar.appendChild(h);bar.appendChild(b);
+  b.onclick=()=>{try{sfx.click();}catch(e){}b.remove();h.remove();hid.forEach(x=>x.style.display='');res();};});}
 async function afterGame(){const d=ld(),st=d.cur;if(!st||!G||!G.story)return;const S=STORY[st.cid];
   const r=G.players.slice().sort((a,b)=>total(b)-total(a)),me=G.players.find(p=>!p.cpu);const win=me&&total(me)>=total(r[0]);
   await new Promise(r=>setTimeout(r,1400));
-  if(win){st.stamps=st.stamps||[];st.stamps[st.stage]=st.retry?'silver':'gold';st.retry=0;st.picks=[];st.seen=0;st.stage++;sv(d);
+  await stNext(win?(st.stage>=S.stages.length-1?'🏆 下一步：看結局 ▶':'🎁 下一步：選錦囊 ▶'):'▶ 下一步');
+  if(win){const nw=st.retry?'silver':'gold';st.stamps=st.stamps||[];const old=st.stamps[st.stage];
+    st.stamps[st.stage]=st.rp&&old==='gold'?'gold':nw;
+    if(st.rp&&d.done&&d.done[st.cid]){const ds=(d.done[st.cid].stamps||[]).slice();if(ds[st.stage]!=='gold')ds[st.stage]=st.stamps[st.stage];d.done[st.cid].stamps=ds;}
+    const up=st.rp&&old==='silver'&&nw==='gold';
+    st.retry=0;st.picks=[];st.seen=0;st.stage++;sv(d);
     if(st.stage>=S.stages.length){await finish();return;}
     const n=st.stage===S.stages.length-1?2:1,opts=shuffle(Object.keys(BAG)).slice(0,3);
-    const chosen=await pickBag(opts,n,st.stamps[st.stage-1]);st.picks=chosen;sv(d);
+    const chosen=await pickBag(opts,n,nw,up?'<br><b style="color:#b3261e">⭐ 升級成 🌟 了！</b>':'');st.picks=chosen;sv(d);
     await stageIntro();}
   else{st.retry=(st.retry||0)+1;sv(d);const b=retryB(st.retry);
     const v=await modal({local:true,title:'💪 再接再厲！',html:`<div style="text-align:center;line-height:1.8">這一關要拿<b>第一名</b>才能過關。<br>${me?`你這局是第 ${r.indexOf(me)+1} 名`:''}<div style="background:#fff3dc;border-radius:12px;padding:8px;margin-top:8px">重來加成（第 ${st.retry} 次）：<br><b>+${b.m.toLocaleString()} 兩</b>、多 <b>${b.it}</b> 個道具${b.sk?'、技能 <b>+1</b>':''}${st.retry>=3?'<br><small>（已經是最高加成）</small>':''}</div></div>`,
       buttons:[{t:'🔁 再挑戰',v:'go'},{t:'🏠 先回標題',v:'home',cls:'sec'}]});
     if(v==='go'){closeModal();startStage();}else{closeModal();show('title');}}}
-function pickBag(opts,n,stamp){return new Promise(async res=>{const sel=new Set();
-  const html=()=>`<div style="text-align:center;margin-bottom:8px">🎉 過關！得到 ${stamp==='gold'?'🌟 金色文星印章（一次就過關）':'⭐ 文星印章'}<br>從錦囊裡選 <b>${n}</b> 個，帶進下一關：</div><div class="stbag">${opts.map(k=>`<button data-b="${k}" class="${sel.has(k)?'on':''}">${BAG[k][0]}<small>${BAG[k][1]}</small></button>`).join('')}</div>`;
-  const p=modal({local:true,title:'🎁 選一個錦囊',html:html(),buttons:[{t:'✅ 決定',v:'ok'}]});
+function pickBag(opts,n,stamp,extra,head){return new Promise(async res=>{const sel=new Set();
+  const html=()=>`<div style="text-align:center;margin-bottom:8px">${head||`🎉 過關！得到 ${stamp==='gold'?'🌟 金色文星印章（一次就過關）':'⭐ 文星印章'}${extra||''}<br>從錦囊裡選 <b>${n}</b> 個，帶進下一關：`}</div><div class="stbag">${opts.map(k=>`<button data-b="${k}" class="${sel.has(k)?'on':''}">${BAG[k][0]}<small>${BAG[k][1]}</small></button>`).join('')}</div>`;
+  const p=modal({local:true,title:n>1?`🎁 選 ${n} 個錦囊`:'🎁 選一個錦囊',html:html(),buttons:[{t:'✅ 決定',v:'ok'}]});
   const box=document.querySelector('#mbox');const h=e=>{const b=e.target.closest('[data-b]');if(!b)return;e.stopPropagation();const k=b.dataset.b;if(sel.has(k))sel.delete(k);else{if(sel.size>=n)sel.delete([...sel][0]);sel.add(k);}box.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',sel.has(x.dataset.b)));};
   box&&box.addEventListener('click',h,true);
   await p;box&&box.removeEventListener('click',h,true);if(!sel.size)opts.slice(0,n).forEach(k=>sel.add(k));res([...sel]);});}
 async function finish(){const d=ld(),st=d.cur,S=STORY[st.cid];closeModal();
+  if(st.rp){d.cur=null;sv(d);const ds=(d.done&&d.done[st.cid]&&d.done[st.cid].stamps)||st.stamps||[];
+    const v=await modal({local:true,title:'🏁 重玩完成！',html:`<div style="text-align:center;line-height:1.9">${stName(st.cid)}的印章紀錄<br><span class="stmp" style="font-size:30px">${ds.map(s=>s==='gold'?'🌟':'⭐').join('')}</span><br>要再看一次結局嗎？</div>`,buttons:[{t:'🏆 看結局',v:'e'},{t:'不用了',v:'n',cls:'sec'}]});closeModal();
+    if(v==='e')await scene(S.ending,{bg:endBg(st.cid),cid:st.cid,title:`🏆 結局<div style="margin-top:6px"><span style="background:rgba(255,255,255,.85);border-radius:12px;padding:2px 12px;font-size:20px;text-shadow:none">${ds.map(s=>s==='gold'?'🌟':'⭐').join('')}</span></div>`,song:'champ',full:true});
+    openStory();return;}
   await scene(S.ending,{bg:endBg(st.cid),cid:st.cid,title:`🏆 結局<div style="margin-top:6px"><span style="background:rgba(255,255,255,.85);border-radius:12px;padding:2px 12px;font-size:20px;text-shadow:none">${(st.stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</span></div>`,song:'champ',full:true});
   d.done=d.done||{};d.done[st.cid]={stamps:st.stamps,ts:Date.now()};d.cur=null;sv(d);
   await lateCard(st.cid,st.stamps);book();}
@@ -549,6 +567,19 @@ async function enterStory(){openStory();const d=ld();if(!d.cur||!STORY[d.cur.cid
   const v=await modal({local:true,title:'📜 繼續故事？',html:`<div style="text-align:center">${stName(d.cur.cid)}的旅程還沒走完（進行到第 ${d.cur.stage+1} 站），要接著玩嗎？</div>`,buttons:[{t:'▶ 繼續故事',v:'c'},{t:'否，重新選人',v:'n',cls:'sec'}]});
   closeModal();if(v==='c')return stageIntro();}
 async function beginStory(cid){const d=ld();
+  if(d.done&&d.done[cid]&&STORY[cid]){
+    if(d.cur&&d.cur.cid!==cid){const w=await modal({local:true,title:'📜 換角色？',html:`<div style="text-align:center">目前 ${stName(d.cur.cid)} 的故事還沒走完，換角色會從頭開始新的故事。</div>`,buttons:[{t:'換成新角色',v:'y'},{t:'取消',v:'n',cls:'sec'}]});if(w!=='y')return;}
+    const S=STORY[cid],N=S.stages.length,ds=d.done[cid].stamps||[],ic=s=>s==='gold'?'🌟':s==='silver'?'⭐':'⚪',NUM='一二三四五六',cont=d.cur&&d.cur.cid===cid;
+    const rb=(v,t,s)=>`<button class="btn ${v==='c'?'green':'sec'}" data-v="${v}" style="width:100%;margin:0;display:flex;justify-content:space-between;align-items:center;font-size:17px;padding:9px 16px"><span>${t}</span><span style="font-size:20px">${s||''}</span></button>`;
+    const v=await modal({local:true,title:`🏆 ${stName(cid)}・選關重玩`,html:`<div style="text-align:center;margin-bottom:8px"><div style="width:70px;margin:0 auto">${avatar(cid)}</div><span class="stmp">${ds.map(ic).join('')}</span><div style="font-size:14px;color:#7a5a3a;margin-top:4px">一次就過關可以把 ⭐ 升級成 🌟（印章只升不降）<br>打完選的那關會接著往下打，直到最後一關</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px">${cont?rb('c',`▶ 繼續（第${NUM[d.cur.stage]||d.cur.stage+1}關）`):''}${rb('s0','🔄 重新開始（第一關）',ic(ds[0]))}${S.stages.slice(1).map((g,i)=>rb('s'+(i+1),`${i+1===N-1?'⚔️':'📖'} 第${NUM[i+1]}關・${g.title.replace(/^(第.站|最終站)・/,'')}`,ic(ds[i+1]))).join('')}</div>`,buttons:[{t:'✖ 取消',v:'x',cls:'sec'}]});
+    closeModal();if(!v||v==='x')return;
+    if(v==='c')return stageIntro();
+    const k=+String(v).slice(1);d.cur={cid,stage:k,retry:0,picks:[],stamps:ds.slice(),seen:0,rp:1};sv(d);
+    if(k===0)await scene(S.intro,{bg:'open',cid,title:'📜 '+stName(cid),song:S.song});
+    else{const n=k===N-1?2:1,opts=shuffle(Object.keys(BAG)).slice(0,3);
+      const ch=await pickBag(opts,n,null,'',`🔁 從<b>第${NUM[k]}關</b>開始重玩<br>先從錦囊裡選 <b>${n}</b> 個，帶進這一關：`);const d2=ld();if(d2.cur){d2.cur.picks=ch;sv(d2);}closeModal();}
+    return stageIntro();}
   if(d.cur&&d.cur.cid===cid){const v=await modal({local:true,title:'📜 繼續故事？',html:`<div style="text-align:center">${stName(cid)}的旅程進行到第 ${d.cur.stage+1} 站。</div>`,buttons:[{t:'▶ 繼續',v:'c'},{t:'🔄 從頭開始',v:'n',cls:'sec'},{t:'✖ 取消',v:'x',cls:'sec'}]});
     if(v==='x'){closeModal();return;}
     if(v==='c'){closeModal();return stageIntro();}}
@@ -603,7 +634,7 @@ let ENTAB='char';
 function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
   const sub=ENTAB==='rec'?'你在國文大富翁的累積紀錄':ENTAB==='card'?'收集暗號卡片：卡片解鎖後，就能看到暗號和效果':'點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 圖鑑</h1><div class="sub">${sub}</div></div>
-   <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button><button data-et="rec" class="${ENTAB==='rec'?'on':''}">我的紀錄</button></div>
+   <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物簡介</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button><button data-et="rec" class="${ENTAB==='rec'?'on':''}">我的紀錄</button></div>
    ${ENTAB==='card'||ENTAB==='rec'?'<div id="encyCards"></div>':`<div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
    ${CHARS.length>storyChars().length?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，收集「卡片」就會出現…</div>':''}</div>`}
    <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;

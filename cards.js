@@ -324,6 +324,8 @@ function expRemind(){try{const t=document.getElementById('title');if(!t||!t.clas
 setInterval(expRemind,3000);
 
 /* ---------- 存檔：1 格自動＋3 格手動（多人連線不能存） ---------- */
+/* 開新的一局時清掉上一局的暫存，避免開局抽籤時存到上一局的進度 */
+try{const _sgS=startGame;startGame=function(){try{LAST_SAVE=null;}catch(e){}return _sgS.apply(this,arguments);};}catch(e){}
 const SLOTS=[{k:'guowenSave1',m:'guowenSaveMeta1',auto:1},{k:'guowenSaveS1',m:'guowenSaveMetaS1',n:1},{k:'guowenSaveS2',m:'guowenSaveMetaS2',n:2},{k:'guowenSaveS3',m:'guowenSaveMetaS3',n:3}];
 const mOf=sl=>{try{return localStorage.getItem(sl.k)?JSON.parse(localStorage.getItem(sl.m)||'null'):null;}catch(e){return null;}};
 const tsT=ts=>{const t=new Date(ts);return `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;};
@@ -333,7 +335,7 @@ function slotRow(sl,mode){const m=mOf(sl);const ic=sl.auto?'<div class="slic aut
   if(mode==='load'&&m)bt=`<div class="slbt"><button class="btn green" data-v="r${SLOTS.indexOf(sl)}">讀取</button><button class="btn sec" data-v="d${SLOTS.indexOf(sl)}">刪除</button></div>`;
   return `<div class="slrow ${sl.auto?'auto':''} ${m?'':'empty'}">${ic}<div class="slinf">${info}</div>${bt}</div>`;}
 function anySave(){return SLOTS.some(sl=>mOf(sl));}
-async function saveSlots(){if(!G||G.over)return;try{if(NET.role){toast('💾 多人連線不能存檔喔');return;}}catch(e){}
+async function saveSlots(){if(!G||G.over)return;if(document.querySelector('#intro.on')||!LAST_SAVE){toast('💾 開局抽籤完、輪到第一位玩家後才能存檔喔');return;}try{if(NET.role){toast('💾 多人連線不能存檔喔');return;}}catch(e){}
   const v=await modal({local:true,title:'💾 存檔（選一格存放）',cls:'wide',html:`<div class="slwrap">${SLOTS.map(sl=>slotRow(sl,'save')).join('')}</div><div style="text-align:center;font-size:13px;color:#8a6a4a;margin-top:6px">記錄到這一回合開始時的進度；第一格每輪自動更新</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});
   if(!v||v[0]!=='w')return;const sl=SLOTS.find(x=>x.n===+v.slice(1));if(!sl)return;
   if(mOf(sl)){const c=await modal({local:true,title:`覆蓋第 ${sl.n} 格？`,html:'<div style="text-align:center">原本這格的存檔會被取代喔！</div>',buttons:[{t:'覆蓋',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(c!=='y')return;}
