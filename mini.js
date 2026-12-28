@@ -1023,14 +1023,14 @@ def({id:'sizeng',name:'似曾相識',icon:'🔁',bg:'paper',kind:'score',limit:(
 def({id:'dangji',name:'當機立斷',icon:'⚖️',bg:'sea',kind:'score',limit:()=>30,par:[170,150,130],cat:'react',
   mean:'抓住時機，立刻做出決定。',
   desc:'照上面的規則，把出現的東西分到左邊或右邊！規則會突然改變喔。',
-  how:lv=>`看上面的${cK('規則')}（例如：單數 ⬅️、雙數 ➡️），按 ⬅️／➡️（A／D）或點按鈕。對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+20')}、錯${cR('扣 3 秒')}（不扣分，亂按時間會很快用完）。${cR('⚠️ 規則要換')}的時候畫面會先暫停倒數，看清楚新規則再繼續。${lv>=3?'<b style="color:#d9342b">困難：上下各一張圖</b>，上面那張看'+cK('左右規則')+'按 ⬅️ ➡️，下面那張看'+cK('上下規則')+'按 ⬆️ ⬇️（W／S），'+cR('兩張都對才得分')+'，只對一張不給分也不扣時間。還會出現'+cK('國字數字')+'。':''}`,
-  tip:lv=>lv>=3?'⚖️ 上面分左右、下面分上下，兩張都要對':'⚖️ 照規則分左右',
+  how:lv=>`看上面的${cK('規則')}（例如：單數 ⬅️、雙數 ➡️），按 ⬅️／➡️（A／D）或點按鈕。對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+20')}、錯${cR('扣 3 秒')}（不扣分，亂按時間會很快用完）。${cR('⚠️ 規則要換')}的時候畫面會先暫停倒數，看清楚新規則再繼續。${lv>=3?'<b style="color:#d9342b">困難：上下各一張圖</b>。上面那張的選項在圖的'+cK('上下')+'，按 ⬆️ ⬇️（W／S）；下面那張的選項在圖的'+cK('左右')+'，按 ⬅️ ➡️（A／D）；'+cR('兩張都對才得分')+'，只對一張不給分也不扣時間。還會出現'+cK('國字數字')+'。':''}`,
+  tip:lv=>lv>=3?'⚖️ 上面分上下、下面分左右，兩張都要對':'⚖️ 照規則分左右',
   legend:lv=>lv>=3?[['兩張都對','+10'],['⭐ 金色','+20'],['只對一張','不給分'],['都錯','-3 秒']]:[['對','+10'],['⭐ 金色','+20'],['錯','-3 秒']],
   init(A){const CN=['','一','二','三','四','五','六','七','八','九'];const num=(f)=>()=>{const k=pickR([1,2,3,4,6,7,8,9],A.R);return {t:A.lv>=3&&A.R()<.4?CN[k]:String(k),s:f(k)};};
     const pk=(L,R)=>()=>{const s=A.R()<.5?0:1;return {t:pickR(s?R:L,A.R),s};};
     const RULES=[{l:'單數',r:'雙數',g:num(k=>k%2?0:1)},{l:'小於 5',r:'大於 5',g:num(k=>k<5?0:1)},{l:'🐾 動物',r:'🌿 植物',g:pk(['🐶','🐱','🐼','🐵','🐰','🐯','🐸','🐷'],['🌳','🌸','🌵','🍀','🌻','🎋','🌷','🍁'])},{l:'☁️ 天上',r:'🌊 水裡',g:pk(['🦅','🌙','⭐','☁️','🪁','🌈'],['🐟','🐳','🐙','🦀','🐢','🐠'])},{l:'🍎 吃的',r:'✏️ 用的',g:pk(['🍎','🍙','🥟','🍡','🍉','🥮','🍞','🍗','🍜','🍰','🍓','🌽'],['✏️','📏','✂️','🧹','🔑','🖌️','🔨','📎','🪥','🧽','🪣','🔦'])},{l:'🔥 熱的',r:'❄️ 冷的',g:pk(['🔥','☀️','🌋','♨️','🍵','🍲','☕','🌶️'],['❄️','⛄','🧊','🍦','🐧','🏔️','🥶','🍧'])},{l:'🚗 地上跑',r:'✈️ 天上飛',g:pk(['🚗','🚌','🚂','🚲','🛵','🚜','🐎','🐆'],['✈️','🚁','🚀','🪂','🎈','🦅','🕊️','🛸'])},{l:'🍉 水果',r:'🥕 蔬菜',g:pk(['🍉','🍇','🍓','🍌','🍑','🍒','🍍','🥝'],['🥕','🥦','🌽','🥬','🍆','🥒','🧅','🥔'])},{l:'🌞 白天',r:'🌙 晚上',g:pk(['☀️','🌅','🐓','🌻','😎','🏖️','🌤️','🪁'],['🌙','⭐','🦉','🌌','😴','🏮','🌃','🦇'])}];
     const avail=[RULES[0],...shuffleR(RULES.slice(1),A.R)].slice(0,[3,5,7][A.lv-1]+Math.min(3,A.boost||0));
-    const DUAL=A.lv>=3,CIR=DUAL?104:150;
+    const DUAL=A.lv>=3,CIR=DUAL?96:150;
     const C1='#1e63c8',C2='#d9342b',C3='#1e8a5a',C4='#8a5ec8';
     let rule=avail[0],rule2=null,cur=null,cur2=null,gold=false,lock=0,SH=0,aH=null,aV=null;
     const banRow=(ca,cb)=>{const b=mk('div','display:flex;gap:8px;font-size:'+(DUAL?17:20)+'px;font-weight:900;justify-content:center;flex-wrap:wrap');
@@ -1038,30 +1038,36 @@ def({id:'dangji',name:'當機立斷',icon:'⚖️',bg:'sea',kind:'score',limit:(
       b.append(l,r);return {b,l,r};};
     const BH=banRow(C1,C2),BV=DUAL?banRow(C3,C4):null;
     const mkItem=()=>mk('div',`width:${CIR}px;height:${CIR}px;border-radius:50%;background:#fffdf7;border:5px solid #e2cfa6;display:flex;align-items:center;justify-content:center;font-size:${Math.round(CIR*.5)}px;font-weight:900;color:#3b2a1a;transition:opacity .12s`);
-    const item=mkItem(),item2=DUAL?mkItem():null;
-    const mkBtn=(bg,sh)=>{const b=mk('button');b.className='mgbtn';b.style.cssText=`background:${bg};box-shadow:0 4px 0 ${sh}`+(DUAL?';font-size:17px;padding:8px 10px':'');return b;};
-    const bL=mkBtn(C1,'#134a99'),bR=mkBtn(C2,'#a32520');
-    const row=mk('div','display:flex;gap:12px;justify-content:center');row.append(bL,bR);
-    let bU=null,bD=null,row2=null;
-    if(DUAL){bU=mkBtn(C3,'#0f5c3a');bD=mkBtn(C4,'#5e3f8f');row2=mk('div','display:flex;gap:12px;justify-content:center');row2.append(bU,bD);}
-    if(DUAL)A.stage.append(item,row,item2,row2);else A.stage.append(BH.b,item,row);
+    const itemH=mkItem(),itemV=DUAL?mkItem():null;const mid=mk('div','height:0;width:0;position:relative;top:40px');
+    const mkBtn=(bg,sh,side)=>{const b=mk('button');b.className='mgbtn';
+      b.style.cssText=`background:${bg};box-shadow:0 4px 0 ${sh}`+(DUAL?(side?';font-size:14px;padding:9px 5px;line-height:1.15;flex:1 1 0;min-width:0;max-width:126px':';font-size:16px;padding:8px 14px;min-width:150px'):'');return b;};
+    const bL=mkBtn(C1,'#134a99',1),bR=mkBtn(C2,'#a32520',1);
+    const row=mk('div','display:flex;gap:12px;justify-content:center');
+    let bU=null,bD=null;
+    if(DUAL){bU=mkBtn(C3,'#0f5c3a');bD=mkBtn(C4,'#5e3f8f');
+      /* 選項放在對應圖片的那一邊：上面這張用上下、下面這張用左右 */
+      const topG=mk('div','display:flex;flex-direction:column;align-items:center;gap:7px');topG.append(bU,itemV,bD);
+      const botG=mk('div','display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-top:3px dashed rgba(0,0,0,.14);padding-top:18px');botG.append(bL,itemH,bR);
+      const wrap=mk('div','display:flex;flex-direction:column;align-items:center;gap:18px;padding-bottom:44px;width:100%');wrap.append(topG,mid,botG);
+      A.stage.append(wrap);}
+    else{row.append(bL,bR);A.stage.append(BH.b,itemH,row);}
     const setRule=(r,r2)=>{rule=r;if(r2)rule2=r2;
       BH.l.textContent='⬅️ '+rule.l;BH.r.textContent=rule.r+' ➡️';bL.textContent='⬅️ '+rule.l;bR.textContent=rule.r+' ➡️';
       if(DUAL&&rule2){BV.l.textContent='⬆️ '+rule2.l;BV.r.textContent=rule2.r+' ⬇️';bU.textContent='⬆️ '+rule2.l;bD.textContent=rule2.r+' ⬇️';}
       A.tip(DUAL&&rule2?`⚖️ ${cB('⬅️ '+rule.l)} ${cR(rule.r+' ➡️')}　｜　${cG('⬆️ '+rule2.l)} ${cY(rule2.r+' ⬇️')}`:`⚖️ 規則：${cB('⬅️ '+rule.l)}　${cR(rule.r+' ➡️')}`);};
     const paint=(el,c,g)=>{el.textContent=c.t;el.style.borderColor=g?'#f0b429':'#e2cfa6';el.style.boxShadow=g?'0 0 18px #ffd54f':'';el.style.transform=`rotate(${Math.floor(A.R()*20-10)}deg)`;el.style.opacity='1';};
-    const next=()=>{cur=rule.g();SH=Math.max(A.t(),lock);gold=A.R()<.12;aH=null;aV=null;paint(item,cur,gold);
-      if(DUAL){cur2=rule2.g();paint(item2,cur2,false);}};
+    const next=()=>{cur=rule.g();SH=Math.max(A.t(),lock);gold=A.R()<.12;aH=null;aV=null;paint(itemH,cur,gold);
+      if(DUAL){cur2=rule2.g();paint(itemV,cur2,false);}};
     const judge=()=>{if(!cur)return;const fast=A.t()-SH<280;
       const okH=aH===cur.s,okV=!DUAL||aV===cur2.s;
-      if(fast){A.cut(3000,item);A.msg('太快了！看清楚再按');flashBad(item);lock=A.t()+300;}
-      else if(okH&&okV)A.hit(gold?20:10,item);
-      else if(DUAL&&(okH||okV)){A.msg('只對一張，這次不給分');flashBad(okH?item2:item);lock=A.t()+250;}
-      else{A.cut(3000,item);flashBad(DUAL?item2:item);if(DUAL)flashBad(item);lock=A.t()+300;}
+      if(fast){A.cut(3000,itemH);A.msg('太快了！看清楚再按');flashBad(itemH);lock=A.t()+300;}
+      else if(okH&&okV)A.hit(gold?20:10,DUAL?mid:itemH);
+      else if(DUAL&&(okH||okV)){A.msg('只對一張，這次不給分');flashBad(okH?itemV:itemH);lock=A.t()+250;}
+      else{A.cut(3000,itemH);flashBad(itemH);if(DUAL)flashBad(itemV);lock=A.t()+300;}
       next();};
     const pickSide=(el,col)=>{el.style.borderColor=col;el.style.opacity='.55';};
-    const ansH=s=>{if(A.ended||!cur||lock>A.t()||aH!=null)return;aH=s;if(DUAL){pickSide(item,s?C2:C1);if(aV!=null)judge();}else judge();};
-    const ansV=s=>{if(A.ended||!DUAL||!cur2||lock>A.t()||aV!=null)return;aV=s;pickSide(item2,s?C4:C3);if(aH!=null)judge();};
+    const ansH=s=>{if(A.ended||!cur||lock>A.t()||aH!=null)return;aH=s;if(DUAL){pickSide(itemH,s?C2:C1);if(aV!=null)judge();}else judge();};
+    const ansV=s=>{if(A.ended||!DUAL||!cur2||lock>A.t()||aV!=null)return;aV=s;pickSide(itemV,s?C4:C3);if(aH!=null)judge();};
     bL.onclick=()=>ansH(0);bR.onclick=()=>ansH(1);if(DUAL){bU.onclick=()=>ansV(0);bD.onclick=()=>ansV(1);}
     A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')ansH(0);else if(k==='right')ansH(1);else if(k==='up')ansV(0);else if(k==='down')ansV(1);};
     {const r1=pickR(avail,A.R);const rest=avail.filter(r=>r!==r1);setRule(r1,DUAL?(rest.length?pickR(rest,A.R):r1):null);}
