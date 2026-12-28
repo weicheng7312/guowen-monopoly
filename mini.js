@@ -1023,33 +1023,62 @@ def({id:'sizeng',name:'似曾相識',icon:'🔁',bg:'paper',kind:'score',limit:(
 def({id:'dangji',name:'當機立斷',icon:'⚖️',bg:'sea',kind:'score',limit:()=>30,par:[170,150,130],cat:'react',
   mean:'抓住時機，立刻做出決定。',
   desc:'照上面的規則，把出現的東西分到左邊或右邊！規則會突然改變喔。',
-  how:lv=>`看上面的${cK('規則')}（例如：單數 ⬅️、雙數 ➡️），按 ⬅️／➡️（A／D）或點左右按鈕。對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+20')}、錯${cR('扣 3 秒')}（不扣分，亂按時間會很快用完）。${cR('⚠️ 規則換了')}的時候要馬上改過來！${lv>=3?'還會出現'+cK('國字數字')+'。':''}`,
-  tip:lv=>'⚖️ 照規則分左右',
-  legend:lv=>[['對','+10'],['⭐ 金色','+20'],['錯','-3 秒']],
+  how:lv=>`看上面的${cK('規則')}（例如：單數 ⬅️、雙數 ➡️），按 ⬅️／➡️（A／D）或點按鈕。對 ${cG('+10')}、${cY('⭐ 金色')} ${cG('+20')}、錯${cR('扣 3 秒')}（不扣分，亂按時間會很快用完）。${cR('⚠️ 規則要換')}的時候畫面會先暫停倒數，看清楚新規則再繼續。${lv>=3?'<b style="color:#d9342b">困難：上下各一張圖</b>，上面那張看'+cK('左右規則')+'按 ⬅️ ➡️，下面那張看'+cK('上下規則')+'按 ⬆️ ⬇️（W／S），'+cR('兩張都對才得分')+'，只對一張不給分也不扣時間。還會出現'+cK('國字數字')+'。':''}`,
+  tip:lv=>lv>=3?'⚖️ 上面分左右、下面分上下，兩張都要對':'⚖️ 照規則分左右',
+  legend:lv=>lv>=3?[['兩張都對','+10'],['⭐ 金色','+20'],['只對一張','不給分'],['都錯','-3 秒']]:[['對','+10'],['⭐ 金色','+20'],['錯','-3 秒']],
   init(A){const CN=['','一','二','三','四','五','六','七','八','九'];const num=(f)=>()=>{const k=pickR([1,2,3,4,6,7,8,9],A.R);return {t:A.lv>=3&&A.R()<.4?CN[k]:String(k),s:f(k)};};
     const pk=(L,R)=>()=>{const s=A.R()<.5?0:1;return {t:pickR(s?R:L,A.R),s};};
     const RULES=[{l:'單數',r:'雙數',g:num(k=>k%2?0:1)},{l:'小於 5',r:'大於 5',g:num(k=>k<5?0:1)},{l:'🐾 動物',r:'🌿 植物',g:pk(['🐶','🐱','🐼','🐵','🐰','🐯','🐸','🐷'],['🌳','🌸','🌵','🍀','🌻','🎋','🌷','🍁'])},{l:'☁️ 天上',r:'🌊 水裡',g:pk(['🦅','🌙','⭐','☁️','🪁','🌈'],['🐟','🐳','🐙','🦀','🐢','🐠'])},{l:'🍎 吃的',r:'✏️ 用的',g:pk(['🍎','🍙','🥟','🍡','🍉','🥮','🍞','🍗','🍜','🍰','🍓','🌽'],['✏️','📏','✂️','🧹','🔑','🖌️','🔨','📎','🪥','🧽','🪣','🔦'])},{l:'🔥 熱的',r:'❄️ 冷的',g:pk(['🔥','☀️','🌋','♨️','🍵','🍲','☕','🌶️'],['❄️','⛄','🧊','🍦','🐧','🏔️','🥶','🍧'])},{l:'🚗 地上跑',r:'✈️ 天上飛',g:pk(['🚗','🚌','🚂','🚲','🛵','🚜','🐎','🐆'],['✈️','🚁','🚀','🪂','🎈','🦅','🕊️','🛸'])},{l:'🍉 水果',r:'🥕 蔬菜',g:pk(['🍉','🍇','🍓','🍌','🍑','🍒','🍍','🥝'],['🥕','🥦','🌽','🥬','🍆','🥒','🧅','🥔'])},{l:'🌞 白天',r:'🌙 晚上',g:pk(['☀️','🌅','🐓','🌻','😎','🏖️','🌤️','🪁'],['🌙','⭐','🦉','🌌','😴','🏮','🌃','🦇'])}];
-    const avail=[RULES[0],...shuffleR(RULES.slice(1),A.R)].slice(0,[3,5,7][A.lv-1]+Math.min(3,A.boost||0));let rule=avail[0],cur=null,gold=false,lock=0,chg=0,SH=0;
-    const ban=mk('div','display:flex;gap:10px;font-size:20px;font-weight:900');const bl=mk('div','background:#1e63c8;color:#fff;border-radius:12px;padding:4px 14px'),br=mk('div','background:#d9342b;color:#fff;border-radius:12px;padding:4px 14px');ban.append(bl,br);
-    const item=mk('div','width:150px;height:150px;border-radius:50%;background:#fffdf7;border:5px solid #e2cfa6;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#3b2a1a');
-    const row=mk('div','display:flex;gap:14px');const bL=mk('button');bL.className='mgbtn';bL.style.cssText='background:#1e63c8;box-shadow:0 4px 0 #134a99';const bR=mk('button');bR.className='mgbtn';bR.style.cssText='background:#d9342b;box-shadow:0 4px 0 #a32520';row.append(bL,bR);A.stage.append(ban,item,row);
-    const setRule=r=>{rule=r;bl.textContent='⬅️ '+r.l;br.textContent=r.r+' ➡️';bL.textContent='⬅️ '+r.l;bR.textContent=r.r+' ➡️';A.tip(`⚖️ 規則：${cB('⬅️ '+r.l)}　${cR(r.r+' ➡️')}`);};
-    const next=()=>{cur=rule.g();SH=Math.max(A.t(),lock);gold=A.R()<.12;item.textContent=cur.t;item.style.borderColor=gold?'#f0b429':'#e2cfa6';item.style.boxShadow=gold?'0 0 18px #ffd54f':'';item.style.transform=`rotate(${Math.floor(A.R()*20-10)}deg)`;};
-    const ans=s=>{if(A.ended||!cur||lock>A.t())return;const fast=A.t()-SH<280;if(s===cur.s&&!fast)A.hit(gold?20:10,item);else{A.cut(3000,item);if(fast)A.msg('太快了！看清楚再按');flashBad(item);lock=A.t()+300;}next();};
-    bL.onclick=()=>ans(0);bR.onclick=()=>ans(1);A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')ans(0);if(k==='right')ans(1);};
-    setRule(pickR(avail,A.R));next();
+    const avail=[RULES[0],...shuffleR(RULES.slice(1),A.R)].slice(0,[3,5,7][A.lv-1]+Math.min(3,A.boost||0));
+    const DUAL=A.lv>=3,CIR=DUAL?104:150;
+    const C1='#1e63c8',C2='#d9342b',C3='#1e8a5a',C4='#8a5ec8';
+    let rule=avail[0],rule2=null,cur=null,cur2=null,gold=false,lock=0,SH=0,aH=null,aV=null;
+    const banRow=(ca,cb)=>{const b=mk('div','display:flex;gap:8px;font-size:'+(DUAL?17:20)+'px;font-weight:900;justify-content:center;flex-wrap:wrap');
+      const l=mk('div',`background:${ca};color:#fff;border-radius:12px;padding:3px 12px`),r=mk('div',`background:${cb};color:#fff;border-radius:12px;padding:3px 12px`);
+      b.append(l,r);return {b,l,r};};
+    const BH=banRow(C1,C2),BV=DUAL?banRow(C3,C4):null;
+    const mkItem=()=>mk('div',`width:${CIR}px;height:${CIR}px;border-radius:50%;background:#fffdf7;border:5px solid #e2cfa6;display:flex;align-items:center;justify-content:center;font-size:${Math.round(CIR*.5)}px;font-weight:900;color:#3b2a1a;transition:opacity .12s`);
+    const item=mkItem(),item2=DUAL?mkItem():null;
+    const mkBtn=(bg,sh)=>{const b=mk('button');b.className='mgbtn';b.style.cssText=`background:${bg};box-shadow:0 4px 0 ${sh}`+(DUAL?';font-size:17px;padding:8px 10px':'');return b;};
+    const bL=mkBtn(C1,'#134a99'),bR=mkBtn(C2,'#a32520');
+    const row=mk('div','display:flex;gap:12px;justify-content:center');row.append(bL,bR);
+    let bU=null,bD=null,row2=null;
+    if(DUAL){bU=mkBtn(C3,'#0f5c3a');bD=mkBtn(C4,'#5e3f8f');row2=mk('div','display:flex;gap:12px;justify-content:center');row2.append(bU,bD);}
+    if(DUAL)A.stage.append(item,row,item2,row2);else A.stage.append(BH.b,item,row);
+    const setRule=(r,r2)=>{rule=r;if(r2)rule2=r2;
+      BH.l.textContent='⬅️ '+rule.l;BH.r.textContent=rule.r+' ➡️';bL.textContent='⬅️ '+rule.l;bR.textContent=rule.r+' ➡️';
+      if(DUAL&&rule2){BV.l.textContent='⬆️ '+rule2.l;BV.r.textContent=rule2.r+' ⬇️';bU.textContent='⬆️ '+rule2.l;bD.textContent=rule2.r+' ⬇️';}
+      A.tip(DUAL&&rule2?`⚖️ ${cB('⬅️ '+rule.l)} ${cR(rule.r+' ➡️')}　｜　${cG('⬆️ '+rule2.l)} ${cY(rule2.r+' ⬇️')}`:`⚖️ 規則：${cB('⬅️ '+rule.l)}　${cR(rule.r+' ➡️')}`);};
+    const paint=(el,c,g)=>{el.textContent=c.t;el.style.borderColor=g?'#f0b429':'#e2cfa6';el.style.boxShadow=g?'0 0 18px #ffd54f':'';el.style.transform=`rotate(${Math.floor(A.R()*20-10)}deg)`;el.style.opacity='1';};
+    const next=()=>{cur=rule.g();SH=Math.max(A.t(),lock);gold=A.R()<.12;aH=null;aV=null;paint(item,cur,gold);
+      if(DUAL){cur2=rule2.g();paint(item2,cur2,false);}};
+    const judge=()=>{if(!cur)return;const fast=A.t()-SH<280;
+      const okH=aH===cur.s,okV=!DUAL||aV===cur2.s;
+      if(fast){A.cut(3000,item);A.msg('太快了！看清楚再按');flashBad(item);lock=A.t()+300;}
+      else if(okH&&okV)A.hit(gold?20:10,item);
+      else if(DUAL&&(okH||okV)){A.msg('只對一張，這次不給分');flashBad(okH?item2:item);lock=A.t()+250;}
+      else{A.cut(3000,item);flashBad(DUAL?item2:item);if(DUAL)flashBad(item);lock=A.t()+300;}
+      next();};
+    const pickSide=(el,col)=>{el.style.borderColor=col;el.style.opacity='.55';};
+    const ansH=s=>{if(A.ended||!cur||lock>A.t()||aH!=null)return;aH=s;if(DUAL){pickSide(item,s?C2:C1);if(aV!=null)judge();}else judge();};
+    const ansV=s=>{if(A.ended||!DUAL||!cur2||lock>A.t()||aV!=null)return;aV=s;pickSide(item2,s?C4:C3);if(aH!=null)judge();};
+    bL.onclick=()=>ansH(0);bR.onclick=()=>ansH(1);if(DUAL){bU.onclick=()=>ansV(0);bD.onclick=()=>ansV(1);}
+    A.onKey=(k,dn)=>{if(!dn)return;if(k==='left')ansH(0);else if(k==='right')ansH(1);else if(k==='up')ansV(0);else if(k==='down')ansV(1);};
+    {const r1=pickR(avail,A.R);const rest=avail.filter(r=>r!==r1);setRule(r1,DUAL?(rest.length?pickR(rest,A.R):r1):null);}
+    next();
     /* 換規則前先全部暫停，過場看清楚新規則，倒數時間也停住 */
-    const swap=()=>{const o=avail.filter(r=>r!==rule),nr=pickR(o,A.R),MS=1900;
+    const swap=()=>{const o=avail.filter(r=>r!==rule&&r!==rule2);if(!o.length)return;
+      const nr=pickR(o,A.R);const o2=avail.filter(r=>r!==rule&&r!==rule2&&r!==nr);
+      const nr2=DUAL?(o2.length?pickR(o2,A.R):nr):null;const MS=1900;
       A.hold(MS);A.block=A.t()+MS;lock=A.t()+MS;
       const p=(A.stage.closest&&A.stage.closest('.mgp'))||A.stage;const w=mk('div');w.className='mgtr';
-      w.innerHTML=`<div>⚠️ 規則要換了！</div><div style="font-size:25px;margin-top:10px;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 16px"><span style="color:#9be07a">⬅️ ${esc(nr.l)}</span>　<span style="color:#ffb0a4">${esc(nr.r)} ➡️</span></div><div class="dgcd" style="font-size:60px;line-height:1.1;margin-top:6px">2</div><small>⏸ 倒數時間暫停中</small>`;
+      const line=(a,b,ia,ib,ca,cb)=>`<div style="font-size:${DUAL?21:25}px;margin-top:8px;background:rgba(255,255,255,.14);border-radius:14px;padding:7px 14px"><span style="color:${ca}">${ia} ${esc(a)}</span>　<span style="color:${cb}">${esc(b)} ${ib}</span></div>`;
+      w.innerHTML=`<div>⚠️ 規則要換了！</div>${line(nr.l,nr.r,'⬅️','➡️','#9bc8ff','#ffb0a4')}${DUAL&&nr2?line(nr2.l,nr2.r,'⬆️','⬇️','#9be07a','#d6b4ff'):''}<div class="dgcd" style="font-size:${DUAL?48:60}px;line-height:1.1;margin-top:6px">2</div><small>⏸ 倒數時間暫停中</small>`;
       p.appendChild(w);let n=2;
       const iv=setInterval(()=>{n--;if(n>=1){const e=w.querySelector('.dgcd');if(e)e.textContent=n;snd(523,.1,'square',.06);}},800);
-      const fin=setTimeout(()=>{clearInterval(iv);w.remove();setRule(nr);next();},MS);
+      const fin=setTimeout(()=>{clearInterval(iv);w.remove();setRule(nr,nr2);next();},MS);
       const cl=A.cleanup;A.cleanup=()=>{clearInterval(iv);clearTimeout(fin);w.remove();cl&&cl();};};
     every(A,[8000,6500,5000][A.lv-1],swap,[8000,6500,5000][A.lv-1]);}});
-
-/* 22 一箭雙鵰（射飛鳥） */
 def({id:'yijian',name:'一箭雙鵰',icon:'🏹',bg:'ink',kind:'score',limit:()=>30,par:[160,150,140],cat:'react',
   mean:'一支箭射中兩隻鵰，比喻做一件事得到兩種好處，一舉兩得。',
   desc:'弓會左右移動，看準時機放箭射中飛鳥！一支箭射中越多隻，分數倍數越高！',
