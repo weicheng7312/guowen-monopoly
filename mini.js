@@ -2053,7 +2053,7 @@ async function play(g,lv,seed,who,opt){
   window.MG_PAD=true;
   await new Promise(res=>{
     if(opt.auto){let k=Math.ceil((opt.auto||3000)/1000);const s=mk('div');s.className='mgmsg';H.b.appendChild(s);const tk=()=>{if(PAUSE.on){setTimeout(tk,300);return;}s.textContent='即將開始…';cnt(k);if(k--<=0){cnt(null);return res();}setTimeout(tk,1000);};tk();return;}
-    let done=false;const go=()=>{if(done)return;done=true;try{H.t.classList.remove('mgscH');setHead(`${g.icon} ${g.name}`,HP?`${lvLab(lv,Math.max(0,LV0-3))}　❤️×${HP}・不限時`:`${lvLab(lv,0)}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');}catch(e){}IN.fn=null;IN.raw=false;IN.intro=null;navSet(null);res();};
+    let done=false;const go=()=>{if(done)return;done=true;try{const z=document.getElementById('mgZoom');if(z)z.remove();}catch(e){}try{H.t.classList.remove('mgscH');setHead(`${g.icon} ${g.name}`,HP?`${lvLab(lv,Math.max(0,LV0-3))}　❤️×${HP}・不限時`:`${lvLab(lv,0)}　限時 ${lim/1000} 秒`,who?`👤 ${who}`:'');}catch(e){}IN.fn=null;IN.raw=false;IN.intro=null;navSet(null);res();};
     const b=mk('button');b.className='mgbtn';b.textContent='▶ 開始（Enter／START・G／Ⓐ）';b.onclick=go;H.f.appendChild(b);
     /* 說明頁：交給小遊戲視窗導覽（十字鍵選、G／Ⓐ 按、T／Ⓧ・Y／Ⓨ 捲動、Enter／START 開始；圖解左右選圖、G 放大、H 關閉） */
     IN.raw=true;IN.intro={b,go};IN.fn=(k,dn)=>{if(dn&&k==='pause')go();};setTimeout(()=>{if(!done)navSet(b);},50);
@@ -2125,7 +2125,7 @@ async function play(g,lv,seed,who,opt){
     const cdo=mk('div','position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(255,255,255,.06)');outer.appendChild(cdo);
     ['pointerdown','click','touchstart'].forEach(ev=>cdo.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();},{passive:false}));
     try{A.onTick&&A.onTick(0,-CDMS);}catch(e){}
-    const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);if(PAUSE.on){last=mgNow();return;}
+    const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);if(PAUSE.on){last=mgNow();if(cdo.parentNode&&cdo.style.display!=='none')cdo.style.display='none';return;}if(cdo.parentNode&&cdo.style.display==='none')cdo.style.display='flex';
       const t=mgNow(),dt=Math.min(.05,(t-last)/1000);last=t;
       if(holdLeft>0){holdLeft-=dt*1000;t0+=dt*1000;return;}
       const el=t-t0;if(restarting)return;

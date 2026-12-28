@@ -113,7 +113,7 @@ button{font-family:inherit}
 #panel{width:350px;flex:none;display:flex;flex-direction:column;gap:8px}
 .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:var(--card);border-radius:18px;padding:8px 12px;border:2px solid var(--line)}
 .topbar .rd{font-size:18px;flex:1 1 100%}
-.zoom button{white-space:nowrap}.topbar .zoom{flex-wrap:wrap;row-gap:4px;max-width:100%}.tbbr{flex-basis:100%;height:0}@media (min-width:761px){.topbar .zoom{gap:3px}.topbar .zoom button{width:31px}.topbar #infoBtn,.topbar #fitBtn{padding:0 6px!important}}.topbar .rd small{font-size:13px;opacity:.7}
+.zoom button{white-space:nowrap}.tok.tokfoc{z-index:30;animation:tokFoc .6s ease-in-out 3}@keyframes tokFoc{0%,100%{box-shadow:0 0 0 0 rgba(255,140,0,.9);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(255,140,0,0),0 0 18px 6px rgba(255,200,0,.9);transform:scale(1.25)}}.topbar .zoom{flex-wrap:wrap;row-gap:4px;max-width:100%}.tbbr{flex-basis:100%;height:0}@media (min-width:761px){.topbar .zoom{gap:3px}.topbar .zoom button{width:31px}.topbar #infoBtn,.topbar #fitBtn{padding:0 6px!important}}.topbar .rd small{font-size:13px;opacity:.7}
 .leave{border:0;background:#ffe1e1;color:#c0392b;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:14px}
 .pc{display:flex;gap:8px;background:var(--card);border-radius:18px;padding:7px 9px;border:2.5px solid var(--line);position:relative}
 .pc.on{border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
@@ -283,6 +283,7 @@ button{font-family:inherit}
 .tt-flash{position:fixed;inset:0;z-index:9997;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,60%),#fff 0,rgba(255,240,180,.9) 25%,rgba(255,200,80,0) 70%);animation:ttFl .55s ease-out forwards}
 @keyframes ttFl{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
 .tt-mode.go{animation:ttGo .45s ease-out forwards}@keyframes ttGo{40%{transform:scale(1.18)}100%{transform:scale(1.05);filter:brightness(1.3)}}
+.tt-sbtn{position:absolute;bottom:46px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:4}.tt-sbtn button{position:relative;display:flex;align-items:center;gap:4px;border:2px solid #c9a46a;background:rgba(255,251,240,.92);border-radius:99px;padding:4px 12px 4px 10px;font-size:18px;cursor:pointer;color:#7a3b12;box-shadow:0 2px 0 #c9a46a}.tt-sbtn button small{font-size:13px;font-weight:800}.tt-sbtn button.off{opacity:.55;filter:grayscale(.8)}.tt-sbtn button.off::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2.5px;background:#c0392b;transform:rotate(-14deg);border-radius:2px}.tt-snd{bottom:96px!important}
 .tt-credit{position:absolute;bottom:14px;left:0;right:0;text-align:center;z-index:3;font-size:16px;color:#2f6b1c;letter-spacing:2px;text-shadow:0 1px 0 #fff}
 .tt-cloud{position:absolute;font-size:70px;opacity:.9;animation:cloud 30s linear infinite;z-index:1}
 .tt-cloud.c1{top:6%;left:-10%}.tt-cloud.c2{top:18%;left:-30%;font-size:50px;animation-duration:42s}.tt-cloud.c3{top:32%;left:-20%;font-size:40px;animation-duration:36s;animation-delay:-12s}
@@ -598,7 +599,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
       <div><div class="tt-board"><span>🏁</span><span>💰</span><span>🚩</span><span>🎐</span><span>🏇</span><span>🔮</span><span>🍵</span><span>🐉</span><span>🛕</span><span>⛵</span></div></div>
       <div class="tt-modes"><button class="tt-mode" data-mode="mono">🎲 大富翁模式</button><button class="tt-mode q" data-mode="quiz">🧠 題庫搶答</button></div><div class="tt-modes" style="margin-top:12px"><button class="tt-mode ld" id="ttLoad" style="display:none">📂 繼續遊戲</button></div>
     </div>
-    <div class="tt-credit">Produced by Ms. Lee 2026</div><div class="tt-snd" id="ttSnd">🔊 點一下畫面開啟音樂</div>
+    <div class="tt-sbtn"><button id="ttMus" title="背景音樂 開／關">🎵<small>音樂</small></button><button id="ttSfx" title="音效 開／關">🔊<small>音效</small></button></div><div class="tt-credit">Produced by Ms. Lee 2026</div><div class="tt-snd" id="ttSnd">🔊 點一下畫面開啟音樂</div>
   </div>
 </section>
 
@@ -849,6 +850,7 @@ function sndUI(){
   if(b)b.classList.toggle('off',!SND.bgm);
   if($('#bgmHome'))$('#bgmHome').textContent=SND.bgm?'🎵 音樂開':'🎵 音樂關';
   $('#sndHome').textContent=SND.on?'🔊 音效開':'🔇 音效關';
+  try{const m=$('#ttMus'),x=$('#ttSfx');if(m)m.classList.toggle('off',!SND.bgm);if(x){x.classList.toggle('off',!SND.on);x.firstChild.textContent=SND.on?'🔊':'🔇';}}catch(e){}
 }
 document.addEventListener('click',e=>{if(e.target.closest('button,.mapc')&&!e.target.closest('#toSetup,#startGame'))sfx.click();});
 
@@ -1393,8 +1395,14 @@ let LPLAST=0;
 let LPFIRE=0;
 function focusPlayer(p,quiet){
   if(!G||G.over||!p)return false;const w=$('#boardWrap'),b=$('#board'),n=G.nodes[p.pos];if(!w||!b||!n)return false;
-  const go=()=>{const cs=G.cs;w.scrollTo({left:b.offsetLeft+(n.x+1.5)*cs-w.clientWidth/2,top:b.offsetTop+(n.y+1.5)*cs-w.clientHeight/2,behavior:'smooth'});
-    const el=document.querySelector(`.cell[data-id="${n.id}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600);}};
+  const go=()=>{const cs=G.cs,tk=document.getElementById('tok'+p.idx);
+    /* 整頁先捲到看得到棋盤，再把棋盤捲到角色在正中間 */
+    try{const r=w.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)window.scrollTo({top:Math.max(0,scrollY+r.top-Math.max(6,(innerHeight-r.height)/2)),behavior:'smooth'});}catch(e){}
+    let cx=b.offsetLeft+(n.x+1.5)*cs,cy=b.offsetTop+(n.y+1.5)*cs;
+    try{if(tk){const tr=tk.getBoundingClientRect(),wr=w.getBoundingClientRect();cx=tr.left+tr.width/2-wr.left+w.scrollLeft;cy=tr.top+tr.height/2-wr.top+w.scrollTop;}}catch(e){}
+    w.scrollTo({left:cx-w.clientWidth/2,top:cy-w.clientHeight/2,behavior:'smooth'});
+    const el=document.querySelector(`.cell[data-id="${n.id}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600);}
+    if(tk){tk.classList.remove('tokfoc');void tk.offsetWidth;tk.classList.add('tokfoc');setTimeout(()=>tk.classList.remove('tokfoc'),1900);}};
   if(G.fit){setFit(false);setTimeout(go,60);}else go();
   G.noFollowUntil=Date.now()+4000;if(!quiet)toast(`📍 ${p.name} 在 ${label(n)}`,1300);return true;}
 function myPlayer(){if(!G||!G.players)return null;return G.players.find(p=>!p.cpu&&ctrlMine(p))||G.players[G.cur]||null;}
@@ -3062,8 +3070,10 @@ function gameOver(fromNet){
 /* 遊戲中隨時看目前排名（和結算畫面同樣的算法） */
 function showRank(){if(!G||!G.players)return;const r=G.players.slice().sort((a,b)=>total(b)-total(a));let rk=0,prev=null;
   const rows=r.map((p,i)=>{const t=total(p);if(t!==prev){rk=i;prev=t;}const sn=G.stamps?(p.stamps||[]).filter(x=>G.stamps.includes(x)).length:0;
-    return `<div class="rk ${rk===0?'first':''}" style="padding:8px 10px;gap:8px"><div class="no">${['🥇','🥈','🥉','🎖️'][rk]||'🎖️'}</div>${avatar(p.char.id)}<div style="flex:1;min-width:0"><div class="rn" style="color:${p.color};font-size:18px">${p.name}${p.nick?'（'+p.nick+'）':''} ${p.cpu?'🤖':'🙋'}${p.out?' 😵':''}</div><div class="rs" style="font-size:13px;line-height:1.55"><span style="white-space:nowrap">💰 資金 ${fmt(p.money)}</span>　<span style="white-space:nowrap">🏠 地產 ${fmt(landVal(p))}</span><br><span style="white-space:nowrap">❤️ 生命 ${p.hp}×1000</span>${G.stamps?`　<span style="white-space:nowrap">📮 集章 ${sn}/${G.stamps.length}</span>`:''}</div></div><div class="rt" style="font-size:20px">${fmt(t)}<br><small style="font-size:11px">總資產</small></div></div>`;}).join('');
-  localModal({title:`🏆 目前排名（第 ${G.round} / ${G.rounds} 回合）`,cls:'wide',html:`<div class="podium" style="gap:8px">${rows}</div><div style="font-size:12px;color:#8a6a4a;text-align:center;margin-top:8px">總資產＝資金＋地產＋生命值×1000（集章要到結算才加 10,000）</div>`,buttons:[{t:'關閉',v:1,cls:'sec'}]});}
+    return `<div class="rk ${rk===0?'first':''}" style="padding:8px 10px;gap:8px;align-items:center"><div class="no" style="font-size:26px;width:30px;flex-shrink:0">${['🥇','🥈','🥉','🎖️'][rk]||'🎖️'}</div><div style="width:52px;height:52px;flex-shrink:0">${avatar(p.char.id)}</div><div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="rn" style="color:${p.color};font-size:18px;white-space:nowrap">${p.name}${p.nick?'（'+p.nick+'）':''} ${p.cpu?'🤖':'🙋'}${p.out?' 😵':''}</span><span style="white-space:nowrap;color:#b07a00;font-weight:900;font-size:21px">${fmt(t)}<small style="font-size:11px;font-weight:700"> 總資產</small></span></div>
+      <div class="rs" style="font-size:13px;line-height:1.6;color:#6b4a2f"><span style="white-space:nowrap">💰 資金 ${fmt(p.money)}</span>・<span style="white-space:nowrap">🏠 地產 ${fmt(landVal(p))}</span>・<span style="white-space:nowrap">❤️ 生命 ${p.hp}×1000</span>${G.stamps?`・<span style="white-space:nowrap">📮 集章 ${sn}/${G.stamps.length}</span>`:''}</div></div></div>`;}).join('');
+  localModal({title:`🏆 目前排名（第 ${G.round} / ${G.rounds} 回合）`,cls:'wide',html:`<style>#mbox .rk svg{width:52px;height:52px}</style><div class="podium" style="gap:8px">${rows}</div><div style="font-size:12px;color:#8a6a4a;text-align:center;margin-top:8px">總資產＝資金＋地產＋生命值×1000（集章要到結算才加 10,000）</div>`,buttons:[{t:'關閉',v:1,cls:'sec'}]});}
 function showResults(){
   $('#overH').textContent='🏆 遊戲結束';$('#overSub').textContent='總資產 = 資金 + 土地與房子 + 生命值 × 1000';
   const r=G.players.slice().sort((a,b)=>total(b)-total(a));
@@ -3139,6 +3149,8 @@ function pickSong(v,quiet){
   $('#qzBgm')&&($('#qzBgm').style.opacity=1);}
 $('#bgmBtn').onclick=()=>musicPicker();
 $('#sndHome').onclick=()=>{SND.on=!SND.on;saveSnd();sndUI();};
+$('#ttSfx').onclick=e=>{e.stopPropagation();SND.on=!SND.on;saveSnd();sndUI();try{ac();if(SND.on)sfx.click();}catch(_){}toast(SND.on?'🔊 音效開':'🔇 音效關',1200);};
+$('#ttMus').onclick=e=>{e.stopPropagation();SND.bgm=!SND.bgm;saveSnd();sndUI();try{ac();}catch(_){}if(SND.bgm)setTimeout(()=>musicPlay(),30);else musicStop();try{ttSndHint();}catch(_){}toast(SND.bgm?'🎵 音樂開':'🎵 音樂關',1200);};
 /* ================= 多人連線 ================= */
 const NET={role:null,room:null,R:null,code:null,me:null,host:null,pend:new Map(),seq:0,chunks:new Map(),answered:new Map(),stT:null,posT:null,hb:null,lastAsk:null};
 const ctrlMine=p=>NET.role==='client'?p.remote===NET.me:(!p.cpu&&!p.remote);
@@ -3939,7 +3951,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228v"></script>
+<script src="net.js?v=20261229a"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3948,16 +3960,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228v"></script>
-<script src="mini.js?v=20261228v"></script>
-<script src="cos.js?v=20261228v"></script>
-<script src="cup.js?v=20261228v"></script>
-<script src="story.js?v=20261228v"></script>
-<script src="cards.js?v=20261228v"></script>
-<script src="maps2.js?v=20261228v"></script>
-<script src="maps3.js?v=20261228v"></script>
-<script src="maps4.js?v=20261228v"></script>
-<script src="guide.js?v=20261228v"></script>
-<script src="ji36art.js?v=20261228v"></script>
+<script src="ext.js?v=20261229a"></script>
+<script src="mini.js?v=20261229a"></script>
+<script src="cos.js?v=20261229a"></script>
+<script src="cup.js?v=20261229a"></script>
+<script src="story.js?v=20261229a"></script>
+<script src="cards.js?v=20261229a"></script>
+<script src="maps2.js?v=20261229a"></script>
+<script src="maps3.js?v=20261229a"></script>
+<script src="maps4.js?v=20261229a"></script>
+<script src="guide.js?v=20261229a"></script>
+<script src="ji36art.js?v=20261229a"></script>
 </body>
 </html>

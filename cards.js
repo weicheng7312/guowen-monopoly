@@ -289,21 +289,24 @@ function cheer(){try{sfx.fanfare();}catch(e){}try{const c=ac();if(!c||!SND.on)re
     const src=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=900+Math.random()*1500;src.buffer=b;g.gain.value=.25+Math.random()*.25;src.connect(f);f.connect(g);g.connect(SND.out);src.start(t);}
   [784,988,1175,1568].forEach((f,i)=>tone(f,.35,'triangle',.06,1.0+i*.09));}catch(e){}}
 const nov=document.createElement('div');nov.className='uov';nov.id='ncOv';document.body.appendChild(nov);
-let NIDX=0,NSHOW=false;
+let NIDX=0,NSHOW=false,NCK={};
+const ncCan=c=>!c.noTick&&!CHK[c.id]&&c.id!=='o9448';
 function safeNow(){try{if(document.querySelector('#mgOv.on,#stOv.on,#modal.on,#gdOv.on,#unlockOv.on,#rhOv.on,.celeb,#endov.on'))return false;const sc=document.querySelector('.screen.on');const id=sc&&sc.id;return !id||['title','home','setup','over','story'].includes(id);}catch(e){return false;}}
-function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;try{tn.classList.remove('on');}catch(_){}NIDX=0;drawN();nov.classList.add('on');cheer();}
+function flush(){if(NSHOW||!NQ.length||!safeNow())return;NSHOW=true;NCK={};NQ.forEach(c=>{if(ncCan(c))NCK[c.id]=true;});try{tn.classList.remove('on');}catch(_){}NIDX=0;drawN();nov.classList.add('on');cheer();}
 function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448',noT=!!c.noTick;const on=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);
   const pic=c.av&&typeof avatar==='function'?avatar(c.av):(c.ic||'🃏');
   nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">${LATE.has(c.id)?'🏅 條件達成！取得卡片！':'🃏 獲得新卡片！'}</div>
-   <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat}" style="max-width:190px;margin:8px auto 0"><div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div><div class="nc-ob">🎯 取得條件：${c.ob?c.ob.t:'收集完成'}</div></div></div></div>
+   <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat} ${ncCan(c)&&NCK[c.id]?'on':''}" style="max-width:190px;margin:8px auto 0">${ncCan(c)?`<button class="cdx-ck" data-nc="ck" aria-label="勾選使用">${NCK[c.id]?'✓':''}</button>`:''}<div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div><div class="nc-ob">🎯 取得條件：${c.ob?c.ob.t:'收集完成'}</div></div></div></div>
    ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
-   <div style="display:flex;gap:8px;margin-top:10px">${noT?'':`<button class="btn ${cheatC||on?'sec':'green'}" data-nc="ck" style="flex:1;margin:0;min-width:0${cheatC?';opacity:.45;cursor:not-allowed':''}" ${cheatC?'disabled':''}>${on?'☑️ 已勾選':'☑️ 勾選使用'}</button>`}${NQ.length>1&&NIDX<NQ.length-1?'<button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button>':''}</div>
+   ${ncCan(c)?`<div style="font-size:13px;color:${NCK[c.id]?'#2e7d32':'#8a6a4a'};margin-top:6px;font-weight:800">${NCK[c.id]?'☑️ 已勾選：按確認後直接生效':'⬜ 沒勾選：之後可到圖鑑再勾'}</div>`:''}
+   ${NQ.length>1&&NIDX<NQ.length-1?'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button></div>':''}
    ${cheatC&&!noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">在人物頁的暗號欄輸入 0707 就能使用</div>':''}
    <button class="btn green" data-nc="ok" style="width:100%;margin:8px 0 0">確認</button></div>`;}
 nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const k=b.dataset.nc;
-  if(k==='ck'){toggle(NQ[NIDX].id,true);try{sfx.coin();}catch(_){}drawN();try{renderHome();}catch(_){}}
+  if(k==='ck'){const id=NQ[NIDX].id;NCK[id]=!NCK[id];try{NCK[id]?sfx.coin():sfx.click();}catch(_){}drawN();}
   else if(k==='next'){NIDX++;drawN();try{sfx.click();}catch(_){}}
-  else if(k==='ok'){nov.classList.remove('on');NQ.forEach(c=>LATE.delete(c.id));NQ=[];NSHOW=false;}});
+  else if(k==='ok'){try{const d=ld();NQ.forEach(c=>{if(!(c.id in NCK))return;const cur=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);if(!!NCK[c.id]!==cur)toggle(c.id,!!NCK[c.id]);});}catch(_){}try{renderHome();}catch(_){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(_){}
+    nov.classList.remove('on');NQ.forEach(c=>LATE.delete(c.id));NQ=[];NSHOW=false;NCK={};}});
 setInterval(()=>{try{if(NSHOW)return;if(safeNow()){const d=ld();const b0=JSON.stringify(d.ok||{})+d.okInit;const nw=check(d);if(nw.length||JSON.stringify(d.ok||{})+d.okInit!==b0)sv(d);if(nw.length)gain(nw);else flush();}}catch(e){}},1500);
 
 /* ---------- 回到標題：半透明提醒 ---------- */
