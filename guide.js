@@ -162,16 +162,29 @@ return `<h3>🗺️ 地圖</h3><div class="gdl">每張地圖的形狀和特色�
 ${Object.values(M).some(m=>m.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[m.hidden]))?'<div class="gdn">❓ 還有隱藏地圖，收集到地圖卡並勾選就會出現。</div>':''}<div class="gdn">🗺️ 地圖大小可以選「小・中・大」；遊戲中按 ${K('M')}／${K('SELECT')} 可以進入看地圖模式，逐格看說明。</div>`;}
 
 /* ---------- 4. 道具 ---------- */
-function pgItems(){let I={};try{I=ITEMS;}catch(e){}const G0=[['food','🍗 食物','補血或讓別人扣血'],['goods','🧰 物品','各種實用的工具'],['book','📚 書籍','文人的法寶'],['fun','🎐 娛樂','好玩又有用'],['plan','🗡️ 三十六計','高價的計策，效果強；每張都有意思和典故'],['charm','🧧 符咒','跟神明有關，寺廟可以拿到']];
+function jumpBar(list){return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px">${list.map(([t,n])=>`<button data-gtab="${t}" style="background:#2d2a35;color:#ffd98a;border:2px solid #4a4455;border-radius:12px;padding:6px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">${n} →</button>`).join('')}</div>`;}
+function pgItems(){let I={};try{I=ITEMS;}catch(e){}const G0=[['food','🍗 食物','補血或讓別人扣血'],['goods','🧰 物品','各種實用的工具'],['book','📚 書籍','文人的法寶'],['fun','🎐 娛樂','好玩又有用'],['charm','🧧 符咒','跟神明有關，寺廟可以拿到']];
 try{if(ITEMS.steal)ITEMS.steal.cat='goods';}catch(e){}
-return `<h3>🎒 大富翁道具</h3><div class="gdl">在市集、雜貨鋪、米糧行、書肆、兵書閣購買，寺廟求得符咒；遊戲中按 ${K('T')}／${K('Ⓧ')} 打開道具。</div>`+G0.map(([c,t,d])=>{const ks=Object.keys(I).filter(k=>I[k].cat===c);if(!ks.length)return '';
-  return `<h3>${t} <small style="font-size:13px;opacity:.65;font-weight:400">${d}</small></h3><div class="gdg">${ks.map(k=>{const it=I[k];return `<div class="gdc"><div class="gdct"><span class="gdic">${it.icon}</span>${esc(it.name)}<span class="gdtag">${c==='charm'?'寺廟':`💰 ${Number(it.price).toLocaleString()}`}</span></div><div class="gdcd">${esc(it.desc)}${it.target?`<br><small style="opacity:.65">🎯 ${it.target===2?'可以對自己或別人用':'要選一位對手'}</small>`:''}</div>${c==='plan'&&JI36[it.name]?jiHTML(it.name):''}</div>`;}).join('')}</div>`;}).join('');}
+return `<h3>🎒 大富翁道具</h3><div class="gdl">在市集、雜貨鋪、米糧行、書肆、兵書閣購買，寺廟求得符咒；遊戲中按 ${K('T')}／${K('Ⓧ')} 打開道具。</div>`+jumpBar([['ji36','⚔️ 三十六計'],['terr','🧱 地形']])+G0.map(([c,t,d])=>{const ks=Object.keys(I).filter(k=>I[k].cat===c);if(!ks.length)return '';
+  return `<h3>${t} <small style="font-size:13px;opacity:.65;font-weight:400">${d}</small></h3><div class="gdg">${ks.map(k=>{const it=I[k];return `<div class="gdc"><div class="gdct"><span class="gdic">${it.icon}</span>${esc(it.name)}<span class="gdtag">${c==='charm'?'寺廟':`💰 ${Number(it.price).toLocaleString()}`}</span></div><div class="gdcd">${esc(it.desc)}${it.target?`<br><small style="opacity:.65">🎯 ${it.target===2?'可以對自己或別人用':'要選一位對手'}</small>`:''}</div>${c==='plan'&&JI36[it.name]?jiHTML(it.name):''}</div>`;}).join('')}</div>`;}).join('')
+  +`<h3>🗡️ 三十六計</h3><div class="gdl">三十六計是另外一組計策道具，價格高、效果強，每一計都有意思和典故，全部整理在「⚔️ 36計」那一頁。</div>${jumpBar([['ji36','⚔️ 去看 36 計']])}`;}
 
 /* ---------- 5. 地形 ---------- */
-function pgTerrain(){let C={},GD={};try{C=CT;}catch(e){}try{GD=GODS;}catch(e){}
-  const UL=m=>{try{return !MAPS[m].hidden||UNLOCK[MAPS[m].hidden];}catch(e){return false;}};const ks=Object.keys(C).filter(k=>k!=='road'&&(!C[k].only||UL(C[k].only)));
-  return `<h3>🧱 格子（地形）</h3><div class="gdl">停在格子上就會發生效果；有些格子「路過也可以進去」。</div><div class="gdg">${ks.map(k=>{const t=C[k];return `<div class="gdc"><div class="gdct"><span class="gdic">${t.i||'⬜'}</span>${esc(t.n)}<span class="gdsw" style="background:${t.c||'#eee'};margin-left:auto"></span></div><div class="gdcd">${esc(t.d)}</div></div>`;}).join('')}</div>
-  `;}
+function pgTerrain(){let C={},GD={},SP={};try{C=CT;}catch(e){}try{GD=GODS;}catch(e){}try{SP=SPD;}catch(e){}
+  const UL=m=>{try{return !MAPS[m].hidden||UNLOCK[MAPS[m].hidden];}catch(e){return false;}};
+  const all=Object.keys(C).filter(k=>k!=='road'&&(!C[k].only||UL(C[k].only)));
+  const gen=all.filter(k=>!C[k].sg),sg=all.filter(k=>C[k].sg);
+  const card=t=>`<div class="gdc"><div class="gdct"><span class="gdic">${t.i||'⬜'}</span>${esc(t.n)}<span class="gdsw" style="background:${t.c||'#eee'};margin-left:auto"></span></div><div class="gdcd">${esc(t.d)}</div></div>`;
+  let sgOK=false;try{sgOK=!!(UNLOCK.sanguo||UNLOCK.sgev);}catch(e){}
+  return `<h3>🧱 格子（地形）</h3><div class="gdl">停在格子上就會發生效果；有些格子「路過也可以進去」。</div>`
+  +jumpBar([['items','🎒 道具'],['maps','🗺️ 地圖']])
+  +`<h3>⬜ 一般地形 <small style="font-size:13px;opacity:.65;font-weight:400">每張地圖都看得到</small></h3><div class="gdg">${gen.map(k=>card(C[k])).join('')}</div>`
+  +`<h3>🌟 特殊空地 <small style="font-size:13px;opacity:.65;font-weight:400">每張地圖固定幾塊，買下來每回合有產出</small></h3>
+    <div class="gdl">特殊空地跟一般空地一樣可以買、可以蓋房子，但是買下來之後<b>每回合都會有產出</b>。佔到同一組的<b>一半以上</b>，自己所有土地價格 ×1.2；<b>買齊整組</b> ×1.5；買齊而且<b>保到結算</b>沒被搶走 ×2。</div>
+    <div class="gdg">${Object.keys(SP).map(k=>{const t=SP[k];return `<div class="gdc"><div class="gdct"><span class="gdic">${t.i}</span>${esc(t.n)}</div><div class="gdcd">${esc(t.t)}</div></div>`;}).join('')}</div>`
+  +(sg.length?`<h3>📖 三國限定地形 <small style="font-size:13px;opacity:.65;font-weight:400">只有三國地圖，或事件設定打開「三國事件」才會出現</small></h3>`
+      +(sgOK?`<div class="gdg">${sg.map(k=>card(C[k])).join('')}</div>${jumpBar([['sanguo','📖 三國那一頁']])}`
+            :`<div class="gdl">🔒 還沒解鎖，先在大富翁模式玩到三國地圖就會出現。</div>`):'');}
 
 /* ---------- 5b. 事件 ---------- */
 /* ⚔️ 36計：事件＋道具，照計數排列 */
