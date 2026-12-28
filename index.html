@@ -270,6 +270,9 @@ button{font-family:inherit}
 @keyframes spin2{to{transform:rotate(360deg)}}
 .tt-sub{font-size:clamp(17px,4.5vw,26px);color:#7a4a10;margin:8px 0 14px;text-shadow:0 2px 0 #fff}
 .tt-chars{display:flex;justify-content:center;gap:clamp(2px,1.5vw,10px);flex-wrap:wrap;margin:6px auto 10px;max-width:720px}
+.ttnewrow{display:flex;justify-content:center;margin:-2px 0 6px}
+.ttnew{font-size:clamp(14px,3.6vw,20px);font-weight:900;color:#fff;background:rgba(224,49,49,.72);border-radius:99px;padding:2px 12px;letter-spacing:.5px;text-shadow:0 1px 2px rgba(120,0,0,.35);animation:ttnewb 1s steps(1,end) infinite}
+@keyframes ttnewb{0%,55%{opacity:1}56%,100%{opacity:.25}}
 .tt-chars svg{width:clamp(66px,17vw,110px);height:clamp(66px,17vw,110px);animation:ttbounce 1.4s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
 .tt-board{font-size:clamp(15px,4.3vw,30px);background:rgba(255,255,255,.7);border-radius:99px;display:inline-flex;gap:clamp(3px,1.2vw,12px);flex-wrap:nowrap;padding:4px 14px;margin:6px 0 18px;border:3px solid #ffd58a}
 .tt-tap{font-size:clamp(20px,5vw,28px);color:#fff;background:#ff8a1f;border-radius:99px;display:inline-block;padding:10px 26px;box-shadow:0 5px 0 #d96a00,0 8px 20px rgba(0,0,0,.18);animation:ttpulse .9s ease-in-out infinite alternate;position:relative;z-index:3}
@@ -1315,7 +1318,26 @@ function resetAll(){
   setup={rounds:15,map:'kaohsiung',diff:'mid',size:'m'};
   $('#codeChar').value='';$('#codeMap').value='';
 }
-function show(id){setTimeout(()=>NET.role==='host'&&netLobby(),0);$('#againBtn').style.display=NET.role==='client'?'none':'';document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
+/* 有新解鎖的東西（角色、地圖、卡片、設定…）就在標題人臉下方閃 New!，進去玩過一輪回來就不顯示 */
+const NEWSEEN='gwSeenNew1';
+function unlockSig(){let s='';
+  try{s=Object.keys(UNLOCK).filter(k=>UNLOCK[k]).sort().join(',');}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem('gwCards1')||'{}');s+='|c'+(d&&d.ok?Object.keys(d.ok).filter(k=>d.ok[k]).length:0);}catch(e){}
+  return s;}
+function sigParts(v){const a=String(v||'').split('|');return {k:new Set((a[0]||'').split(',').filter(Boolean)),c:+((a[1]||'c0').slice(1))||0};}
+function markSeen(){try{const cur=sigParts(unlockSig()),old=sigParts(localStorage.getItem(NEWSEEN));
+  old.k.forEach(x=>cur.k.add(x));localStorage.setItem(NEWSEEN,[...cur.k].sort().join(',')+'|c'+Math.max(cur.c,old.c));}catch(e){}}
+function hasNewUnlock(){try{const v=localStorage.getItem(NEWSEEN);if(v==null){markSeen();return false;}
+  const cur=sigParts(unlockSig()),old=sigParts(v);
+  for(const k of cur.k)if(!old.k.has(k))return true;
+  return cur.c>old.c;}catch(e){return false;}}
+function ttNewRow(){const c=$('#ttChars');if(!c||!c.parentNode)return;
+  if(document.querySelector('.ttnewrow'))return;
+  if(!hasNewUnlock())return;markSeen();
+  const r=document.createElement('div');r.className='ttnewrow';r.innerHTML='<span class="ttnew">New!</span>';
+  c.parentNode.insertBefore(r,c.nextSibling);}
+function ttNewOff(){const r=document.querySelector('.ttnewrow');if(r)r.remove();}
+function show(id){try{if(id==='title')ttNewRow();else ttNewOff();}catch(e){}setTimeout(()=>NET.role==='host'&&netLobby(),0);$('#againBtn').style.display=NET.role==='client'?'none':'';document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
   if(id!=='game'&&id!=='quiz')MUS.pick=null;else if(MUS.pick)return musicPlay(MUS.pick);
   if(id==='quiz')return musicPlay(quizSong(),QZ&&QZ.style==='buzz'?1.12:1);
   musicPlay(id==='game'?gameSong():id==='over'?'congrats':id==='title'?'title':MODE==='quiz'?'qhome':'home');}
@@ -3735,6 +3757,7 @@ $('#teamOpts').addEventListener('click',e=>{
 
 /* ================= 初始化 ================= */
 $('#ttChars').innerHTML=['dad','mom','bro','kid'].map((id,i)=>avatar(id).replace('<svg ',`<svg style="animation-delay:${i*.35}s" `)).join('');
+try{ttNewRow();}catch(e){}
 
 $('#logoHeads').innerHTML=['dad','mom','bro','kid'].map(id=>avatar(id)).join('');
 resetAll();renderHome();sndUI();
@@ -3856,7 +3879,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228m"></script>
+<script src="net.js?v=20261228n"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3865,16 +3888,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228m"></script>
-<script src="mini.js?v=20261228m"></script>
-<script src="cos.js?v=20261228m"></script>
-<script src="cup.js?v=20261228m"></script>
-<script src="story.js?v=20261228m"></script>
-<script src="cards.js?v=20261228m"></script>
-<script src="maps2.js?v=20261228m"></script>
-<script src="maps3.js?v=20261228m"></script>
-<script src="maps4.js?v=20261228m"></script>
-<script src="guide.js?v=20261228m"></script>
-<script src="ji36art.js?v=20261228m"></script>
+<script src="ext.js?v=20261228n"></script>
+<script src="mini.js?v=20261228n"></script>
+<script src="cos.js?v=20261228n"></script>
+<script src="cup.js?v=20261228n"></script>
+<script src="story.js?v=20261228n"></script>
+<script src="cards.js?v=20261228n"></script>
+<script src="maps2.js?v=20261228n"></script>
+<script src="maps3.js?v=20261228n"></script>
+<script src="maps4.js?v=20261228n"></script>
+<script src="guide.js?v=20261228n"></script>
+<script src="ji36art.js?v=20261228n"></script>
 </body>
 </html>
