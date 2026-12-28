@@ -154,9 +154,10 @@ ${C('🌐','多人連線','網站版','房主開房，朋友掃 QR Code 就能�
 <div class="gdn">🃏 完成任務收集「📚 圖鑑 → 卡片」，勾選後就能使用隱藏角色、隱藏地圖和秘技。<br>🔐 在人物選單、地圖選單左上角輸入 <b>4 位數暗號</b>，可以臨時開啟（用到暗號內容的那一局不列入紀錄）。<br>🎮 鍵盤、手把怎麼按，請看「⌨️ 操作說明」分頁。</div>`;}
 
 /* ---------- 3. 地圖 ---------- */
+const MICON={taipei:'🏯',taichung:'🌺',kaohsiung:'⛵',penghu:'🏝️',nantou:'⛰️',hsinchu:'🌉',lin:'🪷',jin:'🏮',dun:'🐫',su:'🛶',heian:'⛩️',roma:'🏛️',aztec:'🗿',sanguo:'⚔️'};
 function pgMaps(){let M={};try{M=MAPS;}catch(e){}const DN={easy:'易',mid:'中',hard:'難'};
 return `<h3>🗺️ 地圖</h3><div class="gdl">每張地圖的形狀和特色都不一樣，名勝格子會介紹當地的名勝古蹟。</div><div class="gdg">${Object.keys(M).filter(k=>{const m=M[k];return !m.hidden||(typeof UNLOCK==='object'&&UNLOCK[m.hidden]);}).map(k=>{const m=M[k];
-  return `<div class="gdc"><div class="gdct"><span class="gdic">🏯</span>${esc(m.name)}<span class="gdtag">${esc(m.shape||'')}</span></div>
+  return `<div class="gdc"><div class="gdct"><span class="gdic">${MICON[k]||'🏯'}</span>${esc(m.name)}<span class="gdtag">${esc(m.shape||'')}</span></div>
   <div class="gdcd">✨ ${esc(m.feat||'')}${m.diff?`<br>⭐ 建議難度：${DN[m.diff]||m.diff}`:''}${m.night?`<br>🏮 夜市：${esc(m.night)}`:''}</div>
   ${m.spots&&m.spots.length?`<div class="gdcd" style="font-size:13px;opacity:.85">🏞️ 名勝：${m.spots.slice(0,8).map(esc).join('、')}${m.spots.length>8?'…':''}</div>`:''}</div>`;}).join('')}</div>
 ${Object.values(M).some(m=>m.hidden&&!(typeof UNLOCK==='object'&&UNLOCK[m.hidden]))?'<div class="gdn">❓ 還有隱藏地圖，收集到地圖卡並勾選就會出現。</div>':''}<div class="gdn">🗺️ 地圖大小可以選「小・中・大」；遊戲中按 ${K('M')}／${K('SELECT')} 可以進入看地圖模式，逐格看說明。</div>`;}
