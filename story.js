@@ -653,6 +653,8 @@ function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
       b.onclick=e=>{e.stopPropagation();const d=ld(),cur=d.cur||{},bt=cur.cid===G.story.cid?bonusText(cur):[];const gg=S.stages[G.story.stage];
         localModal({title:`📜 ${gg.title}`,html:`<div style="line-height:1.9;font-size:16px">⭐ 難度：<b>${DIFFN[gg.diff]}</b><br>⏳ 回合：<b>${gg.rounds}</b> 回合<br>🗺️ 地圖：<b>${MAPS[gg.map].name}</b><br>👥 對手：<b>${gg.opp.map(stName).join('、')}</b><br>🏆 過關：<b style="color:#b3261e">總資產第一名</b>${bt.length?`<br>🎒 錦囊：${bt.join('、')}`:''}</div>`,buttons:[{t:'知道了',v:1}]});};}
     const txt=G.story.stage===S.stages.length-1?`⚔️ 最終關 ${G.story.stage+1}/${S.stages.length}`:`📜 第 ${G.story.stage+1}/${S.stages.length} 關`;if(b.textContent!==txt)b.textContent=txt;b.className=g.diff;}catch(e){}},600);})();
+/* 本關資訊（📋本關）的「關卡」格 */
+window.stStageInfo=function(){try{if(!G||!G.story||!STORY[G.story.cid])return null;const S=STORY[G.story.cid],g=S.stages[G.story.stage];if(!g)return null;return {n:G.story.stage+1,N:S.stages.length,diff:g.diff,fin:G.story.stage===S.stages.length-1};}catch(e){return null;}};
 try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,arguments);if(G&&G.story)setTimeout(afterGame,50);return r;};}catch(e){}
 /* 標題畫面：故事模式放第一個；單人模式加註「單人」 */
 function addBtn(){const mo=document.querySelector('#title .tt-mode[data-mode="mono"]');if(!mo)return;const P=mo.parentNode;let b=document.querySelector('#ttStory');
