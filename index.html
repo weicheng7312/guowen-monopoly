@@ -113,7 +113,7 @@ button{font-family:inherit}
 #panel{width:350px;flex:none;display:flex;flex-direction:column;gap:8px}
 .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:var(--card);border-radius:18px;padding:8px 12px;border:2px solid var(--line)}
 .topbar .rd{font-size:18px;flex:1 1 100%}
-.zoom button{white-space:nowrap}.topbar .rd small{font-size:13px;opacity:.7}
+.zoom button{white-space:nowrap}.topbar .zoom{flex-wrap:wrap;row-gap:4px;max-width:100%}.tbbr{flex-basis:100%;height:0}@media (min-width:761px){.topbar .zoom{gap:3px}.topbar .zoom button{width:31px}.topbar #infoBtn,.topbar #fitBtn{padding:0 6px!important}}.topbar .rd small{font-size:13px;opacity:.7}
 .leave{border:0;background:#ffe1e1;color:#c0392b;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:14px}
 .pc{display:flex;gap:8px;background:var(--card);border-radius:18px;padding:7px 9px;border:2.5px solid var(--line);position:relative}
 .pc.on{border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
@@ -658,7 +658,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
   <div class="gwrap">
     <div id="boardWrap"><div id="board"><div id="deco"></div><svg id="bsvg"></svg><div id="cells"></div><div id="toks"></div><div id="fxl"></div></div></div>
     <div id="panel">
-      <div class="topbar"><div class="rd" id="roundInfo"></div><div class="zoom"><button id="infoBtn" title="本關資訊：地圖、集章、特殊空地" style="width:auto;padding:0 8px;font-size:13px">📋本關</button><button id="sndBtn" title="音效">🔊</button><button id="bgmBtn" title="背景音樂">🎵</button><button id="panoBtn" title="全景圖">🗺️</button><button id="fitBtn" title="縮小看全部地圖" style="width:auto;padding:0 8px;font-size:13px">🔍全圖</button><button id="zoomOut">➖</button><button id="zoomIn">➕</button></div><button class="leave" id="saveBtn" style="background:#2f8a6a;color:#fff;margin-right:6px">💾 存檔</button><button class="leave" id="leaveBtn">🚪 離開</button></div>
+      <div class="topbar"><div class="rd" id="roundInfo"></div><div class="zoom"><button id="infoBtn" title="本關資訊：地圖、集章、特殊空地" style="width:auto;padding:0 8px;font-size:13px">📋本關</button><button id="sndBtn" title="音效">🔊</button><button id="bgmBtn" title="背景音樂">🎵</button><button id="panoBtn" title="全景圖">🗺️</button><button id="fitBtn" title="縮小看全部地圖" style="width:auto;padding:0 8px;font-size:13px">🔍全圖</button><button id="zoomOut">➖</button><button id="zoomIn">➕</button><button id="rankBtn" title="目前排名">🏆</button></div><div class="tbbr"></div><button class="leave" id="saveBtn" style="background:#2f8a6a;color:#fff;margin-right:6px">💾 存檔</button><button class="leave" id="leaveBtn">🚪 離開</button></div>
       <div class="actbox" id="actbox"></div>
       <div class="players" id="players"></div>
       <div class="cellinfo" id="cellinfo">💡 點格子看簡介，按住 1 秒看詳細效果・按「📋本關」看集章和特殊空地</div>
@@ -2058,6 +2058,7 @@ function showPanorama(mark){
 function setFit(v){if(!G)return;G.fit=v;$('#fitBtn').textContent=v?'🔎放大':'🔍全圖';renderBoard(true);if(!v)follow(curP());}
 $('#fitBtn').onclick=()=>setFit(!G.fit);
 $('#panoBtn').onclick=()=>{if(!MR)showPanorama();};
+$('#rankBtn').onclick=()=>{try{sfx.click();}catch(e){}showRank();};
 $('#zoomIn').onclick=()=>{if(!G)return;if(G.fit){setFit(false);return;}G.zoom=Math.min(1.8,(G.zoom||1)+.2);renderBoard(true);};
 $('#zoomOut').onclick=()=>{if(!G)return;if(G.fit)return;if((G.zoom||1)<=.45){setFit(true);return;}G.zoom=Math.max(.4,(G.zoom||1)-.2);renderBoard(true);};
 addEventListener('resize',()=>{if(G&&$('#game').classList.contains('on'))renderBoard(true);});
@@ -3058,6 +3059,11 @@ function gameOver(fromNet){
   $('#endov').classList.add('on');sfx.gameEnd();
   const g=GAME;setTimeout(()=>{if(g!==GAME)return;$('#endov').classList.remove('on');showResults();},2800);
 }
+/* 遊戲中隨時看目前排名（和結算畫面同樣的算法） */
+function showRank(){if(!G||!G.players)return;const r=G.players.slice().sort((a,b)=>total(b)-total(a));let rk=0,prev=null;
+  const rows=r.map((p,i)=>{const t=total(p);if(t!==prev){rk=i;prev=t;}const sn=G.stamps?(p.stamps||[]).filter(x=>G.stamps.includes(x)).length:0;
+    return `<div class="rk ${rk===0?'first':''}" style="padding:8px 10px;gap:8px"><div class="no">${['🥇','🥈','🥉','🎖️'][rk]||'🎖️'}</div>${avatar(p.char.id)}<div style="flex:1;min-width:0"><div class="rn" style="color:${p.color};font-size:18px">${p.name}${p.nick?'（'+p.nick+'）':''} ${p.cpu?'🤖':'🙋'}${p.out?' 😵':''}</div><div class="rs" style="font-size:13px;line-height:1.55"><span style="white-space:nowrap">💰 資金 ${fmt(p.money)}</span>　<span style="white-space:nowrap">🏠 地產 ${fmt(landVal(p))}</span><br><span style="white-space:nowrap">❤️ 生命 ${p.hp}×1000</span>${G.stamps?`　<span style="white-space:nowrap">📮 集章 ${sn}/${G.stamps.length}</span>`:''}</div></div><div class="rt" style="font-size:20px">${fmt(t)}<br><small style="font-size:11px">總資產</small></div></div>`;}).join('');
+  localModal({title:`🏆 目前排名（第 ${G.round} / ${G.rounds} 回合）`,cls:'wide',html:`<div class="podium" style="gap:8px">${rows}</div><div style="font-size:12px;color:#8a6a4a;text-align:center;margin-top:8px">總資產＝資金＋地產＋生命值×1000（集章要到結算才加 10,000）</div>`,buttons:[{t:'關閉',v:1,cls:'sec'}]});}
 function showResults(){
   $('#overH').textContent='🏆 遊戲結束';$('#overSub').textContent='總資產 = 資金 + 土地與房子 + 生命值 × 1000';
   const r=G.players.slice().sort((a,b)=>total(b)-total(a));
@@ -3933,7 +3939,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261228u"></script>
+<script src="net.js?v=20261228v"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3942,16 +3948,16 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261228u"></script>
-<script src="mini.js?v=20261228u"></script>
-<script src="cos.js?v=20261228u"></script>
-<script src="cup.js?v=20261228u"></script>
-<script src="story.js?v=20261228u"></script>
-<script src="cards.js?v=20261228u"></script>
-<script src="maps2.js?v=20261228u"></script>
-<script src="maps3.js?v=20261228u"></script>
-<script src="maps4.js?v=20261228u"></script>
-<script src="guide.js?v=20261228u"></script>
-<script src="ji36art.js?v=20261228u"></script>
+<script src="ext.js?v=20261228v"></script>
+<script src="mini.js?v=20261228v"></script>
+<script src="cos.js?v=20261228v"></script>
+<script src="cup.js?v=20261228v"></script>
+<script src="story.js?v=20261228v"></script>
+<script src="cards.js?v=20261228v"></script>
+<script src="maps2.js?v=20261228v"></script>
+<script src="maps3.js?v=20261228v"></script>
+<script src="maps4.js?v=20261228v"></script>
+<script src="guide.js?v=20261228v"></script>
+<script src="ji36art.js?v=20261228v"></script>
 </body>
 </html>

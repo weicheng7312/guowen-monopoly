@@ -776,8 +776,8 @@ def({id:'wuyi',name:'物以類聚',icon:'🧺',bg:'sea',kind:'score',limit:()=>1
     const twrap=mk('div','display:flex;justify-content:center;margin-bottom:2px');
     A.stage.append(twrap,item,bar,bwrap,trash,sty);
     /* 籃子放在哪一邊，就按哪一個方向：上面的按 ⬆️、左右的按 ⬅️ ➡️、下面的丟棄按 ⬇️ */
-    const mkB=(c,ar,wide)=>{const b=mk('button');b.className='mgbtn sec';b.style.cssText=wide?'width:min(190px,54vw);height:78px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px':'width:min(140px,28vw);height:120px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px';
-      b.innerHTML=wide?`<span style="font-size:34px">🧺</span><span>${esc(c[0])}</span><small style="opacity:.6">${ar}</small>`:`<span style="font-size:40px">🧺</span>${esc(c[0])}<small style="opacity:.6">${ar}</small>`;
+    const mkB=(c,ar,wide)=>{const b=mk('button');b.className='mgbtn sec';b.style.cssText=wide?'width:min(190px,54vw);height:84px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px 4px':'width:min(140px,30vw);height:120px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 4px';
+      b.innerHTML=wide?`<span style="font-size:32px;line-height:1.1">🧺</span><span style="white-space:nowrap">${esc(c[0])} <small style="opacity:.6">${ar}</small></span>`:`<span style="font-size:40px;line-height:1.1">🧺</span><span style="white-space:nowrap">${esc(c[0])}</span><small style="opacity:.6">${ar}</small>`;
       b.onclick=()=>put(c,b);return b;};
     const drawB=()=>{bwrap.innerHTML='';twrap.innerHTML='';
       if(cats.length>=3){twrap.appendChild(mkB(cats[1],'⬆️',true));bwrap.appendChild(mkB(cats[0],'⬅️'));bwrap.appendChild(mkB(cats[2],'➡️'));}
