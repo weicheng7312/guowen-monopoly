@@ -102,7 +102,9 @@ function man(P,x,y,s=1,o={}){const u=U(P),dir=o.dir||1,rb=u(o.robe||'robeB'),hc=
     up:[[9,-36,'q8 -10 8 -22',17,-58],[-9,-36,'q-8 6 -9 18',-18,-12]],
     both:[[9,-36,'q8 -10 10 -22',19,-58],[-9,-36,'q-8 -10 -10 -22',-19,-58]],
     hold:[[9,-36,'q6 8 0 14',9,-22],[-9,-36,'q-6 8 0 14',-9,-22]],
-    wave:[[9,-36,'q10 -6 14 -18',23,-54],[-9,-36,'q-8 6 -9 18',-18,-12]]}[arm]||[];
+    wave:[[9,-36,'q10 -6 14 -18',23,-54],[-9,-36,'q-8 6 -9 18',-18,-12]],
+    runA:[[9,-36,'q11 3 12 -7',21,-43],[-9,-36,'q-8 4 -14 10',-23,-26]],
+    runB:[[9,-36,'q9 5 14 10',23,-26],[-9,-36,'q-11 3 -12 -7',-21,-43]]}[arm]||[];
   H.forEach(([sx,sy,q,hx,hy])=>{A+=sl(`M${sx} ${sy} ${q}`)+hand(hx,hy);});
   const handPos=(H[0]||[0,0,0,0,0]).slice(3);
   /* 拿的東西（畫在右手） */
@@ -116,16 +118,20 @@ function man(P,x,y,s=1,o={}){const u=U(P),dir=o.dir||1,rb=u(o.robe||'robeB'),hc=
   else if(o.hold==='hoe')hold=`<path d="M${hx} ${hy} l-6 30" stroke="#8d6e63" stroke-width="2.2"/><path d="M${hx-6} ${hy+30} l-7 -2 l1 4z" fill="${u('iron')}"/>`;
   else if(o.hold==='cup2')hold=`<g transform="translate(${hx+2} ${hy-3})"><ellipse cx="0" cy="0" rx="4" ry="2" fill="#d7a64a"/><path d="M-4 0 q4 6 8 0" fill="#c48a2a"/></g>`;
   const beard=o.beard?`<path d="M-4 -46 q4 ${o.beard==='long'?14:7} 8 0z" fill="${o.old?'#e8e8ee':'#4a4038'}"/>`:'';
-  const skirt=o.lady?`<path d="M-16 0 l5 -38 q11 -7 22 0 l5 38z" fill="${rb}"/>`:`<path d="M-14 0 l4 -38 q10 -6 20 0 l4 38z" fill="${rb}"/>`;
+  const LG={bow:[['M-4 -11 L-15 -1',-16,-1,0],['M4 -11 Q12 -9 14 -1',16,-1,0]],
+    run:[['M-4 -11 Q-10 -5 -18 -7',-20,-7,-25],['M4 -11 Q15 -13 12 -4',14,-3,0]],
+    run2:[['M-4 -11 Q-6 -3 -14 -9',-16,-10,-35],['M4 -11 Q12 -6 16 -1',18,-1,0]]}[o.legs];
+  const legs=LG?LG.map(([d,fx,fy,r])=>`<path d="${d}" stroke="#4a3f4f" stroke-width="5.5" stroke-linecap="round" fill="none"/><ellipse cx="${fx}" cy="${fy}" rx="4" ry="2.2" fill="#2a2228" transform="rotate(${r} ${fx} ${fy})"/>`).join(''):'';
+  const skirt=LG?`${legs}<path d="M-13 -9 l3 -29 q10 -6 20 0 l3 29z" fill="${rb}"/>`:o.lady?`<path d="M-16 0 l5 -38 q11 -7 22 0 l5 38z" fill="${rb}"/>`:`<path d="M-14 0 l4 -38 q10 -6 20 0 l4 38z" fill="${rb}"/>`;
   return `<g transform="translate(${x} ${y}) scale(${s*dir} ${s})">
-   <ellipse cx="0" cy="1" rx="13" ry="2.6" fill="rgba(0,0,0,.16)"/>${skirt}<path d="M-14 0 h28" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+   <ellipse cx="0" cy="1" rx="${LG?18:13}" ry="2.6" fill="rgba(0,0,0,.16)"/><g transform="rotate(${o.lean||0} 0 -6)">${skirt}${LG?'':'<path d="M-14 0 h28" stroke="rgba(0,0,0,.25)" stroke-width="2"/>'}
    <path d="M-3 -38 l3 10 l3 -10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.8"/>${o.belt?`<rect x="-11" y="-24" width="22" height="3" fill="${o.belt}"/>`:''}
    ${A}${hold}
    <circle cx="0" cy="-50" r="11" fill="${u('face')}"/>
    ${bald?'':`<path d="M-11 -52 q2 -12 11 -12 q9 0 11 12 q-6 -6 -11 -6 t-11 6z" fill="${hc}"/>`}${o.lady?`<path d="M-11 -50 q-2 10 -1 14 M11 -50 q2 10 1 14" stroke="${hc}" stroke-width="3"/>`:''}
    <circle cx="4" cy="-50" r="1.4" fill="#3a2a20"/><circle cx="-3" cy="-50" r="1.4" fill="#3a2a20"/>
    ${o.mood==='sad'?'<path d="M-1 -43 q2 -1.5 4 0" stroke="#a05a3a" stroke-width="1.2" fill="none"/>':o.mood==='o'?'<ellipse cx="1" cy="-43" rx="1.6" ry="2" fill="#a05a3a"/>':'<path d="M-1 -44 q2 1.8 4 0" stroke="#a05a3a" stroke-width="1.2" fill="none"/>'}
-   <circle cx="7" cy="-45" r="2" fill="rgba(240,120,120,.35)"/>${beard}${h}${o.extra||''}</g>`;}
+   <circle cx="7" cy="-45" r="2" fill="rgba(240,120,120,.35)"/>${beard}${h}${o.extra||''}</g></g>`;}
 const kid=(P,x,y,s=.75,o={})=>man(P,x,y,s,{hat:'topknot',...o});
 /* ---------- 動物 ---------- */
 function tiger(P,x,y,s=1,dir=1){const u=U(P);return `<g transform="translate(${x} ${y}) scale(${s*dir} ${s})"><ellipse cx="0" cy="2" rx="20" ry="3" fill="rgba(0,0,0,.15)"/>
@@ -135,6 +141,19 @@ function tiger(P,x,y,s=1,dir=1){const u=U(P);return `<g transform="translate(${x
  <circle cx="18" cy="-18" r="10" fill="${u('fur')}"/><circle cx="12" cy="-27" r="3.2" fill="${u('fur')}"/><circle cx="23" cy="-27" r="3.2" fill="${u('fur')}"/>
  <ellipse cx="21" cy="-14" rx="5.5" ry="4" fill="#fff3e0"/><circle cx="15" cy="-20" r="1.3" fill="#222"/><circle cx="22" cy="-20" r="1.3" fill="#222"/><path d="M19 -15 l2 1.5 l2 -1.5" stroke="#222" stroke-width="1" fill="none"/>
  <path d="M14 -25 l2 3 M18 -27 v3" stroke="#3a2a20" stroke-width="1.3"/></g>`;}
+function tigerS(P,x,y,s=1,dir=1){const u=U(P),dk='#3a2a20',far='#d9822b';return `<g transform="translate(${x} ${y}) scale(${s*dir} ${s})"><ellipse cx="2" cy="1" rx="30" ry="3.2" fill="rgba(0,0,0,.15)"/>
+ <path d="M-26 -20 q-12 -2 -15 -13 q-2 -7 3 -10" stroke="${u('fur')}" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M-37 -26 l4 -2 M-39 -33 l4 -1 M-36 -41 l3 2" stroke="${dk}" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M-14 -14 L-8 -1 M16 -14 L22 -1" stroke="${far}" stroke-width="6.5" stroke-linecap="round"/><ellipse cx="-7" cy="-.5" rx="3.6" ry="2" fill="${far}"/><ellipse cx="23" cy="-.5" rx="3.6" ry="2" fill="${far}"/>
+ <path d="M-27 -16 q-1 -14 18 -14 h18 q16 0 19 10 q2 9 -6 11 h-38 q-11 0 -11 -7z" fill="${u('fur')}"/>
+ <path d="M-20 -7 q16 5 34 0" stroke="#fff3e0" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M-20 -14 q-6 6 -5 13 M8 -13 q-1 7 -3 13" stroke="${u('fur')}" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="-25" cy="-.5" rx="4" ry="2.2" fill="${u('fur')}"/><ellipse cx="5" cy="-.5" rx="4" ry="2.2" fill="${u('fur')}"/>
+ <path d="M-20 -29 q3 6 0 11 M-11 -30 q3 7 0 13 M-2 -30 q3 7 0 13 M7 -30 q3 7 0 12 M-25 -24 q4 3 3 7" stroke="${dk}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+ <path d="M14 -26 q6 -6 12 -4 l2 12 q-8 3 -14 0z" fill="${u('fur')}"/>
+ <circle cx="31" cy="-29" r="10.5" fill="${u('fur')}"/><circle cx="25" cy="-38" r="3.6" fill="${u('fur')}"/><circle cx="25" cy="-38" r="1.6" fill="#f2a9a0"/><circle cx="33" cy="-39" r="3.4" fill="${u('fur')}"/><circle cx="33" cy="-39" r="1.5" fill="#f2a9a0"/>
+ <ellipse cx="38" cy="-24" rx="6.5" ry="4.6" fill="#fff3e0"/><path d="M42 -28 l3 1 l-1.5 2.4z" fill="#3a2a20"/><path d="M41 -23 q2 2 4 0" stroke="#3a2a20" stroke-width=".9" fill="none"/>
+ <circle cx="34" cy="-31" r="2.1" fill="#2a2a20"/><circle cx="34.6" cy="-31.7" r=".7" fill="#fff"/>
+ <path d="M27 -36 l5 0 M27 -33.5 l4 0 M28.5 -38 v4.5" stroke="${dk}" stroke-width="1.2" stroke-linecap="round"/><path d="M22 -28 l4 1 M22 -24 l4 0" stroke="${dk}" stroke-width="1.4" stroke-linecap="round"/>
+ <path d="M38 -22 l7 1 M38 -21 l6 3" stroke="#fff" stroke-width=".6"/></g>`;}
 function rabbit(P,x,y,s=1,dir=1,dazed){return `<g transform="translate(${x} ${y}) scale(${s*dir} ${s})"><ellipse cx="0" cy="1" rx="9" ry="2" fill="rgba(0,0,0,.15)"/>
  <ellipse cx="0" cy="-6" rx="9" ry="7" fill="#fafafa"/><circle cx="-8" cy="-8" r="3" fill="#fff"/><circle cx="7" cy="-13" r="6" fill="#fafafa"/>
  <ellipse cx="5" cy="-24" rx="2" ry="7" fill="#fafafa"/><ellipse cx="9" cy="-23" rx="2" ry="7" transform="rotate(14 9 -23)" fill="#fafafa"/><ellipse cx="5" cy="-24" rx=".9" ry="5" fill="#f8bbd0"/>
@@ -157,10 +176,10 @@ function svg(id,body){return `<svg viewBox="0 0 200 130" xmlns="http://www.w3.or
 const tag=(x,y,t,c='#8e2a1f',fs=7)=>`<g transform="translate(${x} ${y})"><rect x="${-t.length*fs*.55-3}" y="-${fs+2}" width="${t.length*fs*1.1+6}" height="${fs+5}" rx="2" fill="#fff8e6" stroke="${c}" stroke-width=".8"/><text x="0" y="0" font-size="${fs}" text-anchor="middle" fill="${c}" font-weight="900" font-family="serif">${t}</text></g>`;
 
 const A={};
-window.__SAH={PAL,U,tuft,flower,stone,crack,cloud,bird,pine,tree,bamboo,reeds,lantern,coin,sparkle,moon,stars,ripple,land,corners,wall,water,man,kid,tiger,rabbit,sheep,horse,crane,fish,boat,house,pavilion,willow,svg,rng,tag,A};
+window.__SAH={PAL,U,tuft,flower,stone,crack,cloud,bird,pine,tree,bamboo,reeds,lantern,coin,sparkle,moon,stars,ripple,land,corners,wall,water,man,kid,tiger,tigerS,rabbit,sheep,horse,crane,fish,boat,house,pavilion,willow,svg,rng,tag,A};
 window.SCRART=A;
 })();
-(function(){const {PAL,U,tuft,flower,stone,crack,cloud,bird,pine,tree,bamboo,reeds,lantern,coin,sparkle,moon,stars,ripple,land,corners,wall,water,man,kid,tiger,rabbit,sheep,horse,crane,fish,boat,house,pavilion,willow,svg,rng,tag,A}=window.__SAH;
+(function(){const {PAL,U,tuft,flower,stone,crack,cloud,bird,pine,tree,bamboo,reeds,lantern,coin,sparkle,moon,stars,ripple,land,corners,wall,water,man,kid,tiger,tigerS,rabbit,sheep,horse,crane,fish,boat,house,pavilion,willow,svg,rng,tag,A}=window.__SAH;
 /* ---------- 01～15 成語卡 ---------- */
 A['01']=()=>{const P='a01',u=U(P),R=rng(11);return svg('01',land(P,R,{clouds:0,gy:102})
  +`<path d="M0 0 h110 v44 q-40 10 -110 0z" fill="rgba(90,100,130,.55)"/><g fill="#7d8aa8"><ellipse cx="30" cy="18" rx="26" ry="10"/><ellipse cx="62" cy="14" rx="22" ry="10"/><ellipse cx="92" cy="20" rx="20" ry="8"/></g>`
@@ -205,11 +224,11 @@ A['06']=()=>{const P='a06',u=U(P),R=rng(66);return svg('06',land(P,R,{gy:98})
  +man(P,98,118,.72,{robe:'robeBr',hat:'straw',arm:'fwd',dir:1,extra:`<path d="M27 -30 l7 -6" stroke="#8d6e63" stroke-width="2"/><rect x="30" y="-40" width="8" height="5" rx="1" fill="${u('iron')}"/>`})
  +`<path d="M106 96 h-12 M108 104 h-14" stroke="#c99263" stroke-width="2.4"/>`+corners(P,R,{}));};
 A['07']=()=>{const P='a07',u=U(P),R=rng(77);return svg('07',land(P,R,{gy:104,clouds:2})
- +`<path d="M60 70 L176 30" stroke="#8d6e63" stroke-width="1.3" stroke-dasharray="2 3"/>`
- +`<g transform="translate(140 42) rotate(-20)"><path d="M-10 0 q5 -8 10 0 q5 -8 10 0" stroke="#5d4037" stroke-width="3" fill="none"/><circle cx="0" cy="1" r="2.6" fill="#5d4037"/></g><g transform="translate(162 34) rotate(-20)"><path d="M-9 0 q4 -7 9 0 q5 -7 9 0" stroke="#4e342e" stroke-width="3" fill="none"/><circle cx="0" cy="1" r="2.4" fill="#4e342e"/></g>`
- +`<path d="M172 32 l10 -3 M178 26 l4 3" stroke="#795548" stroke-width="1.5"/>`+sparkle(150,36,.9)+sparkle(170,26,.7)
- +man(P,60,116,.82,{robe:'robeR',hat:'helm',arm:'fwd',extra:`<path d="M26 -46 q-10 16 0 32" stroke="#6d4c41" stroke-width="2" fill="none"/><path d="M26 -46 l0 32" stroke="#ddd" stroke-width=".6"/><path d="M20 -30 l14 -6" stroke="#5d4037" stroke-width="1.4"/>`})
- +bird(40,30,1.2)+bird(110,22,.9)+corners(P,R,{}));};
+ +`<path d="M84 72 L176 23" stroke="#8d6e63" stroke-width="1.3" stroke-dasharray="2 3"/><path d="M176 23 l8 -4 l-3 6z" fill="#795548"/><path d="M168 27 l-3 -4 M170 26 l-2 -4" stroke="#c62828" stroke-width="1.2"/>`
+ +`<g transform="translate(140 42) rotate(-20)"><path d="M-10 0 q5 -8 10 0 q5 -8 10 0" stroke="#5d4037" stroke-width="3" fill="none"/><circle cx="0" cy="1" r="2.6" fill="#5d4037"/></g><g transform="translate(161 31) rotate(-20)"><path d="M-9 0 q4 -7 9 0 q5 -7 9 0" stroke="#4e342e" stroke-width="3" fill="none"/><circle cx="0" cy="1" r="2.4" fill="#4e342e"/></g>`
+ +sparkle(150,36,.9)+sparkle(170,22,.7)
+ +man(P,58,116,.82,{robe:'robeR',hat:'helm',arm:'none',legs:'bow',belt:'#7a1f1f',extra:`<path d="M9 -37 L28 -52" stroke="url(#${P}robeR)" stroke-width="7" stroke-linecap="round"/><path d="M38 -39 Q47 -66 16 -66" stroke="#6d4c41" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 -39 L16 -66" stroke="#eee" stroke-width=".7"/><circle cx="28" cy="-52" r="3.6" fill="url(#${P}face)"/><path d="M-9 -36 Q-21 -37 -12 -45" stroke="url(#${P}robeR)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-12" cy="-45" r="3.4" fill="url(#${P}face)"/>`})
+ +bird(40,30,1.2)+bird(108,22,.9)+corners(P,R,{}));};
 A['08']=()=>{const P='a08',u=U(P),R=rng(88);return svg('08',land(P,R,{gy:96})
  +`<g opacity=".9">${[20,40,60].map((x,i)=>`<path d="M${x} 98 h12 v-2 h-12z" fill="#8bc34a"/>`).join('')}</g>`
  +man(P,40,104,.42,{robe:'robeBr',hat:'straw',arm:'hold',hold:'hoe'})+man(P,70,102,.4,{robe:'robeBr',hat:'straw',arm:'hold',hold:'hoe',dir:-1})
@@ -220,7 +239,7 @@ A['08']=()=>{const P='a08',u=U(P),R=rng(88);return svg('08',land(P,R,{gy:96})
 A['09']=()=>{const P='a09',u=U(P),R=rng(99);return svg('09',land(P,R,{gy:100,farc:'mtnB',amp:40})
  +pine(P,150,100,1.2)+pine(P,170,104,1)+pine(P,186,98,1.3)+pine(P,132,102,.8)
  +`<g transform="translate(46 114)"><rect x="-18" y="-26" width="36" height="26" fill="none" stroke="${u('wood')}" stroke-width="2.4"/>${[-10,-2,6,14].map(x=>`<path d="M${x} -26 v26" stroke="${u('wood')}" stroke-width="2"/>`).join('')}<path d="M18 -26 l14 -8 v26 l-14 8" fill="none" stroke="${u('wood')}" stroke-width="2"/></g>`
- +tiger(P,112,112,.95,1)+`<path d="M86 100 l-8 -2 M86 106 l-9 0" stroke="#a07a4a" stroke-width="1.2" stroke-linecap="round"/>`
+ +tigerS(P,114,114,1,1)+`<path d="M78 98 l-8 -1 M80 104 l-10 0 M78 110 l-8 1" stroke="#a07a4a" stroke-width="1.2" stroke-linecap="round"/>`
  +man(P,22,116,.66,{robe:'robeG',hat:'cap',arm:'wave'})+bird(150,30)+bird(160,24,.8)+corners(P,R,{}));};
 A['11']=()=>{const P='a11',u=U(P),R=rng(111);return svg('11',land(P,R,{gy:98})
  +`<g opacity=".8">${Array.from({length:12},(_,i)=>`<path d="M${120+i*7} 112 l2 -10 l2 10" fill="#7cb342"/>`).join('')}</g>`
@@ -241,8 +260,9 @@ A['12']=()=>{const P='a12',u=U(P),R=rng(121);return svg('12',`<rect width="200" 
 A['13']=()=>{const P='a13',u=U(P),R=rng(131);return svg('13',land(P,R,{gy:96,clouds:2})
  +`<path d="M0 106 h200 v14 h-200z" fill="#e57d50"/><path d="M0 106 h200 M0 113 h200 M0 120 h200" stroke="#fff" stroke-width=".8" opacity=".7"/>`
  +`<g transform="translate(178 96)"><rect x="-1" y="0" width="2" height="24" fill="#fff"/><rect x="0" y="0" width="16" height="9" fill="#fff"/>${[0,4,8,12].map(x=>`<rect x="${x}" y="0" width="2" height="4.5" fill="#222"/><rect x="${x+2}" y="4.5" width="2" height="4.5" fill="#222"/>`).join('')}</g>`
- +man(P,120,118,.7,{robe:'robeB',hat:'topknot',arm:'fwd',mood:'sad'})
- +man(P,150,118,.74,{robe:'robeR',hat:'topknot',arm:'both'})+`<path d="M120 86 h-18 M122 94 h-24 M118 102 h-16" stroke="#fff" stroke-width="1.6" opacity=".9" stroke-linecap="round"/>`
+ +man(P,104,117,.7,{robe:'robeB',hat:'topknot',arm:'runB',legs:'run2',lean:7,mood:'o'})+`<path d="M98 76 q2 -4 5 -2 M106 74 l1 -5" stroke="#555" stroke-width="1" fill="none" stroke-linecap="round"/>`
+ +`<path d="M134 86 h-12 M132 94 h-14 M134 102 h-10" stroke="#fff" stroke-width="1.8" opacity=".95" stroke-linecap="round"/><g fill="#e9d9c4" opacity=".8"><circle cx="131" cy="116" r="3"/><circle cx="126" cy="114" r="2.2"/><circle cx="122" cy="117" r="1.6"/></g>`
+ +man(P,146,117,.74,{robe:'robeR',hat:'topknot',arm:'runA',legs:'run',lean:11})
  +`<g transform="translate(40 120)">${[0,1,2,3].map(i=>`<rect x="${-14+i*2}" y="${-6-i*6}" width="${28-i*4}" height="5" rx="2.5" fill="${u('wood2')}" stroke="#7d4f2a" stroke-width=".6"/>`).join('')}<rect x="-4" y="-34" width="18" height="5" rx="2.5" fill="#d7a86e" stroke="#7d4f2a" stroke-width=".6" transform="rotate(-8 5 -32)"/></g>`
  +sparkle(46,22,.7)+corners(P,R,{}));};
 A['14']=()=>{const P='a14',u=U(P),R=rng(141);return svg('14',land(P,R,{clouds:0,gy:100,sun:[150,30]})
@@ -266,7 +286,7 @@ A['10']=()=>{const P='a10',u=U(P),R=rng(101);const body='M150 40 C120 30 120 74 
  +`<g stroke="#23795a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M100 76 l-4 8 m4 -8 l2 8 m-2 -8 l6 6"/><path d="M50 102 l-4 8 m4 -8 l2 8 m-2 -8 l6 5"/></g><path d="M14 78 q-8 -6 -6 -14 q4 6 10 6z" fill="#e8553f"/>`
  +`<g transform="translate(66 34)"><path d="M0 6 q-2 -14 14 -16 q14 -2 22 6 q6 6 2 14 q-8 8 -22 8 q-14 0 -16 -12z" fill="${u('dragon')}"/><path d="M2 10 q-8 2 -14 -2 q4 8 14 8z" fill="${u('dragon')}"/><path d="M-12 8 q6 6 16 6" stroke="#8e2a1f" stroke-width="1.8" fill="none"/><path d="M30 -6 q6 -12 16 -12 q-8 4 -10 14z" fill="#f2c45a"/><path d="M22 -8 q2 -12 10 -16 q-4 6 -4 16z" fill="#f2c45a"/><path d="M-6 4 q-14 -8 -22 0" stroke="#f2c45a" stroke-width="1.6" fill="none"/><path d="M-4 12 q-12 6 -18 14" stroke="#f2c45a" stroke-width="1.6" fill="none"/><path d="M24 16 q8 6 16 2" stroke="#e8553f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="2" r="12" fill="url(#${P}glow)"/><circle cx="12" cy="2" r="5" fill="#fff"/><circle cx="11" cy="2.5" r="2.8" fill="#1d1b22"/><circle cx="10" cy="1.4" r="1" fill="#fff"/></g>`
  +`<g stroke="#ffcf3a" stroke-width="2" stroke-linecap="round"><path d="M78 18 v-5 M90 22 l5 -4 M66 22 l-5 -4"/></g>`+sparkle(100,26)+sparkle(56,20,.7)
- +man(P,128,116,.95,{robe:'robeB',hat:'cap',arm:'none',beard:1,extra:`<path d="M-4 -40 q-14 -16 -26 -30" stroke="url(#${P}robeB)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-30" cy="-70" r="3.5" fill="url(#${P}face)"/><path d="M-30 -70 l-14 -15" stroke="#6b4020" stroke-width="2.2" stroke-linecap="round"/><path d="M-44 -85 l-4 -4 l1 5z" fill="#1d1b22"/><path d="M8 -36 q8 6 6 16" stroke="url(#${P}robeB)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="14" cy="-19" r="3.2" fill="url(#${P}face)"/><rect x="10" y="-20" width="9" height="7" rx="2" fill="#5a3d22"/><ellipse cx="14.5" cy="-19.5" rx="4" ry="1.5" fill="#1d1b22"/>`,dir:1}));};
+ +man(P,112,116,.95,{robe:'robeB',hat:'cap',arm:'none',beard:1,dir:-1,extra:`<path d="M-8 -36 q-8 6 -6 16" stroke="url(#${P}robeB)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-14" cy="-19" r="3.2" fill="url(#${P}face)"/><rect x="-19" y="-20" width="9" height="7" rx="2" fill="#5a3d22"/><ellipse cx="-14.5" cy="-19.5" rx="4" ry="1.5" fill="#1d1b22"/><path d="M8 -37 Q21 -44 20 -56 Q20 -64 23 -70" stroke="url(#${P}robeB)" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M23 -70 L32 -82" stroke="#6b4020" stroke-width="2.2" stroke-linecap="round"/><path d="M32 -82 l2.5 -4 l-4.2 1.6z" fill="#1d1b22"/><circle cx="23" cy="-70" r="3.6" fill="url(#${P}face)"/>`}));};
 /* ---------- 16～36 角色代表作 ---------- */
 A['16']=()=>{const P='a16',u=U(P),R=rng(161);return svg('16',`<rect width="200" height="130" fill="${u('dusk')}"/>`+cloud(150,20,.6,.8)
  +`<path d="${'M0 80 Q40 50 80 74 T160 62 T200 70 V130 H0z'}" fill="#c9a98a" opacity=".55"/>`
@@ -507,7 +527,7 @@ A['56']=()=>{const P='a56',u=U(P),R=rng(561);return svg('56',land(P,R,{gy:98,amp
 A['57']=()=>{const P='a57',u=U(P),R=rng(571);return svg('57',`<rect width="200" height="130" fill="${u('skyN')}"/>`+stars(R,30,70)+moon(P,160,26,11,1)
  +`<path d="M0 84 L30 60 L54 78 L80 50 L104 74 L130 56 L160 76 L200 62 V100 H0z" fill="#2b3560"/>`
  +`<path d="M0 98 Q50 90 100 96 T200 94 V130 H0z" fill="#e9e4d6"/><path d="M0 110 Q60 104 120 110 T200 108" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`
- +horse(P,100,118,1.25,1,'#a1887f','#4e342e').replace('</g>',`<path d="M14 -24 l8 -14" stroke="#ffd54f" stroke-width="1.6"/><path d="M30 -32 h6" stroke="#ffd54f" stroke-width="1.6"/><circle cx="30" cy="-33" r="1.8" fill="#ffd54f"/></g>`)
+ +horse(P,100,118,1.25,1,'#a1887f','#4e342e').replace('</g>',`<g fill="none" stroke="#f2c14e" stroke-width="1.1" stroke-linecap="round"><path d="M23.5 -38.5 L28 -31"/><path d="M28.5 -31.5 Q31.5 -33 34 -30.5"/><path d="M28 -31 Q30 -28.6 32.8 -28.8"/><path d="M22.5 -39.2 Q25 -41 27.5 -40.2"/><path d="M28.6 -30.4 Q22 -27 16.5 -24.5" stroke="#c99a2e" stroke-width=".9"/></g><g fill="#ffd54f" stroke="#b8860b" stroke-width=".3"><circle cx="28.2" cy="-31.2" r="1.15"/><circle cx="23.4" cy="-38.8" r=".9"/><circle cx="31.4" cy="-32.6" r=".7"/></g></g>`)
  +`<path d="M60 112 h-20 M58 104 h-24 M62 96 h-14" stroke="#fff" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>`
  +Array.from({length:6},()=>`<circle cx="${(30+R()*60).toFixed(0)}" cy="${(110+R()*14).toFixed(0)}" r="${(1+R()*1.6).toFixed(1)}" fill="#fff" opacity=".7"/>`).join('')
  +tuft(8,128,1,'#8a8a6a','#aaa98a')+tuft(194,128,1,'#8a8a6a','#aaa98a')+stone(180,129,.8,'#bdb3a0'));};
