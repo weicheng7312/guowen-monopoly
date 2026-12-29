@@ -392,6 +392,7 @@ try{const _ns=netSend;netSend=function(o){try{if(o&&o.t==='st'&&G)o.BO=G.barOwn|
 
 /* ---------- 一局結束：角色勝場紀錄 ---------- */
 try{const _sr=showResults;showResults=function(){
+  try{let net=false;try{net=typeof NET==='object'&&!!NET.role;}catch(e){}if(G&&net&&!G.__scrNet&&isMono()&&!G.story){G.__scrNet=1;const me=G.players.find(meOf);if(me&&me.char){const d=ld();d.net=d.net||{};d.net[me.char.id]=(d.net[me.char.id]||0)+1;sv(d);}}}catch(e){}
   try{if(G&&!G.__scrCounted&&!G.story&&!G.__taint&&isMono()){G.__scrCounted=1;const rk=G.players.slice().sort((a,b)=>total(b)-total(a));const w=rk[0];
     if(w&&meOf(w)&&G.players.length>=3&&!G.__ccheat&&w.char){const d=ld();const before=C.filter(c=>unlocked(c,d)).map(c=>c.id);d.win[w.char.id]=(d.win[w.char.id]||0)+1;sv(d);
       const nw=C.filter(c=>unlocked(c,d)&&!before.includes(c.id));if(nw.length)setTimeout(()=>toast(`📜 解鎖新書卷：${nw.map(dispName).join('、')}（文庫抽得到了）`,3600),2600);}}}catch(e){console.error(e);}
@@ -423,6 +424,21 @@ try{const _os=openSkill;openSkill=async function(p){if(!p||p.char.sk!=='jinnang'
   p.__jn=1;try{applySkill(p,null,null);}finally{delete p.__jn;}await sleep(1300);await jinnang(p);};}catch(e){}
 try{const _ct2=cpuTurn;cpuTurn=async function(p){let lock=false;try{if(p&&p.char.sk==='jinnang'&&p.skill>0&&!p.t.skillBlocked&&!in34(p)&&Math.random()<.6){p.__jn=1;try{applySkill(p,null,null);}finally{delete p.__jn;}await sleep(1300);await jinnang(p);lock=!p.t.skillBlocked;if(lock)p.t.skillBlocked=true;}}catch(e){console.error(e);}
   try{return await _ct2.apply(this,arguments);}finally{if(lock&&p.t)p.t.skillBlocked=false;}};}catch(e){}
+
+
+/* ================= 介面小修正 ================= */
+/* 拖曳／捲動地圖時，6 秒內不要自動把畫面拉回目前玩家 */
+(function(){const w=document.getElementById('boardWrap');if(!w)return;const hold=()=>{try{if(typeof G==='object'&&G)G.noFollowUntil=Date.now()+6000;}catch(e){}};
+  ['touchstart','touchmove','wheel','pointerdown'].forEach(t=>w.addEventListener(t,hold,{passive:true}));
+  w.addEventListener('pointermove',e=>{if(e.buttons)hold();},{passive:true});})();
+/* 「答對／答錯」大卡片出現時：第一下點擊或按鍵只用來關掉它，不會按到下面的題目或按鈕 */
+(function(){let SW=0;const pop=()=>document.querySelector('.ansPop');const kill=()=>document.querySelectorAll('.ansPop').forEach(x=>x.remove());
+  window.addEventListener('pointerdown',e=>{if(!pop())return;e.preventDefault();e.stopImmediatePropagation();kill();SW=Date.now();},true);
+  window.addEventListener('touchstart',e=>{if(!pop()&&Date.now()-SW>600)return;SW=Date.now();kill();},{capture:true,passive:true});
+  ['click','pointerup','mouseup','touchend'].forEach(t=>window.addEventListener(t,e=>{if(Date.now()-SW<500){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false}));
+  window.addEventListener('keydown',e=>{if(!pop())return;e.preventDefault();e.stopImmediatePropagation();kill();},true);})();
+/* 跳出新視窗時，先把還停在畫面上的事件卡片收掉，避免好幾層疊在一起 */
+try{const _lm=localModal;localModal=function(){try{const e=document.getElementById('efx');if(e&&e.classList.contains('on')&&typeof efxClose==='function')efxClose();}catch(_){}return _lm.apply(this,arguments);};}catch(e){}
 
 /* ================= 📚 圖鑑：書卷集・成語解釋 ================= */
 /* 成語卡：意思、出處、典故 */

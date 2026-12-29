@@ -154,7 +154,7 @@ ${C('🌐','多人連線','網站版','房主開房，朋友掃 QR Code 就能�
 <div class="gdn">🃏 完成任務收集「📚 圖鑑 → 卡片」，勾選後就能使用隱藏角色、隱藏地圖和秘技。<br>🔐 在人物選單、地圖選單左上角輸入 <b>4 位數暗號</b>，可以臨時開啟（用到暗號內容的那一局不列入紀錄）。<br>🎮 鍵盤、手把怎麼按，請看「⌨️ 操作說明」分頁。</div>`;}
 
 /* ---------- 3. 地圖 ---------- */
-const MICON={taipei:'🏯',taichung:'🌺',kaohsiung:'⛵',penghu:'🏝️',nantou:'⛰️',hsinchu:'🌉',lin:'🪷',jin:'🏮',dun:'🐫',su:'🛶',heian:'⛩️',roma:'🏛️',aztec:'🗿',sanguo:'⚔️',fucheng:'🏯',chuzhou:'🍶',huangzhou:'🌙'};
+const MICON={taipei:'🏯',taichung:'🌺',kaohsiung:'⛵',penghu:'🏝️',nantou:'⛰️',hsinchu:'🌉',lin:'🪷',jin:'🏮',dun:'🐫',su:'🛶',heian:'⛩️',roma:'🏛️',aztec:'🗿',sanguo:'⚔️',fucheng:'🏯',chuzhou:'🍶',huangzhou:'🌙',taishan:'🗻'};
 function pgMaps(){let M={};try{M=MAPS;}catch(e){}const DN={easy:'易',mid:'中',hard:'難'};
 return `<h3>🗺️ 地圖</h3><div class="gdl">每張地圖的形狀和特色都不一樣，名勝格子會介紹當地的名勝古蹟。</div><div class="gdg">${Object.keys(M).filter(k=>{const m=M[k];return !m.hidden||(typeof UNLOCK==='object'&&UNLOCK[m.hidden]);}).map(k=>{const m=M[k];
   return `<div class="gdc"><div class="gdct"><span class="gdic">${MICON[k]||'🏯'}</span>${esc(m.name)}<span class="gdtag">${esc(m.shape||'')}</span></div>
@@ -333,8 +333,25 @@ function pgMini(){const GS=(window.MG&&MG.GAMES)||[];
   return `<h3>🕹️ 小遊戲</h3><div class="gdl">大富翁裡踩到特定格子或隨機觸發；也可以在小遊戲模式單獨玩。點一下看詳細說明和圖解。</div>`+
    Object.keys(CATN).filter(c=>by[c]).map(c=>`<h3>${CATN[c][0]} ${CATN[c][1]} <small style="font-size:13px;opacity:.6;font-weight:400">${by[c].length} 款</small></h3><div class="gdg">${by[c].map(g=>`<button class="gdc" data-gmg="${g.id}"><div class="gdct"><span class="gdic">${g.icon}</span>${esc(g.name)}<span class="gdtag">${g.kind==='time'?'闖關':'拿分'}</span></div><div class="gdcd">${g.desc||''}</div></button>`).join('')}</div>`).join('');}
 
+
+/* ---------- 📜 書卷 ---------- */
+function pgScroll(){const S=window.SCR;if(!S)return '<div class="gdl">載入中…</div>';
+  const RA=S.RAR,TY=S.TY,C=S.C;let d={got:{},draws:0};try{d=S.ld();}catch(e){}
+  const grp=(t,f)=>{const L=C.filter(f);return `<h3>${t}</h3><div class="gdg">${L.map(c=>{const u=S.unlocked(c,d)||+c.id<=15;return `<div class="gdc"><div class="gdct"><span class="gdic">${u?c.ic:'🔒'}</span>No.${c.id} ${u?esc(S.dispName(c)):'？？？'}<span class="gdtag" style="background:${RA[c.r].c};color:#fff">${c.r}</span></div><div class="gdcd">${u?`${TY[c.ty].i}${TY[c.ty].n}｜${esc(c.e)}${c.fb?`（條件不符：擲骰 ×${c.fb}）`:''}`:'🔓 '+esc(S.unlockOf(c).t)}</div></div>`;}).join('')}</div>`;};
+  return `<h3>📜 書卷</h3><div class="gdl">停在 <b>📚 文庫</b> 就能抽一張書卷（經過不算）。每張地圖有 1～2 格文庫。抽到的書卷都會收進「📚 圖鑑 → 書卷集」，點卡片可以看出處和典故。</div>`
+  +jumpBar([['terr','🧱 地形'],['items','🎒 道具']])
+  +`<div class="gdg">
+   <div class="gdc"><div class="gdct"><span class="gdic">⚡</span>立即</div><div class="gdcd">抽到馬上生效。</div></div>
+   <div class="gdc"><div class="gdct"><span class="gdic">🪝</span>掛著</div><div class="gdcd">抽到後變成狀態，顯示在角色卡上；條件到了自動發動。同一張再抽到不會疊加。不佔留存欄。</div></div>
+   <div class="gdc"><div class="gdct"><span class="gdic">🗃️</span>留存</div><div class="gdcd">放進留存欄，自己挑時機用：面板上的「📜 書卷」按鈕。最多 2 張，第 3 張要選一張丟掉或馬上使用；丟掉的不能再用，遊戲結束沒用就作廢。</div></div>
+   <div class="gdc"><div class="gdct"><span class="gdic">🎲</span>條件不符</div><div class="gdcd">例如沒有土地卻抽到要升級房子的卡：改成擲 1～6，點數 ×100／200／300 兩（每張卡標示）。</div></div>
+   <div class="gdc"><div class="gdct"><span class="gdic">💎</span>稀有度</div><div class="gdcd">抽中機率：<b style="color:${RA.N.c}">N</b> 6、<b style="color:${RA.R.c}">R</b> 4、<b style="color:${RA.SR.c}">SR</b> 2、<b style="color:${RA.SSR.c}">SSR</b> 1。只會抽到已經解鎖的書卷。</div></div>
+   <div class="gdc"><div class="gdct"><span class="gdic">🛡️</span>保護</div><div class="gdcd">會影響別人的書卷，碰到有平安符或媽祖保護的人沒有效果。</div></div>
+  </div>
+  <h3>🔓 解鎖</h3><div class="gdl">01～15 成語卡：開局就有。<br>16～36、57 角色代表作：用那位角色贏 1 場大富翁（3 人以上，故事模式不算）。<br>37～56 經典名篇：自修累積答題 30、60、90……600 題，每 30 題開一張。<br>👻 隱藏角色「李賀」：在文庫抽 20 次，或收集 20 種書卷。目前抽過 <b>${d.draws||0}</b> 次。</div>`
+  +grp('🀄 成語卡（01～15）',c=>+c.id<=15)+grp('🎭 角色代表作（16～36、57）',c=>(+c.id>=16&&+c.id<=36)||c.id==='57')+grp('📖 經典名篇（37～56）',c=>+c.id>=37&&+c.id<=56);}
 /* ---------- 視窗與分頁 ---------- */
-const TABS=[['modes','🎮 模式',pgModes],['maps','🗺️ 地圖',pgMaps],['items','🎒 道具',pgItems],['terr','🧱 地形',pgTerrain],['events','🎲 事件',pgEvents],['ji36','⚔️ 36計',pg36],['sanguo','📖 三國',pgSanguo],['mini','🕹️ 小遊戲',pgMini],['keys','⌨️ 操作說明',pgKeys],['save','💾 檔案保存',pgSave]];
+const TABS=[['modes','🎮 模式',pgModes],['maps','🗺️ 地圖',pgMaps],['items','🎒 道具',pgItems],['terr','🧱 地形',pgTerrain],['events','🎲 事件',pgEvents],['ji36','⚔️ 36計',pg36],['sanguo','📖 三國',pgSanguo],['scroll','📜 書卷',pgScroll],['mini','🕹️ 小遊戲',pgMini],['keys','⌨️ 操作說明',pgKeys],['save','💾 檔案保存',pgSave]];
 const ov=document.createElement('div');ov.id='gdOv';
 ov.innerHTML=`<div class="gdp"><div class="gdh"><h2>📋 遊戲說明</h2><button class="gdx" data-gclose="1">✖ 關閉（H）</button></div><div class="gdt">${TABS.map(t=>`<button data-gtab="${t[0]}">${t[1]}</button>`).join('')}<small>U／J・LB／RB 換分頁</small></div><div class="gdb"></div><div class="gdf">⬆️⬇️⬅️➡️ 選擇 · G／Ⓐ 打開 · H／Ⓑ 返回 · T／Y 捲動 · U／J・LB／RB 換分頁</div></div>`;
 document.body.appendChild(ov);
