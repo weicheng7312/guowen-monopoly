@@ -539,6 +539,10 @@ function lateCard(cid,stamps){const S=STORY[cid],c=CHARS.find(x=>x.id===cid);
   return modal({local:true,cls:'wide',title:`🌟 ${S.late.t}`,html:`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px;text-align:center"><div style="width:84px">${avatar(cid)}</div><div style="font-size:20px;font-weight:900;color:#7a3b12">${c.name}・${c.ttl}</div><div class="stmp">${(stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')}</div></div><div class="stlate" style="text-align:center">${S.late.x.map(p=>`<p style="margin:4px 0">${p}</p>`).join('')}</div>`,buttons:[{t:'📜 收進人物圖鑑',v:1}]});}
 
 /* ---------- 選角色（整頁）、圖鑑（整頁） ---------- */
+(function(){const st=document.createElement('style');st.textContent=`.char.lockx{background:linear-gradient(160deg,#2a2630,#15131a);border-color:#4a4452;box-shadow:inset 0 0 0 2px #3a3540;cursor:default}
+.char.lockx svg{filter:brightness(0) drop-shadow(0 0 3px rgba(170,140,255,.55));opacity:.9}.char.lockx .cname{color:#cfc8dc;letter-spacing:2px}.char.lockx .cttl{background:#3a3540;color:#9a92a8}
+.char.lockx .cst{color:#6f6878}.char.lockx .csk{background:#2e2a35;color:#8a8494}
+.char.lockx .lkq{position:absolute;top:6px;right:8px;font-size:16px;opacity:.85}.lkcount{text-align:center;font-weight:900;color:#7a4a1c;margin:2px 0 8px;font-size:15px}.lkcount b{color:#a64b23}`;document.head.appendChild(st);})();
 const storyChars=()=>CHARS.filter(c=>!c.hidden||(window.CARDS_API&&CARDS_API.hasKey?CARDS_API.hasKey(c.hidden):(typeof UNLOCK==='object'&&UNLOCK[c.hidden])));
 const stCard=(c,extra,cls)=>`<div class="char ${cls}" data-sc="${c.id}">${extra||''}${avatar(c.id)}<div class="cname">${c.name}</div><div class="cttl">${c.ttl||''}</div><div class="cst">🎲1-${c.move}<br>❤️${c.hp} ✨${c.skill}<br>💰${fmt(c.money)}</div><span class="csk">${SKILLS[c.sk].icon} ${SKILLS[c.sk].name}</span>`;
 function openStory(){const d=ld();MODE='mono';
@@ -660,14 +664,14 @@ function encyPage(tab){const d=ld();MODE='mono';if(tab)ENTAB=tab;
   const sub=ENTAB==='rec'?'你在國文大富翁的累積紀錄':ENTAB==='card'?'收集暗號卡片：卡片解鎖後，就能看到暗號和效果':ENTAB==='scr'?'停在 📚 文庫抽到的書卷都收在這裡：點卡片看出處和小故事':ENTAB==='idiom'?'書卷成語卡、三十六計、三國事件的意思和典故':'點人物看介紹、著名作品（常考）和小趣聞；故事模式全破的人物會掛上 🏆，還能看晚年介紹';
   pg.innerHTML=`<div class="wrap"><div class="logo"><h1 style="font-size:36px">📚 圖鑑</h1><div class="sub">${sub}</div></div>
    <div class="cdx-tabs"><button data-et="char" class="${ENTAB==='char'?'on':''}">人物簡介</button><button data-et="idiom" class="${ENTAB==='idiom'?'on':''}">📖 成語解釋</button><button data-et="scr" class="${ENTAB==='scr'?'on':''}">📚 書卷集</button><button data-et="card" class="${ENTAB==='card'?'on':''}">卡片</button><button data-et="rec" class="${ENTAB==='rec'?'on':''}">我的紀錄</button></div>
-   ${ENTAB!=='char'?'<div id="encyCards"></div>':`<div class="sect"><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}</div>
-   ${CHARS.length>storyChars().length?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">還有隱藏人物，收集「卡片」就會出現…</div>':''}</div>`}
+   ${ENTAB!=='char'?'<div id="encyCards"></div>':`<div class="sect"><div class="lkcount">👥 已取得 <b>${storyChars().length}</b> / ${CHARS.length} 位人物</div><div class="chargrid">${storyChars().map(c=>{const dn=d.done&&d.done[c.id]&&STORY[c.id];return stCard(c,dn?'<span class="trophy">🏆</span>':'','has')+`<span class="stbadge">${dn?(d.done[c.id].stamps||[]).map(s=>s==='gold'?'🌟':'⭐').join('')+' 已全破':'📖 點我看介紹'}</span></div>`;}).join('')}${CHARS.filter(c=>!storyChars().includes(c)).map(c=>`<div class="char lockx"><span class="lkq">🔒</span>${avatar(c.id)}<div class="cname">？？？</div><div class="cttl">隱藏人物</div><div class="cst">🎲 ?<br>❤️ ? ✨ ?<br>💰 ?</div><span class="csk">❔ ？？？</span></div>`).join('')}</div>
+   ${CHARS.length>storyChars().length?'<div style="text-align:center;font-size:13px;opacity:.65;margin-top:6px">取得卡片解鎖更多隱藏人物…</div>':''}</div>`}
    <div class="bar-btns"><button class="btn sec" id="stBack3">⏮ 返回標題</button></div></div>`;
   show('story');
   pg.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{if(b.dataset.et===ENTAB)return;try{sfx.click();}catch(e){}encyPage(b.dataset.et);});
   if(ENTAB==='scr'||ENTAB==='idiom'){const bx=pg.querySelector('#encyCards');if(window.SCR_UI)window.SCR_UI.render(bx,ENTAB);else bx.textContent='載入中…';}
   else if(ENTAB==='card'||ENTAB==='rec'){const bx=pg.querySelector('#encyCards');if(window.CARDS_UI)window.CARDS_UI[ENTAB==='rec'?'records':'render'](bx);else bx.textContent='載入中…';}
-  else pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}encyCard(el.dataset.sc);});
+  else pg.querySelectorAll('.char').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}if(el.classList.contains('lockx')){try{toast('🔒 還沒取得，收集卡片就能解鎖');}catch(e){}return;}encyCard(el.dataset.sc);});
   pg.querySelector('#stBack3').onclick=()=>show('title');}
 /* ---------- 接上遊戲 ---------- */
 /* 遊戲中：回合資訊卡片右上角顯示「📜 第 N / 4 關」 */
