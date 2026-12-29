@@ -37,7 +37,7 @@ const C=[
  ['17','《如夢令》','R','now','🛶',0,'生命 +3、+800 兩','李清照','爭渡爭渡','mom'],
  ['18','《山居秋暝》','R','now','🍂',0,'接下來 3 回合，每回合生命 +1','王維','隨意春芳歇','bro'],
  ['19','《赤壁賦》','SSR','now','🌊',200,'指定別人的一塊地，2 回合內那塊地收到的過路費分你一半','蘇軾','物與我皆無盡','kid'],
- ['20','《蜀道難》','SSR','now','⛰️',0,'在身旁擺一道禁行令，下一位撞到的對手付你 1,500 兩（自己可以通過）','李白','一夫當關','swallow'],
+ ['20','《蜀道難》','SSR','now','⛰️',0,'在身旁擺一道禁行令，下一位撞到的對手付你 1,500 兩（自己撞到也會被擋下）','李白','一夫當關','swallow'],
  ['21','《桃花源記》','SSR','hold','🍑',300,'生命補滿（回到開局的生命值）、+1,000 兩','陶淵明','世外桃源','gorilla'],
  ['22','《長恨歌》','SR','now','💔',0,'指定一位對手，他下次買地或蓋房子時要付你 2,000 兩','白居易','此恨綿綿','fish'],
  ['23','《論語・為政》','SR','hang','📖',0,'之後 2 次答題，各刪掉 2 個錯誤選項','孔子','溫故知新','pig'],
@@ -316,8 +316,8 @@ function tollPay(p,o,c,toll){let t=toll;const so=S(o),sp=S(p);
   G.players.forEach(h=>{const r=h.scr&&h.scr.r19;if(h===o||!r||r.node!==c.id||r.until<G.round)return;const half=Math.min(o.money,Math.round((v+sys)/2/100)*100);if(half<=0)return;o.money-=half;h.money+=half;fx(h,'+'+fmt(half),'#1f9d55');log(`🌊 ${h.name} 赤壁賦：分到 ${c.name} 過路費 ${fmt(half)} 兩`);toast(`🌊 物與我皆無盡：${h.name} 分到 ${fmt(half)} 兩`);});
   return v;}
 /* 禁行令（蜀道難） */
-function passBar(p,id){return !!(G.barOwn&&G.barOwn[id]===p.idx);}
-function onBarrier(p,id){if(!G.barOwn||G.barOwn[id]==null)return;const o=G.players[G.barOwn[id]];delete G.barOwn[id];if(!o||o===p)return;const v=pay(p,1500,o);fx(o,'+'+fmt(v),'#1f9d55');log(`⛰️ ${p.name} 撞上 ${o.name} 的蜀道禁行令，付了 ${fmt(v)} 兩`);toast(`⛰️ 一夫當關！${p.name} 付 ${o.name} ${fmt(v)} 兩`);}
+function passBar(p,id){return false;}
+function onBarrier(p,id){if(!G.barOwn||G.barOwn[id]==null)return;const o=G.players[G.barOwn[id]];delete G.barOwn[id];if(!o)return;if(o===p){log(`⛰️ ${p.name} 被自己擺的蜀道禁行令擋住了`);toast(`⛰️ ${p.name} 撞到自己的禁行令，停下來了`);return;}const v=pay(p,1500,o);fx(o,'+'+fmt(v),'#1f9d55');log(`⛰️ ${p.name} 撞上 ${o.name} 的蜀道禁行令，付了 ${fmt(v)} 兩`);toast(`⛰️ 一夫當關！${p.name} 付 ${o.name} ${fmt(v)} 兩`);}
 /* 答題 */
 function qOpts(p,opts,q){if(!p||p.cpu||!p.scr||!p.scr.h||!(p.scr.h.h23>0))return opts;const s=p.scr;s.h.h23--;if(!s.h.h23)delete s.h.h23;
   const w=shuffle(opts.filter(o=>o!==q[1])).slice(0,2);toast('📖 溫故知新：刪掉兩個錯誤選項',1800);return opts.filter(o=>!w.includes(o));}
@@ -498,6 +498,9 @@ const css2=document.createElement('style');css2.textContent=`
 .scx-it .scx-c{position:absolute;top:-6px;right:-4px;background:#a64b23;color:#fff;border-radius:10px;font-size:11px;font-weight:900;padding:0 6px;z-index:2}
 .scx-it.nogot .scrd-f{filter:grayscale(.9);opacity:.55}
 .scx-it.nogot::after{content:'還沒抽到';position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#fff8;border:2px dashed #a0784a;color:#7a4a1c;font-weight:900;font-size:13px;padding:2px 8px;border-radius:8px}
+@media(max-width:560px){.scx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}.scx-grid .scrd.sm{width:100%;max-width:152px;height:auto;aspect-ratio:152/224}.scx-grid .scrd.sm .sic{font-size:36px}.scx-grid .scrd.sm .sef{font-size:10px}.scx-grid .scrd.sm .snm{font-size:13px}.scx-it{width:100%}}
+.scx-nav span{white-space:nowrap}#mbox:has(.scx-dt) .mbtns{flex-wrap:nowrap;gap:6px}#mbox:has(.scx-dt) .mbtns .btn{padding:8px 14px;font-size:15px;min-width:0}
+.scx-nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a3a}
 .scx-sum{text-align:center;font-size:14px;color:#7a5a3a;margin:-6px 0 10px}
 .scx-dt{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
 .scx-dt .scx-tx{flex:1;min-width:220px;max-width:340px;font-size:14.5px;line-height:1.7}
@@ -522,11 +525,20 @@ function scxRender(box){const d=ld();const L=C.filter(GRPS[SFT][1]);const got=c=
    <div class="scx-grid">${L.map(c=>{const u=unlocked(c,d),g=got(c);return `<div class="scx-it ${u&&!g?'nogot':''}" data-sid="${c.id}">${g&&d.got[c.id]>1?`<span class="scx-c">×${d.got[c.id]}</span>`:''}${u||g?face(c,{sm:1}):backHTML(c,unlockOf(c).t)}</div>`;}).join('')}</div></div></div>`;
   box.querySelectorAll('.cdx-bm [data-k]').forEach(b=>b.onclick=()=>{try{sfx.click();}catch(e){}SFT=b.dataset.k;scxRender(box);});
   box.querySelectorAll('[data-sid]').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}scxShow(el.dataset.sid);});}
-function scxShow(id){const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null;
+let SCXL=null;
+async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null;
   const I=IDM[id];const tx=I?`<h4>💡 意思</h4>${esc(I[0])}<h4>📜 出處</h4>${esc(I[1])}<h4>📖 典故</h4>${esc(I[2])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
-  modal({local:true,cls:'wide',title:`📜 No.${c.id} ${esc(dispName(c))}`,html:`<div class="scx-dt"><div>${u||g?face(c,{flip:1}):backHTML(c,U.t)}</div><div class="scx-tx">${u||g?tx:''}
+  const i=Math.max(0,L.findIndex(x=>x.id===id)),n=L.length;
+  const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div>${u||g?face(c,{flip:1}):backHTML(c,U.t)}</div><div class="scx-tx">${u||g?tx:''}
    <h4>🔓 取得方式</h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}<br>${g?`✅ 已收集，抽到過 ${g} 次`:u?'⏳ 已經可以在 📚 文庫抽到，還沒抽到過':'🔒 還沒解鎖'}
-   <h4>🎲 稀有度</h4>${RAR[c.r].t}（抽中機率：N 6、R 4、SR 2、SSR 1）</div></div>`,buttons:[{t:'關閉',v:1,cls:'sec'}]});}
+   <h4>🎲 稀有度</h4>${RAR[c.r].t}（抽中機率：N 6、R 4、SR 2、SSR 1）</div></div><div class="scx-nav"><span>${GRPS[SFT][0]}　${i+1} / ${n}</span><span>A／D 或左右滑動翻頁</span></div>`,
+   buttons:[{t:'◀ 上一張',v:'p',cls:'sec'},{t:'關閉',v:'x',cls:'sec'},{t:'下一張 ▶',v:'n'}]});
+  if(v==='p'||v==='n'){try{sfx.click();}catch(e){}const nx=L[(i+(v==='n'?1:-1)+n)%n];SCXL=L;setTimeout(()=>scxShow(nx.id),30);}}
+/* 翻頁：A／D、左右方向鍵、左右滑 */
+const scxOpen=()=>{const m=document.getElementById('modal');return m&&m.classList.contains('on')&&document.querySelector('#mbox .scx-dt');};
+document.addEventListener('keydown',e=>{if(!scxOpen()||e.repeat)return;const k=e.key;let v=null;if(k==='a'||k==='A'||k==='ArrowLeft')v='p';else if(k==='d'||k==='D'||k==='ArrowRight')v='n';if(!v)return;e.preventDefault();e.stopImmediatePropagation();try{MR&&MR(v);}catch(_){}},true);
+let SW=null;document.addEventListener('touchstart',e=>{if(!scxOpen()||!e.target.closest('#mbox'))return;const t=e.touches[0];SW=[t.clientX,t.clientY];},{passive:true});
+document.addEventListener('touchend',e=>{if(!SW||!scxOpen())return;const t=e.changedTouches[0],dx=t.clientX-SW[0],dy=t.clientY-SW[1];SW=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){try{MR&&MR(dx<0?'n':'p');}catch(_){}}},{passive:true});
 /* 成語解釋 */
 let IQ='';
 function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
