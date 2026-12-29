@@ -497,9 +497,9 @@ const css2=document.createElement('style');css2.textContent=`
 .scx-it .scx-n{font-size:12px;font-weight:900;color:#7a5a3a}
 .scx-it .scx-c{position:absolute;top:-6px;right:-4px;background:#a64b23;color:#fff;border-radius:10px;font-size:11px;font-weight:900;padding:0 6px;z-index:2}
 .scx-it.nogot .scrd-f{filter:grayscale(.9);opacity:.55}
-.scx-it.nogot::after{content:'還沒抽到';position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#fff8;border:2px dashed #a0784a;color:#7a4a1c;font-weight:900;font-size:13px;padding:2px 8px;border-radius:8px}
+.scx-it.nogot::after{content:'還沒取得';position:absolute;top:24%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#fff8;border:2px dashed #a0784a;color:#7a4a1c;font-weight:900;font-size:13px;padding:2px 8px;border-radius:8px}
 @media(max-width:560px){.scx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}.scx-grid .scrd.sm{width:100%;max-width:152px;height:auto;aspect-ratio:152/224}.scx-grid .scrd.sm .sic{font-size:36px}.scx-grid .scrd.sm .sef{font-size:10px}.scx-grid .scrd.sm .snm{font-size:13px}.scx-it{width:100%}}
-.scx-nav span{white-space:nowrap}#mbox:has(.scx-dt) .mbtns{flex-wrap:nowrap;gap:6px}#mbox:has(.scx-dt) .mbtns .btn{padding:8px 14px;font-size:15px;min-width:0}
+.scx-nav span{white-space:nowrap}.scx-cw{position:relative;margin:0 34px}.scx-ar{position:absolute;top:50%;transform:translateY(-50%);z-index:3;border:0;background:none;padding:6px 0;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));transition:transform .12s}.scx-ar.l{left:-46px}.scx-ar.r{right:-46px}.scx-ar.r svg{transform:scaleX(-1)}.scx-ar:active{transform:translateY(-50%) scale(.9)}@media(max-width:560px){.scx-ar.l{left:-40px}.scx-ar.r{right:-40px}}#mbox:has(.scx-dt) .mbtns{flex-wrap:nowrap;gap:6px}#mbox:has(.scx-dt) .mbtns .btn{padding:8px 14px;font-size:15px;min-width:0}
 .scx-nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a3a}
 .scx-sum{text-align:center;font-size:14px;color:#7a5a3a;margin:-6px 0 10px}
 .scx-dt{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
@@ -517,7 +517,7 @@ const css2=document.createElement('style');css2.textContent=`
 @media(max-width:560px){.cdx-tabs{gap:5px}.cdx-tabs button{padding:5px 10px!important;font-size:14px!important}}
 .idm-q{display:flex;justify-content:center;margin:-4px 0 12px}.idm-q input{font:inherit;font-size:15px;padding:6px 14px;border-radius:99px;border:2.5px solid #e3cfa6;width:min(320px,80vw)}
 `;document.head.appendChild(css2);
-function scxRender(box){const d=ld();const L=C.filter(GRPS[SFT][1]);const got=c=>!!d.got[c.id];
+function scxRender(box){const d=ld();const L=C.filter(GRPS[SFT][1]);const got=c=>!!d.got[c.id]||+c.id<=15;
   const cnt=k=>{const X=C.filter(GRPS[k][1]);return `${X.filter(got).length}/${X.length}`;};
   box.innerHTML=`<div class="scx-sum">📜 已收集 <b>${C.filter(got).length}</b> / ${C.length} 張・可以抽到 ${C.filter(c=>unlocked(c,d)).length} 張・在文庫抽過 ${d.draws||0} 次</div>
    <div class="cdx-wrap"><div class="cdx-bm">${Object.keys(GRPS).map(k=>`<button data-k="${k}" class="${SFT===k?'on':''}">${GRPS[k][0]} ${cnt(k)}</button>`).join('')}</div>
@@ -526,13 +526,14 @@ function scxRender(box){const d=ld();const L=C.filter(GRPS[SFT][1]);const got=c=
   box.querySelectorAll('.cdx-bm [data-k]').forEach(b=>b.onclick=()=>{try{sfx.click();}catch(e){}SFT=b.dataset.k;scxRender(box);});
   box.querySelectorAll('[data-sid]').forEach(el=>el.onclick=()=>{try{sfx.click();}catch(e){}scxShow(el.dataset.sid);});}
 let SCXL=null;
-async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null;
+const ARW='<svg viewBox="0 0 60 40" width="58" height="40"><path d="M4 20 L24 3 L24 13 L57 12 L57 28 L24 27 L24 37 Z" fill="#e5394b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null,base=+id<=15;
   const I=IDM[id];const tx=I?`<h4>💡 意思</h4>${esc(I[0])}<h4>📜 出處</h4>${esc(I[1])}<h4>📖 典故</h4>${esc(I[2])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
   const i=Math.max(0,L.findIndex(x=>x.id===id)),n=L.length;
-  const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div>${u||g?face(c,{flip:1}):backHTML(c,U.t)}</div><div class="scx-tx">${u||g?tx:''}
-   <h4>🔓 取得方式</h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}<br>${g?`✅ 已收集，抽到過 ${g} 次`:u?'⏳ 已經可以在 📚 文庫抽到，還沒抽到過':'🔒 還沒解鎖'}
-   <h4>🎲 稀有度</h4>${RAR[c.r].t}（抽中機率：N 6、R 4、SR 2、SSR 1）</div></div><div class="scx-nav"><span>${GRPS[SFT][0]}　${i+1} / ${n}</span><span>A／D 或左右滑動翻頁</span></div>`,
-   buttons:[{t:'◀ 上一張',v:'p',cls:'sec'},{t:'關閉',v:'x',cls:'sec'},{t:'下一張 ▶',v:'n'}]});
+  const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div class="scx-cw"><button class="scx-ar l" data-v="p" aria-label="上一張">${ARW}</button>${u||g?face(c,{flip:1}):backHTML(c,U.t)}<button class="scx-ar r" data-v="n" aria-label="下一張">${ARW}</button></div><div class="scx-tx">${u||g?tx:''}
+   <h4>🔓 取得方式</h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}<br>${g?`✅ 已取得，在文庫抽到過 ${g} 次`:base?'✅ 已開啟（在 📚 文庫可以抽到）':u?'⏳ 已經可以在 📚 文庫抽到，還沒取得':'🔒 還沒解鎖'}
+   <h4>🎲 稀有度</h4>${RAR[c.r].t}（抽中機率：N 6、R 4、SR 2、SSR 1）</div></div><div class="scx-nav"><span>${GRPS[SFT][0]}　${i+1} / ${n}</span><span>點兩邊箭頭、A／D 或左右滑動翻頁</span></div>`,
+   buttons:[{t:'關閉',v:'x',cls:'sec'}]});
   if(v==='p'||v==='n'){try{sfx.click();}catch(e){}const nx=L[(i+(v==='n'?1:-1)+n)%n];SCXL=L;setTimeout(()=>scxShow(nx.id),30);}}
 /* 翻頁：A／D、左右方向鍵、左右滑 */
 const scxOpen=()=>{const m=document.getElementById('modal');return m&&m.classList.contains('on')&&document.querySelector('#mbox .scx-dt');};
@@ -544,11 +545,11 @@ let IQ='';
 function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
   const sec=(t,sub,items)=>items.length?`<div class="idm-sec"><h3>${t} <small style="font-size:13px;opacity:.65;font-weight:400">${sub}</small></h3><div class="idm-grid">${items.join('')}</div></div>`:'';
   const hit=(...a)=>!IQ||a.join(' ').includes(IQ);
-  const A=C.filter(c=>+c.id<=15&&hit(c.n,...IDM[c.id])).map(c=>{const I=IDM[c.id],g=d.got[c.id];return `<div class="idm ${g?'':'lk'}"><div class="idm-t">${c.ic} ${esc(c.n)}<small>書卷 No.${c.id}${g?'':'・還沒抽到'}</small></div><span class="idm-l y">意思</span>${esc(I[0])}<br><span class="idm-l">出處</span>${esc(I[1])}<br><span class="idm-l z">典故</span>${esc(I[2])}</div>`;});
+  const A=C.filter(c=>+c.id<=15&&hit(c.n,...IDM[c.id])).map(c=>{const I=IDM[c.id];return `<div class="idm"><div class="idm-t">${c.ic} ${esc(c.n)}<small>書卷 No.${c.id}</small></div><span class="idm-l y">意思</span>${esc(I[0])}<br><span class="idm-l">出處</span>${esc(I[1])}<br><span class="idm-l z">典故</span>${esc(I[2])}</div>`;});
   const B=Object.keys(J).sort((a,b)=>J[a][0]-J[b][0]).filter(k=>hit(k,J[k][1],J[k][2])).map(k=>`<div class="idm"><div class="idm-t">⚔️ ${esc(k)}<small>第 ${J[k][0]} 計</small></div><span class="idm-l y">意思</span>${J[k][1]}<br><span class="idm-l z">典故</span>${esc(J[k][2])}</div>`);
   const S2=SG.filter(e=>hit(e.t,e.st||'',e.kw||'')).map(e=>`<div class="idm"><div class="idm-t">${e.i} ${esc(e.t)}<small>三國事件</small></div>${e.st?`<span class="idm-l z">典故</span>${esc(e.st)}<br>`:''}${e.kw?`<span class="idm-l">出處</span>${esc(e.kw)}`:''}</div>`);
   box.innerHTML=`<div class="idm-q"><input id="idmQ" placeholder="🔍 搜尋成語、人物、出處⋯⋯" value="${esc(IQ)}"></div>
-   ${sec('🀄 書卷成語卡',`${C.filter(c=>+c.id<=15&&d.got[c.id]).length} / 15 張已收集`,A)}${sec('⚔️ 三十六計','遊戲裡的計策道具，也是兵法成語',B)}${sec('📖 三國事件','說書亭講的《三國演義》故事與成語',S2)}
+   ${sec('🀄 書卷成語卡','開局就有的 15 張成語卡',A)}${sec('⚔️ 三十六計','遊戲裡的計策道具，也是兵法成語',B)}${sec('📖 三國事件','說書亭講的《三國演義》故事與成語',S2)}
    ${!A.length&&!B.length&&!S2.length?'<div style="text-align:center;opacity:.6;padding:20px">找不到相關的成語</div>':''}`;
   const q=box.querySelector('#idmQ');q.oninput=()=>{IQ=q.value.trim();const pos=q.selectionStart;idmRender(box);const q2=box.querySelector('#idmQ');q2.focus();try{q2.setSelectionRange(pos,pos);}catch(e){}};}
 window.SCR_UI={render:(box,tab)=>tab==='idiom'?idmRender(box):scxRender(box),show:scxShow,IDM,TV};
