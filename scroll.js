@@ -105,8 +105,9 @@ const left=()=>G.rounds-G.round+1;
 
 /* ---------- 抽卡畫面 ---------- */
 const css=document.createElement('style');css.textContent=`
-.scrd{--rc:#b9b2a4;--rb:#fbf8f1;width:230px;height:322px;margin:4px auto 6px;perspective:900px}
-.scrd.sm{width:152px;height:224px;margin:0}
+.scrd{--rc:#b9b2a4;--rb:#fbf8f1;width:230px;height:346px;margin:4px auto 6px;perspective:900px}
+.scrd.sm{width:152px;height:238px;margin:0}
+.scrd .sart{width:100%;aspect-ratio:200/130;flex:none;border-radius:9px;overflow:hidden;margin:4px 0 3px;box-shadow:0 0 0 2px #e6d9bf,0 2px 6px rgba(0,0,0,.15)}.scrd.sm .sart{margin:3px 0 1px;border-radius:7px}.scrd.sm .sau{display:none}.scrd.sm .sef{font-size:10px!important;line-height:1.28}.scrd.sm .ssk{margin-top:0}.scrd.lock .sart{filter:grayscale(1)}
 .scrd-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(180deg)}
 .scrd.flip .scrd-in{animation:scrflip .9s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes scrflip{0%{transform:rotateY(0) scale(.85)}55%{transform:rotateY(200deg) scale(1.05)}100%{transform:rotateY(180deg) scale(1)}}
@@ -138,9 +139,10 @@ const css=document.createElement('style');css.textContent=`
 .scrbad{display:inline-block}
 .dscr .scrhold{justify-content:flex-start}
 `;document.head.appendChild(css);
+const ART=c=>{try{const f=window.SCRART&&SCRART[c.id];if(f)return `<div class="sart">${f()}</div>`;}catch(e){}return `<div class="sic">${c.ic}</div>`;};
 function face(c,o={}){const R0=RAR[c.r],T=TY[c.ty];
   return `<div class="scrd ${c.r} ${o.flip?'flip':''} ${o.sm?'sm':''} ${o.lock?'lock':''}" style="--rc:${R0.c};--rb:${R0.bg}"><div class="scrd-in"${o.flip?'':' style="transform:rotateY(180deg)"'}><div class="scrd-b">📜</div><div class="scrd-f">
-   <div class="sno"><span>No.${c.id}</span><b>${R0.t}</b></div><div class="sic">${c.ic}</div><div class="snm">${esc(dispName(c))}</div>
+   <div class="sno"><span>No.${c.id}</span><b>${R0.t}</b></div>${ART(c)}<div class="snm">${esc(dispName(c))}</div>
    ${c.au?`<div class="sau">${esc(c.au)}</div><div class="ssk">【${esc(c.sk)}】</div>`:''}
    <div class="sty" style="background:${T.c}">${T.i} ${T.n}</div><div class="sef">${esc(c.e)}${o.acc!=null?`<br>（已累積 ${fmt(o.acc)} 兩）`:''}</div></div></div></div>`;}
 
@@ -514,7 +516,7 @@ const css2=document.createElement('style');css2.textContent=`
 .scx-it .scx-c{position:absolute;top:-6px;right:-4px;background:#a64b23;color:#fff;border-radius:10px;font-size:11px;font-weight:900;padding:0 6px;z-index:2}
 .scx-it.nogot .scrd-f{filter:grayscale(.9);opacity:.55}
 .scx-it.nogot::after{content:'還沒取得';position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#fff8;border:2px dashed #a0784a;color:#7a4a1c;font-weight:900;font-size:13px;padding:2px 8px;border-radius:8px}
-@media(max-width:560px){.scx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}.scx-grid .scrd.sm{width:100%;max-width:152px;height:auto;aspect-ratio:152/224}.scx-grid .scrd.sm .sic{font-size:36px}.scx-grid .scrd.sm .sef{font-size:10px}.scx-grid .scrd.sm .snm{font-size:13px}.scx-it{width:100%}}
+@media(max-width:560px){.scx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}.scx-grid .scrd.sm{width:100%;max-width:152px;height:auto;aspect-ratio:152/238}.scx-grid .scrd.sm .sic{font-size:36px}.scx-grid .scrd.sm .sef{font-size:10px}.scx-grid .scrd.sm .snm{font-size:13px}.scx-it{width:100%}}
 .scx-nav span{white-space:nowrap}.scx-cw{position:relative;margin:0 34px}.scx-ar{position:absolute;top:50%;transform:translateY(-50%);z-index:3;border:0;background:none;padding:6px 0;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));transition:transform .12s}.scx-ar.l{left:-46px}.scx-ar.r{right:-46px}.scx-ar.r svg{transform:scaleX(-1)}.scx-ar:active{transform:translateY(-50%) scale(.9)}@media(max-width:560px){.scx-ar.l{left:-40px}.scx-ar.r{right:-40px}}#mbox:has(.scx-dt) .mbtns{flex-wrap:nowrap;gap:6px}#mbox:has(.scx-dt) .mbtns .btn{padding:8px 14px;font-size:15px;min-width:0}
 .scx-nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a3a}
 .scx-sum{text-align:center;font-size:14px;color:#7a5a3a;margin:-6px 0 10px}
