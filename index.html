@@ -1522,7 +1522,7 @@ $('#diffOpts').addEventListener('input',e=>{const r=e.target.closest('[data-cr]'
   const lab=$('#cv_'+k);if(lab)lab.textContent=k==='money'?fmt(v)+' 兩':k==='hp'?v+' 血':'×'+v.toFixed(2);if(k==='money'||k==='hp'){r.classList.remove('dim');document.querySelector(`[data-cu="${k}"]`)?.classList.remove('on');}});
 function codeMap(){
   const v=$('#codeMap').value.trim();$('#codeMap').value='';
-  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec','0220':'sanguo'};
+  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec','0220':'sanguo','1684':'fucheng','1046':'chuzhou','1080':'huangzhou'};
   let msg='';
   if(MP[v]){const k=MP[v];UNLOCK[k]=true;msg='🔓 隱藏地圖「'+((MAPS[k]&&MAPS[k].name)||k)+'」出現了！';}
   else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}msg='💜 小遊戲密技：開啟「💜 極難」，隱藏小遊戲出現了！';}
@@ -3953,7 +3953,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261229d"></script>
+<script src="net.js?v=20261229e"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3962,17 +3962,18 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261229d"></script>
-<script src="mini.js?v=20261229d"></script>
-<script src="cos.js?v=20261229d"></script>
-<script src="cup.js?v=20261229d"></script>
-<script src="story.js?v=20261229d"></script>
-<script src="cards.js?v=20261229d"></script>
-<script src="maps2.js?v=20261229d"></script>
-<script src="maps3.js?v=20261229d"></script>
-<script src="maps4.js?v=20261229d"></script>
-<script src="guide.js?v=20261229d"></script>
-<script src="ji36art.js?v=20261229d"></script>
-<script src="scroll.js?v=20261229d"></script>
+<script src="ext.js?v=20261229e"></script>
+<script src="mini.js?v=20261229e"></script>
+<script src="cos.js?v=20261229e"></script>
+<script src="cup.js?v=20261229e"></script>
+<script src="story.js?v=20261229e"></script>
+<script src="cards.js?v=20261229e"></script>
+<script src="maps2.js?v=20261229e"></script>
+<script src="maps3.js?v=20261229e"></script>
+<script src="maps4.js?v=20261229e"></script>
+<script src="maps5.js?v=20261229e"></script>
+<script src="guide.js?v=20261229e"></script>
+<script src="ji36art.js?v=20261229e"></script>
+<script src="scroll.js?v=20261229e"></script>
 </body>
 </html>

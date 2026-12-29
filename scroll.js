@@ -391,11 +391,11 @@ try{const _as2=applySt;applySt=function(m){const r=_as2.apply(this,arguments);tr
 try{const _ns=netSend;netSend=function(o){try{if(o&&o.t==='st'&&G)o.BO=G.barOwn||{};}catch(e){}return _ns.apply(this,arguments);};}catch(e){}
 
 /* ---------- 一局結束：角色勝場紀錄 ---------- */
-try{const _sr=showResults;showResults=function(){const r=_sr.apply(this,arguments);
+try{const _sr=showResults;showResults=function(){
   try{if(G&&!G.__scrCounted&&!G.story&&!G.__taint&&isMono()){G.__scrCounted=1;const rk=G.players.slice().sort((a,b)=>total(b)-total(a));const w=rk[0];
     if(w&&meOf(w)&&G.players.length>=3&&!G.__ccheat&&w.char){const d=ld();const before=C.filter(c=>unlocked(c,d)).map(c=>c.id);d.win[w.char.id]=(d.win[w.char.id]||0)+1;sv(d);
       const nw=C.filter(c=>unlocked(c,d)&&!before.includes(c.id));if(nw.length)setTimeout(()=>toast(`📜 解鎖新書卷：${nw.map(dispName).join('、')}（文庫抽得到了）`,3600),2600);}}}catch(e){console.error(e);}
-  return r;};}catch(e){}
+  return _sr.apply(this,arguments);};}catch(e){}
 
 
 
