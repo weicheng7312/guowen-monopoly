@@ -1457,7 +1457,7 @@ function codeChar(){
   const v=$('#codeChar').value.trim();$('#codeChar').value='';
   if(v==='1111'){UNLOCK.a=UNLOCK.a1=UNLOCK.a2=true;unlockPop('🔓 隱藏文學家「諸葛亮」「王羲之」出現了！');}
   else if(v==='1212'){UNLOCK.b=true;unlockPop('🔓 隱藏文學家「孔子」出現了！');}
-  else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5','h6'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
+  else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5','h6','h7'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
   else if(v==='????'||v==='？？？？'){UNLOCK.e=true;unlockPop('🔓 神秘的「莊子」從夢中醒來了……');}
   else if(v==='1010'){UNLOCK.h=UNLOCK.h1=UNLOCK.h2=UNLOCK.h3=UNLOCK.h4=UNLOCK.h5=true;unlockPop('🔓 世界名人「哥倫布」「亞里斯多德」「凱撒大帝」「一休和尚」「松尾芭蕉」來了！');}
   else if(v==='0227'){UNLOCK.a1=true;unlockPop('🔓 隱藏文學家「諸葛亮」出現了！');}
@@ -1467,6 +1467,7 @@ function codeChar(){
   else if(v==='0047'){UNLOCK.h3=true;unlockPop('🔓 「我來，我見，我征服！」凱撒大帝出現了！');}
   else if(v==='1394'){UNLOCK.h4=true;unlockPop('🔓 「休息一下！」一休和尚出現了！');}
   else if(v==='0179'){UNLOCK.h6=true;unlockPop('🔓 「冢虎」司馬懿出現了！');}
+  else if(v==='0790'){UNLOCK.h7=true;unlockPop('🔓 「詩鬼」李賀背著錦囊出現了！');}
   else if(v==='1689'){UNLOCK.h5=true;unlockPop('🔓 俳聖「松尾芭蕉」旅行到這裡了！');}
   else if(v==='5411'){UNLOCK.f=true;unlockPop('🔓 隱藏角色「李老師」來上課了！');}
   else if(v==='5438'){UNLOCK.g=true;unlockPop('🔓 隱藏角色「陳老師」來上英文課了！Hello, everyone!');}
@@ -2186,7 +2187,7 @@ async function moveSteps(p,s){
     if(left>0&&MODE==='mono'&&QUIZ_T.includes(G.nodes[nx].type)){renderTokens();await passQuiz(p,G.nodes[nx]);}
     if(left>0&&G.nodes[nx].type==='dock'){renderTokens();if(await stationCell(p,G.nodes[nx],'dock',true)){p.t.ferried=true;break;}}
     if(G.barriers.has(nx)&&p.t&&p.t.zen){toast(`🌉 ${p.name} 從禁行令旁邊走過去`);}
-    else if(G.barriers.has(nx)){G.barriers.delete(nx);sfx.block();log(`⛔ ${p.name} 撞到禁行令拒馬，停下來了！`);toast(`⛔ ${p.name} 撞到禁行令！`);renderBoard(false);await sleep(500);break;}
+    else if(G.barriers.has(nx)&&!(window.SCR&&SCR.passBar(p,nx))){G.barriers.delete(nx);if(window.SCR)SCR.onBarrier(p,nx);sfx.block();log(`⛔ ${p.name} 撞到禁行令拒馬，停下來了！`);toast(`⛔ ${p.name} 撞到禁行令！`);renderBoard(false);await sleep(500);break;}
   }
 }
 const SHOP_T=['dept','carshop','rental','pawn'];
@@ -2197,8 +2198,8 @@ async function passQuiz(p,c){
     const qr=monoPickQ(T);
     if(!qr)return;
     const {s,q}=qr;
-    const correct=Math.random()<0.5;
-    if(correct){const gain=Math.round(50+Math.random()*50);p.money+=gain;log(`${ic} ${p.name} 路過${nm}答題，答對獲得 ${gain} 兩`);}
+    let correct=Math.random()<0.5;if(window.SCR)correct=SCR.cpuQ(p,correct);
+    if(correct){const gain=Math.round(50+Math.random()*50);p.money+=gain;if(window.SCR)SCR.qOk(p,gain);log(`${ic} ${p.name} 路過${nm}答題，答對獲得 ${gain} 兩`);}
     else{log(`${ic} ${p.name} 路過${nm}答題，答錯`);}
     renderAll();return;
   }
@@ -2208,11 +2209,11 @@ async function passQuiz(p,c){
   const gain=Math.round(50+Math.random()*50);
   const ab=GAME;
   const sub=(s==='特色名產'?`${G.M.name}特產`:s)+(q[6]?'・'+q[6]:'')+(QLV[q[5]]?`・${QLV[q[5]].i}${QLV[q[5]].n}`:'');
-  const opts=shuffle([q[1],q[2],q[3],q[4]]);
+  let opts=shuffle([q[1],q[2],q[3],q[4]]);if(window.SCR)opts=SCR.qOpts(p,opts,q);
   sfx.event();
   const v=await modal({title:`${ic} 路過${nm}`,cls:'quiz',html:`<div class="qtag">🧠 路過答題・${sub}</div><div class="qq">${q[0]}</div><div class="qhint">答對可獲得 ${gain} 兩（答錯不扣）</div>`,buttons:opts.map((o,i)=>({t:`${'ABCD'[i]}. ${o}`,v:String(i)}))});
   if(GAME!==ab)return;
-  if(opts[+v]===q[1]){p.money+=gain;log(`${ic} ${p.name} 路過${nm}答題答對，獲得 ${gain} 兩`);toast(`✅ 答對！+${gain} 兩`,1500);}
+  if(opts[+v]===q[1]){p.money+=gain;if(window.SCR)SCR.qOk(p,gain);log(`${ic} ${p.name} 路過${nm}答題答對，獲得 ${gain} 兩`);toast(`✅ 答對！+${gain} 兩`,1500);}
   else{log(`${ic} ${p.name} 路過${nm}答題答錯，正確答案：${q[1]}`);toast(`❌ 答錯，正確答案：${q[1]}`,2200);}
   renderAll();
 }
@@ -2417,7 +2418,7 @@ async function landCell(p,c){
     if(p.jiadao){p.jiadao=0;let got=false,why='';if(Math.random()<.5){why=landBlock(c);if(!why){takeLand(p,c);got=true;}}
       log(`🛤️ ${p.name} 假道伐虢經過${c.name}${got?`，把地收為己有`:''}`);renderAll();
       return notify(p,'🛤️','假道伐虢！',`借 ${o.name} 的地過路，不用付過路費`,got?`還把 ${c.name} 收為己有！`:(why||'這次沒能把地拿下'),['🛤️','🐎','🚩'],'#f3ead6','good');}
-    const v=lose(p,toll,o);log(`💸 ${p.name} 付給 ${o.name} 過路費 ${fmt(v)} 兩`);renderAll();
+    const v=window.SCR?SCR.tollPay(p,o,c,toll):lose(p,toll,o);log(`💸 ${p.name} 付給 ${o.name} 過路費 ${fmt(v)} 兩`);renderAll();
     return notify(p,'💸',`${c.name}（${o.name}的地）`,`要付過路費給 ${o.name}`,`付了 ${fmt(v)} 兩`);
   }
 }
@@ -2531,13 +2532,14 @@ function monoPickQ(T){
   return pickQ(subs,G,lvOK,soft);
 }
 async function quizCell(p,c){
-  const T=c.type,{s,q}=monoPickQ(T),opts=shuffle([q[1],q[2],q[3],q[4]]),ic=CT[T].i;
+  const T=c.type,{s,q}=monoPickQ(T),opts=(window.SCR?SCR.qOpts:(a,o)=>o)(p,shuffle([q[1],q[2],q[3],q[4]]),q),ic=CT[T].i;
   const sub=(s==='特色名產'?`${G.M.name}特產`:s)+(q[6]?'・'+q[6]:'')+(QLV[q[5]]?`・${QLV[q[5]].i}${QLV[q[5]].n}`:'');let ok,mine='';
-  if(p.cpu){sfx.event();showEffect({icon:'',kind:`📍 ${p.name}`,title:`${ic} ${label(c)}・${sub}`,text:`${q[0]}<br>🤖 思考中…`,color:'#4a90e2',scene:sceneHTML(p,ic,['📝','❓','✏️'],CT[T].c)});await sleep(1800);ok=Math.random()<.6;}
+  if(p.cpu){sfx.event();showEffect({icon:'',kind:`📍 ${p.name}`,title:`${ic} ${label(c)}・${sub}`,text:`${q[0]}<br>🤖 思考中…`,color:'#4a90e2',scene:sceneHTML(p,ic,['📝','❓','✏️'],CT[T].c)});await sleep(1800);ok=Math.random()<.6;if(window.SCR)ok=SCR.cpuQ(p,ok);}
   else{sfx.event();const v=await modal({title:`${ic} ${label(c)}`,cls:'quiz',html:`<div class="qtag">${T==='school'?'📝 隨堂考':T==='culture'?'🎭 文化問答':'📋 市民問答'}・${sub}</div><div class="qq">${q[0]}</div><div class="qhint">${T==='school'?'答對可以領獎學金 💰':T==='culture'?'答對隨機獲得獎金或道具 🎭':'答對可以獲得道具 🎁'}</div>`,buttons:opts.map((o,i)=>({t:`${'ABCD'[i]}. ${o}`,v:String(i)}))});
     mine=opts[+v];ok=mine===q[1];}
   let rw;
-  if(ok){if(T==='school'||(T==='culture'&&Math.random()<.5)){const v=gain(p,rnd(10,30)*100*G.mul);rw=`獲得獎學金 ${fmt(v)} 兩`;}else{const k=pick(NORMAL_ITEMS());addItem(p,k);rw=`獲得 ${ITEMS[k].icon} ${ITEMS[k].name}`;}}
+  let qv=1000;if(ok){if(T==='school'||(T==='culture'&&Math.random()<.5)){const v=gain(p,rnd(10,30)*100*G.mul);qv=v;rw=`獲得獎學金 ${fmt(v)} 兩`;}else{const k=pick(NORMAL_ITEMS());addItem(p,k);rw=`獲得 ${ITEMS[k].icon} ${ITEMS[k].name}`;}}
+  if(ok&&window.SCR){const x=SCR.qOk(p,qv);if(x)rw+=x;}
   log(`${ic} ${p.name} 在${label(c)}回答${sub}題：${ok?'答對':'答錯'}${ok?'，'+rw:''}`);renderAll();
   return notify(p,ic,ok?'⭕ 答對了！':'❌ 答錯了…',`【${sub}】${q[0]}`,`${!ok&&mine?`你選：${mine}｜`:''}正確答案：${q[1]}${ok?'｜'+rw:'｜下次再加油！'}`,ok?['🎉','💯',T==='school'?'🎓':T==='culture'?'🎭':'🎁']:['😵','📖','✏️'],null,ok?'good':'bad');
 }
@@ -3110,17 +3112,17 @@ async function monoPreRollQuiz(p){
   const {s,q}=qr;
   const PQ=G.pqcfg||pqDefault(),LG=PQ.lv&&QLV[q[5]],gain=LG?LG.sc:(+PQ.gain||100),lose=Math.round(gain*(+PQ.lose||0));
   if(p.cpu){
-    const correct=Math.random()<0.5;
-    if(correct){p.money+=gain;log(`🧠 ${p.name} 擲骰前答題答對，獲得 ${gain} 兩`);}
+    let correct=Math.random()<0.5;if(window.SCR)correct=SCR.cpuQ(p,correct);
+    if(correct){p.money+=gain;if(window.SCR)SCR.qOk(p,gain);log(`🧠 ${p.name} 擲骰前答題答對，獲得 ${gain} 兩`);}
     else{if(lose)p.money=Math.max(0,p.money-lose);log(`🧠 ${p.name} 擲骰前答題答錯${lose?`，扣 ${lose} 兩`:''}`);}
     renderAll();await sleep(700);return;
   }
   const sub=(s==='特色名產'?`${G.M.name}特產`:s)+(q[6]?'・'+q[6]:'')+(QLV[q[5]]?`・${QLV[q[5]].i}${QLV[q[5]].n}`:'');
-  const opts=shuffle([q[1],q[2],q[3],q[4]]);
+  let opts=shuffle([q[1],q[2],q[3],q[4]]);if(window.SCR)opts=SCR.qOpts(p,opts,q);
   sfx.event();
   const v=await modal({title:`🧠 ${p.name} 擲骰前答題`,cls:'quiz',html:`<div class="qtag">🧠 擲骰前答題・${sub}</div><div class="qq">${q[0]}</div><div class="qhint">答對獲得 ${gain} 兩（${lose?`答錯扣 ${lose} 兩`:'答錯不扣'}）</div>`,buttons:opts.map((o,i)=>({t:`${'ABCD'[i]}. ${o}`,v:String(i)}))});
   if(GAME!==ab)return;
-  if(opts[+v]===q[1]){p.money+=gain;log(`🧠 ${p.name} 擲骰前答題答對，獲得 ${gain} 兩`);toast(`✅ 答對！+${gain} 兩`,1500);}
+  if(opts[+v]===q[1]){p.money+=gain;if(window.SCR)SCR.qOk(p,gain);log(`🧠 ${p.name} 擲骰前答題答對，獲得 ${gain} 兩`);toast(`✅ 答對！+${gain} 兩`,1500);}
   else{if(lose)p.money=Math.max(0,p.money-lose);log(`🧠 ${p.name} 擲骰前答題答錯${lose?`，扣 ${lose} 兩`:''}，正確答案：${q[1]}`);toast(`❌ 答錯${lose?`，扣 ${lose} 兩`:''}，正確答案：${q[1]}`,2200);}
   renderAll();
 }
@@ -3951,7 +3953,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261229b"></script>
+<script src="net.js?v=20261229c"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3960,16 +3962,17 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261229b"></script>
-<script src="mini.js?v=20261229b"></script>
-<script src="cos.js?v=20261229b"></script>
-<script src="cup.js?v=20261229b"></script>
-<script src="story.js?v=20261229b"></script>
-<script src="cards.js?v=20261229b"></script>
-<script src="maps2.js?v=20261229b"></script>
-<script src="maps3.js?v=20261229b"></script>
-<script src="maps4.js?v=20261229b"></script>
-<script src="guide.js?v=20261229b"></script>
-<script src="ji36art.js?v=20261229b"></script>
+<script src="ext.js?v=20261229c"></script>
+<script src="mini.js?v=20261229c"></script>
+<script src="cos.js?v=20261229c"></script>
+<script src="cup.js?v=20261229c"></script>
+<script src="story.js?v=20261229c"></script>
+<script src="cards.js?v=20261229c"></script>
+<script src="maps2.js?v=20261229c"></script>
+<script src="maps3.js?v=20261229c"></script>
+<script src="maps4.js?v=20261229c"></script>
+<script src="guide.js?v=20261229c"></script>
+<script src="ji36art.js?v=20261229c"></script>
+<script src="scroll.js?v=20261229c"></script>
 </body>
 </html>

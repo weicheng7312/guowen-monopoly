@@ -2306,7 +2306,7 @@ async function runEvent(ctx){if(ctx&&ctx.mode==='mono')SOLO=null;
     if(g0!==GAME)return;
     const rows=players.map(p=>({p,name:p.name,c:p.char&&p.char.id,txt:resText(g,res[p.idx]),v:resVal(g,res[p.idx])})).sort((a,b)=>b.v-a.v);
     const top=rows[0]&&rows[0].v>0?rows[0]:null;
-    if(ctx.noAsk&&!QM){const p=players[0],r=res[p.idx],add=Math.min(12000,Math.round(((r&&r.score)||0)*(ctx.mult||1)/100)*100);let m=0;if(add>0){m=gain(p,add);log(`🤹 ${p.name} 在百戲場玩「${g.name}」，賺到 ${fmt(m)} 兩`);renderAll();}
+    if(ctx.noAsk&&!QM){const p=players[0],r=res[p.idx],add=Math.min(ctx.cap||12000,Math.round(((r&&r.score)||0)*(ctx.mult||1)/100)*100);let m=0;if(add>0){m=gain(p,add);log(`🤹 ${p.name} 在${ctx.why||'百戲場'}玩「${g.name}」，賺到 ${fmt(m)} 兩`);renderAll();}
       showBoard(g,rows,m?`🤹 ${p.name} 表演精彩，賺到 ${fmt(m)} 兩！`:'😅 這次沒有賺到銀兩，下次加油！');try{(m?SFX0.good:SFX0.badfx)();}catch(e){}await sleep(2800);return;}
     if(ctx.noAsk&&players.length>1){players.forEach(p=>{const r=res[p.idx],add=Math.round(((r&&r.score)||0)*(ctx.mult||1));p.score+=add;});if(QM){qzLog(`💪 ${g.name}：`+rows.map(r=>`${r.name} +${fmt(Math.round(((res[r.p.idx]||{}).score||0)*(ctx.mult||1)))}`).join('、'));renderQZ();}
       showBoard(g,rows,top?`🥇 ${top.name} 這局最高分！分數都加進總分`:'😅 這局大家都沒有得分');try{SFX0.good();}catch(e){}await sleep(3200);return;}
