@@ -177,17 +177,121 @@ function face(c,o={}){const T=TY[c.ty],idm=isIdiom(c),I=I2[c.id]||['','',''],au=
    <div class="ef${o.acc!=null?' ac':''}">${c.sk?`<div class="sk">【${esc(c.sk)}】</div>`:''}<div>${esc(c.e)}</div>${o.acc!=null?`<div class="acn">🗃️ 已累積 ${fmt(o.acc)} 兩</div>`:''}</div>
    <div class="ft"><span>📜 國文大富翁・書卷</span><span class="st">${STAR[c.r]}</span></div></div><div class="rod b"></div></div></div></div>`;}
 
+
+/* ---------- 文庫：木頭卷缸抽一卷 → 紅繩鬆開 → 展開（閃光）→ 卡面 ---------- */
+const css4=document.createElement('style');css4.textContent=`
+#scrPk{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;font-family:inherit}
+#scrPk.on{display:flex}
+#scrPk .bg{position:absolute;inset:0;background:rgba(30,20,10,.58)}
+#scrPk .win{position:relative;width:min(330px,92vw);background:#fffaf0;border:4px solid #e3c78f;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.45);padding:12px 8px 12px;text-align:center;animation:spkIn .25s ease both}
+@keyframes spkIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+#scrPk h4{margin:0;color:#7a2410;font-size:17px}#scrPk .s{font-size:12px;color:#8a6a4a;margin-top:2px}
+#scrPk .cards{position:relative;width:244px;height:206px;margin:8px auto 0}
+#scrPk .sc{position:absolute;transform-origin:50% 100%;cursor:pointer;transition:top .18s,filter .18s}
+#scrPk .sc.hi{filter:drop-shadow(0 0 6px #ffd54a) drop-shadow(0 0 12px #ffd54a)}
+#scrPk .cards.dim .sc:not(.hi){filter:brightness(.62)}
+#scrPk .hint{font-size:13px;color:#7a4a1c;margin-top:4px}#scrPk .hint b{color:#c0392b}
+#scrRv{position:fixed;inset:0;z-index:56;display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+#scrRv.on{display:flex}
+#scrRv .bg{position:absolute;inset:0;background:rgba(20,12,6,.8)}
+#scrRv .ttl{position:relative;z-index:6;color:#ffe9b8;font-weight:900;font-size:20px;text-shadow:0 2px 4px #000;margin-bottom:8px;min-height:28px}
+#scrRv .stg{position:relative;width:244px;height:452px;display:flex;align-items:flex-start;justify-content:center;z-index:4}
+#scrRv .roll{position:absolute;left:50%;top:50%;width:230px;margin:-33px 0 0 -115px;z-index:5}
+#scrRv .roll.in{animation:rvIn .45s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes rvIn{from{transform:scale(.3) translateY(120px);opacity:0}to{transform:none;opacity:1}}
+#scrRv .roll.spin{animation:rvSpin var(--sd) cubic-bezier(.45,.1,.4,1) both}
+@keyframes rvSpin{from{transform:rotate(0)}to{transform:rotate(var(--deg))}}
+#scrRv .rib{position:absolute;width:14px;height:30px;border-radius:3px;background:linear-gradient(90deg,#a8261b,#e0483a,#a8261b);z-index:7;left:50%;top:50%;animation:rvRib .7s ease-out forwards}
+@keyframes rvRib{from{transform:translate(-7px,-15px) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+#scrRv .clip{position:absolute;left:-9px;top:0;width:262px;overflow:hidden;height:0;z-index:5}
+#scrRv .clip .scrd{margin:10px 9px 0}
+#scrRv .mrod{position:absolute;left:-9px;right:-9px;height:13px;border-radius:7px;background:linear-gradient(#b07c47,#6b4420 60%,#8a5a2e);z-index:8}
+#scrRv .mrod::before,#scrRv .mrod::after{content:'';position:absolute;top:-4px;width:15px;height:21px;border-radius:6px;background:linear-gradient(90deg,var(--k1),var(--k2),var(--k1))}
+#scrRv .mrod::before{left:-7px}#scrRv .mrod::after{right:-7px}
+#scrRv .burst{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c1) 14%,var(--c2) 28%,rgba(255,255,255,0) 60%)}
+#scrRv .burst.boom{animation:rvBurst .9s ease-out both}
+@keyframes rvBurst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+#scrRv .rays{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;z-index:2;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--ry) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,transparent 0 70px,#000 71px 220px,transparent 310px);mask:radial-gradient(circle,transparent 0 70px,#000 71px 220px,transparent 310px);transition:opacity .5s}
+#scrRv .rays.on{opacity:.65;animation:rvRot 14s linear infinite}
+@keyframes rvRot{to{transform:rotate(360deg)}}
+#scrRv .sp{position:absolute;z-index:6;color:#ffe08a;text-shadow:0 0 8px #fff;animation:rvTw 1.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes rvTw{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+#scrRv .gobtn{position:relative;z-index:7;margin-top:10px;opacity:0;transition:opacity .3s}#scrRv .gobtn.on{opacity:1}
+#scrRv .skip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#f3d9a8;font-size:12px;opacity:.7;z-index:7}
+`;document.head.appendChild(css4);
+const RAYC={N:['#fff7cc','rgba(255,225,140,.7)','rgba(255,240,190,.85)'],R:['#e6f2ff','rgba(150,200,255,.7)','rgba(210,232,255,.85)'],SR:['#f1e3ff','rgba(180,120,255,.75)','rgba(214,180,255,.85)'],SSR:['#fff3b0','rgba(255,200,40,.8)','rgba(255,226,120,.9)']};
+const scrSVG=(w,h,vert,tag)=>`<svg width="${vert?h:w}" height="${vert?w:h}" viewBox="${vert?'0 0 34 120':'0 0 120 34'}" style="display:block;overflow:visible"><g transform="${vert?'translate(34 0) rotate(90)':''}"><defs><linearGradient id="spp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c294"/><stop offset=".35" stop-color="#fffaf0"/><stop offset=".7" stop-color="#efe0bd"/><stop offset="1" stop-color="#b99f6c"/></linearGradient><linearGradient id="srd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2e"/><stop offset=".4" stop-color="#c89a62"/><stop offset="1" stop-color="#5b3a1c"/></linearGradient><linearGradient id="srb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8261b"/><stop offset=".5" stop-color="#e8503e"/><stop offset="1" stop-color="#a8261b"/></linearGradient></defs>
+ <rect x="1" y="9" width="11" height="16" rx="3" fill="url(#srd)"/><rect x="108" y="9" width="11" height="16" rx="3" fill="url(#srd)"/>
+ <rect x="10" y="3" width="100" height="28" rx="6" fill="url(#spp)" stroke="#a88a55" stroke-width=".8"/>
+ <ellipse cx="11" cy="17" rx="3.2" ry="13" fill="#f3e6c6" stroke="#a88a55" stroke-width=".8"/><path d="M11 9 q2.4 8 0 16 M11 12 q1.4 5 0 10" stroke="#b99f6c" stroke-width=".7" fill="none"/><ellipse cx="109" cy="17" rx="3.2" ry="13" fill="#e9dab4" stroke="#a88a55" stroke-width=".8"/>
+ ${tag===0?'':`<g class="rbn"><rect x="54" y="2.2" width="12" height="29.6" rx="1.5" fill="url(#srb)"/><path d="M60 31 l-7 9 M60 31 l6 10" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="17" r="5.6" fill="#f3d38a" stroke="#a8261b" stroke-width="1.2"/><text x="60" y="20.4" font-size="8" text-anchor="middle" fill="#a8261b" font-weight="900" font-family="serif">卷</text></g>`}</g></svg>`;
+const JAR_B=`<svg style="position:absolute;left:37px;top:106px;z-index:5" width="170" height="30" viewBox="0 0 170 30"><defs><radialGradient id="jwi" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#120a05"/><stop offset="1" stop-color="#3a2416"/></radialGradient></defs><ellipse cx="85" cy="14" rx="80" ry="13" fill="url(#jwi)"/><path d="M5 14 A80 13 0 0 1 165 14" fill="none" stroke="#8a5a32" stroke-width="5"/><path d="M5 14 A80 13 0 0 1 165 14" fill="none" stroke="#2a170b" stroke-width="1.2"/></svg>`;
+const JAR_F=`<svg style="position:absolute;left:37px;top:106px;z-index:20" width="170" height="98" viewBox="0 0 170 98"><defs><linearGradient id="jwb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e1a0d"/><stop offset=".2" stop-color="#5a351c"/><stop offset=".45" stop-color="#8a5a32"/><stop offset=".7" stop-color="#5e3a1f"/><stop offset="1" stop-color="#26150a"/></linearGradient><linearGradient id="jwh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a26a"/><stop offset=".5" stop-color="#7a5326"/><stop offset="1" stop-color="#4a3012"/></linearGradient></defs>
+ <path d="M5 14 A80 13 0 0 0 165 14 L157 84 Q154 95 140 95 H30 Q16 95 13 84 Z" fill="url(#jwb)" stroke="#1e1008" stroke-width="1.6"/>
+ <g fill="none" stroke="#2a160a" stroke-width="1.1" opacity=".55"><path d="M30 26 q-4 30 2 64"/><path d="M52 28 q3 32 -1 66"/><path d="M76 28 q-3 34 2 67"/><path d="M98 28 q4 32 -1 67"/><path d="M120 28 q-3 30 2 66"/><path d="M142 26 q3 30 -2 63"/></g>
+ <g fill="none" stroke="#a87a4a" stroke-width=".8" opacity=".45"><path d="M40 44 q4 -4 8 0 q4 4 8 0"/><path d="M108 60 q5 -5 10 0 q5 5 10 0"/><ellipse cx="64" cy="70" rx="4" ry="2.5"/></g>
+ <path d="M5.6 22 A80 13 0 0 0 164.4 22 L163.4 30 A80 13 0 0 1 6.6 30 Z" fill="url(#jwh)" stroke="#3a2410" stroke-width=".8"/>
+ <path d="M12 76 A75 11 0 0 0 158 76 L157 84 A75 11 0 0 1 13 84 Z" fill="url(#jwh)" stroke="#3a2410" stroke-width=".8"/>
+ ${[[30,27],[85,31],[140,27],[30,81],[85,85],[140,81]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#f1d9a0" stroke="#5a3a14" stroke-width=".5"/>`).join('')}
+ <path d="M5 14 A80 13 0 0 0 165 14" fill="none" stroke="#a5754a" stroke-width="5"/><path d="M5 14 A80 13 0 0 0 165 14" fill="none" stroke="#1e1008" stroke-width="1.3"/>
+ <path d="M24 36 q-5 22 1 44" stroke="rgba(255,220,170,.28)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+function pkEl(id){let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;document.body.appendChild(e);}return e;}
+function pickUI(why){return new Promise(res=>{const el=pkEl('scrPk');const N=9;let sel=-1,done=false;
+  const put=()=>{const box=el.querySelector('.cards');box.classList.toggle('dim',sel>=0);el.querySelectorAll('.sc').forEach((d,i)=>{const h=i===sel;d.classList.toggle('hi',h);d.style.top=((h?-18:16)+Math.abs(i-4)*1.5)+'px';d.style.zIndex=h?19:10+i;});
+    el.querySelector('.hint').innerHTML=sel<0?'<b>點一卷</b>就抽它':'再點一次確定，或換一卷';};
+  el.innerHTML=`<div class="bg"></div><div class="win"><h4>📚 ${why?esc(why)+'・':'文庫・'}抽一卷書</h4><div class="s">每一卷都綁著紅繩，憑直覺選一卷！</div><div class="cards">${JAR_B}${Array.from({length:N},(_,i)=>`<div class="sc" data-i="${i}" style="left:${122+(i-4)*14-15}px;transform:rotate(${-20+i*5}deg)">${scrSVG(130,30,1)}</div>`).join('')}${JAR_F}</div><div class="hint"></div></div>`;
+  el.classList.add('on');put();
+  const fin=()=>{if(done)return;done=true;document.removeEventListener('keydown',kd,true);try{sfx.good();}catch(e){}
+    const d=el.querySelectorAll('.sc')[sel];if(d){d.style.transition='top .3s, opacity .3s';d.style.top='-120px';d.style.opacity='0';}
+    setTimeout(()=>{el.classList.remove('on');el.innerHTML='';res();},320);};
+  const choose=i=>{if(done)return;try{sfx.click();}catch(e){}if(sel===i)return fin();sel=i;put();};
+  el.querySelectorAll('.sc').forEach(d=>d.onclick=e=>{e.stopPropagation();choose(+d.dataset.i);});
+  const kd=e=>{if(!el.classList.contains('on'))return;const k=e.key;let used=true;
+    if(k==='ArrowLeft'||k==='a'||k==='A'){sel=sel<0?4:(sel+N-1)%N;put();try{sfx.click();}catch(_){}}
+    else if(k==='ArrowRight'||k==='d'||k==='D'){sel=sel<0?4:(sel+1)%N;put();try{sfx.click();}catch(_){}}
+    else if(k==='Enter'||k===' '||k==='g'||k==='G'){if(sel<0){sel=4;put();}else fin();}else used=false;
+    if(used){e.preventDefault();e.stopImmediatePropagation();}};
+  document.addEventListener('keydown',kd,true);});}
+function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=RAYC[c.r]||RAYC.N,SP={N:1,R:1,SR:2,SSR:3}[c.r]||1;
+  const kn={N:['#8f7a55','#fff7e2'],R:['#3f6fae','#eef6ff'],SR:['#6a3fb3','#f6eeff'],SSR:['#a77a00','#fff6c8']}[c.r]||['#8f7a55','#fff7e2'];
+  el.innerHTML=`<div class="bg"></div><div class="ttl">📜 抽到……</div><div class="stg" style="--c1:${C[0]};--c2:${C[1]};--ry:${C[2]};--k1:${kn[0]};--k2:${kn[1]}"><div class="rays"></div><div class="burst"></div><div class="roll in">${scrSVG(230,66,0)}</div></div><button class="btn big gobtn" data-v="1">${bt}</button><div class="skip">點畫面可以跳過動畫</div>`;
+  el.classList.add('on');const stg=el.querySelector('.stg'),roll=el.querySelector('.roll'),go=el.querySelector('.gobtn'),ttl=el.querySelector('.ttl');
+  const vw=window.innerWidth,vh=window.innerHeight,k=Math.min(1,(vh-150)/452,(vw-40)/262);stg.style.transform=`scale(${k})`;stg.style.transformOrigin='50% 50%';stg.style.margin=`${-(1-k)*226}px 0`;
+  let ph=0,timers=[],raf=0,ended=false;const T=(f,ms)=>timers.push(setTimeout(f,ms));
+  const finalShow=()=>{if(ended)return;ended=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);
+    stg.querySelectorAll('.roll,.rib,.clip,.mrod').forEach(x=>x.remove());const w=document.createElement('div');w.innerHTML=face(c);const f=w.firstElementChild;f.style.margin='10px auto 0';f.style.position='relative';f.style.zIndex=5;stg.appendChild(f);
+    stg.querySelector('.rays').classList.add('on');ttl.textContent=`📜 ${c.r==='SSR'?'✨ 超稀有！':c.r==='SR'?'稀有！':''}抽到書卷！`;
+    [[-30,60,24],[250,110,18],[-24,330,16],[256,300,22],[10,-6,14],[230,20,16]].forEach(([x,y,s])=>{const e=document.createElement('span');e.className='sp';e.textContent=Math.random()<.5?'✦':'✧';e.style.cssText=`left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${(Math.random()*1.2).toFixed(2)}s`;stg.appendChild(e);});
+    go.classList.add('on');el.querySelector('.skip').style.display='none';};
+  /* ② 旋轉＋紅繩彈開 */
+  T(()=>{roll.classList.remove('in');roll.style.setProperty('--deg',(360*SP)+'deg');roll.style.setProperty('--sd',(.5+SP*.25)+'s');roll.classList.add('spin');},460);
+  T(()=>{const r=roll.querySelector('.rbn');if(r)r.style.display='none';try{sfx.coin();}catch(e){}
+    [[-120,-90,-220],[110,-70,260],[-60,110,-160],[90,120,200]].forEach(([x,y,rr])=>{const b=document.createElement('div');b.className='rib';b.style.setProperty('--x',x+'px');b.style.setProperty('--y',y+'px');b.style.setProperty('--r',rr+'deg');stg.appendChild(b);});},460+(500+SP*250));
+  /* ③ 展開＋閃光 */
+  T(()=>{roll.remove();const cl=document.createElement('div');cl.className='clip';cl.innerHTML=face(c);stg.appendChild(cl);const mr=document.createElement('div');mr.className='mrod';stg.appendChild(mr);
+    const bu=stg.querySelector('.burst');bu.classList.add('boom');try{c.r==='SSR'?sfx.fanfare():sfx.good();}catch(e){}
+    const t0=performance.now(),D=700,H=452;const step=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3),h=Math.round(H*e);cl.style.height=h+'px';mr.style.top=Math.max(0,h-8)+'px';mr.style.left='-9px';mr.style.right='-9px';
+      if(q<1)raf=requestAnimationFrame(step);else finalShow();};
+    stg.querySelector('.rays').classList.add('on');raf=requestAnimationFrame(step);},460+(500+SP*250)+380);
+  el.querySelector('.bg').onclick=()=>finalShow();stg.onclick=()=>finalShow();
+  go.onclick=e=>{e.stopPropagation();if(!ended)return finalShow();try{sfx.click();}catch(_){}document.removeEventListener('keydown',kd,true);el.classList.remove('on');el.innerHTML='';res();};
+  const kd=e=>{if(!el.classList.contains('on'))return;if(['Enter',' ','g','G'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go.click();}};
+  document.addEventListener('keydown',kd,true);});}
 /* ---------- 紀錄（收集） ---------- */
 function meOf(p){try{if(typeof NET==='object'&&NET.role==='client')return p.remote===NET.me;}catch(e){}return !p.cpu&&!p.remote;}
-function record(p,id){try{if(!meOf(p)||G.__taint)return;const d=ld();d.draws++;if(d.gift&&d.gift[id]){delete d.gift[id];d.got[id]=0;}const nw=!d.got[id];d.got[id]=(d.got[id]||0)+1;sv(d);if(nw){setTimeout(()=>toast(`📜 新書卷「${dispName(CM[id])}」收進圖鑑的書卷集！`,2600),400);try{localStorage.setItem('gwNewNote','1');}catch(e){}}}catch(e){}}
+function record(p,id,late){try{if(!meOf(p)||G.__taint)return;const d=ld();d.draws++;if(d.gift&&d.gift[id]){delete d.gift[id];d.got[id]=0;}const nw=!d.got[id];d.got[id]=(d.got[id]||0)+1;sv(d);if(nw){setTimeout(()=>toast(`📜 新書卷「${dispName(CM[id])}」收進圖鑑的書卷集！`,2600),late||400);try{localStorage.setItem('gwNewNote','1');}catch(e){}}}catch(e){}}
 
 /* ---------- 抽卡 ---------- */
 async function drawAt(p,why,depth){depth=depth||0;
-  const id=drawId(),c=CM[id];record(p,id);
+  let loc=false;try{loc=!p.cpu&&!p.remote&&!(typeof NET==='object'&&NET.role==='client');}catch(e){}
+  if(loc){try{await pickUI(why);}catch(e){loc=false;}}
+  const id=drawId(),c=CM[id];record(p,id,loc?4600:0);
   log(`📜 ${p.name} ${why||'在文庫'}抽到書卷「${dispName(c)}」（${c.r}）`);
+  const bt=c.ty==='now'?'⚡ 發動！':c.ty==='hang'?'🪝 配掛':'🗃️ 收進留存欄';
   if(p.cpu){showEffect({icon:c.ic,kind:`📜 ${p.name}・${why||'文庫'}抽書卷`,title:`${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,text:`${RAR[c.r].t}・${TY[c.ty].i}${TY[c.ty].n}｜${c.e}`,color:RAR[c.r].c,user:p});try{sfx.good();}catch(e){}await sleep(2000);}
+  else if(loc){await revealUI(c,bt);}
   else{try{sfx.good();}catch(e){}if(c.r==='SSR')try{sfx.fanfare();}catch(e){}
-    await modal({title:`📜 ${why||'文庫'}抽到一張書卷！`,html:face(c,{flip:1}),buttons:[{t:c.ty==='now'?'⚡ 發動！':c.ty==='hang'?'🪝 配掛':'🗃️ 收進留存欄',v:1}]});}
+    await modal({title:`📜 ${why||'文庫'}抽到一張書卷！`,html:face(c,{flip:1}),buttons:[{t:bt,v:1}]});}
   await take(p,c,depth);renderAll();}
 async function take(p,c,depth){const s=S(p);
   if(c.ty==='hang'){const k='h'+c.id;s.h[k]=c.id==='23'?2:1;log(`🪝 ${p.name} 配掛「${dispName(c)}」`);toast(`🪝 ${p.name}：配掛「${dispName(c)}」`);return;}
