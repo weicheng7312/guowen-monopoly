@@ -60,7 +60,7 @@ const CARDS=[
  {id:'o0000',cat:'other',code:'0000',ic:'💸',name:'窮書生',eff:'所有玩家（含電腦）資金只剩 1000 兩',at:'map',tv:'大家都變成窮書生，一切從零開始！',ob:T.games(12)},
  {id:'o0208',cat:'other',code:'0208',ic:'📖',name:'說書人',eff:'開放事件設定「📖 三國事件」：所有地圖都會出現說書亭',at:'map',tv:'西元 208 年的赤壁之戰，是《三國演義》裡最精彩的一段。',ob:{t:'大富翁玩完 3 局三國地圖',ok:d=>((d.st.mapn||{}).sanguo||0)>=3,p:d=>[Math.min(3,(d.st.mapn||{}).sanguo||0),3]}},
  {id:'o1925',cat:'other',code:'1925',ic:'🗝️',name:'萬能鑰匙',eff:'一次解鎖所有隱藏角色',at:'char',tv:'恭喜收集完成！這就是傳說中的萬能鑰匙。',ob:null,secret:1},
- {id:'o0707',cat:'other',code:'0707',ic:'🧹',name:'洗心革面',eff:'清除所有秘技，只留下自己達成的卡片',at:'char',tv:'用了秘技想重新來過？輸入這組暗號，一切回到自己的真本事！',ob:null,secret:1,noTick:1},
+ {id:'o0707',cat:'other',code:'7070',ic:'🧹',name:'洗心革面',eff:'清除所有秘技，只留下自己達成的卡片',at:'char',tv:'用了秘技想重新來過？輸入這組暗號，一切回到自己的真本事！',ob:null,secret:1,noTick:1},
 ];
 CARDS.forEach((c,i)=>c.no=i+1);
 const OB={c0353:T.chars(3),c1394:T.mp(1),c1689:T.maps(3),c0227:T.story('gorilla'),c1001:T.story('dad'),c1224:T.story('kid'),c1492:T.maps(5),
@@ -120,7 +120,7 @@ let pend=null;
 const SRC={codeCharBtn:'codeChar',codeChar:'codeChar',stCodeBtn:'stCode',stCode:'stCode',codeMapBtn:'codeMap',codeMap:'codeMap'};
 function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;const v=el.value.trim();if(!v)return;
   if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
-  if((v==='0707'||v==='7070')&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
+  if(v==='7070'&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
   setTimeout(()=>{HOLD=0;
     Object.keys(UNLOCK||{}).forEach(k=>{if(UNLOCK[k]&&!bu[k])SESS.u[k]=1;});
@@ -305,7 +305,7 @@ function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448
    ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
    ${ncCan(c)?`<div style="font-size:13px;color:${NCK[c.id]?'#2e7d32':'#8a6a4a'};margin-top:6px;font-weight:800">${NCK[c.id]?'☑️ 已勾選：按確認後直接生效':'⬜ 沒勾選：之後可到圖鑑再勾'}</div>`:''}
    ${NQ.length>1&&NIDX<NQ.length-1?'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button></div>':''}
-   ${cheatC&&!noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">在人物頁的暗號欄輸入 0707 就能使用</div>':''}
+   ${cheatC&&!noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">在人物頁的暗號欄輸入 7070 就能使用</div>':''}
    <button class="btn green" data-nc="ok" style="width:100%;margin:8px 0 0">確認</button></div>`;}
 nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const k=b.dataset.nc;
   if(k==='ck'){const id=NQ[NIDX].id;NCK[id]=!NCK[id];try{NCK[id]?sfx.coin():sfx.click();}catch(_){}drawN();}
