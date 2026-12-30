@@ -211,15 +211,18 @@ const css4=document.createElement('style');css4.textContent=`
 #scrRv .burst{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c1) 14%,var(--c2) 28%,rgba(255,255,255,0) 60%)}
 #scrRv .burst.boom{animation:rvBurst .9s ease-out both}
 @keyframes rvBurst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
-#scrRv .rays{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;z-index:2;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--ry) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,transparent 0 70px,#000 71px 220px,transparent 310px);mask:radial-gradient(circle,transparent 0 70px,#000 71px 220px,transparent 310px);transition:opacity .5s}
-#scrRv .rays.on{opacity:.65;animation:rvRot 14s linear infinite}
+#scrRv .rays{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;z-index:2;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--ry) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,transparent 0 70px,#000 71px 220px,transparent 310px);mask:radial-gradient(circle,transparent 0 40px,#000 41px 250px,transparent 320px);transition:opacity .5s;filter:drop-shadow(0 0 6px #fff)}
+#scrRv .rays.on{opacity:1;animation:rvRot 14s linear infinite}
+#scrRv .halo{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0,var(--c1) 22%,var(--c2) 38%,rgba(255,255,255,0) 66%);transition:opacity .5s}
+#scrRv .halo.on{opacity:1;animation:rvHalo 1.8s ease-in-out infinite alternate}
+@keyframes rvHalo{from{transform:scale(.92);opacity:.75}to{transform:scale(1.06);opacity:1}}
 @keyframes rvRot{to{transform:rotate(360deg)}}
 #scrRv .sp{position:absolute;z-index:6;color:#ffe08a;text-shadow:0 0 8px #fff;animation:rvTw 1.4s ease-in-out infinite alternate;pointer-events:none}
 @keyframes rvTw{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
 #scrRv .gobtn{position:relative;z-index:7;margin-top:10px;opacity:0;transition:opacity .3s}#scrRv .gobtn.on{opacity:1}
 #scrRv .skip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#f3d9a8;font-size:12px;opacity:.7;z-index:7}
 `;document.head.appendChild(css4);
-const RAYC={N:['#fff7cc','rgba(255,225,140,.7)','rgba(255,240,190,.85)'],R:['#e6f2ff','rgba(150,200,255,.7)','rgba(210,232,255,.85)'],SR:['#f1e3ff','rgba(180,120,255,.75)','rgba(214,180,255,.85)'],SSR:['#fff3b0','rgba(255,200,40,.8)','rgba(255,226,120,.9)']};
+const RAYC={N:['#fff7cc','rgba(255,225,140,.9)','rgba(255,246,205,1)'],R:['#eaf4ff','rgba(150,200,255,.9)','rgba(225,240,255,1)'],SR:['#f4e8ff','rgba(190,130,255,.92)','rgba(230,205,255,1)'],SSR:['#fff6c0','rgba(255,205,50,.95)','rgba(255,236,150,1)']};
 const scrSVG=(w,h,vert,tag)=>`<svg width="${vert?h:w}" height="${vert?w:h}" viewBox="${vert?'0 0 34 120':'0 0 120 34'}" style="display:block;overflow:visible"><g transform="${vert?'translate(34 0) rotate(90)':''}"><defs><linearGradient id="spp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c294"/><stop offset=".35" stop-color="#fffaf0"/><stop offset=".7" stop-color="#efe0bd"/><stop offset="1" stop-color="#b99f6c"/></linearGradient><linearGradient id="srd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2e"/><stop offset=".4" stop-color="#c89a62"/><stop offset="1" stop-color="#5b3a1c"/></linearGradient><linearGradient id="srb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8261b"/><stop offset=".5" stop-color="#e8503e"/><stop offset="1" stop-color="#a8261b"/></linearGradient></defs>
  <rect x="1" y="9" width="11" height="16" rx="3" fill="url(#srd)"/><rect x="108" y="9" width="11" height="16" rx="3" fill="url(#srd)"/>
  <rect x="10" y="3" width="100" height="28" rx="6" fill="url(#spp)" stroke="#a88a55" stroke-width=".8"/>
@@ -259,13 +262,13 @@ function pickUI(why){return new Promise(res=>{const el=pkEl('scrPk');const N=9;l
   document.addEventListener('keydown',kd,true);});}
 function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=RAYC[c.r]||RAYC.N,SP={N:1,R:1,SR:2,SSR:3}[c.r]||1;
   const kn={N:['#8f7a55','#fff7e2'],R:['#3f6fae','#eef6ff'],SR:['#6a3fb3','#f6eeff'],SSR:['#a77a00','#fff6c8']}[c.r]||['#8f7a55','#fff7e2'];
-  el.innerHTML=`<div class="bg"></div><div class="ttl">📜 抽到……</div><div class="stg" style="--c1:${C[0]};--c2:${C[1]};--ry:${C[2]};--k1:${kn[0]};--k2:${kn[1]}"><div class="rays"></div><div class="burst"></div><div class="roll in">${scrSVG(230,66,0)}</div></div><button class="btn big gobtn" data-v="1">${bt}</button><div class="skip">點畫面可以跳過動畫</div>`;
+  el.innerHTML=`<div class="bg"></div><div class="ttl">📜 抽到……</div><div class="stg" style="--c1:${C[0]};--c2:${C[1]};--ry:${C[2]};--k1:${kn[0]};--k2:${kn[1]}"><div class="rays"></div><div class="halo"></div><div class="burst"></div><div class="roll in">${scrSVG(230,66,0)}</div></div><button class="btn big gobtn" data-v="1">${bt}</button><div class="skip">點畫面可以跳過動畫</div>`;
   el.classList.add('on');const stg=el.querySelector('.stg'),roll=el.querySelector('.roll'),go=el.querySelector('.gobtn'),ttl=el.querySelector('.ttl');
   const vw=window.innerWidth,vh=window.innerHeight,k=Math.min(1,(vh-150)/452,(vw-40)/262);stg.style.transform=`scale(${k})`;stg.style.transformOrigin='50% 50%';stg.style.margin=`${-(1-k)*226}px 0`;
   let ph=0,timers=[],raf=0,ended=false;const T=(f,ms)=>timers.push(setTimeout(f,ms));
   const finalShow=()=>{if(ended)return;ended=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);
     stg.querySelectorAll('.roll,.rib,.clip,.mrod').forEach(x=>x.remove());const w=document.createElement('div');w.innerHTML=face(c);const f=w.firstElementChild;f.style.margin='10px auto 0';f.style.position='relative';f.style.zIndex=5;stg.appendChild(f);
-    stg.querySelector('.rays').classList.add('on');ttl.textContent=`📜 ${c.r==='SSR'?'✨ 超稀有！':c.r==='SR'?'稀有！':''}抽到書卷！`;
+    stg.querySelector('.rays').classList.add('on');stg.querySelector('.halo').classList.add('on');ttl.textContent=`📜 ${c.r==='SSR'?'✨ 超稀有！':c.r==='SR'?'稀有！':''}抽到書卷！`;
     [[-30,60,24],[250,110,18],[-24,330,16],[256,300,22],[10,-6,14],[230,20,16]].forEach(([x,y,s])=>{const e=document.createElement('span');e.className='sp';e.textContent=Math.random()<.5?'✦':'✧';e.style.cssText=`left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${(Math.random()*1.2).toFixed(2)}s`;stg.appendChild(e);});
     go.classList.add('on');el.querySelector('.skip').style.display='none';};
   /* ② 旋轉＋紅繩彈開 */
