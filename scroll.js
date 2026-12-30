@@ -76,10 +76,10 @@ const C=[
  ['55','《臺灣通史序》','SSR','now','🌾',300,'免費拿到隨機一塊無主空地','連橫','篳路藍縷'],
  ['56','《陋室銘》','SSR','now','🪴',300,'你的一塊地直接蓋滿','劉禹錫','惟吾德馨'],
  ['57','〈馬詩〉','SR','now','🐎',200,'坐騎升一級（毛驢→駿馬→馬車→大鵬鳥→赤兔馬），沒有坐騎就得到毛驢','李賀','何當金絡腦','lihe'],
- ['58','《聊齋志異》','SR','now','🦊',0,'得到 1 個道具；隨機一位對手被狐仙迷住，下回合休息','蒲松齡','狐鬼有情','pusongling'],
- ['59','《閱微草堂筆記》','R','now','📖',0,'聽一則狐鬼故事長見識：技能 +1、+1,500 兩','紀昀','姑妄聽之','jiyun'],
- ['60','《老殘遊記》','SR','now','🔔',0,'搖著串鈴四處行醫：擲 1～6 往前走幾格，每格 +300 兩（停下的格子不觸發）','劉鶚','走方行醫','liue'],
- ['61','《官場現形記》','SSR','now','🎩',0,'每位對手送你 800 兩紅包；最有錢的對手再被罰 10% 給你（最多 4,000 兩）','李寶嘉','官場現形','libaojia'],
+ ['58','《聊齋志異》','SR','now','🦊',0,'隨機一位對手被狐仙迷住：你拿走他 1 個道具，他下回合休息','蒲松齡','狐鬼有情','pusongling'],
+ ['59','《閱微草堂筆記》','R','now','📖',0,'聽一則狐鬼故事長見識：技能 +1、+3,000 兩','紀昀','姑妄聽之','jiyun'],
+ ['60','《老殘遊記》','SR','now','🔔',0,'搖著串鈴四處行醫：擲 1～6 往前走幾格，得到點數 ×250 兩、生命 +點數÷2（無條件捨去，至少 +1）','劉鶚','走方行醫','liue'],
+ ['61','《官場現形記》','SSR','now','🎩',0,'免費拿走土地最多的對手一塊地（連房子）；其他對手各送你 500 兩','李寶嘉','官場現形','libaojia'],
 ].map(a=>({id:a[0],n:a[1],r:a[2],ty:a[3],ic:a[4],fb:a[5],e:a[6],au:a[7]||'',sk:a[8]||'',ch:a[9]||''}));
 const CM={};C.forEach(c=>CM[c.id]=c);
 const isIdiom=c=>+c.id<=15;
@@ -419,12 +419,15 @@ const EFF={
  '55':async p=>{const L=G.nodes.filter(n=>n.type==='land'&&n.owner==null&&!n.sp);if(!L.length)return false;const n=pick(L);n.owner=p.idx;n.level=0;renderBoard(false);return `免費拿到 ${n.name}！`;},
  '56':async p=>{const L=myLands(p).filter(n=>!n.sp&&n.level<2).sort((a,b)=>b.level-a.level);if(!L.length)return false;const n=L.filter(x=>x.level===L[0].level);const t=pick(n);t.level=2;try{sfx.build();}catch(e){}renderBoard(false);return `${t.name} 直接蓋滿！（斯是陋室，惟吾德馨）`;},
  '57':async p=>{const ORD=['bike','ev','car','plane','chitu'];const cur=p.veh?ORD.indexOf(p.veh):-1;let best=cur;(p.garage||[]).forEach(g=>{const i=ORD.indexOf(g.k);if(i>best)best=i;});if(best>=ORD.length-1)return false;const k=ORD[best+1];giveVeh(p,k,Infinity);p.veh=k;return `得到 ${VEH[k].icon} ${VEH[k].name}！何當金絡腦，快走踏清秋`;},
- '58':async p=>{const os=others(p).filter(o=>!itemSafe(o));const it=giveItem(p);if(!os.length)return `對手都有保護；你得到 ${it}`;const o=pick(os);o.rest=(o.rest||0)+1;fx(o,'🦊','#d9822b');return `${o.name} 被狐仙迷住，下回合休息；你得到 ${it}`;},
- '59':async p=>{addSkill(p,1);const v=add(p,1500);return `技能 +1、+${fmt(v)} 兩（姑妄言之，姑妄聽之）`;},
- '60':async p=>{const d=typeof bigRoll==='function'?await bigRoll(p,{title:'🔔 老殘搖串鈴行醫',sub:'往前走幾格，每格 +300 兩'}):R(1,6);try{await moveSteps(p,d);}catch(e){}try{if(p.t)p.t.ferried=false;}catch(e){}const v=add(p,d*300);try{renderTokens();}catch(e){}return `🎲 擲出 ${d}：一路行醫走到 ${label(G.nodes[p.pos])}，賺了 ${fmt(v)} 兩`;},
- '61':async p=>{let sum=0;const sk=[];const os=others(p);os.forEach(o=>{if(itemSafe(o)){sk.push(o.name);return;}sum+=pay(o,800,p);});
-   const top=os.filter(o=>!itemSafe(o)).sort((a,b)=>b.money-a.money)[0];let t='';if(top){const f=pay(top,Math.min(4000,Math.round(top.money*.1/100)*100),p);sum+=f;if(f)t=`；最有錢的 ${top.name} 再被罰 ${fmt(f)} 兩`;}
-   if(sum)fx(p,'+'+fmt(sum),'#1f9d55');return `收到紅包和罰款共 ${fmt(sum)} 兩${t}${sk.length?`（${sk.join('、')} 有保護）`:''}`;},
+ '58':async p=>{const os=others(p).filter(o=>!itemSafe(o));if(!os.length)return false;const has=os.filter(o=>Object.keys(o.items||{}).some(k=>o.items[k]>0)),o=pick(has.length?has:os);let t='他身上沒有道具';
+   const ks=Object.keys(o.items||{}).filter(k=>o.items[k]>0);if(ks.length){const k=pick(ks);o.items[k]--;if(o.items[k]<=0)delete o.items[k];addItem(p,k);t=`你拿走他的 ${ITEMS[k].icon}${ITEMS[k].name}`;try{trig06(o);}catch(e){}}
+   o.rest=(o.rest||0)+1;fx(o,'🦊','#d9822b');return `${o.name} 被狐仙迷住，下回合休息；${t}`;},
+ '59':async p=>{addSkill(p,1);const v=add(p,3000);return `技能 +1、+${fmt(v)} 兩（姑妄言之，姑妄聽之）`;},
+ '60':async p=>{const d=typeof bigRoll==='function'?await bigRoll(p,{title:'🔔 老殘搖串鈴行醫',sub:'點數 ×250 兩、生命 +點數÷2'}):R(1,6);try{await moveSteps(p,d);}catch(e){}try{if(p.t)p.t.ferried=false;}catch(e){}const v=add(p,d*250),h=Math.max(1,Math.floor(d/2));heal(p,h);try{renderTokens();}catch(e){}return `🎲 擲出 ${d}：一路行醫走到 ${label(G.nodes[p.pos])}，賺了 ${fmt(v)} 兩、生命 +${h}`;},
+ '61':async p=>{const os=others(p).filter(o=>!itemSafe(o));if(!os.length)return false;let t='',vic=null;
+   const cnt=o=>myLands(o).length,mx=Math.max(...os.map(cnt));if(mx>0){const top=os.filter(o=>cnt(o)===mx);vic=pick(top);const n=pick(myLands(vic));n.owner=p.idx;try{renderBoard(false);}catch(e){}t=`拿走 ${vic.name} 的 ${n.name}${n.level?`（連 ${n.level} 棟房子）`:''}`;}
+   let sum=0;os.forEach(o=>{if(o!==vic)sum+=pay(o,500,p);});if(sum)fx(p,'+'+fmt(sum),'#1f9d55');const sk=others(p).filter(o=>itemSafe(o)).map(o=>o.name);
+   return `${t||'對手都沒有土地'}；其他對手送你紅包共 ${fmt(sum)} 兩${sk.length?`（${sk.join('、')} 有保護）`:''}`;},
 };
 
 /* ---------- 留存欄：使用 ---------- */
