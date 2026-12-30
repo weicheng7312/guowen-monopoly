@@ -29,7 +29,7 @@ AV.libaojia=()=>person({hair:'#2b2320',
    <g transform="translate(84 88) rotate(-12)"><rect x="-11" y="-9" width="22" height="18" rx="1.5" fill="#f6f1e2" stroke="#8a7a5a" stroke-width="1"/><text x="0" y="1.5" font-size="8" text-anchor="middle" fill="#c0392b" font-weight="900" font-family="serif">報</text><path d="M-8 4.5 H8 M-8 6.8 H5" stroke="#999" stroke-width=".8"/></g>`});
 /* ---------- 技能 ---------- */
 SKILLS.huapi={name:'畫皮',icon:'🎭',desc:'披上指定玩家的「畫皮」：2 回合內，你要付的過路費和罰款都由他替你付',target:1};
-SKILLS.wenguang={name:'胸中文光',icon:'✨',desc:'讀書人胸中文光，鬼神也敬三分：隨機請一位神明附身，身上的負面效果全部消失'};
+SKILLS.wenguang={name:'胸中文光',icon:'✨',desc:'讀書人胸中文光，鬼神也敬三分：隨機請一位好神明附身（只到這一回合結束），身上的負面效果全部消失'};
 SKILLS.shuoshu={name:'明湖居聽書',icon:'🎶',desc:'白妞說書轟動全城！擲骰子，其他玩家全部被吸引到你身邊，每人付「點數 ×200」兩書錢給你'};
 SKILLS.yanguo={name:'雁過拔毛',icon:'🪶',desc:'官場層層抽成：2 回合內，其他玩家每次收到錢都要被抽 20% 給你'};
 try{Object.assign(SK_ALIAS,{huapi:'model',wenguang:'drink',shuoshu:'car',yanguo:'oil'});}catch(e){}
@@ -68,8 +68,8 @@ try{const _as=applySkill;applySkill=function(p,t,ov){const K=ov&&ov.k||p.char.sk
   const sk=SKILLS[K];if(!(ov&&ov.free)){p.skill=Math.max(0,p.skill-1);p.t.skillUsed=true;}try{sfx.skill();}catch(e){}try{skillBurst(sk.icon,p.color,sk.name,`${p.name} 發動技能`);}catch(e){}
   log(`${sk.icon} ${p.name} 發動技能「${sk.name}」${t?`→ ${t.name}`:''}`);let res='';
   if(K==='huapi'){if(!t){res='沒有可以披皮的對象';}else{p.huapi={o:t.idx,until:G.round+1};res=`${p.name} 披上 ${t.name} 的畫皮：到第 ${G.round+1} 回合，${p.name} 要付的過路費和罰款都由 ${t.name} 付`;}}
-  else if(K==='wenguang'){const L=cleanse(p);const ks=Object.keys(GODS).filter(k=>GODS[k].good);const k=ks[Math.floor(Math.random()*ks.length)];p.god={k,until:G.round+2};try{sfx.heal();}catch(e){}
-    res=`${GODS[k].i} ${GODS[k].n}附身到第 ${G.round+2} 回合（${GODS[k].d}）；${L.length?'清除了：'+L.join('、'):'身上沒有負面效果'}`;}
+  else if(K==='wenguang'){const L=cleanse(p);const ks=Object.keys(GODS).filter(k=>GODS[k].good);const k=ks[Math.floor(Math.random()*ks.length)];p.god={k,until:G.round};try{sfx.heal();}catch(e){}
+    res=`${GODS[k].i} ${GODS[k].n}附身，只到這一回合結束（${GODS[k].d}）；${L.length?'清除了：'+L.join('、'):'身上沒有負面效果'}`;}
   else if(K==='shuoshu'){const d=(ov&&ov.d)||rnd(1,6),a=d*200;let sum=0;const M=[];
     G.players.forEach(o=>{if(o===p||o.out)return;if(typeof skillSafe==='function'&&skillSafe(o)){log(`💎 ${o.name} 有保護，不受影響`);return;}o.pos=p.pos;o.prev=p.prev;M.push(o.name);sum+=pay(o,a,p);});
     try{renderTokens();}catch(e){}if(sum)try{fx(p,'+'+fmt(sum),'#1f9d55');}catch(e){}
