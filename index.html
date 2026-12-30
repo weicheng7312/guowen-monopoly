@@ -580,6 +580,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
 #opBox .go{display:block;margin:12px auto 0;background:#2e8b57;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:900;padding:10px 40px;box-shadow:0 4px 0 #1d5e3a;cursor:pointer}
 #opBox .op-auto{text-align:center;font-size:12px;color:#8a6a4a;margin-top:6px;min-height:1em}
 @media(max-width:500px){#opBox .ord .o{width:64px}#opBox .ord .av{width:44px;height:44px}#opBox .ord .n{font-size:12.5px}}
+.cdist{margin:10px auto 0;text-align:center;background:#fff3d6;border:2px dashed #e0b25c;border-radius:12px;padding:6px 10px;font-size:15.5px;color:#6b4a1c;width:fit-content}.cdist .n{font-size:20px;color:#c0392b}
 </style>
 </head>
 <body>
@@ -1140,6 +1141,9 @@ const ITEMS={
 };
 const CHARMS=['sendoff','invite','summon','expel','fire','guard'];
 const MARKET_ITEMS=['block','tow','mushroom','scope','shrimp','remote','paper'];
+/* 每一局市集隨機多 4 樣架上沒有的商品（同一局所有市集都一樣，存在 G.mktX） */
+function mktKeys(){if(!G)return MARKET_ITEMS;if(!Array.isArray(G.mktX)||!G.mktX.every(k=>ITEMS[k])){const pool=Object.keys(ITEMS).filter(k=>!MARKET_ITEMS.includes(k)&&ITEMS[k].price>0&&!['charm','plan'].includes(ITEMS[k].cat));const a=[];while(a.length<4&&pool.length)a.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);G.mktX=a;}return MARKET_ITEMS.concat(G.mktX);}
+const MKT_T='🎐 市集（基本款＋本局限定 4 樣）';
 const SHOP_CAT={grocery:['goods'],market:['food'],bookstore:['book','fun'],ent:['book','fun'],bingshu:['plan']};
 const CAT_ITEMS=T=>Object.keys(ITEMS).filter(k=>(SHOP_CAT[T]||[]).includes(ITEMS[k].cat));
 const sellPrice=k=>ITEMS[k].cat==='charm'?2000:Math.round(ITEMS[k].price*.8);
@@ -2173,6 +2177,9 @@ async function rollAnim(final,max,desc,nonet){if(!nonet)netFx('dice',[final,max,
   await sleep(1000);d.classList.remove('on');
 }
 function nextOpts(pos,prev){let o=G.nodes[pos].nb.filter(n=>n!==prev);if(!o.length)o=[prev];return o;}
+/* 從玩家目前位置往前走（不能回頭）到某格最少幾步；走不到回傳 null */
+function cellDist(p,id){if(!p||p.pos==null)return null;if(p.pos===id)return 0;const seen=new Set(),q=[[p.pos,p.prev,0]];
+  while(q.length){const [pos,prev,d]=q.shift();if(d>200)break;for(const nx of nextOpts(pos,prev)){if(nx==null)continue;if(nx===id)return d+1;const k=nx+'|'+pos;if(seen.has(k))continue;seen.add(k);q.push([nx,pos,d+1]);}}return null;}
 async function moveSteps(p,s){
   let left=s,flooded=false;
   while(left>0){
@@ -2221,11 +2228,11 @@ async function passQuiz(p,c){
 }
 async function passShop(p,c){
   const T=c.type,nm=CT[T].n,ic=CT[T].i;
-  if(p.cpu){if(Math.random()<.5){log(`${ic} ${p.name} 路過${nm}，進去逛逛`);await (T==='dept'?cpuShop(p,MARKET_ITEMS,1.2):T==='carshop'?cpuVeh(p,false):T==='rental'?cpuVeh(p,true):cpuPawn(p));renderAll();}return;}
+  if(p.cpu){if(Math.random()<.5){log(`${ic} ${p.name} 路過${nm}，進去逛逛`);await (T==='dept'?cpuShop(p,mktKeys(),1.2):T==='carshop'?cpuVeh(p,false):T==='rental'?cpuVeh(p,true):cpuPawn(p));renderAll();}return;}
   const what={dept:'買道具',carshop:'買坐騎',rental:'租坐騎',pawn:'賣道具'}[T];
   const go=await ask(p,`${ic} 路過${nm}`,`<div style="text-align:center">經過「${label(c)}」，要進去${what}嗎？<br><small>逛完會繼續往前走</small></div>`,'進去逛','繼續走');
   if(!go)return;
-  if(T==='dept')await shopItems(p,MARKET_ITEMS,'🎐 市集（應急基本款）',1.2);else if(T==='carshop')await vehShop(p,false);else if(T==='rental')await vehShop(p,true);else await pawnShop(p);
+  if(T==='dept')await shopItems(p,mktKeys(),MKT_T,1.2);else if(T==='carshop')await vehShop(p,false);else if(T==='rental')await vehShop(p,true);else await pawnShop(p);
   renderAll();
 }
 function passStart(p){
@@ -2327,7 +2334,7 @@ async function resolveCell(p){
     case 'land':return landCell(p,c);
     case 'station':return stationCell(p,c);
     case 'dock':return stationCell(p,c,'dock');
-    case 'dept':return p.cpu?cpuShop(p,MARKET_ITEMS,1.2):shopItems(p,MARKET_ITEMS,'🎐 市集（應急基本款）',1.2);
+    case 'dept':return p.cpu?cpuShop(p,mktKeys(),1.2):shopItems(p,mktKeys(),MKT_T,1.2);
     case 'bingshu':return p.cpu?cpuShop(p,CAT_ITEMS('bingshu')):shopItems(p,CAT_ITEMS('bingshu'),'⚔️ 兵書閣：三十六計');
     case 'carshop':return p.cpu?cpuVeh(p,false):vehShop(p,false);
     case 'rental':return p.cpu?cpuVeh(p,true):vehShop(p,true);
@@ -2493,14 +2500,16 @@ async function cartShop(p,title,E){
     const html=`<div class="money-now">💰 ${fmt(p.money)} 兩 → 結帳後剩 <b>${fmt(left)}</b> 兩${p.t.half?'<span class="tagx">🧮 半價中</span>':''}</div>
       <div class="shop">${Object.entries(E).map(([k,e])=>{const n=cart[k]||0;const dis=n>=e.max||left<e.price;return `<button class="sitem ${n?'insel':''}" data-v="add:${k}" ${dis?'disabled':''}><span class="si">${e.icon}</span><b>${e.name}</b><small>${e.desc}</small><em>${fmt(e.price)} 兩</em><i>${e.note||''}${n?` ・ 已選 ${n}`:''}</i></button>`;}).join('')}</div>
       <div class="cart"><b>🧺 購物籃</b>${lines.length?lines.map(([k,n])=>`<div class="cl"><span>${E[k].icon} ${E[k].name} ×${n}</span><span>${fmt(n*E[k].price)} 兩 <button class="cm" data-v="rm:${k}">－</button></span></div>`).join('')+`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl ct"><span>🎌 購買合計</span><span style="color:#c0392b">－${fmt(tot)} 兩</span></div><div class="cl ct"><span>👛 購買後剩</span><span style="color:${left<1000?'#c0392b':'#2e7d32'}">${fmt(left)} 兩</span></div>`:`<div class="cl"><span>💰 目前銀兩</span><span>${fmt(p.money)} 兩</span></div><div class="cl" style="opacity:.6">點上面的商品放進購物籃，確定後才會付錢</div>`}</div>`;
-    const v=await modal({title,html,cls:'wide',buttons:lines.length?[{t:`✅ 確定購買（${fmt(tot)} 兩・剩 ${fmt(left)}）`,v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]:[{t:'離開',v:'x',cls:'sec'}]});
-    if(v==='x')return null;
+    const v=await modal({title,html,cls:'wide',buttons:lines.length?[{t:`✅ 確定購買（${fmt(tot)} 兩・剩 ${fmt(left)}）`,v:'ok',cls:'green'},{t:'離開',v:'x',cls:'sec'}]:[{t:'離開',v:'x',cls:'sec'}]});
+    if(v==='x'||v==null){if(!lines.length)return null;
+      const yn=await modal({title:'🧺 購物籃還有商品',html:`<div style="text-align:center;line-height:1.8">購物籃還有商品，是否確定離開？<br><small style="color:#8a6a4a">離開後購物籃會清空，不會付錢</small></div>`,buttons:[{t:'是',v:'y',cls:'red'},{t:'否',v:'n',cls:'sec'}]});
+      if(yn==='y')return null;continue;}
     if(v==='ok')return lines;
     const [op,k]=v.split(':');cart[k]=Math.max(0,(cart[k]||0)+(op==='add'?1:-1));
   }
 }
 async function shopItems(p,keys,title,mul=1){
-  const E={};keys.forEach(k=>{const it=ITEMS[k];E[k]={icon:it.icon,name:it.name,desc:it.desc,price:priceOf(p,Math.round(it.price*mul/100)*100),max:Math.max(0,ITEM_MAX-(p.items[k]||0)),note:`已有 ${p.items[k]||0}／${ITEM_MAX}`};});
+  const E={};keys.forEach(k=>{const it=ITEMS[k];E[k]={icon:it.icon,name:it.name,desc:it.desc,price:priceOf(p,Math.round(it.price*mul/100)*100),max:Math.max(0,ITEM_MAX-(p.items[k]||0)),note:`${G&&(G.mktX||[]).includes(k)&&keys.length>MARKET_ITEMS.length?'🎲 本局限定・':''}已有 ${p.items[k]||0}／${ITEM_MAX}`};});
   const lines=await cartShop(p,title,E);if(!lines)return;
   lines.forEach(([k,n])=>{pay(p,E[k].price*n);addItem(p,k,n);log(`🛍️ ${p.name} 買了 ${ITEMS[k].name}×${n}`);});
   toast(`🛍️ 購買完成！`);renderPanel();
@@ -2746,7 +2755,9 @@ function showCellInfo(id){
   if(gd){const d=GODS[gd.k];ex+=`<div class="cinfo-row"><span style="font-size:36px;line-height:1">${godIcon(gd.k)}</span><div><b>${d.n}</b> 在這裡（停留到第 ${gd.until} 回合）<br><small>${d.d}。走到這格或左右各 1 格就會被附身 3 回合</small></div></div>`;}
   const ps=G.players.filter(p=>p.pos===id);
   ps.forEach(p=>{ex+=`<div class="cinfo-row">${avatar(p.char.id)}<div><b style="color:${p.color}">P${p.slot+1} ${p.name}</b> ${p.cpu?'🤖':p.remote?'📱':'🙋'}<br><small>💰 ${fmt(p.money)}・❤️ ${p.hp}/25・✨ ${p.skill}/5${p.god&&p.god.until>=G.round?`・${GODS[p.god.k].i} ${GODS[p.god.k].n}附身`:''}</small></div></div>`;});
-  localModal({title:`${ic||'🛣️'} ${label(n)}`,html:`<div style="text-align:center;font-size:56px;line-height:1.1">${ic||'🛣️'}</div><div style="text-align:center;margin:4px 0 8px"><span class="tagx">${t.n}</span></div><div style="text-align:center;font-size:16px">${t.d}</div><div style="margin-top:10px;font-size:14.5px;line-height:1.7">${ex}</div>`,buttons:[{t:'知道了',v:1,cls:'sec'}]});
+  let dl='';try{const me=(!curP().cpu&&!curP().remote)?curP():(G.players.find(q=>!q.cpu&&!q.remote&&!q.out)||curP());const d=cellDist(me,id);
+    dl=`<div class="cdist">📏 ${d===0?`<b style="color:${me.color}">${me.name}</b> 就在這一格`:d==null?`<b style="color:${me.color}">${me.name}</b> 往前走到不了這格`:`距離 <b style="color:${me.color}">${me.name}</b> <b class="n">${d}</b> 格`}</div>`;}catch(e){}
+  localModal({title:`${ic||'🛣️'} ${label(n)}`,html:`<div style="text-align:center;font-size:56px;line-height:1.1">${ic||'🛣️'}</div><div style="text-align:center;margin:4px 0 8px"><span class="tagx">${t.n}</span></div><div style="text-align:center;font-size:16px">${t.d}</div>${dl}<div style="margin-top:10px;font-size:14.5px;line-height:1.7">${ex}</div>`,buttons:[{t:'知道了',v:1,cls:'sec'}]});
 }
 $('#cells').addEventListener('click',e=>{
   const c=e.target.closest('.cell');if(!c||!G)return;const id=+c.dataset.id;
@@ -3957,7 +3968,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261230l"></script>
+<script src="net.js?v=20261230m"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3966,19 +3977,19 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261230l"></script>
-<script src="mini.js?v=20261230l"></script>
-<script src="cos.js?v=20261230l"></script>
-<script src="cup.js?v=20261230l"></script>
-<script src="story.js?v=20261230l"></script>
-<script src="cards.js?v=20261230l"></script>
-<script src="maps2.js?v=20261230l"></script>
-<script src="maps3.js?v=20261230l"></script>
-<script src="maps4.js?v=20261230l"></script>
-<script src="maps5.js?v=20261230l"></script>
-<script src="guide.js?v=20261230l"></script>
-<script src="ji36art.js?v=20261230l"></script>
-<script src="scrollart.js?v=20261230l"></script>
-<script src="scroll.js?v=20261230l"></script>
+<script src="ext.js?v=20261230m"></script>
+<script src="mini.js?v=20261230m"></script>
+<script src="cos.js?v=20261230m"></script>
+<script src="cup.js?v=20261230m"></script>
+<script src="story.js?v=20261230m"></script>
+<script src="cards.js?v=20261230m"></script>
+<script src="maps2.js?v=20261230m"></script>
+<script src="maps3.js?v=20261230m"></script>
+<script src="maps4.js?v=20261230m"></script>
+<script src="maps5.js?v=20261230m"></script>
+<script src="guide.js?v=20261230m"></script>
+<script src="ji36art.js?v=20261230m"></script>
+<script src="scrollart.js?v=20261230m"></script>
+<script src="scroll.js?v=20261230m"></script>
 </body>
 </html>

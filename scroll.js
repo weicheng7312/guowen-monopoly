@@ -190,7 +190,7 @@ const css4=document.createElement('style');css4.textContent=`
 #scrPk .sc{position:absolute;transform-origin:50% 100%;cursor:pointer;transition:top .18s,filter .18s}
 #scrPk .sc.hi{filter:drop-shadow(0 0 6px #ffd54a) drop-shadow(0 0 12px #ffd54a)}
 #scrPk .cards.dim .sc:not(.hi){filter:brightness(.62)}
-#scrPk .hint{font-size:13px;color:#7a4a1c;margin-top:4px}#scrPk .hint b{color:#c0392b}
+#scrPk .hint{font-size:13px;color:#7a4a1c;margin-top:4px}.scx-st{font-size:13px;font-weight:900;padding:1px 9px;border-radius:99px;margin-left:6px;vertical-align:2px}.scx-st.ok{background:#e3f7e7;color:#1f7a3a}.scx-st.wt{background:#fff1d6;color:#a0640a}.scx-st.lk{background:#eee;color:#777}#scrPk .hint b{color:#c0392b}
 #scrRv{position:fixed;inset:0;z-index:56;display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
 #scrRv.on{display:flex}
 #scrRv .bg{position:absolute;inset:0;background:rgba(20,12,6,.8)}
@@ -238,18 +238,23 @@ const JAR_F=`<svg style="position:absolute;left:37px;top:106px;z-index:20" width
 function pkEl(id){let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;document.body.appendChild(e);}return e;}
 function pickUI(why){return new Promise(res=>{const el=pkEl('scrPk');const N=9;let sel=-1,done=false;
   const put=()=>{const box=el.querySelector('.cards');box.classList.toggle('dim',sel>=0);el.querySelectorAll('.sc').forEach((d,i)=>{const h=i===sel;d.classList.toggle('hi',h);d.style.top=((h?-18:16)+Math.abs(i-4)*1.5)+'px';d.style.zIndex=h?19:10+i;});
-    el.querySelector('.hint').innerHTML=sel<0?'<b>點一卷</b>就抽它':'再點一次確定，或換一卷';};
+    el.querySelector('.hint').innerHTML=sel<0?'<b>點一卷</b>或左右滑（A／D）選書卷':'再點一次（或按 W）確定，左右滑可以換';};
   el.innerHTML=`<div class="bg"></div><div class="win"><h4>📚 ${why?esc(why)+'・':'文庫・'}抽一卷書</h4><div class="s">每一卷都綁著紅繩，憑直覺選一卷！</div><div class="cards">${JAR_B}${Array.from({length:N},(_,i)=>`<div class="sc" data-i="${i}" style="left:${122+(i-4)*14-15}px;transform:rotate(${-20+i*5}deg)">${scrSVG(130,30,1)}</div>`).join('')}${JAR_F}</div><div class="hint"></div></div>`;
   el.classList.add('on');put();
   const fin=()=>{if(done)return;done=true;document.removeEventListener('keydown',kd,true);try{sfx.good();}catch(e){}
     const d=el.querySelectorAll('.sc')[sel];if(d){d.style.transition='top .3s, opacity .3s';d.style.top='-120px';d.style.opacity='0';}
     setTimeout(()=>{el.classList.remove('on');el.innerHTML='';res();},320);};
   const choose=i=>{if(done)return;try{sfx.click();}catch(e){}if(sel===i)return fin();sel=i;put();};
-  el.querySelectorAll('.sc').forEach(d=>d.onclick=e=>{e.stopPropagation();choose(+d.dataset.i);});
+  el.querySelectorAll('.sc').forEach(d=>{d.onclick=e=>{e.stopPropagation();choose(+d.dataset.i);};
+    d.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!done&&sel!==+d.dataset.i){sel=+d.dataset.i;put();try{sfx.click();}catch(_){}}});});
+  /* 手指在書卷上左右滑：滑到哪卷就凸出哪卷（放開不會抽，要再點一下或按 W） */
+  const box=el.querySelector('.cards');let tmv=false;
+  box.addEventListener('touchmove',e=>{const t=e.touches[0];const hit=document.elementFromPoint(t.clientX,t.clientY);const d=hit&&hit.closest&&hit.closest('#scrPk .sc');tmv=true;if(d&&sel!==+d.dataset.i){sel=+d.dataset.i;put();try{sfx.click();}catch(_){}}e.preventDefault();},{passive:false});
+  box.addEventListener('touchend',e=>{if(tmv){tmv=false;e.preventDefault();}},{passive:false});
   const kd=e=>{if(!el.classList.contains('on'))return;const k=e.key;let used=true;
     if(k==='ArrowLeft'||k==='a'||k==='A'){sel=sel<0?4:(sel+N-1)%N;put();try{sfx.click();}catch(_){}}
     else if(k==='ArrowRight'||k==='d'||k==='D'){sel=sel<0?4:(sel+1)%N;put();try{sfx.click();}catch(_){}}
-    else if(k==='Enter'||k===' '||k==='g'||k==='G'){if(sel<0){sel=4;put();}else fin();}else used=false;
+    else if(k==='Enter'||k===' '||k==='g'||k==='G'||k==='w'||k==='W'||k==='ArrowUp'){if(sel<0){sel=4;put();}else fin();}else used=false;
     if(used){e.preventDefault();e.stopImmediatePropagation();}};
   document.addEventListener('keydown',kd,true);});}
 function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=RAYC[c.r]||RAYC.N,SP={N:1,R:1,SR:2,SSR:3}[c.r]||1;
@@ -275,7 +280,7 @@ function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=
     stg.querySelector('.rays').classList.add('on');raf=requestAnimationFrame(step);},460+(500+SP*250)+380);
   el.querySelector('.bg').onclick=()=>finalShow();stg.onclick=()=>finalShow();
   go.onclick=e=>{e.stopPropagation();if(!ended)return finalShow();try{sfx.click();}catch(_){}document.removeEventListener('keydown',kd,true);el.classList.remove('on');el.innerHTML='';res();};
-  const kd=e=>{if(!el.classList.contains('on'))return;if(['Enter',' ','g','G'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go.click();}};
+  const kd=e=>{if(!el.classList.contains('on'))return;if(['Enter',' ','g','G','w','W','ArrowUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go.click();}};
   document.addEventListener('keydown',kd,true);});}
 /* ---------- 紀錄（收集） ---------- */
 function meOf(p){try{if(typeof NET==='object'&&NET.role==='client')return p.remote===NET.me;}catch(e){}return !p.cpu&&!p.remote;}
@@ -684,7 +689,7 @@ async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const 
   const I=IDM[id];const tx=I?`<h4>📖 由來</h4>${esc(I2[id][1])}<h4>💡 意思</h4>${esc(I2[id][2])}<h4>📜 出處</h4>${esc(I[1])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
   const i=Math.max(0,L.findIndex(x=>x.id===id)),n=L.length;
   const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div class="scx-cw"><button class="scx-ar l" data-v="p" aria-label="上一張">${ARW}</button>${u||g?face(c,{flip:1}):backHTML(c,U.t)}<button class="scx-ar r" data-v="n" aria-label="下一張">${ARW}</button></div><div class="scx-tx">${u||g?tx:''}
-   <h4>🔓 取得方式</h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}<br>${g?`✅ 已取得，在文庫抽到過 ${g} 次`:base?'✅ 已開啟（在 📚 文庫可以抽到）':u?'⏳ 已經可以在 📚 文庫抽到，還沒取得':'🔒 還沒解鎖'}
+   <h4>🔓 取得方式 <span class="scx-st ${g||base?'ok':u?'wt':'lk'}">${g?'✅ 已取得':base?'✅ 已開啟':u?'⏳ 可以抽到了':'🔒 還沒解鎖'}</span></h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}${!g&&base?'<br><small>在 📚 文庫可以抽到</small>':!g&&u?'<br><small>已經可以在 📚 文庫抽到，還沒取得</small>':''}
    <h4>🎲 稀有度</h4>${RAR[c.r].t}（抽中機率：N 6、R 4、SR 2、SSR 1）</div></div><div class="scx-nav"><span>${GRPS[SFT][0]}　${i+1} / ${n}</span><span>點兩邊箭頭、A／D 或左右滑動翻頁</span></div>`,
    buttons:[{t:'關閉',v:'x',cls:'sec'}]});
   if(v==='p'||v==='n'){try{sfx.click();}catch(e){}const nx=L[(i+(v==='n'?1:-1)+n)%n];SCXL=L;setTimeout(()=>scxShow(nx.id),30);}}
