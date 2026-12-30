@@ -179,7 +179,7 @@ function face(c,o={}){const T=TY[c.ty],idm=isIdiom(c),I=I2[c.id]||['','',''],au=
 
 /* ---------- 紀錄（收集） ---------- */
 function meOf(p){try{if(typeof NET==='object'&&NET.role==='client')return p.remote===NET.me;}catch(e){}return !p.cpu&&!p.remote;}
-function record(p,id){try{if(!meOf(p)||G.__taint)return;const d=ld();d.draws++;const nw=!d.got[id];d.got[id]=(d.got[id]||0)+1;sv(d);if(nw){setTimeout(()=>toast(`📜 新書卷「${dispName(CM[id])}」收進圖鑑的書卷集！`,2600),400);try{localStorage.setItem('gwNewNote','1');}catch(e){}}}catch(e){}}
+function record(p,id){try{if(!meOf(p)||G.__taint)return;const d=ld();d.draws++;if(d.gift&&d.gift[id]){delete d.gift[id];d.got[id]=0;}const nw=!d.got[id];d.got[id]=(d.got[id]||0)+1;sv(d);if(nw){setTimeout(()=>toast(`📜 新書卷「${dispName(CM[id])}」收進圖鑑的書卷集！`,2600),400);try{localStorage.setItem('gwNewNote','1');}catch(e){}}}catch(e){}}
 
 /* ---------- 抽卡 ---------- */
 async function drawAt(p,why,depth){depth=depth||0;

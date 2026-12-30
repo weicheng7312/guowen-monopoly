@@ -105,21 +105,24 @@ function apply(){try{if(HOLD||typeof UNLOCK!=='object'||!UNLOCK)return;const d=l
 function toggle(id,force){const d=ld();d.on=d.on||{};const ids=GRP[id]?GRP[id].filter(x=>d.got[x]):[id];if(!ids.length)return;
   const v=force!=null?force:!(GRP[id]?ids.every(x=>d.on[x]):d.on[id]);ids.forEach(x=>{if(v)d.on[x]=1;else delete d.on[x];});
   if(v&&id==='o9999')delete d.on.o0000;if(v&&id==='o0000')delete d.on.o9999;sv(d);apply();}
-function grantAll(){try{localStorage.setItem('gwDev','1');}catch(e){}const d=ld();d.on=d.on||{};CARDS.forEach(c=>{d.got[c.id]=1;if(c.cat!=='other')d.on[c.id]=1;});sv(d);apply();try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}}
+/* 5487 也把書卷集全部開啟（標記成 gift，7070 會收回；之後真的在文庫抽到就算自己的） */
+function scrGift(){try{if(!window.SCR)return;const s=SCR.ld();s.gift=s.gift||{};SCR.C.forEach(c=>{if(!s.got[c.id]){s.got[c.id]=1;s.gift[c.id]=1;}});SCR.sv(s);}catch(e){}}
+function scrUngift(){try{if(!window.SCR)return 0;const s=SCR.ld();const ks=Object.keys(s.gift||{});ks.forEach(id=>{delete s.got[id];});delete s.gift;SCR.sv(s);return ks.length;}catch(e){return 0;}}
+function grantAll(){try{localStorage.setItem('gwDev','1');}catch(e){}scrGift();const d=ld();d.on=d.on||{};CARDS.forEach(c=>{d.got[c.id]=1;if(c.cat!=='other')d.on[c.id]=1;});sv(d);apply();try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}}
 /* 7070：清除所有秘技（只留下真的達成條件的卡片） */
 async function clearCheats(){const d=ld();check(d);sv(d);const rm=CARDS.filter(c=>d.got[c.id]&&!(d.ok&&d.ok[c.id]));
-  let dev=false;try{dev=localStorage.getItem('gwDev')==='1';}catch(e){}const ses=Object.keys(SESS.u).length+Object.keys(SESS.c).length;
-  if(!rm.length&&!dev&&!ses){try{unlockPop('✅ 目前沒有任何秘技效果，卡片都是自己達成的');}catch(e){}return;}
+  let dev=false;try{dev=localStorage.getItem('gwDev')==='1';}catch(e){}const ses=Object.keys(SESS.u).length+Object.keys(SESS.c).length;let sgn=0;try{sgn=Object.keys((window.SCR&&SCR.ld().gift)||{}).length;}catch(e){}
+  if(!rm.length&&!dev&&!ses&&!sgn){try{unlockPop('✅ 目前沒有任何秘技效果，卡片都是自己達成的');}catch(e){}return;}
   const list=rm.slice(0,12).map(c=>c.name).join('、')+(rm.length>12?` 等 ${rm.length} 張`:'');
-  const yes=typeof ask==='function'?await ask(null,'🧹 清除所有秘技？',`<div style="text-align:left;line-height:1.8">會收回用暗號拿到、但條件還沒達成的卡片${rm.length?`（共 <b>${rm.length}</b> 張）：<br><small style="color:#8a6a4a">${list}</small>`:'（目前沒有）'}<br>暗號臨時開啟的人物、地圖和秘技也會一起關掉。<br><b>自己破關、達成條件拿到的卡片都會保留。</b><br>之後真的達成條件，還是會再拿到卡片。</div>`,'確定清除','取消'):confirm('清除所有秘技？');
-  if(!yes)return;const d2=ld();d2.on=d2.on||{};rm.forEach(c=>{delete d2.got[c.id];delete d2.on[c.id];});sv(d2);
+  const yes=typeof ask==='function'?await ask(null,'🧹 清除所有秘技？',`<div style="text-align:left;line-height:1.8">會收回用暗號拿到、但條件還沒達成的卡片${rm.length?`（共 <b>${rm.length}</b> 張）：<br><small style="color:#8a6a4a">${list}</small>`:'（目前沒有）'}${sgn?`<br>用 5487 開啟、但還沒在文庫抽到的書卷（${sgn} 張）也會收回。`:''}<br>暗號臨時開啟的人物、地圖和秘技也會一起關掉。<br><b>自己破關、達成條件拿到的卡片都會保留。</b><br>之後真的達成條件，還是會再拿到卡片。</div>`,'確定清除','取消'):confirm('清除所有秘技？');
+  if(!yes)return;const d2=ld();d2.on=d2.on||{};rm.forEach(c=>{delete d2.got[c.id];delete d2.on[c.id];});sv(d2);const sg=scrUngift();
   try{localStorage.removeItem('gwDev');}catch(e){}SESS.u={};SESS.c={};apply();
   try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}try{setupBar();}catch(e){}try{if(LASTBOX&&document.body.contains(LASTBOX))render(LASTBOX);}catch(e){}
-  try{sfx.click();}catch(e){}try{unlockPop(`🧹 秘技已全部清除${rm.length?`，收回 ${rm.length} 張卡片`:''}；破關拿到的卡片都還在`);}catch(e){}}
+  try{sfx.click();}catch(e){}try{unlockPop(`🧹 秘技已全部清除${rm.length?`，收回 ${rm.length} 張卡片`:''}${sg?`、${sg} 張書卷`:''}；自己拿到的卡片和書卷都還在`);}catch(e){}}
 let pend=null;
 const SRC={codeCharBtn:'codeChar',codeChar:'codeChar',stCodeBtn:'stCode',stCode:'stCode',codeMapBtn:'codeMap',codeMap:'codeMap'};
 function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;const v=el.value.trim();if(!v)return;
-  if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
+  if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片和書卷都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
   if(v==='7070'&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
   setTimeout(()=>{HOLD=0;
