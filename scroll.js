@@ -88,7 +88,7 @@ function unlockOf(c){const n=+c.id;
   return {t:`用「${CN(c.ch)}」贏 1 場大富翁（3 人以上，故事模式不算）`,ok:d=>((d||ld()).win[c.ch]||0)>=1};}
 const unlocked=(c,d)=>dev()||unlockOf(c).ok(d||ld());
 const pool=()=>{const d=ld();return C.filter(c=>unlocked(c,d));};
-function drawId(ex){const L=pool().filter(c=>!ex||!ex.includes(c.id));let t=0;L.forEach(c=>t+=RAR[c.r].w);let r=Math.random()*t;for(const c of L){r-=RAR[c.r].w;if(r<0)return c.id;}return L[0].id;}
+function drawId(ex,minR){const RK=['N','R','SR','SSR'],m=RK.indexOf(minR);let L=pool().filter(c=>!ex||!ex.includes(c.id));if(m>0){const L2=L.filter(c=>RK.indexOf(c.r)>=m);if(L2.length)L=L2;}let t=0;L.forEach(c=>t+=RAR[c.r].w);let r=Math.random()*t;for(const c of L){r-=RAR[c.r].w;if(r<0)return c.id;}return L[0].id;}
 
 /* ---------- 玩家狀態 ---------- */
 function S(p){if(!p.scr||typeof p.scr!=='object')p.scr={hold:[],h:{},qok:0};const s=p.scr;s.hold=s.hold||[];s.h=s.h||{};s.qok=s.qok||0;return s;}
@@ -302,10 +302,10 @@ function meOf(p){try{if(typeof NET==='object'&&NET.role==='client')return p.remo
 function record(p,id,late){try{if(!meOf(p)||G.__taint)return;const d=ld();d.draws++;if(d.gift&&d.gift[id]){delete d.gift[id];d.got[id]=0;}const nw=!d.got[id];d.got[id]=(d.got[id]||0)+1;sv(d);if(nw){setTimeout(()=>toast(`📜 新書卷「${dispName(CM[id])}」收進圖鑑的書卷集！`,2600),late||400);try{localStorage.setItem('gwNewNote','1');}catch(e){}}}catch(e){}}
 
 /* ---------- 抽卡 ---------- */
-async function drawAt(p,why,depth){depth=depth||0;
+async function drawAt(p,why,depth,minR){depth=depth||0;
   let loc=false;try{loc=!p.cpu&&!p.remote&&!(typeof NET==='object'&&NET.role==='client');}catch(e){}
   if(loc){try{await pickUI(why);}catch(e){loc=false;}}
-  const id=drawId(),c=CM[id];record(p,id,loc?4600:0);
+  const id=drawId(null,minR),c=CM[id];record(p,id,loc?4600:0);
   log(`📜 ${p.name} ${why||'在文庫'}抽到書卷「${dispName(c)}」（${c.r}）`);
   const bt=c.ty==='now'?'⚡ 發動！':c.ty==='hang'?'🪝 配掛':'🗃️ 收進留存欄';
   if(p.cpu){showEffect({icon:c.ic,kind:`📜 ${p.name}・${why||'文庫'}抽書卷`,title:`${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,text:`${RAR[c.r].t}・${TY[c.ty].i}${TY[c.ty].n}｜${c.e}`,color:RAR[c.r].c,user:p});try{sfx.good();}catch(e){}await sleep(2000);}

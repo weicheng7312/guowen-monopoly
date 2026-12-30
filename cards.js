@@ -56,6 +56,8 @@ const CARDS=[
  {id:'m1046',cat:'map',code:'1046',ic:'🍶',name:'滁州',eff:'解鎖隱藏地圖「滁州」',at:'map',tv:'1046 年，被貶到滁州的歐陽脩寫下〈醉翁亭記〉，那年他還不到四十歲，卻自稱「醉翁」。',ob:{t:'收集歐陽脩的兩張書卷《賣油翁》和《醉翁亭記》',ok:()=>{const d=(()=>{try{return JSON.parse(localStorage.getItem('gwScroll1')||'{}')||{};}catch(e){return {};}})();return !!(d.got&&d.got['38']&&d.got['46']);}}},
  {id:'m1080',cat:'map',code:'1080',ic:'🌙',name:'黃州',eff:'解鎖隱藏地圖「黃州」',at:'map',tv:'1080 年蘇軾因為「烏臺詩案」被貶到黃州，在這裡寫出〈赤壁賦〉和〈記承天寺夜遊〉。',ob:{t:'用「蘇軾」贏 3 場大富翁（3 人以上）',ok:()=>{const d=(()=>{try{return JSON.parse(localStorage.getItem('gwScroll1')||'{}')||{};}catch(e){return {};}})();return ((d.win&&d.win.kid)||0)>=3;},p:()=>{const d=(()=>{try{return JSON.parse(localStorage.getItem('gwScroll1')||'{}')||{};}catch(e){return {};}})();return [Math.min(3,(d.win&&d.win.kid)||0),3];}}},
  {id:'m0736',cat:'map',code:'0736',ic:'🏔️',name:'泰山',eff:'解鎖隱藏地圖「泰山」',at:'map',tv:'杜甫年輕時遊歷齊魯，大約在 736 年寫下〈望嶽〉：「會當凌絕頂，一覽眾山小。」',ob:{t:'用「杜甫」玩 3 場多人連線大富翁',ok:()=>{const d=(()=>{try{return JSON.parse(localStorage.getItem('gwScroll1')||'{}')||{};}catch(e){return {};}})();return ((d.net&&d.net.dad)||0)>=3;},p:()=>{const d=(()=>{try{return JSON.parse(localStorage.getItem('gwScroll1')||'{}')||{};}catch(e){return {};}})();return [Math.min(3,(d.net&&d.net.dad)||0),3];}}},
+ {id:'m1766',cat:'map',code:'1766',ic:'🛕',name:'蘭若寺',eff:'解鎖隱藏地圖「蘭若寺」',at:'map',tv:'《聊齋志異》寫成後一直是手抄本，到 1766 年才第一次刻印出版（青柯亭本）。蘭若寺就是〈聶小倩〉裡的荒寺。',ob:{t:'用「蒲松齡」或「紀昀」玩完 1 場大富翁',ok:d=>!!(d.st&&d.st.chars&&(d.st.chars.pusongling||d.st.chars.jiyun))}},
+ {id:'m1903',cat:'map',code:'1903',ic:'🏮',name:'京城官場',eff:'解鎖隱藏地圖「京城官場」',at:'map',tv:'李寶嘉的《官場現形記》從 1903 年開始在報紙上連載，寫盡晚清官場的捐官、貪污和送禮。',ob:{t:'用「劉鶚」或「李寶嘉」玩完 1 場大富翁',ok:d=>!!(d.st&&d.st.chars&&(d.st.chars.liue||d.st.chars.libaojia))}},
  {id:'o1111',cat:'other',code:'1111',ic:'👥',name:'臥龍與書聖',eff:'同時解鎖「諸葛亮」「王羲之」',at:'char',tv:'1111 排排站，就像兩對好朋友手牽手一起登場。',ob:T.cards(['c0227','c0353'],'取得「諸葛亮」「王羲之」兩張卡')},
  {id:'o1010',cat:'other',code:'1010',ic:'🌏',name:'世界名人',eff:'同時解鎖哥倫布、亞里斯多德、凱撒大帝、一休和尚、松尾芭蕉',at:'char',tv:'Hello！Ciao！こんにちは！五位外國朋友坐船來報到。',ob:T.cards(['c1492','c0384','c0047','c1394','c1689'],'取得五位世界名人的卡')},
  {id:'o9448',cat:'other',code:'9448',ic:'🎮',name:'小遊戲密技',eff:'開啟「💜 極難」和隱藏小遊戲',at:'map',tv:'準備好了嗎？手指頭要先暖身囉！',ob:T.storyN(3)},
@@ -75,7 +77,7 @@ const OB={c0353:T.chars(3),c1394:T.mp(1),c1689:T.maps(3),c0227:T.story('gorilla'
 CARDS.forEach(c=>{if(OB[c.id])c.ob=OB[c.id];});
 /* 卡片 → 效果 */
 const EKEY={c1212:'b',c1001:'c',c1224:'d','c????':'e',c0227:'a1',c0353:'a2',c5411:'f',c5438:'g',c1492:'h1',c0384:'h2',c0047:'h3',c1394:'h4',c1689:'h5',c0179:'h6',c0790:'h7',c1640:'h8',c1724:'h9',c1857:'h10',c1867:'h11',
- m1204:'nantou',m1114:'hsinchu',m1127:'lin',m0229:'jin',m0366:'dun',m0514:'su',m0794:'heian',m0753:'roma',m1325:'aztec',m0220:'sanguo',m1684:'fucheng',m1046:'chuzhou',m1080:'huangzhou',m0736:'taishan',o0208:'sgev',o9448:'mg'};
+ m1204:'nantou',m1114:'hsinchu',m1127:'lin',m0229:'jin',m0366:'dun',m0514:'su',m0794:'heian',m0753:'roma',m1325:'aztec',m0220:'sanguo',m1684:'fucheng',m1046:'chuzhou',m1080:'huangzhou',m0736:'taishan',m1766:'lanruo',m1903:'jingcheng',o0208:'sgev',o9448:'mg'};
 const CHK={o9999:'rich',o9168:'items',o0000:'poor'};
 const GRP={o1111:['c0227','c0353'],o1010:['c1492','c0384','c0047','c1394','c1689'],o1925:CARDS.filter(c=>c.cat==='char').map(c=>c.id)};
 const AT={char:'人物頁面輸入',map:'地圖頁面輸入'};
