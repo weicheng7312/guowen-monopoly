@@ -217,12 +217,17 @@ A['05']=()=>{const P='a05',u=U(P),R=rng(55);return svg('05',land(P,R,{clouds:0,g
  +Array.from({length:16},()=>coin(P,(56+R()*90).toFixed(1),(32+R()*56).toFixed(1),.7+R()*.4)).join('')
  +`<g transform="translate(100 104)"><path d="M-14 0 q-4 -16 6 -22 l-3 -5 h22 l-3 5 q10 6 6 22z" fill="#c9a25a"/><path d="M-5 -27 q5 4 10 0" stroke="#8d6e63" stroke-width="1.5" fill="none"/><text x="0" y="-6" font-size="10" text-anchor="middle" fill="#8e2a1f" font-weight="900">財</text></g>`
  +man(P,138,116,.76,{robe:'robeY',arm:'both',hat:'cap',mood:'o'})+sparkle(60,40)+sparkle(150,50,.8)+sparkle(84,70,.6)+corners(P,R,{}));};
-A['06']=()=>{const P='a06',u=U(P),R=rng(66);return svg('06',land(P,R,{gy:98})
- +`<g stroke="${u('wood')}" stroke-width="3">${[30,46,62,78,94,110,126,142].map(x=>x===94?'':`<path d="M${x} 116 v-26"/>`).join('')}</g><path d="M28 96 h52 M110 96 h34 M28 108 h52 M110 108 h34" stroke="${u('wood2')}" stroke-width="2.4"/>`
- +`<path d="M84 98 l4 6 l-3 5 l6 4" stroke="#8d6e63" stroke-width="1.2" fill="none"/>`
- +sheep(P,52,116,.8)+sheep(P,70,112,.7,-1)+sheep(P,126,116,.75)+sheep(P,170,118,.85,1)
- +man(P,98,118,.72,{robe:'robeBr',hat:'straw',arm:'fwd',dir:1,extra:`<path d="M27 -30 l7 -6" stroke="#8d6e63" stroke-width="2"/><rect x="30" y="-40" width="8" height="5" rx="1" fill="${u('iron')}"/>`})
- +`<path d="M106 96 h-12 M108 104 h-14" stroke="#c99263" stroke-width="2.4"/>`+corners(P,R,{}));};
+A['06']=()=>{const P='a06',u=U(P),R=rng(66);const post=x=>`<rect x="${x-2}" y="93" width="4" height="27" rx="1" fill="#8b5a2b"/><path d="M${x-2} 93 l2 -3 l2 3z" fill="#8b5a2b"/>`;const rail=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="3.2" rx="1" fill="#a9763f" stroke="#7a4f24" stroke-width=".5"/>`;
+ return svg('06',land(P,R,{gy:98})
+ +`<path d="M14 104 L22 86 H152 L150 104z" fill="#cbb98f" opacity=".45"/>`+[22,46,70,94,124,148].map(x=>`<path d="M${x} 86 v-8" stroke="#8b5a2b" stroke-width="2.4"/>`).join('')+`<path d="M22 80 H148" stroke="#a9763f" stroke-width="2"/>`
+ +sheep(P,176,99,.5,1)+sheep(P,190,94,.42,1)+`<path d="M164 96 h-8 M166 100 h-10 M180 90 h-7" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/><path d="M158 104 q4 -3 8 -1" stroke="#8a7a5a" stroke-width=".8" fill="none" stroke-dasharray="1.5 2"/>`
+ +sheep(P,42,104,.68,1)+sheep(P,66,102,.6,-1)+sheep(P,86,104,.55,1)
+ +[16,34,52,70,88,124,142].map(post).join('')+rail(14,92,98)+rail(14,92,108)+rail(122,146,98)+rail(122,146,108)
+ +`<g transform="rotate(-24 92 108)"><rect x="92" y="108" width="16" height="3.2" rx="1" fill="#a9763f" stroke="#7a4f24" stroke-width=".5"/></g><path d="M105 117 l3 -3 l2 2 M110 118 l-2 -2" stroke="#7a4f24" stroke-width="1"/><rect x="98" y="115" width="16" height="4" rx="1.4" fill="#8b5a2b" transform="rotate(8 106 117)"/>`
+ +`<rect x="90" y="97" width="34" height="3.6" rx="1" fill="#e0b47a" stroke="#a07040" stroke-width=".6" transform="rotate(-3 107 99)"/><circle cx="93" cy="98.6" r=".9" fill="#555"/><circle cx="121" cy="97" r=".9" fill="#555"/>`
+ +`<g transform="translate(150 120)"><rect x="-10" y="-4" width="22" height="3" rx="1" fill="#e0b47a" stroke="#a07040" stroke-width=".5"/><rect x="-8" y="-7" width="20" height="3" rx="1" fill="#d9a86a" stroke="#a07040" stroke-width=".5"/></g>`
+ +man(P,136,120,.72,{robe:'robeBr',hat:'straw',arm:'fwd',dir:-1,extra:`<path d="M27 -30 l6 -8" stroke="#8d6e63" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="-43" width="10" height="5" rx="1" fill="#6e7780" transform="rotate(-36 33 -40)"/>`})
+ +sparkle(106,94,.6)+`<path d="M101 92 l-3 -3 M104 90 l0 -4 M108 92 l3 -3" stroke="#ffcf3a" stroke-width="1.1" stroke-linecap="round"/>`+corners(P,R,{}));};
 A['07']=()=>{const P='a07',u=U(P),R=rng(77);return svg('07',land(P,R,{gy:104,clouds:2})
  +`<path d="M84 72 L176 23" stroke="#8d6e63" stroke-width="1.3" stroke-dasharray="2 3"/><path d="M176 23 l8 -4 l-3 6z" fill="#795548"/><path d="M168 27 l-3 -4 M170 26 l-2 -4" stroke="#c62828" stroke-width="1.2"/>`
  +`<g transform="translate(140 42) rotate(-20)"><path d="M-10 0 q5 -8 10 0 q5 -8 10 0" stroke="#5d4037" stroke-width="3" fill="none"/><circle cx="0" cy="1" r="2.6" fill="#5d4037"/></g><g transform="translate(161 31) rotate(-20)"><path d="M-9 0 q4 -7 9 0 q5 -7 9 0" stroke="#4e342e" stroke-width="3" fill="none"/><circle cx="0" cy="1" r="2.4" fill="#4e342e"/></g>`
