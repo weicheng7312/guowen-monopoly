@@ -146,6 +146,18 @@ const css=document.createElement('style');css.textContent=`
 .scrd .ef .sk{font-weight:900;color:#a8261b;font-size:13px;margin-bottom:1px}.scrd .ef .acn{margin-top:2px;font-weight:900;color:#5f3dc4;font-size:12px}.scrd.sm .ef.ac{font-size:15.5px!important;line-height:1.32}.scrd.sm .ef .acn{font-size:16px}
 .scrd .ft{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:9px;color:var(--ink);opacity:.85;font-weight:700}.scrd .ft .st{color:var(--acc);letter-spacing:1px;font-size:10px}
 .scrd.lock .scrd-f{filter:grayscale(1) brightness(1.05);opacity:.6}
+.scrd.lockx{--m1:#8a8394;--m2:#d9d4e0;--m3:#3b3644;--ink:#9a92a8}
+.scrd.lockx .rod{background:linear-gradient(#6d5a48,#3d2f22 60%,#54402e)}
+.scrd.lockx .pn{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='46'><path d='M8 34q0-8 8-8q2-8 10-6q6-6 12 0q8-1 8 7q6 1 5 7z' fill='none' stroke='%23a99fc0' stroke-width='1.1' opacity='.22'/></svg>"),radial-gradient(120% 90% at 50% 35%,#2e2a38,#15131b);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.4)}
+.scrd.lockx .in{align-items:center;text-align:center;color:#cfc8dc}
+.scrd.lockx .top{width:100%;color:#9a92a8}.scrd.lockx .lq{font-size:15px}
+.scrd.lockx .lart{margin-top:8px;width:100%;aspect-ratio:200/130;border-radius:4px;background:#1c1924;box-shadow:inset 0 0 0 2px #4a4452;display:flex;align-items:center;justify-content:center}
+.scrd.lockx .lnm{margin-top:16px;font-family:serif;font-weight:900;font-size:28px;letter-spacing:6px;color:#d8d0e6}
+.scrd.lockx .lhow{margin:16px 6px 0;font-size:14px;line-height:1.6;color:#bdb4cc;background:rgba(255,255,255,.06);border:1.5px dashed #5a5266;border-radius:8px;padding:8px 10px;width:calc(100% - 12px);box-sizing:border-box}
+.scrd.lockx .lhow b{color:#ffd78a;font-size:15px}
+.scrd.lockx .ft{margin-top:auto;width:100%;color:#7d7590}
+.scrd.sm.lockx .top{font-size:17px}.scrd.sm.lockx .lq{font-size:22px}.scrd.sm.lockx .lnm{font-size:34px;margin-top:12px}
+.scrd.sm.lockx .lhow{font-size:19px;line-height:1.42;margin-top:12px}.scrd.sm.lockx .lhow b{font-size:20px}.scrd.sm.lockx .ft span:first-child{display:inline;font-size:13px}
 .scrd.sm{width:152px;height:268px;margin:6px 0}
 .scrd.sm .scrd-in{width:244px;height:430px;transform-origin:0 0;transform:scale(.623)!important;animation:none!important}
 .scrd.sm .scrd-f{transform:none}.scrd.sm .scrd-b{display:none}.scrd.sm.lockb .scrd-b{display:flex}
@@ -651,7 +663,12 @@ const TV={
 };
 let SFT='all';
 const GRPS={all:['📜 全部',()=>true],idm:['🀄 成語',c=>+c.id<=15],ch:['🎭 角色',c=>(+c.id>=16&&+c.id<=36)||c.id==='57'],cls:['📖 名篇',c=>+c.id>=37&&+c.id<=56]};
-function backHTML(c,t){return `<div class="scrd sm lockb"><div class="scrd-in" style="transform:none"><div class="scrd-b" style="flex-direction:column;font-size:64px;gap:10px;text-align:center;padding:14px"><span>🔒</span><span style="font-size:19px;color:#fff3dc;line-height:1.45;font-weight:700">No.${c.id}<br>${esc(t)}</span></div></div></div>`;}
+function backHTML(c,t,big){const sil=`<svg width="150" height="62" viewBox="0 0 120 34" style="filter:brightness(0) drop-shadow(0 0 4px rgba(170,140,255,.85))"><rect x="1" y="9" width="11" height="16" rx="3"/><rect x="108" y="9" width="11" height="16" rx="3"/><rect x="10" y="3" width="100" height="28" rx="6"/><rect x="54" y="1" width="12" height="32" rx="1.5"/></svg>`;
+  return `<div class="scrd lockx ${big?'':'sm'}"><div class="scrd-in" style="transform:rotateY(180deg)"><div class="scrd-b"></div><div class="scrd-f"><div class="rod t"></div><div class="pn"></div><div class="in">
+   <div class="top"><span class="no">No.${c.id}</span><span class="lq">🔒</span></div>
+   <div class="lart">${sil}</div><div class="lnm">？？？</div>
+   <div class="lhow">解鎖條件<br><b>${esc(t)}</b></div>
+   <div class="ft"><span>📜 國文大富翁・書卷</span><span></span></div></div><div class="rod b"></div></div></div></div>`;}
 const css2=document.createElement('style');css2.textContent=`
 .scx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 8px;justify-items:center}
 .scx-it{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;animation:cdxIn .35s ease both}
@@ -691,7 +708,7 @@ const ARW='<svg viewBox="0 0 60 40" width="58" height="40"><path d="M4 20 L24 3 
 async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null,base=+id<=15;
   const I=IDM[id];const tx=I?`<h4>📖 由來</h4>${esc(I2[id][1])}<h4>💡 意思</h4>${esc(I2[id][2])}<h4>📜 出處</h4>${esc(I[1])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
   const i=Math.max(0,L.findIndex(x=>x.id===id)),n=L.length;
-  const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div class="scx-cw"><button class="scx-ar l" data-v="p" aria-label="上一張">${ARW}</button>${u||g?face(c,{flip:1}):backHTML(c,U.t)}<button class="scx-ar r" data-v="n" aria-label="下一張">${ARW}</button></div><div class="scx-tx">${u||g?tx:''}
+  const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div class="scx-cw"><button class="scx-ar l" data-v="p" aria-label="上一張">${ARW}</button>${u||g?face(c,{flip:1}):backHTML(c,U.t,1)}<button class="scx-ar r" data-v="n" aria-label="下一張">${ARW}</button></div><div class="scx-tx">${u||g?tx:''}
    <h4>🔓 取得方式 <span class="scx-st ${g||base?'ok':u?'wt':'lk'}">${g?'✅ 已取得':base?'✅ 已開啟':u?'⏳ 可以抽到了':'🔒 還沒解鎖'}</span></h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}${!g&&base?'<br><small>在 📚 文庫可以抽到</small>':!g&&u?'<br><small>已經可以在 📚 文庫抽到，還沒取得</small>':''}
    <h4>🎲 稀有度</h4>${RAR[c.r].t}（抽中機率：N 6、R 4、SR 2、SSR 1）</div></div><div class="scx-nav"><span>${GRPS[SFT][0]}　${i+1} / ${n}</span><span>點兩邊箭頭、A／D 或左右滑動翻頁</span></div>`,
    buttons:[{t:'關閉',v:'x',cls:'sec'}]});
