@@ -14,7 +14,7 @@ const isMono=()=>typeof MODE==='undefined'||MODE==='mono';
 
 /* ---------- 書卷資料 ---------- */
 const RAR={N:{w:6,c:'#b9b2a4',bg:'#fbf8f1',t:'N'},R:{w:4,c:'#3d8bfd',bg:'#eef5ff',t:'R'},SR:{w:2,c:'#a35bff',bg:'#f5eeff',t:'SR'},SSR:{w:1,c:'#e0a800',bg:'#fff8dc',t:'SSR'}};
-const TY={now:{n:'立即',i:'⚡',c:'#e8590c'},hang:{n:'掛著',i:'🪝',c:'#2f9e44'},hold:{n:'留存',i:'🗃️',c:'#5f3dc4'}};
+const TY={now:{n:'立即',i:'⚡',c:'#e8590c'},hang:{n:'配掛',i:'🪝',c:'#2f9e44'},hold:{n:'留存',i:'🗃️',c:'#5f3dc4'}};
 const C=[
  /* 01～15 基礎成語卡 */
  ['01','因禍得福','N','now','🔄',100,'身上每個負面狀態換 1,500 兩，然後全部清除'],
@@ -105,33 +105,54 @@ const left=()=>G.rounds-G.round+1;
 
 /* ---------- 抽卡畫面 ---------- */
 const css=document.createElement('style');css.textContent=`
-.scrd{--rc:#b9b2a4;--rb:#fbf8f1;width:230px;height:346px;margin:4px auto 6px;perspective:900px}
-.scrd.sm{width:152px;height:238px;margin:0}
-.scrd .sart{width:100%;aspect-ratio:200/130;flex:none;border-radius:9px;overflow:hidden;margin:4px 0 3px;box-shadow:0 0 0 2px #e6d9bf,0 2px 6px rgba(0,0,0,.15)}.scrd.sm .sart{margin:3px 0 1px;border-radius:7px}.scrd.sm .sau{display:none}.scrd.sm .sef{font-size:10px!important;line-height:1.28}.scrd.sm .ssk{margin-top:0}.scrd.lock .sart{filter:grayscale(1)}
+.scrd{--m1:#c9b48e;--m2:#fff7e2;--m3:#8f7a55;--bg1:#fbf3df;--bg2:#ecdcb8;--ink:#6b5a40;--acc:#b08a4e;--pat:none;width:244px;height:430px;margin:14px auto 16px;perspective:1000px;position:relative;text-align:left;font-family:inherit}
+.scrd.R{--m1:#7fb2f0;--m2:#eef6ff;--m3:#3f6fae;--bg1:#f3f8ff;--bg2:#cfe1f8;--ink:#2a5ea8;--acc:#3d8bfd}
+.scrd.SR{--m1:#b58cf0;--m2:#f6eeff;--m3:#6a3fb3;--bg1:#faf6ff;--bg2:#e2d2fa;--ink:#5b36a0;--acc:#9b59f0}
+.scrd.SSR{--m1:#e8c14a;--m2:#fff6c8;--m3:#a77a00;--bg1:#fffaea;--bg2:#f8e3a0;--ink:#7d5a00;--acc:#d9a400}
+.scrd.N{--pat:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M2 22V2h20v16H8V8h8v6' fill='none' stroke='%23b8a27a' stroke-width='1.3' opacity='.28'/></svg>")}
+.scrd.R{--pat:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><g fill='none' stroke='%233d8bfd' stroke-width='1' opacity='.2'><path d='M0 20a20 20 0 0 1 40 0M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0'/><path d='M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0'/></g></svg>")}
+.scrd.SR{--pat:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='46'><g fill='none' stroke='%239b59f0' stroke-width='1.1' opacity='.24'><path d='M8 34q0-8 8-8q2-8 10-6q6-6 12 0q8-1 8 7q6 1 5 7z'/><path d='M22 30q4-4 8 0M34 28q3-3 6 1'/></g></svg>")}
+.scrd.SSR{--pat:repeating-conic-gradient(from 0deg at 50% 26%,rgba(255,255,255,.55) 0 6deg,rgba(255,215,90,.15) 6deg 12deg)}
 .scrd-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(180deg)}
 .scrd.flip .scrd-in{animation:scrflip .9s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes scrflip{0%{transform:rotateY(0) scale(.85)}55%{transform:rotateY(200deg) scale(1.05)}100%{transform:rotateY(180deg) scale(1)}}
-.scrd-b,.scrd-f{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
+.scrd-b,.scrd-f{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
 .scrd-b{background:repeating-linear-gradient(45deg,#8a5a2b 0 10px,#7a4c22 10px 20px);border:6px solid #e8c99a;display:flex;align-items:center;justify-content:center;font-size:74px}
-.scrd-f{transform:rotateY(180deg);background:var(--rb);border:6px solid var(--rc);box-shadow:0 0 0 2px #fff inset,0 6px 18px rgba(0,0,0,.25);padding:8px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
-.scrd.SSR .scrd-f{box-shadow:0 0 0 2px #fff inset,0 0 22px #ffd24a,0 6px 18px rgba(0,0,0,.25);background:linear-gradient(160deg,#fffdf0,#fff1b8)}
-.scrd.SSR.flip .scrd-f::after{content:'';position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:scrshine 1.6s .9s ease-out both;pointer-events:none}
+.scrd-f{transform:rotateY(180deg);padding:7px;background:linear-gradient(135deg,var(--m3),var(--m1) 18%,var(--m2) 32%,var(--m1) 46%,var(--m3) 60%,var(--m1) 78%,var(--m2) 90%,var(--m1));box-shadow:0 7px 14px rgba(0,0,0,.28)}
+.scrd .rod{position:absolute;left:-9px;right:-9px;height:13px;border-radius:7px;background:linear-gradient(#b07c47,#6b4420 60%,#8a5a2e);z-index:3}
+.scrd .rod::before,.scrd .rod::after{content:'';position:absolute;top:-4px;width:15px;height:21px;border-radius:6px;background:linear-gradient(90deg,var(--m3),var(--m2),var(--m3))}
+.scrd .rod::before{left:-7px}.scrd .rod::after{right:-7px}.scrd .rod.t{top:-10px}.scrd .rod.b{bottom:-10px}
+.scrd .pn{position:absolute;inset:7px;border-radius:3px;overflow:hidden;background:var(--pat),radial-gradient(130% 100% at 50% 30%,var(--bg1) 0%,var(--bg2) 100%);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.scrd.SSR .pn::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,120,200,.16) 35%,rgba(120,220,255,.18) 45%,rgba(255,255,140,.2) 55%,transparent 70%)}
+.scrd.SSR.flip .pn::before{content:'';position:absolute;inset:-40%;z-index:5;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:scrshine 1.6s .9s ease-out both;pointer-events:none}
 @keyframes scrshine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
-.scrd.SR .scrd-f{background:linear-gradient(160deg,#fbf7ff,#ecdfff)}
-.scrd .sno{width:100%;display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#7a6a55}
-.scrd .sno b{background:var(--rc);color:#fff;border-radius:8px;padding:0 7px}
-.scrd .sic{font-size:64px;line-height:1.15;margin:4px 0 2px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.15))}
-.scrd.sm .sic{font-size:42px}
-.scrd .snm{font-size:21px;font-weight:900;color:#3a2a1a;line-height:1.2}
-.scrd.sm .snm{font-size:15px}
-.scrd .sau{font-size:13px;color:#8a6a4a;margin-top:1px}
-.scrd .ssk{font-size:15px;font-weight:900;color:#a64b23;margin-top:2px}
-.scrd .sty{font-size:12px;font-weight:900;color:#fff;border-radius:10px;padding:1px 9px;margin:5px 0 4px}
-.scrd .sef{font-size:13.5px;line-height:1.45;color:#3a2a1a;flex:1;display:flex;align-items:center}
-.scrd.sm .sef{font-size:10.5px;line-height:1.32}
-.scrd.sm .sty{margin:3px 0 2px}.scrd.sm .snm{font-size:14px}
-.scrd.sm .sau,.scrd.sm .ssk{font-size:11px}
+.scrd .in{position:absolute;inset:7px;padding:5px 8px 4px;display:flex;flex-direction:column;z-index:2}
+.scrd .top{display:flex;align-items:center;justify-content:space-between;height:20px;font-size:11.5px;font-weight:900;color:var(--ink)}
+.scrd .top .no{width:52px}.scrd .top .rr{width:52px;display:flex;justify-content:flex-end}
+.scrd .top .rr b{background:linear-gradient(var(--acc),var(--m3));color:#fff;border-radius:7px;padding:0 7px;font-size:11px;box-shadow:0 0 0 1.5px #fff}
+.scrd .tim{color:#fff;font-size:11.5px;font-weight:900;border-radius:10px;padding:1px 10px;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.25);letter-spacing:1px;white-space:nowrap}
+.scrd .aw{position:relative;margin-top:4px;border-radius:4px;padding:3px;flex:none;background:linear-gradient(135deg,var(--m3),var(--m2) 35%,var(--m1) 55%,var(--m3));box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.scrd .sart{aspect-ratio:200/130;border-radius:2px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}.scrd .sart>svg{display:block;width:100%;height:100%}
+.scrd .sic{aspect-ratio:200/130;display:flex;align-items:center;justify-content:center;font-size:64px;background:#fffaf0}
+.scrd .aw .cat{position:absolute;left:-2px;top:7px;background:linear-gradient(90deg,#fff,var(--m2));color:var(--ink);font-size:10px;font-weight:900;padding:0 8px 0 6px;border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.scrd .np{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin:5px -2px 0;padding:2px 7px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.85),rgba(255,255,255,.45));box-shadow:inset 0 -2px 0 var(--acc)}
+.scrd .np .t{font-family:serif;font-weight:900;font-size:17px;color:#2e2010;white-space:nowrap;overflow:hidden}.scrd .np .a{font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.scrd .np.c{justify-content:center}.scrd .np.c .t{font-size:18px}.scrd .np.lg .t{font-size:14.5px}
+.scrd .gi{margin:5px 1px 0;font-size:11px;line-height:1.5;color:#3d2f1c;text-align:justify}.scrd .gi p{margin:0 0 5px}
+.scrd .gi i{font-style:normal;display:inline-block;background:linear-gradient(#e0483a,#a8261b);color:#fff;font-size:10px;font-weight:900;padding:0 6px;margin-right:4px;border-radius:3px 9px 9px 3px;line-height:15px;vertical-align:1px}
+.scrd .gi.id{font-size:12.2px;line-height:1.5;flex:1}.scrd .gi p.mn{background:rgba(255,255,255,.55);border-radius:6px;padding:3px 5px;font-weight:700;color:#5a2a10}
+.scrd .ef{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:5px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);font-size:12.5px;line-height:1.42;color:#2e2010}
+.scrd .gi.id+.ef{flex:none;padding:5px 8px;font-size:12px}
+.scrd .ef .sk{font-weight:900;color:#a8261b;font-size:13px;margin-bottom:1px}.scrd .ef .acn{margin-top:2px;font-weight:900;color:#5f3dc4;font-size:12px}.scrd.sm .ef.ac{font-size:15.5px!important;line-height:1.32}.scrd.sm .ef .acn{font-size:16px}
+.scrd .ft{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:9px;color:var(--ink);opacity:.85;font-weight:700}.scrd .ft .st{color:var(--acc);letter-spacing:1px;font-size:10px}
 .scrd.lock .scrd-f{filter:grayscale(1) brightness(1.05);opacity:.6}
+.scrd.sm{width:152px;height:268px;margin:6px 0}
+.scrd.sm .scrd-in{width:244px;height:430px;transform-origin:0 0;transform:scale(.623)!important;animation:none!important}
+.scrd.sm .scrd-f{transform:none}.scrd.sm .scrd-b{display:none}.scrd.sm.lockb .scrd-b{display:flex}
+.scrd.sm .gi,.scrd.sm .np .a,.scrd.sm .ft span:first-child{display:none}
+.scrd.sm .top{font-size:16px;height:28px}.scrd.sm .top .no,.scrd.sm .top .rr{width:auto}.scrd.sm .top .rr b{font-size:15px}.scrd.sm .tim{font-size:15px;padding:1px 9px}
+.scrd.sm .np{justify-content:center;margin-top:7px}.scrd.sm .np .t{font-size:23px}.scrd.sm .np.lg .t{font-size:19px}
+.scrd.sm .ef{flex:1!important;font-size:18.5px!important;line-height:1.38;margin-top:6px;padding:5px 9px!important}.scrd.sm .ef .sk{font-size:18px}.scrd.sm .ft{justify-content:flex-end;font-size:14px}.scrd.sm .ft .st{font-size:15px}
 .scrhold{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .scrhold .hc{display:flex;flex-direction:column;align-items:center;gap:6px}
 .scrhold .hc .btn{padding:4px 12px;font-size:14px}
@@ -140,11 +161,21 @@ const css=document.createElement('style');css.textContent=`
 .dscr .scrhold{justify-content:flex-start}
 `;document.head.appendChild(css);
 const ART=c=>{try{const f=window.SCRART&&SCRART[c.id];if(f)return `<div class="sart">${f()}</div>`;}catch(e){}return `<div class="sic">${c.ic}</div>`;};
-function face(c,o={}){const R0=RAR[c.r],T=TY[c.ty];
-  return `<div class="scrd ${c.r} ${o.flip?'flip':''} ${o.sm?'sm':''} ${o.lock?'lock':''}" style="--rc:${R0.c};--rb:${R0.bg}"><div class="scrd-in"${o.flip?'':' style="transform:rotateY(180deg)"'}><div class="scrd-b">📜</div><div class="scrd-f">
-   <div class="sno"><span>No.${c.id}</span><b>${R0.t}</b></div>${ART(c)}<div class="snm">${esc(dispName(c))}</div>
-   ${c.au?`<div class="sau">${esc(c.au)}</div><div class="ssk">【${esc(c.sk)}】</div>`:''}
-   <div class="sty" style="background:${T.c}">${T.i} ${T.n}</div><div class="sef">${esc(c.e)}${o.acc!=null?`<br>（已累積 ${fmt(o.acc)} 兩）`:''}</div></div></div></div>`;}
+/* 文義（16～57）與成語由來（出處簡稱、由來、意思） */
+const GI={"16": "杜甫晚年漂泊夔州，重陽節登高所作。前四句寫風急天高、落葉紛飛、長江奔流的秋景；後四句寫自己長年作客他鄉、年老多病、生活困頓，又憂心國事的悲愁。", "17": "李清照回憶少女時代：在溪邊亭子遊玩到黃昏，喝得微醉忘了回家的路；盡興划船回去時誤入荷花深處，急忙搶著划出去，驚起滿灘的鷗鷺，充滿無憂的歡樂。", "18": "王維寫秋天雨後黃昏的山居：明月照松林、清泉流過石上，洗衣女子談笑歸來、漁舟穿過蓮葉。即使春天的花草已經凋謝，秋景一樣美好，詩人願意留在山中隱居。", "19": "蘇軾被貶黃州，月夜與客泛舟赤壁。客吹簫悲嘆曹操那樣的英雄也已不在，人生短暫渺小；蘇軾用水和月說明變與不變，「物與我皆無盡」，勸客盡情享受清風明月，豁達面對人生。", "20": "李白用神話和誇張的想像，寫入蜀的山路高峻險惡，連黃鶴、猿猴都難以通過；劍閣「一夫當關，萬夫莫開」，又擔心守關的人叛亂，反覆嘆息「蜀道之難，難於上青天」，勸人不要久留。", "21": "武陵漁人沿溪誤入桃花林，穿過山洞，見到良田屋舍、老少安樂的村落；村人祖先為躲避秦朝戰亂來此，從此與世隔絕。漁人出來後再去找卻迷了路，寄託陶淵明對和平理想社會的嚮往。", "22": "白居易寫唐玄宗寵愛楊貴妃而荒廢朝政，安史之亂中貴妃在馬嵬坡被賜死；亂平後玄宗日夜思念，派道士在仙山找到貴妃，她重提七夕的誓言，結尾「天長地久有時盡，此恨綿綿無絕期」。", "23": "《論語》第二篇，記孔子談治國與學習：主張「為政以德」；自述從十五歲立志向學，到七十歲「從心所欲，不踰矩」的修養歷程；「溫故而知新，可以為師矣」「學而不思則罔，思而不學則殆」。", "24": "相傳是諸葛亮第二次北伐前上給後主劉禪的表。說明蜀漢與曹魏勢不兩立，坐著等待只會滅亡，不如主動出擊；並表明自己「鞠躬盡瘁，死而後已」，至於成敗則無法預料。", "25": "王羲之與友人在會稽蘭亭聚會，曲水流觴、飲酒賦詩。前半寫天朗氣清、群賢歡聚的樂趣；後半感嘆快樂容易消逝、人生短暫，「死生亦大矣」，因此把眾人的詩編成集子，留給後人感懷。", "26": "屈原被放逐，在江邊憔悴行吟。他說「舉世皆濁我獨清，眾人皆醉我獨醒」，所以才被放逐；漁父勸他隨波逐流，他寧可投江，也不願讓清白受到汙染。漁父笑著唱「滄浪之歌」划船離去。", "27": "韓愈寫給學生李蟠的文章。說明「師者，所以傳道、受業、解惑也」，學習不分貴賤長幼，誰懂道理就向誰學；批評當時士大夫恥於從師，並以孔子也向別人請教為例，鼓勵虛心求學。", "28": "大鵬乘風高飛九萬里，蟬和小斑鳩卻嘲笑牠。莊子指出，不論大小，只要還得依靠外物就不算真正自由；真正的逍遙是「至人無己，神人無功，聖人無名」，心靈不受任何束縛。", "29": "古代圖書分成經、史、子、集四部：經部是儒家經典，如《論語》；史部是歷史，如《史記》；子部是諸子百家，如《莊子》；集部是詩文集，如《昭明文選》。清朝《四庫全書》就照這四部分類。", "30": "Break a leg! 是英文裡祝表演者「演出順利」的話，通常在上臺前說。字面意思是「摔斷一條腿」，一般說法是劇場的人覺得直接說 Good luck 反而不吉利，所以故意反著說。", "31": "1492 年，哥倫布在西班牙王室資助下，率領三艘船向西航行，想找到通往亞洲的新航路。日誌記錄航程中船員的不安，直到看見陸地、登上巴哈馬群島；他以為到了亞洲，其實是美洲。", "32": "亞里斯多德討論詩與戲劇的著作。他認為藝術是對人生的「模仿」，悲劇裡最重要的是情節；悲劇讓觀眾產生憐憫與恐懼，使這些情緒得到「淨化」。", "33": "凱撒以第三人稱記錄自己率領羅馬軍隊征服高盧（今法國一帶）的八年戰爭，包括渡過萊茵河、遠征不列顛、在阿萊西亞擊敗高盧領袖。文字簡潔清楚，是拉丁文的經典。", "34": "記司馬懿一生：輔佐曹魏幾代君主，多次抵擋諸葛亮北伐，以堅守不戰拖到蜀軍退兵；曹爽專權時，他裝病隱忍，再發動高平陵之變奪得大權，為孫子司馬炎建立晉朝打下基礎。", "35": "松尾芭蕉在近江的幻住庵暫住時寫的俳文。描寫山中簡樸的生活和四周景色，回顧自己一生漂泊、無所成就，只走上俳諧這一條路，感嘆世間一切都只是暫時寄身的「幻住」。", "36": "日本室町時代禪僧一休宗純的漢詩集，「狂雲」是他的號。詩中批評當時寺院僧人追求名利、虛偽做作，也寫自己不拘世俗規矩、自由放達的生活與修行體悟。", "37": "周敦頤說陶淵明愛菊、世人愛牡丹，他獨愛蓮「出淤泥而不染，濯清漣而不妖」。以菊比隱士、牡丹比富貴的人、蓮比君子，感嘆愛蓮的人太少，表達自己想做君子的志向。", "38": "陳堯咨擅長射箭而自滿，賣油老翁看他十箭中八九，只微微點頭。老翁把油從銅錢的方孔倒進葫蘆，錢卻不沾油，說「我亦無他，惟手熟爾」，說明熟能生巧，不必驕傲自滿。", "39": "魯迅以酒店小夥計的眼光，寫沒考取功名、又不會謀生的讀書人孔乙己：愛面子、常被取笑，偷書還說「竊書不能算偷」；後來被打斷腿，最後不知下落。批判科舉害人與社會的冷漠。", "40": "朱自清回憶家中遭逢變故那年，父親到車站送他北上，堅持穿過鐵道、吃力地爬上月臺為他買橘子。看著父親肥胖蹣跚的背影，作者感動落淚，也後悔當年不懂父親的愛。", "41": "徐志摩重遊英國劍橋後寫下的告別之詩：「輕輕的我走了，正如我輕輕的來」，寫河畔金柳、水底青荇、榆蔭下的潭水，想撐篙尋夢卻只能悄悄離開，最後「揮一揮衣袖，不帶走一片雲彩」。", "42": "柳宗元被貶永州，常遊山玩水，以為看遍了這裡的奇山異水。後來發現西山，開路登上山頂，群山都在腳下，感到「心凝形釋，與萬化冥合」，才明白真正的遊賞是從這次才開始。", "43": "塞翁的馬跑了，他說可能是福；馬帶回胡人的駿馬，他說可能是禍；兒子騎馬摔斷腿，他又說可能是福；後來戰爭爆發，兒子因為跛腳不必上戰場而保住性命。說明禍福會互相轉化。", "44": "北朝民歌。可汗徵兵，父親年老又沒有成年的兒子，木蘭便女扮男裝替父從軍；征戰十多年立功歸來，不要官位，只想回家。換回女裝後，同袍才驚覺她原來是女子。", "45": "方仲永五歲就能作詩，父親貪圖好處，天天帶他去拜訪鄉人，不讓他學習，長大後「泯然眾人矣」。王安石感嘆：天資再好，不學習也會變平凡，何況天資普通又不學習的人。", "46": "歐陽脩被貶滁州時，寫琅琊山醉翁亭的朝暮四季景色，以及滁人出遊、太守與賓客宴飲的歡樂，「醉翁之意不在酒，在乎山水之間也」；最後點出太守是以百姓的快樂為快樂。", "47": "顧炎武認為「禮義廉恥，國之四維」，其中廉、恥最重要：不廉就什麼都敢拿，不恥就什麼都敢做；讀書人沒有羞恥心，是國家的恥辱。勸人在亂世中也要堅守節操。", "48": "荀子主張「學不可以已」：「青，取之於藍，而青於藍」，學習能讓人超越自己；君子懂得「善假於物」；「積土成山」「鍥而不舍，金石可鏤」，強調學習要日積月累、專心持久。", "49": "范仲淹應滕子京之請，為重修的岳陽樓作記。寫洞庭湖陰雨時令人悲傷、晴朗時令人歡喜，說古仁人「不以物喜，不以己悲」，要「先天下之憂而憂，後天下之樂而樂」。", "50": "李密自幼喪父、母親改嫁，由祖母撫養長大。晉武帝徵召他做官，他上表說明祖母已九十六歲又病重，「烏鳥私情，願乞終養」，請求先奉養祖母，情意懇切，打動了晉武帝。", "51": "梁實秋抗戰時住在重慶一間簡陋的房子，取名「雅舍」：牆薄不隔音、下雨會漏水、老鼠蚊子很多，他卻隨遇而安、苦中作樂。全書以幽默的筆調寫日常生活與人情世故。", "52": "孟子以魚和熊掌比喻，生命與道義不能兼得時，要「舍生而取義」。人人都有羞惡之心，連乞丐都不接受被喝斥施捨的食物；有人卻為了豪宅、名利而放棄道義，這就是「失其本心」。", "53": "劉邦先攻入關中，項羽想攻打他，劉邦親自到鴻門謝罪。宴上范增叫項莊舞劍，想趁機刺殺劉邦，項伯也起舞保護；樊噲闖入帳中責備項羽，劉邦趁機逃走。范增大罵「豎子不足與謀」。", "54": "賴和的小說。日治時期，農民秦得參借來一桿秤到市場賣菜，巡警想佔便宜沒得逞，就說秤不準、把秤折斷，還害他被判罰入獄。他看清百姓受欺壓毫無公道，最後與巡警同歸於盡。", "55": "連橫說臺灣過去沒有完整的歷史，舊志記載狹隘又多錯誤；先民「篳路藍縷，以啟山林」，開墾艱辛，所以他寫《臺灣通史》，記錄從隋代到割讓給日本的歷史，希望後人不忘先人的努力。", "56": "劉禹錫說「山不在高，有仙則名；水不在深，有龍則靈」，屋子雖簡陋，只要主人品德高尚就有光彩；這裡苔綠草青，往來都是飽學之士，最後引孔子的話「何陋之有」作結。", "57": "李賀〈馬詩〉其五：沙漠白得像雪、燕山上的月亮像彎鉤，駿馬盼望有一天戴上黃金馬籠頭，在秋天的原野上奔馳。借馬自比，表達渴望被重用、建功立業的心情。"};
+const I2={"01": ["《史記》", "司馬遷稱讚管仲治理齊國「善因禍而為福，轉敗而為功」，很會把危機變成轉機，後人就用「因禍得福」形容壞事反而帶來好結果。", "本來是壞事，反而因此得到好處。"], "02": ["宋・范成大", "范成大在大雪天送炭給朋友，作詩寫「不是雪中須送炭」。下大雪時最需要的是取暖的炭，所以「雪中送炭」比「錦上添花」更難得。", "在別人最需要的時候給予幫助。"], "03": ["宋・王安石", "王安石的詩寫「麗唱仍添錦上花」。錦本來就是華美的絲織品，再繡上花朵就更漂亮了，所以叫「錦上添花」，常和「雪中送炭」對比使用。", "在美好的事物上再加上美好的東西。"], "04": ["《水滸傳》", "魯智深聽說金老漢父女被惡霸鎮關西欺負，就找上門拳打鎮關西，替他們出氣，是最有名的「路見不平」。常說「路見不平，拔刀相助」。", "在路上看到不公平的事，就出手幫忙。"], "05": ["俗語", "「橫財」指不是靠正常工作得來、意外到手的錢，俗語說「人無橫財不富」。這種錢就像從天上掉下來，可遇不可求，不能只靠運氣過日子。", "意外得到的一大筆錢財。"], "06": ["《戰國策》", "莊辛勸楚襄王不要只顧玩樂，楚王不聽，後來國都被秦國攻破。楚王後悔，莊辛說「亡羊而補牢，未為遲也」，鼓勵他現在改正還來得及。", "羊跑了才修補羊圈。比喻出錯後趕快補救。"], "07": ["英文俗語", "譯自英文 kill two birds with one stone，和中國的「一箭雙鵰」意思相同：北周的長孫晟看到兩隻鵰在空中搶肉，一箭就射下兩隻。", "一個行動同時達到兩個目的。"], "08": ["清・葉廷琯", "《鷗陂漁話》說：「欲使他人幹事，彼坐享其成，必誤公事。」叫別人做事、自己坐著等成果，一定會誤了大事。這是帶有批評意味的成語。", "自己不出力，只享受別人努力的成果。"], "09": ["《三國志》", "劉璋想請劉備去打張魯，劉巴勸他：劉備是英雄，讓他帶兵「是放虎於山林也」。劉璋不聽，後來益州果然被劉備拿下。", "把老虎放回山林。比喻放走敵人，留下後患。"], "10": ["《歷代名畫記》", "南朝畫家張僧繇在金陵安樂寺畫了四條龍，都不畫眼睛，說點了就會飛走。大家不信，他點了兩條，那兩條龍就破壁飛上天了。", "比喻在關鍵處加上一筆，讓整體更生動。"], "11": ["《韓非子》", "宋國有個農夫，看到兔子撞上樹樁死了，就放下鋤頭天天守著樹樁，結果再也沒等到兔子，田也荒了，被宋國人笑話。", "比喻死守舊經驗不知變通，或想不勞而獲。"], "12": ["俗語", "古人常用味道比喻人生。橄欖剛吃很苦澀，嚼久了卻會回甘，古人叫它「諫果」；就像辛苦熬過去，甜美的日子就會到來。", "辛苦的日子過去了，美好的日子就來了。"], "13": ["《史記》", "汲黯不滿漢武帝重用新人，說皇上用人「如積薪耳，後來者居上」，像堆柴火，後放的反而在最上面。原本是抱怨，現在多用來稱讚後輩超越前輩。", "後來的人超越先前的人。"], "14": ["《周易》", "「否」和「泰」是《周易》的兩個卦名：「否」是閉塞不通的壞運，「泰」是通達順利的好運。古人相信事情壞到極點就會轉好，所以說「否極泰來」。", "壞運到了盡頭，好運就會來。"], "15": ["《詩經》", "詩中說「投我以桃，報之以李」：你送我桃子，我就回送你李子。教人懂得禮尚往來，別人對你好，也要真心回報。", "比喻朋友之間友好往來、互相回報。"]};
+const TG={now:'linear-gradient(#ff7a2e,#d9480f)',hang:'linear-gradient(#40c057,#2b8a3e)',hold:'linear-gradient(#7950f2,#5f3dc4)'};
+const STAR={N:'★',R:'★★',SR:'★★★',SSR:'★★★★'};
+const catOf=c=>{const n=+c.id;return n<=15?'成語':(n<=36||n===57)?'角色':'名篇';};
+function face(c,o={}){const T=TY[c.ty],idm=isIdiom(c),I=I2[c.id]||['','',''],au=idm?I[0]:c.au,nm=dispName(c),lg=(nm.length+(au||'').length)>=12;
+  const gi=idm?`<p><i>由來</i>${esc(I[1])}</p><p class="mn"><i>意思</i>${esc(I[2])}</p>`:`<p><i>文義</i>${esc(GI[c.id]||'')}</p>`;
+  return `<div class="scrd ${c.r} ${o.flip?'flip':''} ${o.sm?'sm':''} ${o.lock?'lock':''}"><div class="scrd-in"${o.flip?'':' style="transform:rotateY(180deg)"'}><div class="scrd-b">📜</div><div class="scrd-f"><div class="rod t"></div><div class="pn"></div><div class="in">
+   <div class="top"><span class="no">No.${c.id}</span><span class="tim" style="background:${TG[c.ty]}">${T.i} ${T.n}</span><span class="rr"><b>${c.r}</b></span></div>
+   <div class="aw">${ART(c)}<span class="cat">${catOf(c)}</span></div>
+   <div class="np${au?'':' c'}${lg?' lg':''}"><span class="t">${esc(nm)}</span>${au?`<span class="a">${esc(au)}</span>`:''}</div>
+   <div class="gi${idm?' id':''}">${gi}</div>
+   <div class="ef${o.acc!=null?' ac':''}">${c.sk?`<div class="sk">【${esc(c.sk)}】</div>`:''}<div>${esc(c.e)}</div>${o.acc!=null?`<div class="acn">🗃️ 已累積 ${fmt(o.acc)} 兩</div>`:''}</div>
+   <div class="ft"><span>📜 國文大富翁・書卷</span><span class="st">${STAR[c.r]}</span></div></div><div class="rod b"></div></div></div></div>`;}
 
 /* ---------- 紀錄（收集） ---------- */
 function meOf(p){try{if(typeof NET==='object'&&NET.role==='client')return p.remote===NET.me;}catch(e){}return !p.cpu&&!p.remote;}
@@ -156,10 +187,10 @@ async function drawAt(p,why,depth){depth=depth||0;
   log(`📜 ${p.name} ${why||'在文庫'}抽到書卷「${dispName(c)}」（${c.r}）`);
   if(p.cpu){showEffect({icon:c.ic,kind:`📜 ${p.name}・${why||'文庫'}抽書卷`,title:`${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,text:`${RAR[c.r].t}・${TY[c.ty].i}${TY[c.ty].n}｜${c.e}`,color:RAR[c.r].c,user:p});try{sfx.good();}catch(e){}await sleep(2000);}
   else{try{sfx.good();}catch(e){}if(c.r==='SSR')try{sfx.fanfare();}catch(e){}
-    await modal({title:`📜 ${why||'文庫'}抽到一張書卷！`,html:face(c,{flip:1}),buttons:[{t:c.ty==='now'?'⚡ 發動！':c.ty==='hang'?'🪝 掛上':'🗃️ 收進留存欄',v:1}]});}
+    await modal({title:`📜 ${why||'文庫'}抽到一張書卷！`,html:face(c,{flip:1}),buttons:[{t:c.ty==='now'?'⚡ 發動！':c.ty==='hang'?'🪝 配掛':'🗃️ 收進留存欄',v:1}]});}
   await take(p,c,depth);renderAll();}
 async function take(p,c,depth){const s=S(p);
-  if(c.ty==='hang'){const k='h'+c.id;s.h[k]=c.id==='23'?2:1;log(`🪝 ${p.name} 掛上「${dispName(c)}」`);toast(`🪝 ${p.name}：${dispName(c)} 掛上了`);return;}
+  if(c.ty==='hang'){const k='h'+c.id;s.h[k]=c.id==='23'?2:1;log(`🪝 ${p.name} 配掛「${dispName(c)}」`);toast(`🪝 ${p.name}：配掛「${dispName(c)}」`);return;}
   if(c.ty==='hold'){
     if(s.hold.length<2){s.hold.push(mkHold(c.id));log(`🗃️ ${p.name} 把「${dispName(c)}」收進留存欄`);toast(`🗃️ ${dispName(c)} 收進留存欄（${s.hold.length}/2）`);return;}
     if(p.cpu){log(`🗃️ ${p.name} 的留存欄滿了，直接使用「${dispName(c)}」`);return run(p,c.id,mkHold(c.id),depth);}
@@ -276,7 +307,7 @@ function cpuWant(p,e){const c=CM[e.id],L=left();if(L<=2)return true;
     case '32':return BASEHP(p)-p.hp>=6;case '34':return (e.acc||0)>=10000||p.hp*2<BASEHP(p);case '49':return Math.random()<.35;default:return Math.random()<.3;}}
 
 /* ---------- 地形 ---------- */
-CT.wenku={n:'文庫',i:'📚',c:'#efe2c4',d:'停下來可以抽一張「📜 書卷」：有立即生效、掛著等觸發、收進留存欄三種（經過不算）'};
+CT.wenku={n:'文庫',i:'📚',c:'#efe2c4',d:'停下來可以抽一張「📜 書卷」：有立即生效、配掛等觸發、收進留存欄三種（經過不算）'};
 try{const _ac=assignCells;assignCells=function(){const hid=CT.wenku;delete CT.wenku;let r;try{r=_ac.apply(this,arguments);}finally{CT.wenku=hid;}
   try{if(G&&G.nodes&&isMono()){const N=(typeof BIG_MAP!=='undefined'&&BIG_MAP.includes(G.key))||G.nodes.length>110?2:R(1,2);const st=G.nodes[G.startId];
     const cnt={};G.nodes.forEach(n=>cnt[n.type]=(cnt[n.type]||0)+1);const NO=['start','station','dock','land','jungle','baixi','arena'];
@@ -508,15 +539,15 @@ const TV={
 };
 let SFT='all';
 const GRPS={all:['📜 全部',()=>true],idm:['🀄 成語',c=>+c.id<=15],ch:['🎭 角色',c=>(+c.id>=16&&+c.id<=36)||c.id==='57'],cls:['📖 名篇',c=>+c.id>=37&&+c.id<=56]};
-function backHTML(c,t){return `<div class="scrd sm lockb"><div class="scrd-in" style="transform:none"><div class="scrd-b" style="flex-direction:column;font-size:40px;gap:6px;text-align:center;padding:8px"><span>🔒</span><span style="font-size:12px;color:#fff3dc;line-height:1.4;font-weight:700">No.${c.id}<br>${esc(t)}</span></div></div></div>`;}
+function backHTML(c,t){return `<div class="scrd sm lockb"><div class="scrd-in" style="transform:none"><div class="scrd-b" style="flex-direction:column;font-size:64px;gap:10px;text-align:center;padding:14px"><span>🔒</span><span style="font-size:19px;color:#fff3dc;line-height:1.45;font-weight:700">No.${c.id}<br>${esc(t)}</span></div></div></div>`;}
 const css2=document.createElement('style');css2.textContent=`
-.scx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px 8px;justify-items:center}
+.scx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 8px;justify-items:center}
 .scx-it{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;animation:cdxIn .35s ease both}
 .scx-it .scx-n{font-size:12px;font-weight:900;color:#7a5a3a}
 .scx-it .scx-c{position:absolute;top:-6px;right:-4px;background:#a64b23;color:#fff;border-radius:10px;font-size:11px;font-weight:900;padding:0 6px;z-index:2}
 .scx-it.nogot .scrd-f{filter:grayscale(.9);opacity:.55}
 .scx-it.nogot::after{content:'還沒取得';position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#fff8;border:2px dashed #a0784a;color:#7a4a1c;font-weight:900;font-size:13px;padding:2px 8px;border-radius:8px}
-@media(max-width:560px){.scx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}.scx-grid .scrd.sm{width:100%;max-width:152px;height:auto;aspect-ratio:152/238}.scx-grid .scrd.sm .sic{font-size:36px}.scx-grid .scrd.sm .sef{font-size:10px}.scx-grid .scrd.sm .snm{font-size:13px}.scx-it{width:100%}}
+@media(max-width:560px){.scx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}.scx-it{width:100%}}
 .scx-nav span{white-space:nowrap}.scx-cw{position:relative;margin:0 34px}.scx-ar{position:absolute;top:50%;transform:translateY(-50%);z-index:3;border:0;background:none;padding:6px 0;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));transition:transform .12s}.scx-ar.l{left:-46px}.scx-ar.r{right:-46px}.scx-ar.r svg{transform:scaleX(-1)}.scx-ar:active{transform:translateY(-50%) scale(.9)}@media(max-width:560px){.scx-ar.l{left:-40px}.scx-ar.r{right:-40px}}#mbox:has(.scx-dt) .mbtns{flex-wrap:nowrap;gap:6px}#mbox:has(.scx-dt) .mbtns .btn{padding:8px 14px;font-size:15px;min-width:0}
 .scx-nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a3a}
 .scx-sum{text-align:center;font-size:14px;color:#7a5a3a;margin:-6px 0 10px}
@@ -546,7 +577,7 @@ function scxRender(box){const d=ld();const L=C.filter(GRPS[SFT][1]);const got=c=
 let SCXL=null;
 const ARW='<svg viewBox="0 0 60 40" width="58" height="40"><path d="M4 20 L24 3 L24 13 L57 12 L57 28 L24 27 L24 37 Z" fill="#e5394b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null,base=+id<=15;
-  const I=IDM[id];const tx=I?`<h4>💡 意思</h4>${esc(I[0])}<h4>📜 出處</h4>${esc(I[1])}<h4>📖 典故</h4>${esc(I[2])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
+  const I=IDM[id];const tx=I?`<h4>💡 意思</h4>${esc(I2[id][2])}<h4>📖 由來</h4>${esc(I2[id][1])}<h4>📜 出處</h4>${esc(I[1])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
   const i=Math.max(0,L.findIndex(x=>x.id===id)),n=L.length;
   const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div class="scx-cw"><button class="scx-ar l" data-v="p" aria-label="上一張">${ARW}</button>${u||g?face(c,{flip:1}):backHTML(c,U.t)}<button class="scx-ar r" data-v="n" aria-label="下一張">${ARW}</button></div><div class="scx-tx">${u||g?tx:''}
    <h4>🔓 取得方式</h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}<br>${g?`✅ 已取得，在文庫抽到過 ${g} 次`:base?'✅ 已開啟（在 📚 文庫可以抽到）':u?'⏳ 已經可以在 📚 文庫抽到，還沒取得':'🔒 還沒解鎖'}
@@ -563,7 +594,7 @@ let IQ='';
 function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
   const sec=(t,sub,items)=>items.length?`<div class="idm-sec"><h3>${t} <small style="font-size:13px;opacity:.65;font-weight:400">${sub}</small></h3><div class="idm-grid">${items.join('')}</div></div>`:'';
   const hit=(...a)=>!IQ||a.join(' ').includes(IQ);
-  const A=C.filter(c=>+c.id<=15&&hit(c.n,...IDM[c.id])).map(c=>{const I=IDM[c.id];return `<div class="idm"><div class="idm-t">${c.ic} ${esc(c.n)}<small>書卷 No.${c.id}</small></div><span class="idm-l y">意思</span>${esc(I[0])}<br><span class="idm-l">出處</span>${esc(I[1])}<br><span class="idm-l z">典故</span>${esc(I[2])}</div>`;});
+  const A=C.filter(c=>+c.id<=15&&hit(c.n,...IDM[c.id],...I2[c.id])).map(c=>{const I=IDM[c.id];return `<div class="idm"><div class="idm-t">${c.ic} ${esc(c.n)}<small>書卷 No.${c.id}</small></div><span class="idm-l y">意思</span>${esc(I2[c.id][2])}<br><span class="idm-l z">由來</span>${esc(I2[c.id][1])}<br><span class="idm-l">出處</span>${esc(I[1])}</div>`;});
   const B=Object.keys(J).sort((a,b)=>J[a][0]-J[b][0]).filter(k=>hit(k,J[k][1],J[k][2])).map(k=>`<div class="idm"><div class="idm-t">⚔️ ${esc(k)}<small>第 ${J[k][0]} 計</small></div><span class="idm-l y">意思</span>${J[k][1]}<br><span class="idm-l z">典故</span>${esc(J[k][2])}</div>`);
   const S2=SG.filter(e=>hit(e.t,e.st||'',e.kw||'')).map(e=>`<div class="idm"><div class="idm-t">${e.i} ${esc(e.t)}<small>三國事件</small></div>${e.st?`<span class="idm-l z">典故</span>${esc(e.st)}<br>`:''}${e.kw?`<span class="idm-l">出處</span>${esc(e.kw)}`:''}</div>`);
   box.innerHTML=`<div class="idm-q"><input id="idmQ" placeholder="🔍 搜尋成語、人物、出處⋯⋯" value="${esc(IQ)}"></div>
