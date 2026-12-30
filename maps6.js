@@ -267,7 +267,7 @@ try{const _rs=roundStart;roundStart=async function(){const r=await _rs.apply(thi
   if(isJC()){const J=G.jc;if(J){J.npc.forEach(c=>{const L=c.ring===1?J.r1:J.r2;c.i=(c.i+(c.k==='tan'?3:1))%L.length;});}
     if(rd>0&&rd%4===0&&J){J.fest=rd;G.players.filter(q=>!q.out).forEach(q=>gain(q,500));log('🏮 上元燈會！滿城張燈結綵，全員各拿 500 兩；這回合戲樓、夜市、花燈會獎勵加倍');
       try{showEffect({icon:'🏮',kind:'地圖事件',title:'上元燈會',text:'正月十五鬧元宵！滿城燈火、煙火齊放：全員各 +500 兩，這回合戲樓、夜市、花燈會獎勵加倍',color:'#c0392b'});}catch(e){}}}
-  renderAll();}}catch(e){console.error(e);}return r;};}catch(e){}
+  renderAll();try{window.__mgMusicUpdate&&__mgMusicUpdate();}catch(e){}}}catch(e){console.error(e);}return r;};}catch(e){}
 
 /* ---------- 畫面 ---------- */
 (function(){const st=document.createElement('style');st.textContent=`
@@ -365,5 +365,60 @@ setInterval(()=>{try{if(G&&G.nodes&&isLR())midnight();}catch(e){}},900);
 /* 連線同步 */
 try{if(typeof netSend==='function'){const _ns=netSend;netSend=function(o){try{if(o&&o.t==='st'&&G&&(isLR()||isJC())){o.LR=G.lr||null;o.JC=G.jc||null;}}catch(e){}return _ns.apply(this,arguments);};}
  if(typeof clientMsg==='function'){const _cm=clientMsg;clientMsg=function(m){const r=_cm.apply(this,arguments);try{if(m&&m.t==='st'&&G){if('LR' in m)G.lr=m.LR;if('JC' in m)G.jc=m.JC;renderTokens();}}catch(e){}return r;};}}catch(e){}
+/* ---------- 地圖音樂：蘭若寺（慢、陰森）、京城官場（古裝劇的靡靡之音） ---------- */
+try{Object.assign(CHD,{Fm:['F','Ab','C'],Gm:['G','Bb','D'],Ddim:['D','F','Ab'],Cm:['C','Eb','G']});}catch(e){}
+const XFX={};
+function osc(type,f,t,d,vol,o){o=o||{};const c=SND.ctx,O=c.createOscillator(),g=c.createGain();O.type=type;O.frequency.setValueAtTime(f,t);
+  if(o.to)O.frequency.exponentialRampToValueAtTime(o.to,t+d*(o.toAt||.9));
+  if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.vib;lg.gain.value=f*(o.vd||.012);l.connect(lg);lg.connect(O.frequency);l.start(t);l.stop(t+d+.5);}
+  let node=O;if(o.lp){const F=c.createBiquadFilter();F.type='lowpass';F.frequency.setValueAtTime(o.lp,t);if(o.lpTo)F.frequency.exponentialRampToValueAtTime(o.lpTo,t+d);O.connect(F);node=F;}
+  const a=o.a==null?.02:o.a;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
+  if(o.pluck)g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(d,a+.02));else{g.gain.setValueAtTime(vol,t+Math.max(a,d*(o.hold==null?.6:o.hold)));g.gain.linearRampToValueAtTime(0,t+d);}
+  node.connect(g);g.connect(MUS.gain);O.start(t);O.stop(t+d+.6);}
+function noiseF(t,d,vol,type,f0,f1,q){const c=SND.ctx,n=c.createBufferSource(),F=c.createBiquadFilter(),g=c.createGain();n.buffer=MUS.noise;n.loop=true;F.type=type;F.Q.value=q||1;F.frequency.setValueAtTime(f0,t);
+  if(f1){F.frequency.exponentialRampToValueAtTime(f1,t+d/2);F.frequency.exponentialRampToValueAtTime(f0,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d/2);g.gain.linearRampToValueAtTime(0,t+d);}
+  else{g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);}
+  n.connect(F);F.connect(g);g.connect(MUS.gain);n.start(t);n.stop(t+d+.1);}
+const wind=(t,d,vol)=>noiseF(t,d,vol,'bandpass',260,950,6);
+const cymbal=(t,vol,d)=>noiseF(t,d,vol,'highpass',5200);
+function block(t,f,vol){osc('sine',f,t,.1,vol,{pluck:1,a:.002});osc('square',f*2.7,t,.05,vol*.2,{pluck:1,a:.001,lp:3000});}
+function zheng(f,t,vol,d){d=d||1.2;osc('triangle',f,t,d,vol,{pluck:1,a:.003,lp:3400,lpTo:900});osc('sawtooth',f,t,d*.5,vol*.22,{pluck:1,a:.002,lp:2400,lpTo:500});}
+/* 蘭若寺：低音持續、風聲、音樂盒、女鬼哀號 */
+XFX.eerie=(S,i,t,dt)=>{const st=i%8,bar=Math.floor(i/8),lv=S.lv||1,B=dt*8;
+  if(st===0){osc('sine',hz('A1'),t,B*1.02,.07,{a:B*.3,hold:.5});osc('sine',hz('E2'),t,B*1.02,.03,{a:B*.3,hold:.5});
+    if(bar%4===2||lv>1)osc('sine',hz('Bb2'),t,B,.02,{a:B*.4,hold:.4,vib:.35,vd:.006});
+    if(bar%2===0)wind(t,B*1.7,.05*lv);}
+  if((st===3&&bar%2===1)||(lv>1&&st===6&&bar%3===0)){const f=hz(PK(['A6','C7','Eb6','E6','Bb6']));osc('sine',f,t,dt*5,.024,{pluck:1,a:.004});osc('sine',f*2.01,t,dt*3,.006,{pluck:1,a:.004});}
+  if(st===4&&(bar%4===3||(lv>1&&bar%2===1))){osc('sine',hz('E5'),t,dt*6,.032,{to:hz('A4'),toAt:.95,vib:5.5,a:dt*.8,hold:.5});osc('triangle',hz('E5')*1.006,t,dt*6,.012,{to:hz('Ab4'),toAt:.95,vib:6,a:dt,hold:.5});}
+  if(st===0&&bar%8===7)osc('sine',hz('D3'),t,B*.9,.03,{to:hz('Ab2'),toAt:.9,a:B*.2,hold:.4});};
+/* 京城官場：古箏刮奏、琵琶輪指、木魚、小鈸 */
+XFX.court=(S,i,t,dt)=>{const st=i%8,bar=Math.floor(i/8),n=S._mel[i],lv=S.lv||1;
+  if(st===0&&bar%4===0){(lv>1?['F4','G4','A4','C5','D5','F5','G5','A5','C6']:['D4','F4','G4','A4','C5','D5','F5','G5','A5']).forEach((x,j)=>zheng(hz(x),t+j*.042,.045,1.4));}
+  if(st===0&&bar%2===0)cymbal(t,lv>1?.06:.032,lv>1?1.8:1.3);
+  if(st===3||st===7||(lv>1&&(st===1||st===5)))block(t,st===7?820:1180,lv>1?.08:.065);
+  if(n&&n!=='.'&&n!=='-'){let len=1;while(S._mel[(i+len)%S.len]==='-'&&len<8)len++;const f=hz(n);zheng(f,t,.065,dt*len+.7);
+    if(len>=3)for(let k=1;k<len*2;k++)zheng(f,t+k*dt/2,.024*(1-k/(len*2)),.25);}
+  if(st===4)zheng(hz(CHD[S._ch[bar%S._ch.length]][0]+'3'),t,.055,1.7);
+  if(st===2&&bar%2===1)zheng(hz(CHD[S._ch[bar%S._ch.length]][1]+'4'),t,.03,1);};
+try{const _pst=playStep;playStep=function(S,i,t,dt){_pst.apply(this,arguments);if(S&&S.xfx&&XFX[S.xfx])try{XFX[S.xfx](S,i,t,dt);}catch(e){if(!XFX._e){XFX._e=1;console.error(e);}}};}catch(e){}
+try{const LRM='A4 - - . C5 - B4 - | Bb4 - - - . . . . | A4 . . E5 - - Eb5 - | D5 - - - . . G#4 . | A4 - C5 - F5 - - E5 | D5 - - Bb4 - - - . | Ab4 - - . F4 - G#4 - | A4 - - - - . . .';
+  const LRM2='E5 - - . F5 - E5 - | Eb5 - - - . . D5 . | C5 . . B4 - - Bb4 - | A4 - - - . . E4 . | A4 - C5 - Eb5 - - D5 | C#5 - - Bb4 - - - . | Ab4 - - . F4 - E4 - | A4 - - - - . . .';
+  const JCM='D5 - F5 G5 A5 - - G5 | F5 - D5 - C5 - D5 - | A4 - C5 D5 F5 - D5 C5 | A4 - - - . . G4 A4 | D5 . F5 . A5 C6 A5 G5 | F5 - G5 F5 D5 - - . | C5 D5 F5 . G5 - F5 D5 | D5 - - - - . . .';
+  const JCF='C6 . A5 . G5 A5 C6 . | D6 - C6 A5 G5 - - . | A5 . G5 . F5 G5 A5 . | C6 - - - . . A5 C6 | D6 . C6 . A5 G5 F5 . | G5 - A5 G5 F5 - - . | F5 G5 A5 C6 D6 - C6 A5 | F5 - - - - . . .';
+  const LRB={lead:['sine','triangle'],pad:'hold',bass:'sine',bv:.9,dv:.55,xfx:'eerie'};
+  const JCB={lead:['sine','sine'],pad:'hold',bass:'triangle',bv:.75,dv:.45,xfx:'court'};
+  Object.assign(SONGS,{
+    map_lanruo:{...LRB,bpm:58,ch:'Am Am Fm E Dm Bb Ddim E',dr:'k.k.....',mel:LRM},
+    map_lanruo2:{...LRB,bpm:63,ch:'Am Fm Am E Dm Bb Ddim E',dr:'k.k.....',mel:LRM2,lv:1},
+    map_lanruo3:{...LRB,bpm:72,ch:'Am Fm Dm E Am Bb Ddim E',dr:'k.k...h.',dv:.7,mel:LRM2,lv:2},
+    map_lanruo_mid:{...LRB,bpm:50,ch:'Am Fm Ddim E Am Bb Ddim E',dr:'k.......',dv:.6,mel:LRM,lv:2},
+    map_jingcheng:{...JCB,bpm:82,ch:'Dm Dm Bb C Dm Gm A Dm',dr:'k...h.h.',mel:JCM},
+    map_jingcheng2:{...JCB,bpm:90,ch:'Dm Bb Gm A Dm F Gm A',dr:'k..hk.h.',mel:JCM},
+    map_jingcheng3:{...JCB,bpm:102,ch:'Dm Bb Gm A Dm F Gm A',dr:'k.hsk.hs',dv:.6,mel:JCM,lv:2},
+    map_jingcheng_fest:{...JCB,bpm:116,lead:['triangle','sine'],pad:'arp',ch:'F C Dm Bb F C Bb C',dr:'k.hsk.hs',dv:.7,mel:JCF,lv:2}});
+  if(Array.isArray(SONG_LIST))SONG_LIST.push(['map_lanruo','👻 蘭若寺曲'],['map_lanruo_mid','🌑 子時曲'],['map_jingcheng','🏮 京城夜曲'],['map_jingcheng_fest','🎆 上元燈會曲']);}catch(e){console.error(e);}
+try{const _gs=gameSong;gameSong=function(){try{if(G&&G.players&&(isLR()||isJC())){const k='map_'+G.key;
+  if(isMid())return 'map_lanruo_mid';if(isFest())return 'map_jingcheng_fest';
+  if(G.rounds&&G.rounds-G.round<=2)return k+'3';if(G.rounds&&(G.round-1)/G.rounds>=.5)return k+'2';return k;}}catch(e){}return _gs.apply(this,arguments);};}catch(e){}
 window.MAPS6={lrPortal,isMid,isFest};
 })();
