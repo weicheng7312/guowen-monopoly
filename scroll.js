@@ -577,7 +577,7 @@ function scxRender(box){const d=ld();const L=C.filter(GRPS[SFT][1]);const got=c=
 let SCXL=null;
 const ARW='<svg viewBox="0 0 60 40" width="58" height="40"><path d="M4 20 L24 3 L24 13 L57 12 L57 28 L24 27 L24 37 Z" fill="#e5394b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 async function scxShow(id){const L=SCXL||C.filter(GRPS[SFT][1]);SCXL=null;const c=CM[id],d=ld(),u=unlocked(c,d),g=d.got[id]||0,U=unlockOf(c),pr=U.p?U.p():null,base=+id<=15;
-  const I=IDM[id];const tx=I?`<h4>💡 意思</h4>${esc(I2[id][2])}<h4>📖 由來</h4>${esc(I2[id][1])}<h4>📜 出處</h4>${esc(I[1])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
+  const I=IDM[id];const tx=I?`<h4>📖 由來</h4>${esc(I2[id][1])}<h4>💡 意思</h4>${esc(I2[id][2])}<h4>📜 出處</h4>${esc(I[1])}`:`<h4>📖 關於這篇</h4>${esc(TV[id]||'')}`;
   const i=Math.max(0,L.findIndex(x=>x.id===id)),n=L.length;
   const v=await modal({local:true,cls:'wide',title:`📜 No.${c.id} ${u||g?esc(dispName(c)):'？？？'}`,html:`<div class="scx-dt"><div class="scx-cw"><button class="scx-ar l" data-v="p" aria-label="上一張">${ARW}</button>${u||g?face(c,{flip:1}):backHTML(c,U.t)}<button class="scx-ar r" data-v="n" aria-label="下一張">${ARW}</button></div><div class="scx-tx">${u||g?tx:''}
    <h4>🔓 取得方式</h4>${esc(U.t)}${pr&&!u?`（目前 ${pr[0]} / ${pr[1]}）`:''}<br>${g?`✅ 已取得，在文庫抽到過 ${g} 次`:base?'✅ 已開啟（在 📚 文庫可以抽到）':u?'⏳ 已經可以在 📚 文庫抽到，還沒取得':'🔒 還沒解鎖'}
@@ -594,7 +594,7 @@ let IQ='';
 function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
   const sec=(t,sub,items)=>items.length?`<div class="idm-sec"><h3>${t} <small style="font-size:13px;opacity:.65;font-weight:400">${sub}</small></h3><div class="idm-grid">${items.join('')}</div></div>`:'';
   const hit=(...a)=>!IQ||a.join(' ').includes(IQ);
-  const A=C.filter(c=>+c.id<=15&&hit(c.n,...IDM[c.id],...I2[c.id])).map(c=>{const I=IDM[c.id];return `<div class="idm"><div class="idm-t">${c.ic} ${esc(c.n)}<small>書卷 No.${c.id}</small></div><span class="idm-l y">意思</span>${esc(I2[c.id][2])}<br><span class="idm-l z">由來</span>${esc(I2[c.id][1])}<br><span class="idm-l">出處</span>${esc(I[1])}</div>`;});
+  const A=C.filter(c=>+c.id<=15&&hit(c.n,...IDM[c.id],...I2[c.id])).map(c=>{const I=IDM[c.id];return `<div class="idm"><div class="idm-t">${c.ic} ${esc(c.n)}<small>書卷 No.${c.id}</small></div><span class="idm-l z">由來</span>${esc(I2[c.id][1])}<br><span class="idm-l y">意思</span>${esc(I2[c.id][2])}<br><span class="idm-l">出處</span>${esc(I[1])}</div>`;});
   const B=Object.keys(J).sort((a,b)=>J[a][0]-J[b][0]).filter(k=>hit(k,J[k][1],J[k][2])).map(k=>`<div class="idm"><div class="idm-t">⚔️ ${esc(k)}<small>第 ${J[k][0]} 計</small></div><span class="idm-l y">意思</span>${J[k][1]}<br><span class="idm-l z">典故</span>${esc(J[k][2])}</div>`);
   const S2=SG.filter(e=>hit(e.t,e.st||'',e.kw||'')).map(e=>`<div class="idm"><div class="idm-t">${e.i} ${esc(e.t)}<small>三國事件</small></div>${e.st?`<span class="idm-l z">典故</span>${esc(e.st)}<br>`:''}${e.kw?`<span class="idm-l">出處</span>${esc(e.kw)}`:''}</div>`);
   box.innerHTML=`<div class="idm-q"><input id="idmQ" placeholder="🔍 搜尋成語、人物、出處⋯⋯" value="${esc(IQ)}"></div>
