@@ -328,7 +328,7 @@ const mkHold=id=>id==='34'?{id,acc:0,r0:G.round}:{id};
 /* 執行效果：回傳結果文字；false＝落空 */
 async function run(p,id,e,depth){const c=CM[id];let r;
   try{r=await EFF[id](p,e||{},depth||0);}catch(err){console.error(err);r='（發生錯誤，沒有效果）';}
-  if(r===false){const d=R(1,6),fb=500,v=add(p,d*fb);r=`條件不符，改擲骰子：🎲 ${d} × ${fb} ＝ ${fmt(v)} 兩`;}
+  if(r===false){const fb=500,d=await bigRoll(p,{title:`📜 ${dispName(c)}：條件不符`,sub:`改擲骰子：點數 × ${fb} 兩`}),v=add(p,d*fb);r=`條件不符，改擲骰子：🎲 ${d} × ${fb} ＝ ${fmt(v)} 兩`;}
   if(r===null)return;
   log(`📜 ${p.name}「${dispName(c)}」：${String(r).replace(/<[^>]+>/g,'')}`);renderAll();
   await notify(p,c.ic,`📜 ${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,c.e,r,[c.ic,'📜','✨'],RAR[c.r].bg,'good');}
@@ -352,7 +352,7 @@ const EFF={
    if(!n)return false;const v=add(p,n*1500);return `清除 ${f.join('、')}（${n} 個），換到 ${fmt(v)} 兩`;},
  '02':async p=>{const v=add(p,p.money<8000?2000:800);return `得到 ${fmt(v)} 兩`;},
  '03':async p=>{const L=myLands(p).filter(n=>!n.sp&&n.level>=1&&n.level<2);if(!L.length)return false;const n=pick(L);n.level++;try{sfx.build();}catch(e){}renderBoard(false);return `${n.name} 多蓋了 1 棟（${n.level} 棟）`;},
- '05':async p=>{const d=R(1,12),v=add(p,d*300);return `🎲 擲出 ${d}，得到 ${fmt(v)} 兩`;},
+ '05':async p=>{const d=await bigRoll(p,{max:12,title:'💰 天降橫財',sub:'擲 1～12，點數 × 300 兩'}),v=add(p,d*300);return `🎲 擲出 ${d}，得到 ${fmt(v)} 兩`;},
  '07':async p=>{const v=add(p,3000);heal(p,1);S(p).h.h07=1;return `+${fmt(v)} 兩、生命 +1；下次答對再 +200 兩`;},
  '08':async p=>{const L=myLands(p);if(!L.length)return false;const per=L.reduce((a,n)=>a+[300,400,500][Math.min(2,n.level||0)],0);let sum=0;const sk=[];
    others(p).forEach(o=>{if(itemSafe(o)){sk.push(o.name);return;}sum+=pay(o,per,p);});if(sum)fx(p,'+'+fmt(sum),'#1f9d55');return `每位對手付 ${fmt(per)} 兩，共收到 ${fmt(sum)} 兩${sk.length?`（${sk.join('、')} 有保護）`:''}`;},
@@ -361,7 +361,7 @@ const EFF={
    const v=add(p,2000);return `${n?`地圖上放出 ${n} 隻野生動物（3 回合），`:''}領到保育獎金 ${fmt(v)} 兩`;},
  '13':async p=>{const top=G.players.slice().sort((a,b)=>total(b)-total(a))[0];if(top===p)return false;const gap=total(top)-total(p),v0=Math.min(5000,Math.floor(gap/10000)*1000);if(v0<=0)return false;const v=add(p,v0);return `和第一名 ${top.name} 差 ${fmt(gap)} 兩，得到 ${fmt(v)} 兩`;},
  '14':async p=>{if(p.hp*2>=BASEHP(p))return false;heal(p,5);const v=add(p,3000);return `生命 +5、+${fmt(v)} 兩`;},
- '15':async p=>{const d=R(1,6),a=d*200,os=others(p);let t='';if(os.length){const o=os.slice().sort((x,y)=>x.money-y.money)[0];o.money+=a;fx(o,'+'+fmt(a),'#1f9d55');t=`系統送 ${o.name} ${fmt(a)} 兩；`;}const v=add(p,a*1.5);heal(p,2);return `🎲 擲出 ${d}：${t}你得到 ${fmt(v)} 兩、生命 +2`;},
+ '15':async p=>{const d=await bigRoll(p,{title:'🍑 投桃報李',sub:'點數 × 200 送給資金最少的對手，你得到 1.5 倍'}),a=d*200,os=others(p);let t='';if(os.length){const o=os.slice().sort((x,y)=>x.money-y.money)[0];o.money+=a;fx(o,'+'+fmt(a),'#1f9d55');t=`系統送 ${o.name} ${fmt(a)} 兩；`;}const v=add(p,a*1.5);heal(p,2);return `🎲 擲出 ${d}：${t}你得到 ${fmt(v)} 兩、生命 +2`;},
  '16':async p=>{const s=S(p);if(s.f16){const v=add(p,2000);return `已經有〈登高〉的效果了，改得 ${fmt(v)} 兩`;}s.f16=1;return '這局之後每次經過起點，多拿 2,000 兩';},
  '17':async p=>{heal(p,3);const v=add(p,800);return `生命 +3、+${fmt(v)} 兩`;},
  '18':async p=>{S(p).regen=3;return '接下來 3 回合，每回合生命 +1';},
@@ -389,7 +389,7 @@ const EFF={
  '36':async p=>{const os=others(p).filter(o=>!itemSafe(o));const it=giveItem(p);if(!os.length)return `對手都有保護；你得到 ${it}`;const o=pick(os);
    const L=G.nodes.filter(n=>BAD_CELLS.includes(n.type)&&!G.players.some(q=>q.pos===n.id));if(L.length){const n=pick(L);tp(o,n.id);}o.rest=(o.rest||0)+1;fx(o,'☁️','#7a6aa0');
    return `${o.name} 被狂雲捲到 ${label(G.nodes[o.pos])}，停 1 回合；你得到 ${it}`;},
- '38':async p=>{const d=[R(1,6),R(1,6),R(1,6)],s=d[0]+d[1]+d[2],v=add(p,s*300);return `🎲 ${d.join('＋')} ＝ ${s}，得到 ${fmt(v)} 兩（無他，但手熟爾）`;},
+ '38':async p=>{const d=await bigRoll(p,{n:3,title:'🫗 唯手熟爾',sub:'擲 3 顆骰子，總和 × 300 兩'}),s=d[0]+d[1]+d[2],v=add(p,s*300);return `🎲 ${d.join('＋')} ＝ ${s}，得到 ${fmt(v)} 兩（無他，但手熟爾）`;},
  '39':async p=>{const L=Object.keys(ITEMS).filter(k=>ITEMS[k].cat==='book');return `得到 ${giveItem(p,L.length?L:null)}（竊書不能算偷⋯⋯讀書人的事）`;},
  '40':async p=>{const it=giveItem(p);heal(p,2);return `得到 ${it}、生命 +2`;},
  '41':async p=>{const L=G.nodes.filter(n=>(n.type==='station'||n.type==='dock')&&n.id!==p.pos);let t='';if(L.length){const n=pick(L);tp(p,n.id);t=`輕輕地來到 ${label(n)}，`;}const v=add(p,2000);return `${t}+${fmt(v)} 兩`;},

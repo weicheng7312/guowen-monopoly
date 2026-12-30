@@ -1461,7 +1461,7 @@ function codeChar(){
   const v=$('#codeChar').value.trim();$('#codeChar').value='';
   if(v==='1111'){UNLOCK.a=UNLOCK.a1=UNLOCK.a2=true;unlockPop('🔓 隱藏文學家「諸葛亮」「王羲之」出現了！');}
   else if(v==='1212'){UNLOCK.b=true;unlockPop('🔓 隱藏文學家「孔子」出現了！');}
-  else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5','h6','h7'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
+  else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5','h6','h7','h8','h9','h10','h11'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
   else if(v==='????'||v==='？？？？'){UNLOCK.e=true;unlockPop('🔓 神秘的「莊子」從夢中醒來了……');}
   else if(v==='1010'){UNLOCK.h=UNLOCK.h1=UNLOCK.h2=UNLOCK.h3=UNLOCK.h4=UNLOCK.h5=true;unlockPop('🔓 世界名人「哥倫布」「亞里斯多德」「凱撒大帝」「一休和尚」「松尾芭蕉」來了！');}
   else if(v==='0227'){UNLOCK.a1=true;unlockPop('🔓 隱藏文學家「諸葛亮」出現了！');}
@@ -1472,6 +1472,10 @@ function codeChar(){
   else if(v==='1394'){UNLOCK.h4=true;unlockPop('🔓 「休息一下！」一休和尚出現了！');}
   else if(v==='0179'){UNLOCK.h6=true;unlockPop('🔓 「冢虎」司馬懿出現了！');}
   else if(v==='0790'){UNLOCK.h7=true;unlockPop('🔓 「詩鬼」李賀背著錦囊出現了！');}
+  else if(v==='1640'){UNLOCK.h8=true;unlockPop('🔓 「聊齋先生」蒲松齡端著茶出現了！');}
+  else if(v==='1724'){UNLOCK.h9=true;unlockPop('🔓 「閱微草堂主人」紀昀帶著筆記來了！');}
+  else if(v==='1857'){UNLOCK.h10=true;unlockPop('🔓 「老殘」劉鶚搖著串鈴走來了！');}
+  else if(v==='1867'){UNLOCK.h11=true;unlockPop('🔓 「南亭亭長」李寶嘉拿著小報出現了！');}
   else if(v==='1689'){UNLOCK.h5=true;unlockPop('🔓 俳聖「松尾芭蕉」旅行到這裡了！');}
   else if(v==='5411'){UNLOCK.f=true;unlockPop('🔓 隱藏角色「李老師」來上課了！');}
   else if(v==='5438'){UNLOCK.g=true;unlockPop('🔓 隱藏角色「陳老師」來上英文課了！Hello, everyone!');}
@@ -2854,15 +2858,15 @@ function applySkill(p,t,ov){
       const o=G.players[n.owner],cost=Math.round(landInv(n)*.95);const why=landBlock(n);
       if(why){res=why;break;}pay(p,cost);o.money+=cost;fx(o,'+'+fmt(cost),'#1f9d55');takeLand(p,n);log(`🧭 ${p.name} 用 95 折 ${fmt(cost)} 兩買下 ${o.name} 的 ${n.name}`);res=`用 95 折付給 ${o.name} ${fmt(cost)} 兩，${n.name} 變成 ${p.name} 的地！`;break;}
     case 'logic':p.t.perStep=500;res='本回合每走一格得 500 兩';break;
-    case 'veni':{const d=rnd(1,6),a=d*200;let sum=0;G.players.forEach(o=>{if(o===p)return;if(skillSafe(o)){log(`💎 ${o.name} 有玉珮保護，不用付`);return;}sum+=pay(o,a,p);});
+    case 'veni':{const d=(ov&&ov.d)||rnd(1,6),a=d*200;let sum=0;G.players.forEach(o=>{if(o===p)return;if(skillSafe(o)){log(`💎 ${o.name} 有玉珮保護，不用付`);return;}sum+=pay(o,a,p);});
       if(sum)fx(p,'+'+fmt(sum),'#1f9d55');log(`🏛️ ${p.name} 擲出 ${d}，每人付 ${fmt(a)} 兩，共收 ${fmt(sum)} 兩`);res=`🎲 擲出 ${d}！每人付 ${fmt(a)} 兩，共收到 ${fmt(sum)} 兩`;break;}
     case 'hawk':p.wake=1;p.t.stay=true;p.t.hawk=true;res='先忍一忍，這回合原地休息；下回合醒來：生命值 +2、骰子範圍 +2、資金收入 ×1.5';break;
     case 'zen':p.t.zen=true;res='本回合不受地形影響，也不用付過路費';break;
     case 'frog':{const add=q=>Math.max(q||0,G.round-1)+2;p.amuletUntil=add(p.amuletUntil);p.crystalUntil=add(p.crystalUntil);res=`到第 ${p.crystalUntil} 回合前不受其他玩家道具和技能影響`;break;}
     case 'callig':{const o=ov&&ov.copy;if(!o){res='沒有可以臨摹的對象';break;}
-      if(o.char.sk==='callig'){const d=rnd(1,6),v=gain(p,d*500);res=`臨摹到王羲之自己的字！🎲 擲出 ${d}，獲得 ${fmt(v)} 兩`;break;}
+      if(o.char.sk==='callig'){const d=(ov&&ov.d)||rnd(1,6),v=gain(p,d*500);res=`臨摹到王羲之自己的字！🎲 擲出 ${d}，獲得 ${fmt(v)} 兩`;break;}
       const s2=SKILLS[o.char.sk];log(`🖌️ ${p.name} 臨摹 ${o.name} 的「${s2.name}」`);showEffect({icon:'🖌️',kind:'✨ 技能',title:`${p.name} 臨摹「${s2.name}」`,text:`學 ${o.name} 的技能：${s2.desc}`,color:'#a35bff',user:p,target:null});
-      setTimeout(()=>applySkill(p,ov.t2||null,{k:o.char.sk,free:1,land:ov.land}),900);renderAll();return;}
+      setTimeout(()=>applySkill(p,ov.t2||null,{k:o.char.sk,free:1,land:ov.land,d:ov.d2}),900);renderAll();return;}
     case 'food':G.players.forEach(o=>{if(o!==p){if(skillSafe(o))log(`💎 ${o.name} 有玉珮保護，不受影響`);else o.rest+=1;}});break;
     case 'baseball':p.t.free=true;p.t.freeMax=12;break;
     case 'candy':p.t.mult=1.5;break;
@@ -3968,7 +3972,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261230p"></script>
+<script src="net.js?v=20261230q"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3977,19 +3981,21 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261230p"></script>
-<script src="mini.js?v=20261230p"></script>
-<script src="cos.js?v=20261230p"></script>
-<script src="cup.js?v=20261230p"></script>
-<script src="story.js?v=20261230p"></script>
-<script src="cards.js?v=20261230p"></script>
-<script src="maps2.js?v=20261230p"></script>
-<script src="maps3.js?v=20261230p"></script>
-<script src="maps4.js?v=20261230p"></script>
-<script src="maps5.js?v=20261230p"></script>
-<script src="guide.js?v=20261230p"></script>
-<script src="ji36art.js?v=20261230p"></script>
-<script src="scrollart.js?v=20261230p"></script>
-<script src="scroll.js?v=20261230p"></script>
+<script src="ext.js?v=20261230q"></script>
+<script src="mini.js?v=20261230q"></script>
+<script src="cos.js?v=20261230q"></script>
+<script src="cup.js?v=20261230q"></script>
+<script src="story.js?v=20261230q"></script>
+<script src="cards.js?v=20261230q"></script>
+<script src="maps2.js?v=20261230q"></script>
+<script src="maps3.js?v=20261230q"></script>
+<script src="maps4.js?v=20261230q"></script>
+<script src="maps5.js?v=20261230q"></script>
+<script src="guide.js?v=20261230q"></script>
+<script src="ji36art.js?v=20261230q"></script>
+<script src="scrollart.js?v=20261230q"></script>
+<script src="scroll.js?v=20261230q"></script>
+<script src="bigdice.js?v=20261230q"></script>
+<script src="qing4.js?v=20261230q"></script>
 </body>
 </html>

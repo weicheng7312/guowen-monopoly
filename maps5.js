@@ -103,7 +103,7 @@ async function cellFx(p,n){const T=n.type;
     return notify(p,'🏔️','會當凌絕頂','杜甫〈望嶽〉：「岱宗夫如何？齊魯青未了……會當凌絕頂，一覽眾山小。」',`+${fmt(v)} 兩・技能 +1`,['🏔️','🌄','👀'],'#e6eef8','good');}
   if(T==='chikan'){const v=add(p,800);p.rngNext=(p.rngNext||0)+2;log(`🏯 ${p.name} 登上赤崁樓：+${fmt(v)} 兩，下回合骰子範圍 +2`);renderAll();
     return notify(p,'🏯','赤崁樓','荷蘭人蓋的普羅民遮城，後來改建成赤崁樓。登樓遠望，台江內海的船帆一覽無遺。',`+${fmt(v)} 兩・下回合骰子範圍 +2`,['🏯','⛵','🌅'],'#f6d9c8','good');}
-  if(T==='anping'){const d=R(1,6),v=add(p,d*400);log(`🏰 ${p.name} 在安平古堡做貿易：擲出 ${d}，+${fmt(v)} 兩`);renderAll();
+  if(T==='anping'){const d=await bigRoll(p,{title:'🏰 安平古堡做貿易',sub:'點數 × 400 兩'}),v=add(p,d*400);log(`🏰 ${p.name} 在安平古堡做貿易：擲出 ${d}，+${fmt(v)} 兩`);renderAll();
     return notify(p,'🏰','安平古堡','熱蘭遮城是台灣最早的貿易港口之一，商船從這裡把糖和鹿皮運到世界各地。',`🎲 擲出 ${d}：+${fmt(v)} 兩`,['🏰','⛵','💰'],'#efd6bf','good');}
   if(T==='kongmiao'){const ok=await quiz1(p,'🎓 全臺首學・臺南孔廟');let t;
     if(ok){const v=add(p,2000);addSkill(p,1);t=`答對了！+${fmt(v)} 兩、技能 +1`;try{if(window.SCR)SCR.S(p).qok++;}catch(e){}}else{heal(p,1);t='答錯了，但讀書養性：生命 +1';}
@@ -114,13 +114,13 @@ async function cellFx(p,n){const T=n.type;
   if(T==='niangquan'){heal(p,2);const v=add(p,500);log(`💧 ${p.name} 在釀泉喝了一口泉水：生命 +2、+${fmt(v)} 兩`);renderAll();
     return notify(p,'💧','釀泉','〈醉翁亭記〉：「臨溪而漁，溪深而魚肥；釀泉為酒，泉香而酒洌。」',`生命 +2、+${fmt(v)} 兩`,['💧','🍶','🐟'],'#d8ecf2','good');}
   if(T==='maiyou'){let g;if(p.cpu)g=Math.random()<.5?'big':'small';else g=await modal({title:'🫗 賣油翁的街頭表演',html:`<div style="text-align:center;line-height:1.8">老翁把銅錢蓋在葫蘆口，從上面倒油，油從錢孔流進去，錢一點都沒沾濕——<br>「無他，但手熟爾！」<br><b>猜猜看，等一下骰子會擲出大還是小？</b></div>`,buttons:[{t:'🔼 大（4～6）',v:'big'},{t:'🔽 小（1～3）',v:'small'}]});
-    const d=R(1,6),ok=(d>=4)===(g==='big');let t;if(ok){const v=add(p,1500);t=`🎲 擲出 ${d}，猜對了！+${fmt(v)} 兩`;}else{const v=lose(p,500);t=`🎲 擲出 ${d}，猜錯了，付了 ${fmt(v)} 兩`;}
+    const d=await bigRoll(p,{title:'🫗 賣油翁的街頭表演',sub:`你猜「${g==='big'?'大（4～6）':'小（1～3）'}」`}),ok=(d>=4)===(g==='big');let t;if(ok){const v=add(p,1500);t=`🎲 擲出 ${d}，猜對了！+${fmt(v)} 兩`;}else{const v=lose(p,500);t=`🎲 擲出 ${d}，猜錯了，付了 ${fmt(v)} 兩`;}
     log(`🫗 ${p.name} 猜${g==='big'?'大':'小'}：${t}`);renderAll();return notify(p,'🫗','賣油翁',`${p.name} 猜「${g==='big'?'大':'小'}」`,t,['🫗','🎲',ok?'🎉':'😅'],'#f4e6c0',ok?'good':'bad');}
   if(T==='xuetang'){heal(p,1);const v=add(p,Math.min(3000,1000+500*(p.laps||0)));log(`🏡 ${p.name} 在東坡雪堂種田：生命 +1、收成 ${fmt(v)} 兩`);renderAll();
     return notify(p,'🏡','東坡雪堂','蘇軾被貶到黃州，在城東的坡地開荒種田，從此自號「東坡居士」，還在那裡蓋了「雪堂」。',`生命 +1、收成 +${fmt(v)} 兩`,['🏡','🌾','❄️'],'#eef0dc','good');}
   if(T==='chengtian'){const nt=isNight();heal(p,nt?4:2);const v=add(p,nt?2000:1000);log(`🌙 ${p.name} 夜遊承天寺：生命 +${nt?4:2}、+${fmt(v)} 兩${nt?'（入夜加倍）':''}`);renderAll();
     return notify(p,'🌙','承天寺',`〈記承天寺夜遊〉：「庭下如積水空明，水中藻荇交橫，蓋竹柏影也。」${nt?'今晚月色正好，獎勵加倍！':''}`,`生命 +${nt?4:2}、+${fmt(v)} 兩`,['🌙','🎋','🌕'],'#dfe2f2','good');}
-  if(T==='chibiyou'){const d=R(1,6);let t;if(d<=2){heal(p,2);t='江上清風：生命 +2';}else if(d<=4){const v=add(p,2000);t=`山間明月：+${fmt(v)} 兩`;}else{const L=Object.keys(ITEMS).filter(k=>!['plan','charm'].includes(ITEMS[k].cat));const k=PK(L);addItem(p,k);t=`一隻孤鶴從江上飛過……得到 ${ITEMS[k].icon} ${ITEMS[k].name}`;}
+  if(T==='chibiyou'){const d=await bigRoll(p,{title:'🌙 夜遊赤壁',sub:'1～2 江上清風・3～4 山間明月・5～6 隨機道具'});let t;if(d<=2){heal(p,2);t='江上清風：生命 +2';}else if(d<=4){const v=add(p,2000);t=`山間明月：+${fmt(v)} 兩`;}else{const L=Object.keys(ITEMS).filter(k=>!['plan','charm'].includes(ITEMS[k].cat));const k=PK(L);addItem(p,k);t=`一隻孤鶴從江上飛過……得到 ${ITEMS[k].icon} ${ITEMS[k].name}`;}
     log(`🛶 ${p.name} 赤壁夜遊（🎲${d}）：${t}`);renderAll();return notify(p,'🛶','赤壁夜遊','〈赤壁賦〉：「惟江上之清風，與山間之明月，耳得之而為聲，目遇之而成色。」',`🎲 ${d}：${t}`,['🛶','🌕','🪨'],'#e9dccb','good');}
 }
 

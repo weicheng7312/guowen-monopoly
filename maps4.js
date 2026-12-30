@@ -51,7 +51,7 @@ async function choose(p,title,f){const L=others(p).filter(f||(()=>true));if(!L.l
   if(p.cpu)return L.slice().sort((a,b)=>total(b)-total(a))[0];
   const v=await modal({title,html:`<div class="tlist">${L.map(q=>`<button data-v="${q.idx}">${avatar(q.char.id)}<div><b style="color:${q.color}">${esc(q.name)}</b><br><small>💰 ${fmt(q.money)}・❤️ ${q.hp}・🎒 ${Object.values(q.items||{}).reduce((a,b)=>a+b,0)}</small></div></button>`).join('')}</div>`});
   return G.players[+v];}
-async function duel(p,o,title){let a,b;do{a=R(1,6);b=R(1,6);}while(a===b);
+async function duel(p,o,title){let a,b;do{a=await bigRoll(p,{title,sub:`${esc(p.name)} vs ${esc(o.name)}：點數大的贏`});b=await bigRoll(o,{title,sub:`${esc(o.name)} 擲骰子（${esc(p.name)} 擲出 ${a}）`});if(a===b)toast('🎲 平手，再擲一次！');}while(a===b);
   if(!p.cpu||!o.cpu)await modal({title,html:`<div style="text-align:center;font-size:20px;line-height:1.8">${esc(p.name)} 🎲 <b style="font-size:34px">${a}</b>　vs　<b style="font-size:34px">${b}</b> 🎲 ${esc(o.name)}</div>`,buttons:[{t:'看結果',v:1}]});
   return a>b;}
 async function sgQuiz(p,title){const {s,q}=monoPickQ('culture'),opts=shuffle([q[1],q[2],q[3],q[4]]);let ok;

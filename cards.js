@@ -38,6 +38,10 @@ const CARDS=[
  {id:'c1689',cat:'char',code:'1689',av:'basho',name:'松尾芭蕉',eff:'解鎖隱藏角色「松尾芭蕉」',at:'char',tv:'《奧之細道》的旅程大約兩千四百公里，走了一百五十天左右。',ob:T.maps(5)},
  {id:'c0179',cat:'char',code:'0179',av:'sima',name:'司馬懿',eff:'解鎖隱藏角色「司馬懿」',at:'char',tv:'五丈原對峙時，諸葛亮送他女人的衣服想激怒他，他卻笑著收下。暗號 0179：他出生的那一年。',ob:T.story('shrimp')},
  {id:'c0790',cat:'char',code:'0790',av:'lihe',name:'李賀',eff:'解鎖隱藏角色「李賀」',at:'char',tv:'李賀出門時騎著瘦驢、背著錦囊，想到好句子就寫下來丟進囊裡。暗號 0790：他出生的那一年。',ob:{t:'在 📚 文庫抽書卷 20 次，或收集 20 種書卷',ok:()=>{try{const d=JSON.parse(localStorage.getItem('gwScroll1')||'{}');return (d.draws||0)>=20||Object.keys(d.got||{}).length>=20;}catch(e){return false;}},p:()=>{try{const d=JSON.parse(localStorage.getItem('gwScroll1')||'{}');return [Math.max(d.draws||0,Object.keys(d.got||{}).length),20];}catch(e){return [0,20];}}}},
+ {id:'c1640',cat:'char',code:'1640',av:'pusongling',name:'蒲松齡',eff:'解鎖隱藏角色「蒲松齡」',at:'char',tv:'相傳蒲松齡在柳泉邊擺茶攤，請路過的人講奇聞怪事，聽完就記下來，寫成《聊齋志異》。暗號 1640：他出生的那一年。',ob:{t:'書卷集收集 25 種書卷',ok:()=>(()=>{try{const d=JSON.parse(localStorage.getItem('gwScroll1')||'{}');return Object.keys(d.got||{}).length;}catch(e){return 0;}})()>=25,p:()=>[(()=>{try{const d=JSON.parse(localStorage.getItem('gwScroll1')||'{}');return Object.keys(d.got||{}).length;}catch(e){return 0;}})(),25]}},
+ {id:'c1724',cat:'char',code:'1724',av:'jiyun',name:'紀昀',eff:'解鎖隱藏角色「紀昀」',at:'char',tv:'紀昀（紀曉嵐）總纂《四庫全書》，晚年把聽來的狐鬼奇聞寫成《閱微草堂筆記》。暗號 1724：他出生的那一年。',ob:T.qn(500)},
+ {id:'c1857',cat:'char',code:'1857',av:'liue',name:'劉鶚',eff:'解鎖隱藏角色「劉鶚」',at:'char',tv:'劉鶚寫《老殘遊記》，主角老殘是搖著串鈴的走方郎中；他也是最早收藏、研究甲骨文的人之一。暗號 1857：他出生的那一年。',ob:T.storyN(3)},
+ {id:'c1867',cat:'char',code:'1867',av:'libaojia',name:'李寶嘉',eff:'解鎖隱藏角色「李寶嘉」',at:'char',tv:'李寶嘉（李伯元）在上海辦小報，寫《官場現形記》，把晚清官場的貪腐寫得活靈活現。暗號 1867：他出生的那一年。',ob:T.wins(5)},
  {id:'m1204',cat:'map',code:'1204',ic:'⛰️',name:'巴蜀',eff:'解鎖隱藏地圖「巴蜀」',at:'map',tv:'李白〈蜀道難〉：「蜀道之難，難於上青天」，寫的就是這裡的山路。',ob:T.games(2)},
  {id:'m1114',cat:'map',code:'1114',ic:'🏮',name:'汴京',eff:'解鎖隱藏地圖「汴京」',at:'map',tv:'名畫〈清明上河圖〉畫的，就是北宋汴京熱鬧的街景。',ob:T.wins(1)},
  {id:'m1127',cat:'map',code:'1127',ic:'🌉',name:'臨安',eff:'解鎖隱藏地圖「臨安」',at:'map',tv:'就是今天的杭州，「上有天堂，下有蘇杭」的「杭」。',ob:T.maps(2)},
@@ -70,7 +74,7 @@ const OB={c0353:T.chars(3),c1394:T.mp(1),c1689:T.maps(3),c0227:T.story('gorilla'
  o9448:T.mgk(10),o9999:T.wins3(12),o9168:T.chars(12),o0000:T.mp(3)};
 CARDS.forEach(c=>{if(OB[c.id])c.ob=OB[c.id];});
 /* 卡片 → 效果 */
-const EKEY={c1212:'b',c1001:'c',c1224:'d','c????':'e',c0227:'a1',c0353:'a2',c5411:'f',c5438:'g',c1492:'h1',c0384:'h2',c0047:'h3',c1394:'h4',c1689:'h5',c0179:'h6',c0790:'h7',
+const EKEY={c1212:'b',c1001:'c',c1224:'d','c????':'e',c0227:'a1',c0353:'a2',c5411:'f',c5438:'g',c1492:'h1',c0384:'h2',c0047:'h3',c1394:'h4',c1689:'h5',c0179:'h6',c0790:'h7',c1640:'h8',c1724:'h9',c1857:'h10',c1867:'h11',
  m1204:'nantou',m1114:'hsinchu',m1127:'lin',m0229:'jin',m0366:'dun',m0514:'su',m0794:'heian',m0753:'roma',m1325:'aztec',m0220:'sanguo',m1684:'fucheng',m1046:'chuzhou',m1080:'huangzhou',m0736:'taishan',o0208:'sgev',o9448:'mg'};
 const CHK={o9999:'rich',o9168:'items',o0000:'poor'};
 const GRP={o1111:['c0227','c0353'],o1010:['c1492','c0384','c0047','c1394','c1689'],o1925:CARDS.filter(c=>c.cat==='char').map(c=>c.id)};
