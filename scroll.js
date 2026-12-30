@@ -313,7 +313,7 @@ const mkHold=id=>id==='34'?{id,acc:0,r0:G.round}:{id};
 /* 執行效果：回傳結果文字；false＝落空 */
 async function run(p,id,e,depth){const c=CM[id];let r;
   try{r=await EFF[id](p,e||{},depth||0);}catch(err){console.error(err);r='（發生錯誤，沒有效果）';}
-  if(r===false){const d=R(1,6),fb=c.fb||100,v=add(p,d*fb);r=`條件不符，改擲骰子：🎲 ${d} × ${fb} ＝ ${fmt(v)} 兩`;}
+  if(r===false){const d=R(1,6),fb=500,v=add(p,d*fb);r=`條件不符，改擲骰子：🎲 ${d} × ${fb} ＝ ${fmt(v)} 兩`;}
   if(r===null)return;
   log(`📜 ${p.name}「${dispName(c)}」：${String(r).replace(/<[^>]+>/g,'')}`);renderAll();
   await notify(p,c.ic,`📜 ${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,c.e,r,[c.ic,'📜','✨'],RAR[c.r].bg,'good');}

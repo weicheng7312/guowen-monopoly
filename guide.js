@@ -337,14 +337,14 @@ function pgMini(){const GS=(window.MG&&MG.GAMES)||[];
 /* ---------- 📜 書卷 ---------- */
 function pgScroll(){const S=window.SCR;if(!S)return '<div class="gdl">載入中…</div>';
   const RA=S.RAR,TY=S.TY,C=S.C;let d={got:{},draws:0};try{d=S.ld();}catch(e){}
-  const grp=(t,f)=>{const L=C.filter(f);return `<h3>${t}</h3><div class="gdg">${L.map(c=>{const u=S.unlocked(c,d)||+c.id<=15;return `<div class="gdc"><div class="gdct"><span class="gdic">${u?c.ic:'🔒'}</span>No.${c.id} ${u?esc(S.dispName(c)):'？？？'}<span class="gdtag" style="background:${RA[c.r].c};color:#fff">${c.r}</span></div><div class="gdcd">${u?`${TY[c.ty].i}${TY[c.ty].n}｜${esc(c.e)}${c.fb?`（條件不符：擲骰 ×${c.fb}）`:''}`:'🔓 '+esc(S.unlockOf(c).t)}</div></div>`;}).join('')}</div>`;};
+  const grp=(t,f)=>{const L=C.filter(f);return `<h3>${t}</h3><div class="gdg">${L.map(c=>{const u=S.unlocked(c,d)||+c.id<=15;return `<div class="gdc"><div class="gdct"><span class="gdic">${u?c.ic:'🔒'}</span>No.${c.id} ${u?esc(S.dispName(c)):'？？？'}<span class="gdtag" style="background:${RA[c.r].c};color:#fff">${c.r}</span></div><div class="gdcd">${u?`${TY[c.ty].i}${TY[c.ty].n}｜${esc(c.e)}${c.fb?'（條件不符：擲骰 ×500）':''}`:'🔓 '+esc(S.unlockOf(c).t)}</div></div>`;}).join('')}</div>`;};
   return `<h3>📜 書卷</h3><div class="gdl">停在 <b>📚 文庫</b> 就能抽一張書卷（經過不算）。每張地圖有 1～2 格文庫。抽到的書卷都會收進「📚 圖鑑 → 書卷集」，點卡片可以看出處和典故。</div>`
   +jumpBar([['terr','🧱 地形'],['items','🎒 道具']])
   +`<div class="gdg">
    <div class="gdc"><div class="gdct"><span class="gdic">⚡</span>立即</div><div class="gdcd">抽到馬上生效。</div></div>
    <div class="gdc"><div class="gdct"><span class="gdic">🪝</span>配掛</div><div class="gdcd">抽到後變成狀態，顯示在角色卡上；條件到了自動發動。同一張再抽到不會疊加。不佔留存欄。</div></div>
    <div class="gdc"><div class="gdct"><span class="gdic">🗃️</span>留存</div><div class="gdcd">放進留存欄，自己挑時機用：面板上的「📜 書卷」按鈕。最多 2 張，第 3 張要選一張丟掉或馬上使用；丟掉的不能再用，遊戲結束沒用就作廢。</div></div>
-   <div class="gdc"><div class="gdct"><span class="gdic">🎲</span>條件不符</div><div class="gdcd">例如沒有土地卻抽到要升級房子的卡：改成擲 1～6，點數 ×100／200／300 兩（每張卡標示）。</div></div>
+   <div class="gdc"><div class="gdct"><span class="gdic">🎲</span>條件不符</div><div class="gdcd">例如沒有土地卻抽到要升級房子的卡：改成擲 1～6，點數 ×500 兩（每張卡都一樣）。</div></div>
    <div class="gdc"><div class="gdct"><span class="gdic">💎</span>稀有度</div><div class="gdcd">抽中機率：<b style="color:${RA.N.c}">N</b> 6、<b style="color:${RA.R.c}">R</b> 4、<b style="color:${RA.SR.c}">SR</b> 2、<b style="color:${RA.SSR.c}">SSR</b> 1。只會抽到已經解鎖的書卷。</div></div>
    <div class="gdc"><div class="gdct"><span class="gdic">🛡️</span>保護</div><div class="gdcd">會影響別人的書卷，碰到有平安符或媽祖保護的人沒有效果。</div></div>
   </div>
