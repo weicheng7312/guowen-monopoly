@@ -537,4 +537,43 @@ A['57']=()=>{const P='a57',u=U(P),R=rng(571);return svg('57',`<rect width="200" 
  +Array.from({length:6},()=>`<circle cx="${(30+R()*60).toFixed(0)}" cy="${(110+R()*14).toFixed(0)}" r="${(1+R()*1.6).toFixed(1)}" fill="#fff" opacity=".7"/>`).join('')
  +tuft(8,128,1,'#8a8a6a','#aaa98a')+tuft(194,128,1,'#8a8a6a','#aaa98a')+stone(180,129,.8,'#bdb3a0'));};
 
+/* ---------- 58～61 晚清四位 ---------- */
+const fox=(x,y,s=1,dir=1)=>`<g transform="translate(${x} ${y}) scale(${s*dir} ${s})"><ellipse cx="-2" cy="1" rx="15" ry="2.4" fill="rgba(0,0,0,.22)"/><path d="M-6 0 q-16 -1 -18 -15 q7 7 16 4z" fill="#e8822a"/><path d="M-22 -13 q-4 -5 0 -7 q4 3 0 7z" fill="#fff"/><path d="M-8 0 q-2 -17 6 -21 q9 2 9 21z" fill="#f0923a"/><path d="M-1 -4 q2 -9 6 -11 q2 9 -1 15z" fill="#fff3e0"/><circle cx="4" cy="-24" r="6.8" fill="#f0923a"/><path d="M-1 -28 l-1 -9 l6 5z M6 -29 l3 -8 l2 8z" fill="#e07a20"/><path d="M0 -30 l0 -4 l2 3z M7 -31 l1 -3 l1 3z" fill="#3a2a20"/><path d="M9 -23 l7 2.5 l-7 2.5z" fill="#f0923a"/><circle cx="16" cy="-20.5" r="1.1" fill="#222"/><path d="M4 -23 q1.5 1.2 3 0" stroke="#222" stroke-width=".9" fill="none"/><circle cx="7" cy="-25.5" r="1.4" fill="#7fffd4"/><circle cx="7" cy="-25.5" r="3" fill="rgba(127,255,212,.25)"/></g>`;
+const wisp=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="7" fill="rgba(80,240,210,.18)"/><path d="M0 4 q-5 -3 -2 -9 q1 3 3 2 q-1 -4 2 -7 q4 6 1 14z" fill="#8ff5e0"/><circle cy="1" r="2" fill="#e8fffa"/></g>`;
+const ghost=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 6 q0 -18 8 -18 q8 0 8 18 l-2.6 -3 l-2.7 3 l-2.7 -3 l-2.7 3 l-2.7 -3z" fill="#f4f7ff" stroke="#c9d3ea" stroke-width=".7"/><circle cx="-2.6" cy="-4" r="1.3" fill="#3a3a5a"/><circle cx="2.6" cy="-4" r="1.3" fill="#3a3a5a"/><ellipse cx="0" cy="0" rx="1.2" ry="1.6" fill="#3a3a5a"/><path d="M8 0 q5 -1 6 -4" stroke="#f4f7ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
+const ingot=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 q0 -6 4 -6 q2 3 5 3 q3 0 5 -3 q4 0 4 6z" fill="#ffd54f" stroke="#b8860b" stroke-width=".8"/><ellipse cx="0" cy="-3.5" rx="3.6" ry="2.4" fill="#ffe28a" stroke="#b8860b" stroke-width=".6"/></g>`;
+const book=(x,y,w,c)=>`<rect x="${x}" y="${y}" width="${w}" height="4" rx=".8" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${w-2}" height="1" fill="rgba(255,255,255,.5)"/>`;
+A['58']=()=>{const P='a58',u=U(P),R=rng(581);return svg('58',`<rect width="200" height="130" fill="${u('skyN')}"/>`+stars(R,30,60)+moon(P,150,24,12)
+ +`<circle cx="150" cy="24" r="24" fill="rgba(255,240,190,.12)"/>`
+ +`<path d="${'M0 86 Q40 70 80 84 T160 78 T200 84 V100 H0z'}" fill="#2a3462"/>`
+ +`<path d="M0 98 Q50 92 100 98 T200 96 V130 H0z" fill="${u('grassN')}"/>`
+ +willow(P,26,104,1.05)
+ +`<g transform="translate(166 100)"><path d="M-22 0 v-20 h44 v20z" fill="#5a4636"/><path d="M-27 -20 l27 -15 l27 15z" fill="#3e2f26"/><rect x="-7" y="-15" width="14" height="10" fill="#ffd27a"/><rect x="-7" y="-15" width="14" height="10" fill="rgba(255,210,120,.5)" filter="blur(2px)"/><path d="M0 -15 v10 M-7 -10 h14" stroke="#5a4636" stroke-width="1"/></g>`
+ +`<g transform="translate(118 112)"><rect x="-18" y="-10" width="36" height="3" rx="1" fill="#8d6e63"/><path d="M-15 -7 v10 M15 -7 v10" stroke="#6d4c41" stroke-width="2"/><path d="M-10 -10 q2 -7 7 -7 q5 0 6 7z" fill="#c9b79c"/><path d="M3 -15 q4 -2 5 2" stroke="#c9b79c" stroke-width="1.4" fill="none"/><rect x="6" y="-14" width="7" height="4" rx="1" fill="#e8e1cf"/></g>`
+ +man(P,88,118,.9,{robe:'robeBr',hat:'scholar',arm:'fwd',hold:'brush',beard:'short'})
+ +`<g transform="translate(97 84)"><rect x="-1" y="-8" width="12" height="15" rx="1" fill="${u('paper')}" stroke="#a07a4a" stroke-width=".6"/><path d="M2 -5 h6 M2 -2 h6 M2 1 h5" stroke="#555" stroke-width=".5"/></g>`
+ +fox(150,121,.95,-1)+wisp(60,70,.9)+wisp(132,62,.75)+wisp(184,70,.6)
+ +tuft(8,128,1,'#3f5a46','#56724e')+tuft(194,128,1,'#3f5a46','#56724e'));};
+A['59']=()=>{const P='a59',u=U(P),R=rng(591);return svg('59',land(P,R,{sky:'dusk',gy:100,clouds:1,amp:14,sun:[34,40]})
+ +`<g transform="translate(150 104)"><path d="M-30 0 v-26 h60 v26z" fill="#c9a77a"/><path d="M-38 -24 q38 -26 76 0 q-38 -8 -76 0z" fill="#a8864a"/><path d="M-38 -24 q38 -30 76 0" stroke="#7a5a2a" stroke-width="1.2" fill="none"/>${Array.from({length:12},(_,i)=>`<path d="M${-34+i*6} -24 l-2 5" stroke="#7a5a2a" stroke-width=".8"/>`).join('')}<rect x="-8" y="-20" width="16" height="20" fill="#5d4037"/><rect x="-24" y="-20" width="12" height="9" fill="#ffd27a"/>${tag(0,-30,'閱微草堂','#6a3a1a',6)}</g>`
+ +ghost(186,86,.9)
+ +`<g transform="translate(64 112)"><rect x="-22" y="-12" width="44" height="3" rx="1" fill="#8d6e63"/><path d="M-19 -9 v11 M19 -9 v11" stroke="#6d4c41" stroke-width="2"/>${book(-18,-16,16,'#3f5f96')+book(-17,-20,14,'#a83a2e')+book(-18,-24,15,'#3f8a52')+book(-16,-28,12,'#d1a034')}<path d="M6 -12 q0 -6 5 -6 q5 0 5 6z" fill="#e8e1cf"/><path d="M11 -18 q-3 -4 0 -7 q3 3 0 7z" fill="#ffb74d"/><circle cx="11" cy="-21" r="4" fill="rgba(255,200,90,.35)"/></g>`
+ +man(P,104,120,.95,{robe:'robeT',hat:'cap',old:1,beard:'long',arm:'hold',extra:`<path d="M3 -43 L28 -30" stroke="#5d4037" stroke-width="1.8" stroke-linecap="round"/><path d="M25 -32 q1 6 6 3 l-1 -5z" fill="#3e2723"/><path d="M30 -34 q3 -5 0 -9 q-3 -4 1 -8" stroke="rgba(255,255,255,.75)" stroke-width="1.4" fill="none"/>`})
+ +corners(P,R,{flowers:false}));};
+A['60']=()=>{const P='a60',u=U(P),R=rng(601);return svg('60',land(P,R,{gy:66,amp:30,amp2:10,clouds:2})
+ +`<g transform="translate(150 44)"><path d="M-8 0 v-6 h16 v6z" fill="#b71c1c"/><path d="M-11 -6 l11 -6 l11 6z" fill="#5d4037"/></g>`
+ +water(P,R,70)
+ +[[30,100],[52,108],[142,104],[168,112],[118,96]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><ellipse rx="9" ry="3" fill="#5e9a32"/><path d="M0 -2 v-6" stroke="#4b7a23" stroke-width="1"/>${i%2?'':`<path d="M0 -8 q-4 -5 0 -10 q4 5 0 10z" fill="${u('lotus')}"/><path d="M0 -8 q-6 -2 -6 -7 q4 1 6 7z M0 -8 q6 -2 6 -7 q-4 1 -6 7z" fill="#f8bbd0"/>`}</g>`).join('')
+ +boat(P,150,86,.55)+willow(P,184,76,.9)
+ +`<path d="M60 130 q20 -14 60 -16 q40 2 60 16z" fill="${u('dirt')}"/>`
+ +man(P,96,124,.95,{robe:'robeBr',hat:'straw',arm:'up',hold:'staff',legs:'run2',extra:`<g transform="translate(17 -82)"><circle r="5.5" fill="none" stroke="#d4a017" stroke-width="2"/>${[0,60,120,180,240,300].map(a=>`<circle cx="${(5.5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(5.5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="1.4" fill="#ffd54f" stroke="#a07610" stroke-width=".4"/>`).join('')}</g><g transform="translate(-16 -40)"><rect x="-7" y="-9" width="11" height="15" rx="1.5" fill="#8d5a3a" stroke="#5d3a22" stroke-width=".8"/><path d="M-7 -3 h11" stroke="#5d3a22" stroke-width=".8"/><path d="M-3 -1 h3 M-1.5 -2.5 v3" stroke="#ffcdd2" stroke-width="1.2"/></g><path d="M22 -78 q4 -3 6 0 M24 -84 q5 -2 7 1" stroke="#ffd54f" stroke-width="1" fill="none"/>`})
+ +tuft(8,128,1)+tuft(192,128,1)+stone(176,129,.8));};
+A['61']=()=>{const P='a61',u=U(P),R=rng(611);return svg('61',wall(P,R,{fy:112})
+ +`<rect x="64" y="18" width="72" height="20" rx="2" fill="#1d1b22" stroke="#d4a017" stroke-width="2"/><text x="100" y="33" font-size="12" text-anchor="middle" fill="#ffd54f" font-family="serif" font-weight="900">明鏡高懸</text>`
+ +lantern(26,24,1.3)+lantern(174,24,1.3)
+ +`<rect x="70" y="84" width="60" height="28" fill="#a83a2e"/><rect x="66" y="80" width="68" height="5" fill="#7a2418"/><path d="M76 92 h48 M76 102 h48" stroke="rgba(255,213,79,.5)" stroke-width="1"/>`
+ +man(P,100,84,.78,{robe:'robeB',hat:'cap',arm:'fwd',beard:'short',extra:`<circle cx="0" cy="-73.5" r="3.2" fill="#e53935" stroke="#7a1010" stroke-width=".6"/><path d="M5 -64 q12 2 18 12" stroke="#2e7d32" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="23" cy="-52" r="2.2" fill="#1565c0" stroke="#ffd54f" stroke-width=".8"/><rect x="-7" y="-32" width="14" height="12" fill="#f5d07a" stroke="#a07610" stroke-width=".6"/><path d="M-4 -26 q4 -4 8 0" stroke="#3f5f96" stroke-width="1" fill="none"/>`})
+ +ingot(124,82,1.1)+ingot(134,80,.9)+`<rect x="113" y="74" width="7" height="10" rx="1" fill="#e53935" stroke="#ffd54f" stroke-width=".6"/><text x="116.5" y="81.5" font-size="5" text-anchor="middle" fill="#ffd54f" font-weight="900">賀</text>`
+ +man(P,154,120,.82,{robe:'robeY',hat:'cap',arm:'fwd',lean:-22,mood:'o',dir:-1,extra:`<g transform="translate(26 -32)">${ingot(0,0,1.1)}</g>`})
+ +coin(P,40,118,1)+coin(P,50,121,.8)+coin(P,184,120,.9)+sparkle(126,70,1)+sparkle(144,66,.8));};
 })();

@@ -348,8 +348,8 @@ function pgScroll(){const S=window.SCR;if(!S)return '<div class="gdl">載入中�
    <div class="gdc"><div class="gdct"><span class="gdic">💎</span>稀有度</div><div class="gdcd">抽中機率：<b style="color:${RA.N.c}">N</b> 6、<b style="color:${RA.R.c}">R</b> 4、<b style="color:${RA.SR.c}">SR</b> 2、<b style="color:${RA.SSR.c}">SSR</b> 1。只會抽到已經解鎖的書卷。</div></div>
    <div class="gdc"><div class="gdct"><span class="gdic">🛡️</span>保護</div><div class="gdcd">會影響別人的書卷，碰到有平安符或媽祖保護的人沒有效果。</div></div>
   </div>
-  <h3>🔓 解鎖</h3><div class="gdl">01～15 成語卡：開局就有。<br>16～36、57 角色代表作：用那位角色贏 1 場大富翁（3 人以上，故事模式不算）。<br>37～56 經典名篇：自修累積答題 30、60、90……600 題，每 30 題開一張。<br>👻 隱藏角色「李賀」：在文庫抽 20 次，或收集 20 種書卷。目前抽過 <b>${d.draws||0}</b> 次。</div>`
-  +grp('🀄 成語卡（01～15）',c=>+c.id<=15)+grp('🎭 角色代表作（16～36、57）',c=>(+c.id>=16&&+c.id<=36)||c.id==='57')+grp('📖 經典名篇（37～56）',c=>+c.id>=37&&+c.id<=56);}
+  <h3>🔓 解鎖</h3><div class="gdl">01～15 成語卡：開局就有。<br>16～36、57～61 角色代表作：用那位角色贏 1 場大富翁（3 人以上，故事模式不算）。<br>37～56 經典名篇：自修累積答題 30、60、90……600 題，每 30 題開一張。<br>👻 隱藏角色「李賀」：在文庫抽 20 次，或收集 20 種書卷。目前抽過 <b>${d.draws||0}</b> 次。</div>`
+  +grp('🀄 成語卡（01～15）',c=>+c.id<=15)+grp('🎭 角色代表作（16～36、57～61）',c=>(+c.id>=16&&+c.id<=36)||+c.id>=57)+grp('📖 經典名篇（37～56）',c=>+c.id>=37&&+c.id<=56);}
 /* ---------- 視窗與分頁 ---------- */
 const TABS=[['modes','🎮 模式',pgModes],['maps','🗺️ 地圖',pgMaps],['items','🎒 道具',pgItems],['terr','🧱 地形',pgTerrain],['events','🎲 事件',pgEvents],['ji36','⚔️ 36計',pg36],['sanguo','📖 三國',pgSanguo],['scroll','📜 書卷',pgScroll],['mini','🕹️ 小遊戲',pgMini],['keys','⌨️ 操作說明',pgKeys],['save','💾 檔案保存',pgSave]];
 const ov=document.createElement('div');ov.id='gdOv';
