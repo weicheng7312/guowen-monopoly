@@ -226,6 +226,18 @@ const css4=document.createElement('style');css4.textContent=`
 #scrRv .mrod::before{left:-7px}#scrRv .mrod::after{right:-7px}
 #scrRv .burst{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c1) 14%,var(--c2) 28%,rgba(255,255,255,0) 60%)}
 #scrRv .burst.boom{animation:rvBurst .9s ease-out both}
+#scrRv .swirl{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;z-index:4;pointer-events:none;opacity:0;background:conic-gradient(from 0deg,transparent 0,var(--c2) 18%,#fff 24%,transparent 34%,transparent 50%,var(--c2) 68%,#fff 74%,transparent 84%);-webkit-mask:radial-gradient(circle,transparent 0 92px,#000 104px 128px,transparent 146px);mask:radial-gradient(circle,transparent 0 92px,#000 104px 128px,transparent 146px);filter:blur(1.5px)}
+#scrRv .swirl.on{opacity:1;animation:rvSw var(--sd) cubic-bezier(.45,.1,.4,1) both}
+@keyframes rvSw{0%{opacity:0;transform:rotate(0) scale(.7)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--deg) * 1.6)) scale(1.15)}}
+#scrRv .roll.spin{filter:drop-shadow(0 0 10px var(--c2)) drop-shadow(0 0 22px var(--c2))}
+#scrRv .fly{position:absolute;left:50%;top:50%;z-index:6;pointer-events:none;color:#fff;text-shadow:0 0 6px var(--c2),0 0 12px var(--c2);animation:rvFly .75s ease-out forwards}
+@keyframes rvFly{from{transform:translate(-50%,-50%) scale(.5);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1) rotate(160deg);opacity:0}}
+#scrRv .mrod{box-shadow:0 0 12px 3px var(--c2),0 0 26px 6px rgba(255,255,255,.55)}
+#scrRv .sweep{position:absolute;left:-9px;right:-9px;height:60px;z-index:7;pointer-events:none;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.55) 80%,rgba(255,255,255,.9));mix-blend-mode:screen}
+#scrRv .dust{position:absolute;z-index:9;pointer-events:none;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c2) 55%,transparent 72%);animation:rvDust .9s ease-out forwards}
+@keyframes rvDust{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+#scrRv .flash{position:absolute;inset:-40px;z-index:10;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);animation:rvFlash .5s ease-out forwards}
+@keyframes rvFlash{from{opacity:1}to{opacity:0}}
 @keyframes rvBurst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
 #scrRv .rays{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;z-index:2;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--ry) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,transparent 0 70px,#000 71px 220px,transparent 310px);mask:radial-gradient(circle,transparent 0 40px,#000 41px 250px,transparent 320px);transition:opacity .5s;filter:drop-shadow(0 0 6px #fff)}
 #scrRv .rays.on{opacity:1;animation:rvRot 14s linear infinite}
@@ -276,26 +288,43 @@ function pickUI(why){return new Promise(res=>{const el=pkEl('scrPk');const N=9;l
     else if(k==='Enter'||k===' '||k==='g'||k==='G'||k==='w'||k==='W'||k==='ArrowUp'){if(sel<0){sel=4;put();}else fin();}else used=false;
     if(used){e.preventDefault();e.stopImmediatePropagation();}};
   document.addEventListener('keydown',kd,true);});}
+/* 抽書卷音效：旋轉咻咻聲、紅繩彈開、展開紙聲＋鈴聲、木軸落定 */
+const RVA={ok(){try{return SND.on&&SND.ctx&&SND.out&&!(typeof SPEED==='number'&&SPEED<.5);}catch(e){return false;}},
+  nz(){if(RVA._n)return RVA._n;const c=SND.ctx,b=c.createBuffer(1,c.sampleRate*1.2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return RVA._n=b;},
+  noise(at,d,vol,type,f0,f1,q,shape){if(!RVA.ok())return;try{const c=SND.ctx,t=c.currentTime+at,n=c.createBufferSource(),F=c.createBiquadFilter(),g=c.createGain();n.buffer=RVA.nz();n.loop=true;F.type=type;F.Q.value=q||1;
+    F.frequency.setValueAtTime(f0,t);if(f1)F.frequency.exponentialRampToValueAtTime(f1,t+d);
+    g.gain.setValueAtTime(0,t);if(shape==='swell'){g.gain.linearRampToValueAtTime(vol,t+d*.55);g.gain.linearRampToValueAtTime(0,t+d);}else{g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);}
+    n.connect(F);F.connect(g);g.connect(SND.out);n.start(t);n.stop(t+d+.05);}catch(e){}},
+  tn(at,f,d,type,vol,f1){if(!RVA.ok())return;try{tone(f,d,type,vol,at,f1);}catch(e){}},
+  spin(n,dur){const per=dur/n;for(let i=0;i<n;i++){const a=i*per;RVA.noise(a,per*.9,.22,'bandpass',500+i*120,2600+i*500,2.2,'swell');RVA.tn(a+per*.45,320+i*90,per*.5,'sine',.05,700+i*160);}},
+  pop(){RVA.tn(0,520,.09,'sine',.18,1400);RVA.noise(0,.08,.18,'highpass',2500,0,1);[0,.04,.09].forEach((a,i)=>RVA.noise(.06+a,.05,.07,'bandpass',3000+i*800,0,4));},
+  unroll(r,dur){RVA.noise(0,dur,.16,'bandpass',1800,4200,1.4,'swell');RVA.noise(0,dur*.9,.06,'lowpass',380,900,1,'swell');
+    const L={N:['C5','E5','G5'],R:['C5','E5','G5','C6'],SR:['C5','D5','E5','G5','A5','C6'],SSR:['C5','D5','E5','G5','A5','C6','D6','E6']}[r]||['C5','E5','G5'];
+    L.forEach((x,i)=>RVA.tn(i*dur/L.length,hz(x),.5,'triangle',.07));},
+  land(r){RVA.tn(0,140,.18,'triangle',.22,90);RVA.noise(0,.12,.12,'lowpass',900,0,1);
+    const ch={N:['C6'],R:['C6','E6'],SR:['C6','E6','G6'],SSR:['C6','E6','G6','C7']}[r]||['C6'];ch.forEach((x,i)=>RVA.tn(.05+i*.07,hz(x),.9,'sine',.06));}};
 function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=RAYC[c.r]||RAYC.N,SP={N:1,R:1,SR:2,SSR:3}[c.r]||1;
   const kn={N:['#8f7a55','#fff7e2'],R:['#3f6fae','#eef6ff'],SR:['#6a3fb3','#f6eeff'],SSR:['#a77a00','#fff6c8']}[c.r]||['#8f7a55','#fff7e2'];
-  el.innerHTML=`<div class="bg"></div><div class="ttl">📜 抽到……</div><div class="stg" style="--c1:${C[0]};--c2:${C[1]};--ry:${C[2]};--k1:${kn[0]};--k2:${kn[1]}"><div class="rays"></div><div class="halo"></div><div class="burst"></div><div class="roll in">${scrSVG(230,66,0)}</div></div><button class="btn big gobtn" data-v="1">${bt}</button><div class="skip">點畫面可以跳過動畫</div>`;
+  el.innerHTML=`<div class="bg"></div><div class="ttl">📜 抽到……</div><div class="stg" style="--c1:${C[0]};--c2:${C[1]};--ry:${C[2]};--k1:${kn[0]};--k2:${kn[1]}"><div class="rays"></div><div class="halo"></div><div class="burst"></div><div class="swirl"></div><div class="roll in">${scrSVG(230,66,0)}</div></div><button class="btn big gobtn" data-v="1">${bt}</button><div class="skip">點畫面可以跳過動畫</div>`;
   el.classList.add('on');const stg=el.querySelector('.stg'),roll=el.querySelector('.roll'),go=el.querySelector('.gobtn'),ttl=el.querySelector('.ttl');
   const vw=window.innerWidth,vh=window.innerHeight,k=Math.min(1,(vh-150)/452,(vw-40)/262);stg.style.transform=`scale(${k})`;stg.style.transformOrigin='50% 50%';stg.style.margin=`${-(1-k)*226}px 0`;
   let ph=0,timers=[],raf=0,ended=false;const T=(f,ms)=>timers.push(setTimeout(f,ms));
   const finalShow=()=>{if(ended)return;ended=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);
-    stg.querySelectorAll('.roll,.rib,.clip,.mrod').forEach(x=>x.remove());const w=document.createElement('div');w.innerHTML=face(c);const f=w.firstElementChild;f.style.margin='10px auto 0';f.style.position='relative';f.style.zIndex=5;stg.appendChild(f);
+    stg.querySelectorAll('.roll,.rib,.clip,.mrod,.sweep,.swirl,.fly,.dust').forEach(x=>x.remove());const w=document.createElement('div');w.innerHTML=face(c);const f=w.firstElementChild;f.style.margin='10px auto 0';f.style.position='relative';f.style.zIndex=5;stg.appendChild(f);
     stg.querySelector('.rays').classList.add('on');stg.querySelector('.halo').classList.add('on');ttl.textContent=`📜 ${c.r==='SSR'?'✨ 超稀有！':c.r==='SR'?'稀有！':''}抽到書卷！`;
     [[-30,60,24],[250,110,18],[-24,330,16],[256,300,22],[10,-6,14],[230,20,16]].forEach(([x,y,s])=>{const e=document.createElement('span');e.className='sp';e.textContent=Math.random()<.5?'✦':'✧';e.style.cssText=`left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${(Math.random()*1.2).toFixed(2)}s`;stg.appendChild(e);});
     go.classList.add('on');el.querySelector('.skip').style.display='none';};
   /* ② 旋轉＋紅繩彈開 */
-  T(()=>{roll.classList.remove('in');roll.style.setProperty('--deg',(360*SP)+'deg');roll.style.setProperty('--sd',(.5+SP*.25)+'s');roll.classList.add('spin');},460);
-  T(()=>{const r=roll.querySelector('.rbn');if(r)r.style.display='none';try{sfx.coin();}catch(e){}
+  T(()=>{roll.classList.remove('in');roll.style.setProperty('--deg',(360*SP)+'deg');roll.style.setProperty('--sd',(.5+SP*.25)+'s');roll.classList.add('spin');const sd=.5+SP*.25;const sw=stg.querySelector('.swirl');sw.style.setProperty('--deg',(360*SP)+'deg');sw.style.setProperty('--sd',sd+'s');sw.classList.add('on');RVA.spin(SP+1,sd);
+    for(let i=0;i<SP*6+4;i++)T(()=>{const f=document.createElement('span');f.className='fly';f.textContent=Math.random()<.5?'✦':'✧';const a=Math.random()*Math.PI*2,r=110+Math.random()*80;f.style.setProperty('--x',(Math.cos(a)*r).toFixed(0)+'px');f.style.setProperty('--y',(Math.sin(a)*r).toFixed(0)+'px');f.style.fontSize=(12+Math.random()*12)+'px';stg.appendChild(f);setTimeout(()=>f.remove(),800);},i*sd*1000/(SP*6+4));},460);
+  T(()=>{const r=roll.querySelector('.rbn');if(r)r.style.display='none';RVA.pop();
     [[-120,-90,-220],[110,-70,260],[-60,110,-160],[90,120,200]].forEach(([x,y,rr])=>{const b=document.createElement('div');b.className='rib';b.style.setProperty('--x',x+'px');b.style.setProperty('--y',y+'px');b.style.setProperty('--r',rr+'deg');stg.appendChild(b);});},460+(500+SP*250));
   /* ③ 展開＋閃光 */
   T(()=>{roll.remove();const cl=document.createElement('div');cl.className='clip';cl.innerHTML=face(c);stg.appendChild(cl);const mr=document.createElement('div');mr.className='mrod';stg.appendChild(mr);
-    const bu=stg.querySelector('.burst');bu.classList.add('boom');try{c.r==='SSR'?sfx.fanfare():sfx.good();}catch(e){}
-    const t0=performance.now(),D=700,H=452;const step=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3),h=Math.round(H*e);cl.style.height=h+'px';mr.style.top=Math.max(0,h-8)+'px';mr.style.left='-9px';mr.style.right='-9px';
-      if(q<1)raf=requestAnimationFrame(step);else finalShow();};
+    const bu=stg.querySelector('.burst');bu.classList.add('boom');const sp=document.createElement('div');sp.className='sweep';stg.appendChild(sp);
+    const t0=performance.now(),D=900,H=452;RVA.unroll(c.r,D/1000);let lastD=0;const step=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3),h=Math.round(H*e);cl.style.height=h+'px';mr.style.top=Math.max(0,h-8)+'px';mr.style.left='-9px';mr.style.right='-9px';sp.style.top=Math.max(0,h-60)+'px';
+      if(t-lastD>35&&q<1){lastD=t;for(let k=0;k<(c.r==='SSR'?4:c.r==='SR'?3:2);k++){const d=document.createElement('span');d.className='dust';d.style.left=(Math.random()*262-9)+'px';d.style.top=(h-2)+'px';d.style.setProperty('--x',((Math.random()-.5)*60).toFixed(0)+'px');d.style.setProperty('--y',(-10-Math.random()*50).toFixed(0)+'px');stg.appendChild(d);setTimeout(()=>d.remove(),950);}}
+      if(q<1)raf=requestAnimationFrame(step);else{RVA.land(c.r);try{c.r==='SSR'?sfx.fanfare():sfx.good();}catch(e){}const fl=document.createElement('div');fl.className='flash';stg.appendChild(fl);setTimeout(()=>fl.remove(),600);finalShow();}};
     stg.querySelector('.rays').classList.add('on');raf=requestAnimationFrame(step);},460+(500+SP*250)+380);
   el.querySelector('.bg').onclick=()=>finalShow();stg.onclick=()=>finalShow();
   go.onclick=e=>{e.stopPropagation();if(!ended)return finalShow();try{sfx.click();}catch(_){}document.removeEventListener('keydown',kd,true);el.classList.remove('on');el.innerHTML='';res();};
@@ -749,5 +778,5 @@ function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
   const q=box.querySelector('#idmQ');q.oninput=()=>{IQ=q.value.trim();const pos=q.selectionStart;idmRender(box);const q2=box.querySelector('#idmQ');q2.focus();try{q2.setSelectionRange(pos,pos);}catch(e){}};}
 window.SCR_UI={render:(box,tab)=>tab==='idiom'?idmRender(box):scxRender(box),show:scxShow,IDM,TV};
 
-window.SCR={C,CM,RAR,TY,face,scxShow,ld,sv,unlocked,unlockOf,pool,drawAt,take,run,qOpts,cpuQ,qOk,tollPay,passBar,onBarrier,badges,S,dispName,isIdiom};
+window.SCR={C,CM,RAR,TY,face,scxShow,revealUI,RVA,ld,sv,unlocked,unlockOf,pool,drawAt,take,run,qOpts,cpuQ,qOk,tollPay,passBar,onBarrier,badges,S,dispName,isIdiom};
 })();
