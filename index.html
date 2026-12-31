@@ -488,6 +488,8 @@ html,body{overflow-x:hidden}
 .cb-t{font-size:clamp(44px,13vw,96px);font-weight:900}.cb-t span{filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}.cb-t b{font-weight:900;background:linear-gradient(90deg,#ff4d6d,#ffd60a,#4cc9f0,#c77dff,#ff4d6d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #fff) drop-shadow(0 6px 10px rgba(0,0,0,.3));animation:cbRb 1.2s linear infinite}
 .cb-n{font-size:clamp(26px,8vw,52px);font-weight:900;color:var(--c);text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 4px 10px rgba(0,0,0,.3)}
 .cb-w{font-size:clamp(18px,5vw,30px);font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.winq{margin:8px auto 4px;max-width:520px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.72);color:#5a2e0e;font-family:serif;font-weight:900;font-size:clamp(16px,4.2vw,22px);line-height:1.5;box-shadow:inset 0 0 0 2px rgba(194,94,0,.25)}.winq small{display:block;font-family:inherit;font-weight:700;font-size:.7em;color:#8a5a2a;margin-top:2px}
+.cb-ban .winq{background:rgba(255,250,235,.92);text-shadow:none;animation:pop .6s .5s both}
 @keyframes cbIn{0%{transform:translate(-50%,-50%) scale(0) rotate(-15deg)}100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes cbOut{to{transform:translate(-50%,-160%) scale(.6);opacity:0}}
 @keyframes cbRb{to{background-position:200% 0}}
@@ -2673,10 +2675,18 @@ async function godAppear(){
 
 /* ================= 使用特效 ================= */
 function tokCenter(p){const n=G.nodes[p.pos],cs=G.cs;return [(n.x+1.5)*cs,(n.y+1.5)*cs];}
-function celebrate(name,color,what){
+const WINQ={dad:['會當凌絕頂，一覽眾山小。','杜甫〈望嶽〉'],mom:['生當作人傑，死亦為鬼雄。','李清照〈夏日絕句〉'],bro:['行到水窮處，坐看雲起時。','王維〈終南別業〉'],kid:['竹杖芒鞋輕勝馬，誰怕？一蓑煙雨任平生。','蘇軾〈定風波〉'],
+ swallow:['天生我材必有用，千金散盡還復來。','李白〈將進酒〉'],gorilla:['采菊東籬下，悠然見南山。','陶淵明〈飲酒〉'],fish:['野火燒不盡，春風吹又生。','白居易〈賦得古原草送別〉'],pig:['學而時習之，不亦說乎？','《論語・學而》'],
+ shrimp:['非淡泊無以明志，非寧靜無以致遠。','諸葛亮〈誡子書〉'],lion:['仰觀宇宙之大，俯察品類之盛。','王羲之〈蘭亭集序〉'],bro2:['路漫漫其修遠兮，吾將上下而求索。','屈原〈離騷〉'],kid2:['業精於勤，荒於嬉；行成於思，毀於隨。','韓愈〈進學解〉'],
+ tli:['經史子集讀通透，下次段考穩穩的！','李老師'],tchen:['Practice makes perfect!（熟能生巧）','陳老師'],colum:['看，蛋立起來了！先想到、先做到的人才是贏家。','哥倫布立蛋的故事'],arist:['吾愛吾師，吾更愛真理。','相傳是亞里斯多德的話'],
+ caesar:['我來，我見，我征服。（Veni, vidi, vici）','凱撒大帝'],ikkyu:['別急別急，休息一下，辦法就來了！','一休和尚'],sima:['孔明食少事煩，其能久乎？','《三國演義》裡的司馬懿'],basho:['古池塘，青蛙跳進水裡的聲音。','松尾芭蕉的俳句'],
+ shadow:['摶扶搖而上者九萬里。','《莊子・逍遙遊》'],lihe:['黑雲壓城城欲摧，甲光向日金鱗開。','李賀〈雁門太守行〉'],pusongling:['有志者，事竟成；苦心人，天不負。','相傳是蒲松齡的自勉聯'],jiyun:['浮沉宦海如鷗鳥，生死書叢似蠹魚。','相傳是紀昀的自題聯'],
+ liue:['家家泉水，戶戶垂楊。','劉鶚《老殘遊記》'],libaojia:['千里為官只為財——這種官，全寫進書裡！','李寶嘉《官場現形記》']};
+const winQ=id=>{const q=WINQ[id];return q?`<div class="winq">「${q[0]}」<small>—— ${q[1]}</small></div>`:'';};
+function celebrate(name,color,what,quote){
   document.querySelectorAll('.celeb').forEach(e=>e.remove());const gid=GAME;
   const d=document.createElement('div');d.className='celeb';d.style.setProperty('--c',color||'#ff6b9d');
-  d.innerHTML=`<canvas></canvas><div class="cb-ban"><div class="cb-t"><span>🎊</span><b>恭喜！</b><span>🎊</span></div><div class="cb-n">${name}</div><div class="cb-w">${what}</div></div>`;
+  d.innerHTML=`<canvas></canvas><div class="cb-ban"><div class="cb-t"><span>🎊</span><b>恭喜！</b><span>🎊</span></div><div class="cb-n">${name}</div><div class="cb-w">${what}</div>${quote||''}</div>`;
   document.body.appendChild(d);
   const cv=d.querySelector('canvas'),x=cv.getContext('2d');let W,H;const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();
   const P=[],PAP=[],cols=['#ff4d6d','#ffd60a','#4cc9f0','#80ed99','#c77dff','#ff9f1c',color||'#fff'];
@@ -3104,11 +3114,11 @@ function showResults(){
     const w=TG[0],wt=TG.filter(g=>g.tt===w.tt);
     $('#champ').innerHTML=`<div class="champ"><div class="cw">👑</div><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">${w.ms.map(p=>`<div class="cav" style="width:88px;height:88px">${avatar(p.char.id)}</div>`).join('')}</div><div class="ct">🎉 恭喜 ${wt.map(g=>`<b style="color:${g.def.c}">${g.def.i} ${g.def.n}</b>`).join('、')} 獲勝！🎉</div><small>${w.ms.map(p=>p.name).join('＋')}　隊伍總資產 ${fmt(w.tt)} 兩</small></div>`
       +`<div class="podium" style="margin:10px auto">${TG.map((g,i)=>`<div class="rk ${i===0?'first':''}"><div class="no">${['🥇','🥈','🥉','🎖️'][i]}</div><div style="display:flex;gap:2px;flex:none">${g.ms.map(p=>avatar(p.char.id)).join('')}</div><div><div class="rn" style="color:${g.def.c}">${g.def.i} ${g.def.n}</div><div class="rs">${g.ms.map(p=>`${p.name} ${fmt(total(p))} 兩`).join('　')}</div></div><div class="rt">${fmt(g.tt)}<br><small style="font-size:12px">隊伍總資產</small></div></div>`).join('')}</div><div style="text-align:center;font-size:14px;opacity:.75">👤 個人成績</div>`;
-  }else $('#champ').innerHTML=`<div class="champ"><div class="cw">👑</div><div class="cav">${avatar(r[0].char.id)}</div><div class="ct">🎉 恭喜 ${tie.map(p=>`<b style="color:${p.color}">${p.name}</b>`).join('、')} 獲得冠軍！🎉</div><small>總資產 ${fmt(total(r[0]))} 兩</small></div>`;
+  }else $('#champ').innerHTML=`<div class="champ"><div class="cw">👑</div><div class="cav">${avatar(r[0].char.id)}</div><div class="ct">🎉 恭喜 ${tie.map(p=>`<b style="color:${p.color}">${p.name}</b>`).join('、')} 獲得冠軍！🎉</div>${winQ(r[0].char.id)}<small>總資產 ${fmt(total(r[0]))} 兩</small></div>`;
   $('#podium').innerHTML=r.map((p,i)=>`<div class="rk ${i===0?'first':''}"><div class="no">${['🥇','🥈','🥉','🎖️'][i]}</div>${avatar(p.char.id)}<div><div class="rn" style="color:${p.color}">${p.name}${p.nick?'（'+p.nick+'）':''} ${p.cpu?'🤖':'🙋'}</div><div class="rs">💰 資金 ${fmt(p.money)}${p.stampBonus?"（含📮集章 +10,000）":""} ・ 🏠 地產 ${fmt(landVal(p))}<br>❤️ 生命 ${p.hp}×1000 ・ 🏁 ${p.laps} 圈</div></div><div class="rt">${fmt(total(p))}<br><small style="font-size:12px">總資產</small></div></div>`).join('');
   show('over');
   for(let i=0;i<40;i++){const c=document.createElement('div');c.className='confetti';c.textContent=pick(['📜','🎉','⭐','🎊','🖌️']);c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6000);}
-  {const W=tmGroups();if(W)celebrate(`${W[0].def.i} ${W[0].def.n}（${W[0].ms.map(p=>p.name).join('、')}）`,W[0].def.c,'獲勝');else celebrate(tie.map(p=>p.name).join('、'),r[0].color,'獲得冠軍');}
+  {const W=tmGroups();if(W)celebrate(`${W[0].def.i} ${W[0].def.n}（${W[0].ms.map(p=>p.name).join('、')}）`,W[0].def.c,'獲勝');else celebrate(tie.map(p=>p.name).join('、'),r[0].color,'獲得冠軍',winQ(r[0].char.id));}
 }
 function abortGame(){GAME++;$('#intro').classList.remove('on');$('#efx').classList.remove('on');$('#efx').innerHTML='';$('#cdov').classList.remove('on');$('#endov').classList.remove('on');bgmStop();document.querySelectorAll('.confetti').forEach(c=>c.remove());closeModal();if(G&&G.picking){G.picking=null;$('#pickbar').classList.remove('on');}$('#dice').classList.remove('on');$('#toks').innerHTML='';$('#fxl').innerHTML='';}
 $('#leaveBtn').onclick=async()=>{
@@ -3973,7 +3983,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261231i"></script>
+<script src="net.js?v=20261231j"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3982,22 +3992,22 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261231i"></script>
-<script src="mini.js?v=20261231i"></script>
-<script src="cos.js?v=20261231i"></script>
-<script src="cup.js?v=20261231i"></script>
-<script src="story.js?v=20261231i"></script>
-<script src="cards.js?v=20261231i"></script>
-<script src="maps2.js?v=20261231i"></script>
-<script src="maps3.js?v=20261231i"></script>
-<script src="maps4.js?v=20261231i"></script>
-<script src="maps5.js?v=20261231i"></script>
-<script src="guide.js?v=20261231i"></script>
-<script src="ji36art.js?v=20261231i"></script>
-<script src="scrollart.js?v=20261231i"></script>
-<script src="scroll.js?v=20261231i"></script>
-<script src="bigdice.js?v=20261231i"></script>
-<script src="qing4.js?v=20261231i"></script>
-<script src="maps6.js?v=20261231i"></script>
+<script src="ext.js?v=20261231j"></script>
+<script src="mini.js?v=20261231j"></script>
+<script src="cos.js?v=20261231j"></script>
+<script src="cup.js?v=20261231j"></script>
+<script src="story.js?v=20261231j"></script>
+<script src="cards.js?v=20261231j"></script>
+<script src="maps2.js?v=20261231j"></script>
+<script src="maps3.js?v=20261231j"></script>
+<script src="maps4.js?v=20261231j"></script>
+<script src="maps5.js?v=20261231j"></script>
+<script src="guide.js?v=20261231j"></script>
+<script src="ji36art.js?v=20261231j"></script>
+<script src="scrollart.js?v=20261231j"></script>
+<script src="scroll.js?v=20261231j"></script>
+<script src="bigdice.js?v=20261231j"></script>
+<script src="qing4.js?v=20261231j"></script>
+<script src="maps6.js?v=20261231j"></script>
 </body>
 </html>

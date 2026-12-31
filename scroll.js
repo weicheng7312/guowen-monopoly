@@ -301,6 +301,7 @@ const RVA={ok(){try{return SND.on&&SND.ctx&&SND.out&&!(typeof SPEED==='number'&&
   unroll(r,dur){RVA.noise(0,dur,.16,'bandpass',1800,4200,1.4,'swell');RVA.noise(0,dur*.9,.06,'lowpass',380,900,1,'swell');
     const L={N:['C5','E5','G5'],R:['C5','E5','G5','C6'],SR:['C5','D5','E5','G5','A5','C6'],SSR:['C5','D5','E5','G5','A5','C6','D6','E6']}[r]||['C5','E5','G5'];
     L.forEach((x,i)=>RVA.tn(i*dur/L.length,hz(x),.5,'triangle',.07));},
+  close(dur){RVA.noise(0,dur,.15,'bandpass',4200,1500,1.4,'swell');RVA.noise(0,dur*.9,.05,'lowpass',900,380,1,'swell');['C6','A5','G5','E5','C5'].forEach((x,i)=>RVA.tn(i*dur/5,hz(x),.35,'triangle',.05));RVA.tn(dur,180,.16,'triangle',.2,110);RVA.noise(dur,.1,.1,'lowpass',800,0,1);RVA.noise(dur+.12,.35,.12,'bandpass',2600,500,2,'swell');},
   land(r){RVA.tn(0,140,.18,'triangle',.22,90);RVA.noise(0,.12,.12,'lowpass',900,0,1);
     const ch={N:['C6'],R:['C6','E6'],SR:['C6','E6','G6'],SSR:['C6','E6','G6','C7']}[r]||['C6'];ch.forEach((x,i)=>RVA.tn(.05+i*.07,hz(x),.9,'sine',.06));}};
 function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=RAYC[c.r]||RAYC.N,SP={N:1,R:1,SR:2,SSR:3}[c.r]||1;
@@ -327,7 +328,19 @@ function revealUI(c,bt){return new Promise(res=>{const el=pkEl('scrRv');const C=
       if(q<1)raf=requestAnimationFrame(step);else{RVA.land(c.r);try{c.r==='SSR'?sfx.fanfare():sfx.good();}catch(e){}const fl=document.createElement('div');fl.className='flash';stg.appendChild(fl);setTimeout(()=>fl.remove(),600);finalShow();}};
     stg.querySelector('.rays').classList.add('on');raf=requestAnimationFrame(step);},460+(500+SP*250)+380);
   el.querySelector('.bg').onclick=()=>finalShow();stg.onclick=()=>finalShow();
-  go.onclick=e=>{e.stopPropagation();if(!ended)return finalShow();try{sfx.click();}catch(_){}document.removeEventListener('keydown',kd,true);el.classList.remove('on');el.innerHTML='';res();};
+  let closing=false,shutDone=false;const shut=()=>{if(shutDone)return;shutDone=true;el.classList.remove('on');el.innerHTML='';res();};
+  const rollUp=()=>{try{const f=stg.querySelector('.scrd');if(!f)return shut();go.classList.remove('on');go.style.visibility='hidden';ttl.textContent='📜 收起書卷……';
+    stg.querySelector('.rays').classList.remove('on');stg.querySelector('.halo').classList.remove('on');stg.querySelectorAll('.sp').forEach(x=>x.remove());
+    const cl=document.createElement('div');cl.className='clip';cl.style.height='452px';f.style.margin='';f.style.position='';cl.appendChild(f);stg.appendChild(cl);const mr=document.createElement('div');mr.className='mrod';stg.appendChild(mr);
+    const D=620,H=452,t0=performance.now();RVA.close(D/1000);let lastD=0;
+    const step=t=>{const q=Math.min(1,(t-t0)/D),e=q*q,h=Math.round(H*(1-e));cl.style.height=h+'px';mr.style.top=Math.max(0,h-8)+'px';mr.style.left='-9px';mr.style.right='-9px';
+      if(t-lastD>40&&q<1){lastD=t;for(let k=0;k<2;k++){const d=document.createElement('span');d.className='dust';d.style.left=(Math.random()*262-9)+'px';d.style.top=(h-2)+'px';d.style.setProperty('--x',((Math.random()-.5)*50).toFixed(0)+'px');d.style.setProperty('--y',(10+Math.random()*40).toFixed(0)+'px');stg.appendChild(d);setTimeout(()=>d.remove(),950);}}
+      if(q<1)return requestAnimationFrame(step);
+      cl.remove();mr.remove();const rl=document.createElement('div');rl.className='roll';rl.style.top='-8px';rl.style.marginTop='0';rl.innerHTML=scrSVG(230,66,0);stg.appendChild(rl);
+      const a=rl.animate([{transform:'scale(1.06)',opacity:1},{transform:'scale(1)',opacity:1,offset:.25},{transform:'translateY(300px) scale(.25) rotate(-25deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.5,0,.9,.6)'});
+      el.querySelector('.bg').animate([{opacity:1},{opacity:0}],{duration:520,delay:150,fill:'forwards'});a.onfinish=shut;setTimeout(shut,900);};
+    requestAnimationFrame(step);}catch(e){shut();}};
+  go.onclick=e=>{e.stopPropagation();if(!ended)return finalShow();if(closing)return;closing=true;try{sfx.click();}catch(_){}document.removeEventListener('keydown',kd,true);rollUp();};
   const kd=e=>{if(!el.classList.contains('on'))return;if(['Enter',' ','g','G','w','W','ArrowUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go.click();}};
   document.addEventListener('keydown',kd,true);});}
 /* ---------- 紀錄（收集） ---------- */
