@@ -1283,7 +1283,7 @@ const CATS={react:['⚡','反應類'],eye:['👀','眼力類'],mem:['🧠','記�
 /* 28 一鼓作氣（太鼓節奏） */
 def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=>35,par:[260,300,340],cat:'react',
   mean:'作戰時第一次擊鼓最能振奮士氣，比喻趁著一開始的旺盛氣勢，一口氣把事情完成。',
-  desc:'鼓點從右邊滑過來，到了左邊的圓圈時，按下對的鼓！鼓點上的數字是要快速連打幾下。',
+  desc:'鼓樂響起！鼓點跟著音樂的拍子從右邊滑過來，到了左邊的圓圈時，按下對的鼓！鼓點上的數字是要快速連打幾下。',
   how:lv=>`鼓點滑到左邊 ⭕ 圈裡時按下去：${cR('🔴 紅鼓')}按十字鍵／WASD 任一方向、${cB('🔵 藍鼓')}按 G／空白鍵／手把Ⓐ、${cY('🟡 黃鼓')}按 H／手把Ⓑ（也可以按下面的按鈕）。鼓點上的${cK('數字')}是要${cK('快速連打幾下')}：第一下打中後鼓點會停在圈裡，要趕快打完，${cR('太慢或下一個鼓點到了就失敗')}。抓得剛剛好「良」${cG('+20')}、差一點「可」${cG('+10')}，連打每多一下 ${cG('+5')}；只有${cR('打錯顏色')}才 ${cR('-5')}，漏掉、太慢或空打都${cK('不扣分')}。${lv>=2?cY('大鼓點')+'分數加倍！':''}${lv>=3?cK('節奏會忽快忽慢')+'！':''}`,
   tip:lv=>'🥁 鼓點到圈裡再按：🔴 十字鍵、🔵 G、🟡 H，數字＝連打次數',
   legend:lv=>[['良','+20'],['可','+10'],['連打每下','+5'],['打錯顏色','-5'],['漏掉／太慢／空打','不扣分']],
@@ -1293,8 +1293,15 @@ def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=
     ['d','k','y'].forEach(c=>{const b=mk('button',`font-size:20px;line-height:1.25;padding:12px 0;border-radius:18px;border:3px solid ${CL[c].bd};background:${CL[c].fill};color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.4)`,`${CL[c].name}<br><small style="font-size:13px">${CL[c].key}</small>`);b.addEventListener('pointerdown',e=>{e.preventDefault();press(c);});BT[c]=b;row.appendChild(b);});A.stage.appendChild(row);
     const v=[170,200,230][A.lv-1],beat=[.62,.5,.42][A.lv-1],okW=.14,perW=.06,NMAX=[2,3,5][A.lv-1];let t=0,next=1.2,flash=0,flashC='',judge='',jt=0,tempo=1,tmT=0,held=null;const notes=[];
     const pickN=()=>{const r=A.R();if(r<.5)return 1;return 2+Math.floor(A.R()*(NMAX-1));};
-    const plan=(nd)=>{if(A.lv>=3){tmT-=beat;if(tmT<=0){tempo=A.R()<.5?.7:1.25;tmT=beat*8;}}
-      const r=A.R();next+=beat*(A.lv>=2&&r<.25&&nd<=1?.5:r<.75?1:1.5)/(A.lv>=3?tempo:1)+(nd>1?.16*nd+.25:0);};
+    /* 鼓樂譜（八分音符一格）：嗩吶旋律＋低音＋小鈸，鼓點都落在拍子上 */
+    const TK=['G5 - A5 G5 E5 - D5 E5 G5 - C6 A5 G5 - - . A5 - G5 E5 D5 - C5 D5 E5 - G5 E5 D5 - - .','C6 - A5 C6 D6 - C6 A5 G5 - A5 G5 E5 - - . D5 E5 G5 A5 G5 - E5 D5 C5 - D5 E5 C5 - - .','E5 G5 A5 - G5 E5 D5 - E5 G5 C6 - A5 G5 E5 - D5 - E5 G5 A5 G5 E5 D5 C5 - D5 E5 C5 - - .'].map(z=>z.split(' '));
+    let gT=1.2,si=0,block=0,tk=TK[Math.floor(A.R()*TK.length)];const steps=[];
+    const gen=()=>{while(gT-t<(W-hx+30)/v){if(A.lv>=3&&si>0&&si%16===0)tempo=A.R()<.5?.7:1.25;const sd=beat/2/(A.lv>=3?tempo:1),tok=tk[si%tk.length];let dur=sd,k=1;while(tk[(si+k)%tk.length]==='-'&&k<8){dur+=sd;k++;}
+      steps.push({T:gT,i:si,tok,dur});
+      if(gT>=block-1e-6){const on=si%2===0?A.R()<[.62,.7,.76][A.lv-1]:(A.lv>=2&&A.R()<.18);if(on){const nd=pickN(),r=A.R();notes.push({at:gT,x:hx+(gT-t)*v,c:r<.4?'d':r<.75?'k':'y',big:A.lv>=2&&A.R()<.15,need:nd,got:0,done:false});block=gT+(nd>1?.18*nd+.25+sd*.5:sd*.9);}}
+      gT+=sd;si++;if(si%tk.length===0)tk=TK[Math.floor(A.R()*TK.length)];}};
+    const playStep=(st,w)=>{const q=st.i%16;if(st.tok!=='-'&&st.tok!=='.'){const f=hz(st.tok);snd(f,Math.min(.6,st.dur*.95),'sawtooth',.026,w);snd(f*2,.07,'square',.009,w);}
+      if(q%4===0)snd(hz(['C3','G2','A2','G2'][(st.i>>3)%4]),.35,'triangle',.085,w);if(q%4===2)snd(1250,.04,'sine',.035,w);if(q===0){snd(3400,.09,'square',.016,w);snd(5200,.14,'square',.01,w);}};
     const sndC=c=>{if(c==='d'){snd(68,.32,'sine',.26);snd(120,.14,'triangle',.14);snd(55,.2,'sine',.12,.02);}else if(c==='k'){snd(1650,.035,'square',.07);snd(2500,.03,'triangle',.06,.035);snd(900,.025,'square',.04,.01);}else{snd(392,.25,'triangle',.12);snd(784,.2,'sine',.06,.01);snd(1175,.15,'sine',.03,.02);}};
     const failHeld=(why,pen)=>{if(!held)return;held.done=true;A.miss(pen?5:0,[hx,hy]);judge=why;jt=.6;held=null;};
     const press=c=>{if(A.ended)return;flash=.12;flashC=c;sndC(c);
@@ -1306,7 +1313,7 @@ def({id:'yigu',name:'一鼓作氣',icon:'🥁',bg:'paper',kind:'score',limit:()=
       best.done=true;const pt=(best.q?20:10)*(best.big?2:1);A.hit(pt,[hx,hy-30]);judge=best.q?'良！':'可';jt=.5;};
     A.useB=true;IN.useB=true;
     A.onKey=(k,dn)=>{if(!dn)return;if(['left','up','right','down'].includes(k))press('d');else if(k==='a')press('k');else if(k==='b')press('y');};
-    A.onTick=(dt)=>{t+=dt;while(next-t<(W-hx+30)/v){const at=next;const r=A.R(),nd=pickN();notes.push({at,x:hx+(at-t)*v,c:r<.4?'d':r<.75?'k':'y',big:A.lv>=2&&A.R()<.15,need:nd,got:0,done:false});plan(nd);}
+    A.onTick=(dt)=>{t+=dt;if(dt>0){gen();for(const st of steps)if(!st.pl&&st.T<=t+.06){st.pl=1;playStep(st,Math.max(0,st.T-t));}while(steps.length&&steps[0].pl&&steps[0].T<t-1)steps.shift();}
       notes.forEach(n=>{if(n!==held)n.x-=v*dt;});if(held){if(t>held.dead)failHeld('⏰ 太慢了');else if(notes.some(n=>n!==held&&!n.done&&(n.x-hx)/v<okW))failHeld('✖ 下一個來了');}for(let i=notes.length-1;i>=0;i--){const n=notes[i];if(!n.done&&n!==held&&(hx-n.x)/v>okW){n.done=true;A.miss(0,[hx,hy]);judge='漏掉了';jt=.5;}if(n.x<-30)notes.splice(i,1);}
       if(flash>0)flash-=dt;if(jt>0)jt-=dt;
       x.fillStyle='#3b2a1e';x.fillRect(0,0,W,Hh);x.fillStyle='#5a4130';x.fillRect(0,hy-38,W,76);
@@ -1333,35 +1340,46 @@ def({id:'gaoshan',name:'高山流水',icon:'🪕',bg:'paper',kind:'score',limit:
       b.fillStyle='rgba(150,190,205,.35)';b.beginPath();b.moveTo(W*.62,120);b.quadraticCurveTo(W*.5,260,W*.2,Hh);b.lineTo(W*.55,Hh);b.quadraticCurveTo(W*.62,260,W*.7,120);b.fill();
       b.font='bold 20px serif';b.fillStyle='rgba(139,30,30,.7)';b.fillText('高山',14,40);b.fillText('流水',14,64);b.strokeStyle='rgba(139,30,30,.7)';b.lineWidth=2;b.strokeRect(10,22,48,50);
       b.font='26px serif';b.fillText('🌲',W-54,150);b.fillText('🌲',W-34,170);b.fillText('🛖',24,250);}
-    const TUNES={slow:[['慢板','〈山居吟〉','E5 G5 A5 G5 E5 D5 C5 D5 E5 G5 E5 D5 C5 A4 C5 D5 E5 D5 E5 G5 A5 C6 A5 G5 E5 G5 E5 D5 C5 D5 C5 A4'],['慢板','〈松風〉','A4 C5 D5 E5 D5 C5 A4 G4 A4 C5 D5 C5 A4 G4 E4 G4 A4 C5 D5 E5 G5 E5 D5 C5 D5 E5 D5 C5 A4 G4 A4 A4']],
-      mid:[['中板','〈茉莉花〉（民歌）','E5 E5 G5 A5 C6 C6 A5 G5 G5 A5 G5 E5 E5 G5 A5 C6 C6 A5 G5 G5 A5 G5 G5 G5 G5 E5 G5 A5 A5 G5 E5 D5 E5 G5 E5 D5 C5 C5 D5 C5'],['中板','〈流水行〉','C5 D5 E5 G5 A5 G5 E5 G5 A5 C6 A5 G5 E5 D5 E5 G5 E5 D5 C5 D5 E5 G5 A5 G5 E5 D5 C5 A4 C5 D5 C5 C5']],
-      fast:[['快板','〈踏歌行〉','G5 A5 G5 E5 D5 E5 G5 A5 C6 A5 G5 A5 G5 E5 D5 C5 D5 E5 G5 E5 D5 C5 A4 C5 D5 E5 G5 A5 G5 E5 D5 C5'],['快板','〈飛泉〉','C6 A5 G5 A5 C6 D6 C6 A5 G5 E5 G5 A5 G5 E5 D5 E5 G5 A5 C6 A5 G5 E5 D5 C5 D5 E5 G5 E5 D5 C5 C5 C5']]};
-    const BPM={slow:72,mid:100,fast:132},BASS={slow:['A2','E3','C3','G2'],mid:['C3','G2','A2','G2'],fast:['C3','C3','G2','A2']};
-    let cls='',tune=null,ni=0,beat=0,bi=0,tuneTip=0;
+    /* 古曲譜：一格＝八分音符；「-」延長、「.」休止。每個音符就是一朵落花，落到古琴弦上剛好對上拍子 */
+    const TUNES={slow:[['慢板','〈山居吟〉','E5 - G5 A5 G5 - E5 D5 C5 - D5 E5 G5 - - . E5 D5 C5 A4 C5 - D5 . E5 - D5 E5 G5 A5 C6 - A5 G5 E5 G5 E5 - D5 C5 D5 - C5 - A4 - - .'],['慢板','〈松風〉','A4 - C5 D5 E5 - D5 C5 A4 - G4 A4 C5 - - . D5 C5 A4 G4 E4 - G4 . A4 C5 D5 E5 G5 - E5 D5 C5 - D5 E5 D5 C5 A4 G4 A4 - - - . . . .']],
+      mid:[['中板','〈茉莉花〉（民歌）','E5 - E5 G5 A5 C6 C6 A5 G5 - G5 A5 G5 - - . E5 - E5 G5 A5 C6 C6 A5 G5 - G5 A5 G5 - - . G5 - G5 - G5 E5 G5 A5 A5 - G5 - - - . . E5 - D5 E5 G5 E5 D5 C5 C5 - D5 C5 C5 - - .'],['中板','〈流水行〉','C5 D5 E5 - G5 A5 G5 E5 G5 A5 C6 - A5 G5 E5 . D5 E5 G5 E5 D5 C5 D5 - E5 G5 A5 G5 E5 D5 C5 . A4 C5 D5 - C5 - - .']],
+      fast:[['快板','〈踏歌行〉','G5 A5 G5 E5 D5 E5 G5 . A5 C6 A5 G5 A5 G5 E5 . D5 C5 D5 E5 G5 E5 D5 . C5 A4 C5 D5 E5 G5 A5 . G5 E5 D5 C5 D5 - C5 .'],['快板','〈飛泉〉','C6 A5 G5 A5 C6 D6 C6 . A5 G5 E5 G5 A5 G5 E5 . D5 E5 G5 A5 C6 A5 G5 . E5 D5 C5 D5 E5 G5 E5 . D5 C5 C5 - - . . .']]};
+    const BPM={slow:66,mid:84,fast:104},BASS={slow:['A2','E3','C3','G2'],mid:['C3','G2','A2','G2'],fast:['C3','C3','G2','A2']};
+    Object.values(TUNES).forEach(L=>L.forEach(tn=>{tn.toks=tn[2].split(' ');const ps=[...new Set(tn.toks.filter(k=>k!=='-'&&k!=='.'))].sort((p,q)=>hz(p)-hz(q));tn.col=k=>Math.min(C-1,Math.floor(ps.indexOf(k)*C/ps.length));}));
     const clsOf=vv=>vv<205?'slow':vv<275?'mid':'fast';
-    const setTune=c=>{if(c===cls)return;cls=c;const L=TUNES[c];tune=L[Math.floor(A.R()*L.length)];ni=0;tuneTip=2.4;beat=0;};
-    const nextNote=()=>{const N=tune[2].split(' ');const n=N[ni%N.length];ni++;return hz(n);};
-    let mi=4,t=0,v=[170,190,210][A.lv-1],tv=v,segT=3,next=.4,spd='',tips=[],flash=[0,0,0,0];
+    let t=0,v=[170,190,210][A.lv-1],tv=v,segT=3,spd='',tips=[],flash=[0,0,0,0],tune=null,tuneTip=0;
     const tiles=[];const range=[[150,250],[160,330],[170,390]][A.lv-1];
     const INS=[f=>{snd(f/2,.7,'triangle',.13,0,f/2*.985);snd(f,.45,'sine',.05);snd(f*1.5,.25,'sine',.02);},
       f=>{snd(f,.16,'sawtooth',.05);snd(f,.22,'triangle',.08,.07);snd(f,.18,'triangle',.06,.13);snd(f*2,.1,'triangle',.03,.07);},
       f=>{snd(f*2*.94,.42,'sine',.09,0,f*2);snd(f*2,.36,'sine',.035,.06);snd(f*4,.2,'sine',.012,.06);},
       f=>{snd(f,1.1,'sine',.11);snd(f*2.76,.55,'sine',.045);snd(f*5.4,.25,'sine',.02);snd(f*.5,.8,'sine',.04);}];
-    const spawn=()=>{const col=Math.floor(A.R()*C);if(A.R()<[.08,.1,.12][A.lv-1]){tiles.push({c:col,y:-th,star:true,sp:2.6,done:false});return;}const gold=A.lv>=2&&A.R()<.12;tiles.push({c:col,y:-th,gold,done:false});
-      if(A.lv>=3&&A.R()<.18){let c2=(col+1+Math.floor(A.R()*3))%C;tiles.push({c:c2,y:-th,gold:false,done:false});}};
+    /* 排譜：提前排好接下來幾秒的每一格 */
+    const steps=[];let genT=1.4,gi=0,gTune=null,gCls='',stepI=0;
+    const DIST=hy+th/2,look=()=>DIST/Math.min(v,140)+.8;
+    const gen=()=>{while(genT<t+look()){const c=clsOf(tv);if(!gTune||(c!==gCls&&gi%8===0)){gCls=c;const L=TUNES[c];gTune=L[Math.floor(A.R()*L.length)];gi=0;}
+      const toks=gTune.toks,tok=toks[gi%toks.length],sd=60/BPM[gCls]/2;let dur=sd,k=1;while(toks[(gi+k)%toks.length]==='-'&&k<8){dur+=sd;k++;}
+      const st={T:genT,tok,dur,i:stepI,tune:gTune,cls:gCls,sd};
+      if(tok!=='.'&&tok!=='-'){st.f=hz(tok);st.col=gTune.col(tok);st.star=A.R()<[.05,.07,.09][A.lv-1];st.gold=!st.star&&A.lv>=2&&A.R()<.12;st.chord=A.lv>=3&&!st.star&&A.R()<.15;}
+      steps.push(st);genT+=sd;gi++;stepI++;}};
+    const playStep=(st,w)=>{const B=BASS[st.cls],q=st.i%8;
+      if(q===0||q===4)snd(hz(B[(st.i>>3)%B.length])*(q===4?1.5:1),.6,'triangle',.075,w);else if(q===2||q===6)snd(hz(B[(st.i>>3)%B.length])*2,.25,'triangle',.025,w);
+      if(q===0)snd(1180,.06,'sine',.06,w);else if(q===4)snd(820,.06,'sine',.05,w);if(st.cls==='fast'&&q%2)snd(1500,.03,'sine',.022,w);
+      if(st.f){snd(st.f,Math.min(1.2,st.dur*1.1),'sine',.034,w);snd(st.f*2,Math.min(.6,st.dur*.7),'sine',.008,w);}
+      if(tune!==st.tune){tune=st.tune;tuneTip=2.4;}};
     const tap=c=>{if(A.ended)return;flash[c]=.15;let best=null,bd=1e9;tiles.forEach(tl=>{if(tl.done||tl.c!==c)return;const d=Math.abs(tl.y+th/2-hy);if(d<th*.85&&d<bd){bd=d;best=tl;}});
       if(!best){A.miss(5,[c*cw+cw/2,hy]);snd(180,.06,'square',.04);return;}
-      best.done=true;INS[c](nextNote());tips.push({x:c*cw+cw/2,y:hy-62,txt:['🎵琴','🎵琵琶','🎵笛','🔔鐘'][c],a:.5,n:1});
+      best.done=true;INS[c](best.f);tips.push({x:c*cw+cw/2,y:hy-62,txt:['🎵琴','🎵琵琶','🎵笛','🔔鐘'][c],a:.5,n:1});
       if(best.star){A.hit(40,[c*cw+cw/2,hy-20]);tips.push({x:c*cw+cw/2,y:hy-34,txt:'⭐ 流星！',a:.7});snd(1568,.15,'sine',.06);snd(2093,.2,'sine',.05,.08);return;}const pt=best.gold?30:bd<th*.35?15:10;A.hit(pt,[c*cw+cw/2,hy-20]);tips.push({x:c*cw+cw/2,y:hy-30,txt:bd<th*.35?'剛好！':'不錯',a:.6});};
     cv.addEventListener('pointerdown',e=>{e.preventDefault();const [px]=cvPos(cv,e);tap(Math.max(0,Math.min(C-1,Math.floor(px/cw))));});
     A.onKey=(k,dn)=>{if(!dn)return;const c={left:0,right:1,a:2,b:3}[k];if(c!=null)tap(c);};A.useB=true;IN.useB=true;
-    setTune(clsOf(v));
     A.onTick=(dt)=>{t+=dt;segT-=dt;if(segT<=0){segT=3+A.R()*3;const old=tv;tv=range[0]+A.R()*(range[1]-range[0])+t*2;spd=tv>old+30?'🐇 變快了！':tv<old-30?'🐢 變慢了':'';}
-      if(dt>0){setTune(clsOf(v));if(tuneTip>0)tuneTip-=dt;beat-=dt;if(beat<=0){beat+=60/BPM[cls];const B=BASS[cls],q=bi%8;
-        if(q%2===0)snd(hz(B[(bi>>1)%B.length]),.5,'triangle',.07);else snd(hz(B[(bi>>1)%B.length])*1.5,.25,'triangle',.03);
-        if(q===0)snd(1180,.06,'sine',.06);else if(q===4)snd(820,.06,'sine',.05);if(cls==='fast'&&q%2)snd(1500,.03,'sine',.025);bi++;}}
-      v+=(tv-v)*Math.min(1,dt*1.5);next-=dt;if(next<=0){spawn();next=Math.max(.32,(th*1.25)/v*(A.R()<.3?1.6:1));}
-      tiles.forEach(tl=>tl.y+=v*dt*(tl.sp||1));for(let i=tiles.length-1;i>=0;i--){const tl=tiles[i];if(!tl.done&&tl.y+th/2-hy>th*.85){tl.done=true;if(!tl.star)A.miss(10,[tl.c*cw+cw/2,hy]);}if(tl.y>Hh+10)tiles.splice(i,1);}
+      v+=(tv-v)*Math.min(1,dt*1.5);if(tuneTip>0)tuneTip-=dt;
+      if(dt>0){gen();for(let i=0;i<steps.length;i++){const st=steps[i];
+        if(st.f&&!st.sp){const spd2=v*(st.star?2.6:1);if(st.T-t<=DIST/spd2){st.sp=1;tiles.push({c:st.col,at:st.T,v:spd2,f:st.f,star:st.star,gold:st.gold,done:false,y:-th});
+          if(st.chord){const c2=(st.col+1+Math.floor(A.R()*3))%C;tiles.push({c:c2,at:st.T,v:spd2,f:st.f*.75,gold:false,done:false,y:-th});}}}
+        if(!st.pl&&st.T<=t+.06){st.pl=1;playStep(st,Math.max(0,st.T-t));}}
+        while(steps.length&&steps[0].pl&&(!steps[0].f||steps[0].sp)&&steps[0].T<t-1)steps.shift();}
+      tiles.forEach(tl=>{tl.y=hy-th/2-(tl.at-t)*tl.v;});for(let i=tiles.length-1;i>=0;i--){const tl=tiles[i];if(!tl.done&&tl.y+th/2-hy>th*.85){tl.done=true;if(!tl.star)A.miss(10,[tl.c*cw+cw/2,hy]);}if(tl.y>Hh+10)tiles.splice(i,1);}
       for(let c=0;c<C;c++)if(flash[c]>0)flash[c]-=dt;
       x.drawImage(bgc,0,0);const flow=(t*v*.35)%40;
       x.strokeStyle='rgba(120,160,180,.35)';x.lineWidth=2;for(let k=0;k<6;k++){const yy=(k*80+flow*2)%Hh;x.beginPath();x.moveTo(10,yy);x.quadraticCurveTo(W/2,yy+18,W-10,yy+4);x.stroke();}
