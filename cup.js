@@ -101,18 +101,32 @@ async function optModal(){
 async function openLobby(){
   const code=String(rnd(1000,9999));
   try{C.L=await window.PeerRoom.join('cup-'+code,'host',{max:60});}catch(e){await localModal({title:'😢 開設失敗',html:`<div style="text-align:center">${esc(e&&e.message||'請稍後再試')}</div>`,buttons:[{t:'知道了',v:1}]});return;}
-  C.role='teacher';C.code=code;C.ros.clear();C.tables=[];C.tstat={};C.start=0;C.end=0;C.ended=false;C.finalSent=false;
+  C.role='teacher';C.code=code;C.ros.clear();C.tables=[];C.tstat={};C.start=0;C.end=0;C.ended=false;C.finalSent=false;try{localStorage.removeItem(HKEY);}catch(e){}
   C.L.on('cup',m=>{try{tMsg(m.data||{},m.peer);}catch(err){console.error(err);}});
   C.L.onPeers(ch=>{ch.left.forEach(lp=>{const r=C.ros.get(lp.peer);if(r)r.ok=false;});tRender();});
   clearInterval(C.tick);C.tick=setInterval(tTick,1000);
   show('cup');tRender();sfx&&sfx.good&&sfx.good();
 }
 function tSend(d){if(C.L)C.L.emit('cup',d).catch(()=>{});}
+/* ---------- 房主：自動記錄，不小心離開或重新整理也能回到總部 ---------- */
+const HKEY='gwCupHost1',SKEY='gwCupMe1',FRESH=5*3600e3;
+function hSave(){if(C.role!=='teacher'||!C.code)return;try{localStorage.setItem(HKEY,JSON.stringify({code:C.code,cfg:C.cfg,opt:C.opt,ros:[...C.ros.values()].map(r=>({...r,ok:false})),tables:C.tables,tstat:C.tstat,start:C.start,end:C.end,ended:C.ended,finalSent:C.finalSent,t:Date.now()}));}catch(e){}}
+function hLoad(){try{const d=JSON.parse(localStorage.getItem(HKEY)||'null');return d&&Date.now()-d.t<FRESH?d:null;}catch(e){return null;}}
+C.hostResume=async function(){const d=hLoad();if(!d){toast('找不到團體戰紀錄');rbUpdate();return;}if(needWeb())return;
+  let L=null,err=null;for(let i=0;i<6&&!L;i++){try{L=await window.PeerRoom.join('cup-'+d.code,'host',{max:60});}catch(e){err=e;await sleep(2500);}}
+  if(!L){await localModal({title:'😢 回不到總部',html:`<div style="text-align:center;line-height:1.7">${esc(err&&err.message||'請稍後再試')}<br><small>如果剛剛才關掉，等 10 秒再按一次</small></div>`,buttons:[{t:'知道了',v:1}]});return;}
+  C.L=L;C.role='teacher';C.code=d.code;C.cfg=d.cfg;C.opt=d.opt;C.ros=new Map((d.ros||[]).map(r=>[r.peer,r]));C.tables=d.tables||[];C.tstat=d.tstat||{};C.start=d.start||0;C.end=d.end||0;C.ended=!!d.ended;C.finalSent=!!d.finalSent;
+  C.L.on('cup',m=>{try{tMsg(m.data||{},m.peer);}catch(err){console.error(err);}});
+  C.L.onPeers(ch=>{ch.left.forEach(lp=>{const r=C.ros.get(lp.peer);if(r)r.ok=false;});tRender();});
+  clearInterval(C.tick);C.tick=setInterval(tTick,1000);show('cup');tRender();toast('🏫 回到團體戰總部！房客會在幾秒內自動重新連上',3000);rbUpdate();};
 function tMsg(m,peer){
   if(m.t==='reg'){const seat=String(m.seat||'').slice(0,4),name=String(m.name||'').slice(0,10);let team=Number.isInteger(m.team)&&m.team>=0&&m.team<TEAMS.length&&openTeams(C.ros.size+1).includes(m.team)?m.team:-1;
     [...C.ros.values()].forEach(r=>{if(r.peer!==peer&&String(r.seat)===seat&&r.name===name)C.ros.delete(r.peer);});
     const old=C.ros.get(peer);if(team>=0&&(!old||old.team!==team)&&countTeam(team,peer)>=TSIZE){team=old?old.team:-1;tSend({t:'msg',to:peer,a:`${TEAMS[m.team][0]}隊已經滿 ${TSIZE} 人了，請換一隊`});}
-    C.ros.set(peer,{peer,seat,name,team,ok:true,last:Date.now(),rtt:old?old.rtt:null});tRender();tRos();return;}
+    C.ros.set(peer,{peer,seat,name,team,ok:true,last:Date.now(),rtt:old?old.rtt:null});
+    if(C.start){const tb=C.tables.find(t=>t.players.some(p=>String(p.seat)===seat&&p.name===name));if(tb){const pl=tb.players.find(p=>String(p.seat)===seat&&p.name===name);if(pl.peer!==peer){if(tb.host===pl.peer)tb.host=peer;pl.peer=peer;}const r=C.ros.get(peer);if(r)r.team=pl.team;
+      const unlock={};if(C.opt.hidden)Object.assign(unlock,UNLOCK);tSend({t:'go',to:peer,re:1,code:C.code,tables:C.tables,cfg:C.cfg,opt:C.opt,unlock});}}
+    tRender();tRos();hSave();return;}
   if(m.t==='pong'){const r=C.ros.get(peer);if(r){r.ok=true;r.last=Date.now();r.rtt=Date.now()-(+m.ts||Date.now());}return;}
   if(m.t==='tbl'){if(!Number.isInteger(m.k))return;C.tstat[m.k]={r:m.r,rs:m.rs,over:!!m.over,P:Array.isArray(m.P)?m.P.slice(0,6):[],at:Date.now()};tRender();
     if(C.tables.length&&C.tables.every(t=>C.tstat[t.k]&&C.tstat[t.k].over)&&!C.finalSent)setTimeout(tFinal,1500);return;}
@@ -126,6 +140,7 @@ function tTick(){
   tSend({t:'ping',ts:now});
   C.ros.forEach(r=>{if(now-r.last>9000)r.ok=false;});
   if(now%3000<1000)tRos();
+  if(now%5000<1000)hSave();
   if(C.start){tSend({t:'std',S:scores().teams.map(x=>({i:x.i,p:x.p,rank:x.rank}))});
     if(C.end&&now>=C.end&&!C.ended){C.ended=true;tSend({t:'end'});toast('⏰ 時間到！各桌輪完這一輪後結算',3000);}}
   tRender(true);
@@ -146,14 +161,14 @@ function autoTables(){
     tables.push({k:t,players:pl.map(r=>({peer:r.peer,seat:r.seat,name:r.name,team:r.team}))});}
   Object.keys(Q).forEach(k=>{while(Q[k].length){const r=Q[k].shift();const tb=tables.reduce((a,b)=>a.players.length<=b.players.length?a:b);tb.players.push({peer:r.peer,seat:r.seat,name:r.name,team:r.team});}});
   tables.forEach(t=>{const ok=t.players.filter(p=>(C.ros.get(p.peer)||{}).ok);t.host=(ok[0]||t.players[0]).peer;});
-  C.tables=tables;tRender();toast(`🪑 已排成 ${nT} 桌`);return true;
+  C.tables=tables;tRender();hSave();toast(`🪑 已排成 ${nT} 桌`);return true;
 }
 function tStart(){
   if(C.start){toast('已經開始了');return;}
   if(!C.tables.length&&!autoTables())return;
   const unlock={};if(C.opt.hidden)Object.assign(unlock,UNLOCK);
   tSend({t:'go',code:C.code,tables:C.tables,cfg:C.cfg,opt:C.opt,unlock});
-  C.start=Date.now();C.end=C.opt.time?C.start+C.opt.time*60000:0;tRender();toast('▶ 全部開始！');
+  C.start=Date.now();C.end=C.opt.time?C.start+C.opt.time*60000:0;tRender();hSave();toast('▶ 全部開始！');
 }
 function scores(){
   const tp={},mem={};TEAMS.forEach((_,i)=>{tp[i]=0;mem[i]=0;});
@@ -186,7 +201,7 @@ function tRender(soft){
   const bars=C.start?`<div class="cupbox"><h3>🏆 隊伍總分 <small style="font-weight:normal">每桌名次 4／3／2／1 分加總${S.teams.some(x=>x.m<S.mx)?`；不滿 ${S.mx} 人的隊伍以平均分 ×${S.mx} 計算`:''}</small></h3>
     <div class="cupbars">${S.teams.map(x=>`<span>${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank} ${TEAMS[x.i][3]} ${TEAMS[x.i][0]}隊</span><div class="cupbar" style="background:${TEAMS[x.i][1]};width:${Math.max(4,x.p/top*100)}%"></div><b>${x.p}</b>`).join('')}</div></div>`:'';
   const btns=`<div class="cupbox"><div class="cupbtns">${!C.start?`<button class="btn sec" data-cup="team">🔀 自動分隊</button><button class="btn sec" data-cup="tbl">🪑 自動排桌</button><button class="btn green" data-cup="go">▶ 全部開始</button>`
-    :`<button class="btn sec" data-cup="end">🏁 全部結算</button><button class="btn" data-cup="fin">🏆 公布成績</button><button class="btn sec" data-cup="csv">📥 匯出成績</button>`}<button class="btn sec" data-cup="quit" style="margin-left:auto">🚪 結束團體戰</button></div></div>`;
+    :`<button class="btn sec" data-cup="end">🏁 全部結算</button><button class="btn" data-cup="fin">🏆 公布成績</button><button class="btn sec" data-cup="csv">📥 匯出成績</button>`}<button class="btn sec" data-cup="away" style="margin-left:auto">↩️ 暫時離開</button><button class="btn sec" data-cup="quit">🚪 結束團體戰</button></div></div>`;
   const sy=window.scrollY;SC.innerHTML=`<div class="wrap">${head}${bars}${ros}${tbl}${btns}</div>`;if(soft)window.scrollTo(0,sy);
 }
 SC.addEventListener('click',async e=>{const b=e.target.closest('[data-cup]');if(!b)return;const k=b.dataset.cup;try{sfx.click();}catch(_){}
@@ -196,7 +211,8 @@ SC.addEventListener('click',async e=>{const b=e.target.closest('[data-cup]');if(
   if(k==='end'){if(!C.ended){C.ended=true;tSend({t:'end'});toast('🏁 已通知各桌：輪完這一輪就結算',3000);}}
   if(k==='fin')tFinal();
   if(k==='csv')csv();
-  if(k==='quit'){const v=await localModal({title:'🚪 結束團體戰？',html:'<div style="text-align:center">房客的連線會中斷，成績記得先匯出。</div>',buttons:[{t:'結束',v:'y'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;tSend({t:'bye'});clearInterval(C.tick);try{await C.L.leave();}catch(_){}C.role=null;C.L=null;show('title');}
+  if(k==='away'){show('title');rbUpdate();toast('🏫 總部還開著，按標題畫面的「回到團體戰總部」就能回來',3000);return;}
+  if(k==='quit'){const v=await localModal({title:'🚪 結束團體戰？',html:'<div style="text-align:center">房客的連線會中斷，成績記得先匯出。</div>',buttons:[{t:'結束',v:'y'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;tSend({t:'bye'});clearInterval(C.tick);try{await C.L.leave();}catch(_){}C.role=null;C.L=null;try{localStorage.removeItem(HKEY);}catch(e){}show('title');rbUpdate();}
 });
 function tFinal(){
   const S=scores();C.finalSent=true;
@@ -225,13 +241,13 @@ function csv(){
 /* ================================================================
    房客端
    ================================================================ */
-C.join=async function(code0){
+C.join=async function(code0,quiet){
   if(needWeb())return;
   let code=code0;
   if(!code){const v=await localModal({title:'🎫 加入團體戰',html:'<div style="text-align:center">輸入房主畫面上的 4 位數比賽碼<br><input id="cupCodeIn" maxlength="4" inputmode="numeric" style="font-size:28px;width:150px;text-align:center;letter-spacing:8px;margin-top:10px;border-radius:14px;border:3px solid var(--line);font-family:inherit"></div>',buttons:[{t:'加入',v:'ok',cls:'green'},{t:'取消',v:'x',cls:'sec'}]});
     code=(window.__cupCode||'').trim();if(v!=='ok')return;if(!/^\d{4}$/.test(code)){toast('比賽碼是 4 位數字喔');return;}}
   try{C.L=await window.PeerRoom.join('cup-'+code,'client');}catch(e){await localModal({title:'😢 連不上',html:`<div style="text-align:center">${esc(e&&e.message||'請確認比賽碼')}</div>`,buttons:[{t:'知道了',v:1}]});return;}
-  C.role='student';C.code=code;C.myReg=null;C.myTeam=-1;C.lastMsg=Date.now();C.counts=TEAMS.map(()=>0);
+  C.role='student';C.code=code;if(!quiet){C.myReg=null;C.myTeam=-1;}C.lastMsg=Date.now();C.counts=TEAMS.map(()=>0);
   C.me=(C.L.peers().find(p=>p.isMe)||{}).peer;
   C.L.on('cup',m=>{try{sMsg(m.data||{},m.peer);}catch(err){console.error(err);}});
   C.L.onPeers(ch=>{if(!C.me){const me=ch.peers.find(p=>p.isMe);if(me)C.me=me.peer;}});
@@ -240,6 +256,17 @@ C.join=async function(code0){
 };
 document.addEventListener('input',e=>{if(e.target.id==='cupCodeIn')window.__cupCode=e.target.value;});
 function sSend(d){if(C.L&&C.L.emitHost)C.L.emitHost('cup',d).catch(()=>{});}
+function sSave(){if(C.role!=='student'||!C.code||!C.myReg)return;try{localStorage.setItem(SKEY,JSON.stringify({code:C.code,seat:C.myReg.seat,name:C.myReg.name,team:C.myTeam,k:C.myTable?C.myTable.k:null,host:!!C.isHost,t:Date.now()}));}catch(e){}}
+function sLoad(){try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');return d&&Date.now()-d.t<FRESH?d:null;}catch(e){return null;}}
+/* 房客：重新整理或關掉後回到團體戰（自動用原本的座號、名字報到；比賽已開始就回到原本那一桌） */
+C.studentResume=async function(){const d=sLoad();if(!d){toast('找不到團體戰紀錄');rbUpdate();return;}
+  C.myReg={seat:d.seat,name:d.name,team:d.team};C.myTeam=d.team;await C.join(d.code,true);
+  if(C.role==='student'){C.myReg={seat:d.seat,name:d.name,team:d.team};C.myTeam=d.team;C.ack=false;C.regAt=Date.now();sSend({t:'reg',...C.myReg,team:C.myTeam});sUpdate();toast('🎫 已用原本的座號、名字重新報到',2400);}rbUpdate();};
+/* 房客：按了離開、回到標題後，回到原本那一桌（離開期間電腦代打，回來接回自己的角色） */
+C.tableBack=async function(){if(C.role!=='student'||!C.myTable)return;const tcode=C.code+'t'+C.myTable.k;
+  if(C.isHost){toast('桌長離開後這一桌已經結束，沒辦法回去了');return;}
+  let ok=false;for(let i=0;i<4&&!ok;i++){ok=await netOpen(tcode,'client');if(!ok)await sleep(1500);}
+  if(!ok){toast('😢 連不上這一桌，可能桌長已經離開');return;}renderHome();show('home');toast(`🔄 回到第 ${C.myTable.k+1} 桌，正在接回你的角色…`,2600);rbUpdate();};
 function sMsg(m){
   C.lastMsg=Date.now();if(m.to&&m.to!==C.me)return;
   if(m.t==='ping'){sSend({t:'pong',ts:m.ts});return;}
@@ -273,21 +300,23 @@ function sUpdate(){const tb=$c('#cupTeams');if(!tb){sRender();return;}tb.innerHT
 SS.addEventListener('click',e=>{
   const t=e.target.closest('[data-tm]');if(t){C.myTeam=+t.dataset.tm;if(C.myReg){C.myReg={...C.myReg,seat:$c('#cupSeat').value.trim()||C.myReg.seat,name:$c('#cupName').value.trim()||C.myReg.name};C.ack=false;sSend({t:'reg',...C.myReg,team:C.myTeam});}sUpdate();return;}
   if(e.target.closest('#cupReg')){const seat=$c('#cupSeat').value.trim(),name=$c('#cupName').value.trim();if(!seat||!name){toast('請輸入座號和名字');return;}
-    C.myReg={seat,name,team:C.myTeam};C.ack=false;C.regAt=Date.now();sSend({t:'reg',seat,name,team:C.myTeam});try{sfx.good();}catch(_){}sUpdate();return;}
+    C.myReg={seat,name,team:C.myTeam};C.ack=false;C.regAt=Date.now();sSend({t:'reg',seat,name,team:C.myTeam});sSave();try{sfx.good();}catch(_){}sUpdate();return;}
   if(e.target.closest('#cupLeave'))sLeave(true);
 });
 
 /* ---------- 分桌開始 ---------- */
 async function sGo(m){
   const tb=(m.tables||[]).find(t=>(t.players||[]).some(p=>p.peer===C.me));if(!tb){toast('沒有排到桌子，請找房主');return;}
+  if(m.re&&C.inTable&&NET.role)return;
   C.myTable=tb;C.opt=m.opt||{};C.cfg=m.cfg||{};C.isHost=tb.host===C.me;C.inTable=true;C.tpeer={};C.lastRank=0;C.reported=false;
   const me=tb.players.find(p=>p.peer===C.me);C.myTeam=me.team;C.mySeat=me.seat;
-  C.saved={setup:JSON.parse(JSON.stringify(setup)),unlock:{...UNLOCK},cheat:{...CHEAT},mode:MODE};
+  if(!C.saved)C.saved={setup:JSON.parse(JSON.stringify(setup)),unlock:{...UNLOCK},cheat:{...CHEAT},mode:MODE};sSave();
   Object.keys(CHEAT).forEach(k=>CHEAT[k]=false);
   CHARS.forEach(c=>{if(c.hidden)UNLOCK[c.hidden]=!!(C.opt.hidden&&m.unlock&&m.unlock[c.hidden]);});
   Object.assign(setup,C.cfg,{teams:[0,0,0,0]});MODE='mono';try{NET.nick=String(me.name||'').replace(/[<>&"'`]/g,'').slice(0,6);}catch(e){}
   const tcode=C.code+'t'+tb.k;
   toast(`🪑 你在第 ${tb.k+1} 桌${C.isHost?'（桌長）':''}`,2500);
+  if(m.re){if(C.isHost){toast('😢 你是這一桌的桌長，桌長離開後這一桌已經結束，請找房主');return;}let ok=false;for(let i=0;i<4&&!ok;i++){ok=await netOpen(tcode,'client');if(!ok)await sleep(1500);}if(!ok){toast('😢 連不上這一桌，可能桌長已經離開');return;}renderHome();show('home');toast(`🔄 回到第 ${tb.k+1} 桌，正在接回你的角色…`,2600);sBanner();rbUpdate();return;}
   if(C.isHost){lineup=[];if(!(await netOpen(tcode,'host'))){toast('😢 開桌失敗，請找房主');return;}renderHome();show('home');hostPhase();}
   else{let ok=false;for(let i=0;i<6&&!ok;i++){await sleep(2000+i*500);ok=await netOpen(tcode,'client');}
     if(!ok){toast('😢 連不上同桌的桌長，請找房主');return;}lineup=[];renderHome();show('home');
@@ -351,9 +380,24 @@ async function sLeave(full){
   clearInterval(C.rep);clearInterval(C.stick);
   if(NET.role){try{await netQuit(true);}catch(e){}}
   if(C.saved){Object.assign(setup,C.saved.setup);Object.keys(C.saved.unlock).forEach(k=>UNLOCK[k]=C.saved.unlock[k]);Object.assign(CHEAT,C.saved.cheat);MODE=C.saved.mode;C.saved=null;}
-  if(full){try{await C.L&&C.L.leave();}catch(e){}C.L=null;C.role=null;}
-  C.inTable=false;ban.style.display='none';show('title');
+  if(full){try{await C.L&&C.L.leave();}catch(e){}C.L=null;C.role=null;try{localStorage.removeItem(SKEY);}catch(e){}}
+  C.inTable=false;ban.style.display='none';show('title');rbUpdate();
 }
+/* ---------- 標題畫面的「回到團體戰」按鈕 ---------- */
+const rb=document.createElement('button');rb.id='cupBack';rb.className='btn green';rb.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9002;display:none;font-size:17px;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(rb);
+function rbState(){const id=(document.querySelector('.screen.on')||{}).id;if(!['title','home','setup'].includes(id))return null;
+  if(C.role==='teacher')return {t:`🏫 回到團體戰總部（比賽碼 ${C.code}）`,f:()=>{show('cup');tRender();}};
+  if(C.role==='student'){if(C.inTable&&C.myTable&&!NET.role&&!(G&&G.players&&!G.over))return C.isHost?null:{t:`🔄 回到團體戰第 ${C.myTable.k+1} 桌`,f:C.tableBack};if(!C.inTable)return {t:`🎫 回到團體戰報到（比賽碼 ${C.code}）`,f:()=>{show('cupS');sRender();}};return null;}
+  if(id!=='title')return null;const h=hLoad();if(h&&!h.finalSent)return {t:`🏫 繼續團體戰總部（比賽碼 ${h.code}）`,f:C.hostResume};
+  const s=sLoad();if(s)return {t:`🎫 回到團體戰（比賽碼 ${s.code}${s.k!=null?`・第 ${s.k+1} 桌`:''}）`,f:C.studentResume};return null;}
+function rbUpdate(){const st=rbState();if(!st){rb.style.display='none';return;}rb.textContent=st.t;rb.onclick=()=>{rb.style.display='none';try{sfx.click();}catch(e){}st.f();};rb.style.display='block';}
+setInterval(rbUpdate,1000);
+/* 團體戰中按「離開」：房客可以回來；桌長離開整桌會結束，先提醒 */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#leaveBtn,#homeBtn');if(!b||C.role!=='student'||!C.inTable)return;
+  if(b.id==='homeBtn'&&G&&G.over&&!C.isHost)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const v=await localModal({title:'🚪 離開這一桌？',html:C.isHost?'<div style="text-align:center;line-height:1.7">⚠️ 你是這一桌的<b>桌長</b>，遊戲在你的裝置上進行。<br>你離開的話，<b>這一桌的遊戲會結束</b>，同桌的人都不能繼續。</div>':'<div style="text-align:center;line-height:1.7">離開期間由電腦幫你代打。<br>之後在標題畫面按「🔄 回到團體戰第 '+(C.myTable?C.myTable.k+1:'')+' 桌」就能接回自己的角色。</div>',buttons:[{t:'離開',v:'y',cls:C.isHost?'pink':''},{t:'繼續玩',v:'n',cls:'sec'}]});
+  if(v!=='y')return;try{await netQuit(true);}catch(_){}show('title');rbUpdate();},true);
 
 /* 掃 QR Code 進來：自動加入 */
 (function(){const code=new URLSearchParams(location.search).get('cup');if(!/^\d{4}$/.test(code||''))return;
