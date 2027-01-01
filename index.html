@@ -493,6 +493,7 @@ html,body{overflow-x:hidden}
 @keyframes cbIn{0%{transform:translate(-50%,-50%) scale(0) rotate(-15deg)}100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes cbOut{to{transform:translate(-50%,-160%) scale(.6);opacity:0}}
 @keyframes cbRb{to{background-position:200% 0}}
+.gotit{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 2px;padding:8px 14px;border-radius:14px;background:linear-gradient(#fff8d6,#ffe9a8);border:2px solid #f0c24a;color:#6b4a00;font-weight:800;width:fit-content;box-shadow:0 3px 8px rgba(160,110,0,.25);animation:gotPop .5s cubic-bezier(.3,1.6,.6,1) both}.gotit b{font-size:40px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}.gotit em{font-style:normal;font-size:20px}.gotit small{display:block;font-weight:600;font-size:12px;opacity:.75}@keyframes gotPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .skb{position:fixed;inset:0;z-index:9998;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:skbBg 1.5s ease-out forwards}
 @keyframes skbBg{0%{background:rgba(255,255,255,.85)}12%{background:color-mix(in srgb,var(--c) 35%,transparent)}70%{background:color-mix(in srgb,var(--c) 18%,transparent)}100%{background:transparent}}
 .skb-ray{position:absolute;width:220vmax;height:220vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 55%,#fff) 0 7deg,transparent 7deg 20deg);opacity:0;animation:skbRay 1.5s ease-out forwards;-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%)}
@@ -1077,7 +1078,7 @@ const SKILLS={
   drink:{name:'將進酒',icon:'🍶',desc:'會須一飲三百杯！本回合可以行動 2 次'},
   abacus:{name:'五斗米',icon:'🌾',desc:'不為五斗米折腰，本回合購買金額減半'},
   oil:{name:'草船借箭',icon:'⛵',desc:'借來十萬支箭，本回合獲得的資金變成 2 倍'},
-  callig:{name:'臨摹',icon:'🖌️',desc:'臨摹名家的筆法：消耗自己的技能次數，使用場上其他玩家的技能（選到王羲之就改成擲骰 ×500 兩）'},
+  callig:{name:'臨摹',icon:'🖌️',desc:'臨摹名家的筆法：消耗自己的技能次數，使用場上其他玩家的技能；也可以臨摹自己（選到王羲之就改成擲骰 ×500 兩）'},
   barrett:{name:'離騷',icon:'🌿',desc:'指定一位玩家憂愁滿懷，生命值 -2（最低剩 1）',target:1},
   s686:{name:'馬說',icon:'🐎',desc:'千里馬遇不到伯樂！指定一位玩家，下次移動力 -2',target:1},
   dart:{name:'莊周夢蝶',icon:'🦋',desc:'指定一位玩家夢見自己變成蝴蝶，停止活動 3 回合',target:1},
@@ -1723,6 +1724,8 @@ const priceOf=(p,b)=>G.players[G.cur]===p&&p.t.half?Math.round(b/2):b;
 function heal(p,n){const b=p.hp;p.hp=Math.min(25,p.hp+n);if(p.hp>b){sfx.heal();fx(p,'❤️+'+(p.hp-b),'#ff3d84');log(`❤️ ${p.name} 生命值 +${p.hp-b}`);}}
 function addSkill(p,n){const b=p.skill;p.skill=Math.max(0,Math.min(5,p.skill+n));if(p.skill!==b)log(`✨ ${p.name} 技能 ${n>0?'+':''}${p.skill-b}`);}
 const ITEM_MAX=5;
+/* 拿到道具：在效果框裡大大顯示 */
+function gotBox(p,k,full){const it=ITEMS[k];if(!it)return '';return `<div class="gotit"><span>🎁 ${p.name}<br>獲得</span><b>${it.icon}</b><em>${it.name}${full?`<small>已經有 ${ITEM_MAX} 個，換成 ${fmt(it.price||2000)} 兩</small>`:''}</em></div>`;}
 function addItem(p,k,n=1){const have=p.items[k]||0,room=Math.max(0,ITEM_MAX-have),put=Math.min(room,n),over=n-put;p.items[k]=have+put;
   if(over>0){const v=(ITEMS[k].price||2000)*over;p.money+=v;log(`💱 ${p.name} 的 ${ITEMS[k].name} 已經有 ${ITEM_MAX} 個，多的換成 ${fmt(v)} 兩`);toast(`💱 ${ITEMS[k].icon} ${ITEMS[k].name} 最多 ${ITEM_MAX} 個，多的換成 ${fmt(v)} 兩`,2600);}}
 function giveVeh(p,k,until=Infinity){
@@ -2815,11 +2818,11 @@ function applyItem(p,k,t,extra){
     case 'remote':p.t.free=true;break;
     case 'pager':t.fixedSteps=extra;log(`🕊️ ${t.name} 下次只能走 ${extra} 步`);break;
     case 'banana':heal(p,2);addSkill(p,1);break;
-    case 'glove':{const ks=Object.keys(t.items).filter(x=>t.items[x]>0);if(!ks.length){log(`🧤 ${t.name} 身上沒有道具，什麼都沒拿到`);res=`${t.name} 身上空空的，什麼都沒拿到…`;break;}const x=pick(ks);t.items[x]--;addItem(p,x);log(`🧤 ${p.name} 從 ${t.name} 身上拿走 ${ITEMS[x].name}`);res=`拿走了 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`;break;}
+    case 'glove':{const ks=Object.keys(t.items).filter(x=>t.items[x]>0);if(!ks.length){log(`🧤 ${t.name} 身上沒有道具，什麼都沒拿到`);res=`${t.name} 身上空空的，什麼都沒拿到…`;break;}const x=pick(ks);t.items[x]--;const full=(p.items[x]||0)>=ITEM_MAX;addItem(p,x);log(`🧤 ${p.name} 從 ${t.name} 身上拿走 ${ITEMS[x].name}`);try{fx(p,ITEMS[x].icon+'+1','#1f9d55');fx(t,ITEMS[x].icon+'-1','#e05a4f');}catch(e){}res=`拿走了 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`+gotBox(p,x,full);break;}
     case 'scope':p.scopeUntil=G.round+1;break;
     case 'steal':{const v=pay(t,rnd(10,70)*100,p);if(v>0){fx(p,'+'+fmt(v),'#1f9d55');sfx.coin();}log(`🫳 ${p.name} 隔空取走 ${t.name} ${fmt(v)} 兩`);res=v>0?`隔空取走 ${t.name} ${fmt(v)} 兩銀子！`:`${t.name} 身上沒錢，什麼都沒拿到`;break;}
     case 'trap':t.rest+=2;log(`🚪 ${t.name} 被關門捉賊，暫停 2 回合`);res=`${t.name} 被關起來，暫停 2 回合`;break;
-    case 'sheep':{const ks=Object.keys(t.items).filter(x=>t.items[x]>0);if(!ks.length){res=`${t.name} 身上空空的，什麼都沒牽到…`;break;}const x=pick(ks);t.items[x]--;addItem(p,x);log(`🐑 ${p.name} 順手牽走 ${t.name} 的 ${ITEMS[x].name}`);res=`順手牽走 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`;break;}
+    case 'sheep':{const ks=Object.keys(t.items).filter(x=>t.items[x]>0);if(!ks.length){res=`${t.name} 身上空空的，什麼都沒牽到…`;break;}const x=pick(ks);t.items[x]--;const full=(p.items[x]||0)>=ITEM_MAX;addItem(p,x);log(`🐑 ${p.name} 順手牽走 ${t.name} 的 ${ITEMS[x].name}`);try{fx(p,ITEMS[x].icon+'+1','#1f9d55');fx(t,ITEMS[x].icon+'-1','#e05a4f');}catch(e){}res=`順手牽走 ${t.name} 的 ${ITEMS[x].icon}${ITEMS[x].name}！`+gotBox(p,x,full);break;}
     case 'knife':hurt(t,3,false,3);res=`${t.name} 生命值 ${hp0}→${t.hp}`;break;
     case 'firewood':{const v=lose(t,Math.min(8000,Math.round(t.money*.2/100)*100));log(`🔥 ${t.name} 被釜底抽薪，損失 ${fmt(v)} 兩`);res=`${t.name} 損失 ${fmt(v)} 兩`;break;}
     case 'tiger':t.pos=G.startId;t.prev=G.startPrev;log(`🐯 ${t.name} 被調虎離山，回到起點`);res=`${t.name} 被引回起點！`;break;
@@ -2854,7 +2857,7 @@ function applyItem(p,k,t,extra){
   renderAll();
 }
 function applySkill(p,t,ov){
-  const K=ov&&ov.k||p.char.sk,sk=SKILLS[K];if(!(ov&&ov.free)){p.skill=Math.max(0,p.skill-1);p.t.skillUsed=true;}sfx.skill();skillBurst(sk.icon,p.color,sk.name,`${p.name} 發動技能`);
+  const K=ov&&ov.k||p.char.sk,sk=SKILLS[K];if(!(ov&&ov.free)){p.skill=Math.max(0,p.skill-1);p.t.skillUsed=true;}if(!(ov&&ov.burst)){sfx.skill();skillBurst(sk.icon,p.color,sk.name,`${p.name} 發動技能`);}
   log(`${sk.icon} ${p.name} 發動技能「${sk.name}」${t?`→ ${t.name}`:''}`);
   const hp0=t?t.hp:0;let res=null;
   switch(K){
@@ -2877,7 +2880,7 @@ function applySkill(p,t,ov){
     case 'callig':{const o=ov&&ov.copy;if(!o){res='沒有可以臨摹的對象';break;}
       if(o.char.sk==='callig'){const d=(ov&&ov.d)||rnd(1,6),v=gain(p,d*500);res=`臨摹到王羲之自己的字！🎲 擲出 ${d}，獲得 ${fmt(v)} 兩`;break;}
       const s2=SKILLS[o.char.sk];log(`🖌️ ${p.name} 臨摹 ${o.name} 的「${s2.name}」`);showEffect({icon:'🖌️',kind:'✨ 技能',title:`${p.name} 臨摹「${s2.name}」`,text:`學 ${o.name} 的技能：${s2.desc}`,color:'#a35bff',user:p,target:null});
-      setTimeout(()=>applySkill(p,ov.t2||null,{k:o.char.sk,free:1,land:ov.land,d:ov.d2}),900);renderAll();return;}
+      setTimeout(()=>applySkill(p,ov.t2||null,{k:o.char.sk,free:1,land:ov.land,d:ov.d2,burst:ov.d2!=null?1:0}),900);renderAll();return;}
     case 'food':G.players.forEach(o=>{if(o!==p){if(skillSafe(o))log(`💎 ${o.name} 有玉珮保護，不受影響`);else o.rest+=1;}});break;
     case 'baseball':p.t.free=true;p.t.freeMax=12;break;
     case 'candy':p.t.mult=1.5;break;
@@ -2936,8 +2939,8 @@ async function skillPrep(p,k,depth=0){
   if(k==='newland'){const list=othersLands(p,n=>!skillSafe(G.players[n.owner])).concat(G.nodes.filter(n=>n.type==='land'&&n.owner==null));const aff=list.filter(n=>(n.owner==null?n.price:landInv(n))<=p.money);
     if(!aff.length){if(!p.cpu)await modal({title:'🧭 發現新大陸',html:`<div style="text-align:center">${list.length?'錢不夠，買不起任何一塊別人的地…':'目前沒有可以買的土地'}</div>`,buttons:[{t:'好',v:1}]});return null;}
     const n=await pickLand(p,'🧭 發現新大陸：要買哪一塊地？',aff,'空地付地價；別人的地付原價（地價＋房子）給原地主');if(!n)return null;ov.land=n;ov.k=k;return {t:null,ov};}
-  if(k==='callig'&&depth===0){const os=G.players.filter(o=>o!==p);
-    let o;if(p.cpu)o=pick(os);else{const v=await modal({title:'🖌️ 臨摹：要學誰的技能？',html:`<div class="tlist">${os.map(o=>{const s2=SKILLS[o.char.sk];return `<button data-v="${o.idx}">${avatar(o.char.id)}<div><b style="color:${o.color}">${o.name}</b>　${s2.icon} ${s2.name}<br><small>${o.char.sk==='callig'?'選王羲之：改成擲骰 ×500 兩':s2.desc}</small></div></button>`;}).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});if(v==='x')return null;o=G.players[+v];}
+  if(k==='callig'&&depth===0){const os=G.players.filter(o=>o===p||!o.out);/* 王羲之也可以臨摹自己：擲骰 ×500 兩 */
+    let o;if(p.cpu)o=pick(os);else{const v=await modal({title:'🖌️ 臨摹：要學誰的技能？',html:`<div class="tlist">${os.map(o=>{const s2=SKILLS[o.char.sk];return `<button data-v="${o.idx}">${avatar(o.char.id)}<div><b style="color:${o.color}">${o.name}${o===p?'（自己）':''}</b>　${s2.icon} ${s2.name}<br><small>${o.char.sk==='callig'?(o===p?'臨摹自己的字：擲骰 ×500 兩':'選王羲之：改成擲骰 ×500 兩'):s2.desc}</small></div></button>`;}).join('')}</div>`,buttons:[{t:'取消',v:'x',cls:'sec'}]});if(v==='x')return null;o=G.players[+v];}
     ov.copy=o;if(o.char.sk!=='callig'){const sub=await skillPrep(p,o.char.sk,1);if(sub===null)return null;ov.t2=sub.t;ov.land=sub.ov&&sub.ov.land;}return {t:null,ov};}
   if(sk.target){if(p.cpu){const os=G.players.filter(o=>o!==p&&!skillSafe(o));if(!os.length)return null;t=k==='barrett'?os.slice().sort((a,b)=>a.hp-b.hp)[0]:k==='leek'?os.slice().sort((a,b)=>b.money-a.money)[0]:os.slice().sort((a,b)=>total(b)-total(a))[0];}
     else{t=await pickTarget(p,`${sk.icon} ${sk.name}：選擇對象`,'skill');if(!t)return null;}}
@@ -3118,7 +3121,7 @@ function showResults(){
   $('#podium').innerHTML=r.map((p,i)=>`<div class="rk ${i===0?'first':''}"><div class="no">${['🥇','🥈','🥉','🎖️'][i]}</div>${avatar(p.char.id)}<div><div class="rn" style="color:${p.color}">${p.name}${p.nick?'（'+p.nick+'）':''} ${p.cpu?'🤖':'🙋'}</div><div class="rs">💰 資金 ${fmt(p.money)}${p.stampBonus?"（含📮集章 +10,000）":""} ・ 🏠 地產 ${fmt(landVal(p))}<br>❤️ 生命 ${p.hp}×1000 ・ 🏁 ${p.laps} 圈</div></div><div class="rt">${fmt(total(p))}<br><small style="font-size:12px">總資產</small></div></div>`).join('');
   show('over');
   for(let i=0;i<40;i++){const c=document.createElement('div');c.className='confetti';c.textContent=pick(['📜','🎉','⭐','🎊','🖌️']);c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6000);}
-  {const W=tmGroups();if(W)celebrate(`${W[0].def.i} ${W[0].def.n}（${W[0].ms.map(p=>p.name).join('、')}）`,W[0].def.c,'獲勝');else celebrate(tie.map(p=>p.name).join('、'),r[0].color,'獲得冠軍',winQ(r[0].char.id));}
+  {const W=tmGroups();if(W)celebrate(`${W[0].def.i} ${W[0].def.n}（${W[0].ms.map(p=>p.name).join('、')}）`,W[0].def.c,'獲勝');else celebrate(tie.map(p=>p.name).join('、'),r[0].color,'獲得冠軍');}/* 名言只放在下方冠軍卡 */
 }
 function abortGame(){GAME++;$('#intro').classList.remove('on');$('#efx').classList.remove('on');$('#efx').innerHTML='';$('#cdov').classList.remove('on');$('#endov').classList.remove('on');bgmStop();document.querySelectorAll('.confetti').forEach(c=>c.remove());closeModal();if(G&&G.picking){G.picking=null;$('#pickbar').classList.remove('on');}$('#dice').classList.remove('on');$('#toks').innerHTML='';$('#fxl').innerHTML='';}
 $('#leaveBtn').onclick=async()=>{
@@ -3983,7 +3986,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20261231m"></script>
+<script src="net.js?v=20270101a"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3992,23 +3995,23 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20261231m"></script>
-<script src="mini.js?v=20261231m"></script>
-<script src="cos.js?v=20261231m"></script>
-<script src="cup.js?v=20261231m"></script>
-<script src="story.js?v=20261231m"></script>
-<script src="cards.js?v=20261231m"></script>
-<script src="maps2.js?v=20261231m"></script>
-<script src="maps3.js?v=20261231m"></script>
-<script src="maps4.js?v=20261231m"></script>
-<script src="maps5.js?v=20261231m"></script>
-<script src="guide.js?v=20261231m"></script>
-<script src="ji36art.js?v=20261231m"></script>
-<script src="scrollart.js?v=20261231m"></script>
-<script src="scroll.js?v=20261231m"></script>
-<script src="bigdice.js?v=20261231m"></script>
-<script src="qing4.js?v=20261231m"></script>
-<script src="maps6.js?v=20261231m"></script>
-<script src="netback.js?v=20261231m"></script>
+<script src="ext.js?v=20270101a"></script>
+<script src="mini.js?v=20270101a"></script>
+<script src="cos.js?v=20270101a"></script>
+<script src="cup.js?v=20270101a"></script>
+<script src="story.js?v=20270101a"></script>
+<script src="cards.js?v=20270101a"></script>
+<script src="maps2.js?v=20270101a"></script>
+<script src="maps3.js?v=20270101a"></script>
+<script src="maps4.js?v=20270101a"></script>
+<script src="maps5.js?v=20270101a"></script>
+<script src="guide.js?v=20270101a"></script>
+<script src="ji36art.js?v=20270101a"></script>
+<script src="scrollart.js?v=20270101a"></script>
+<script src="scroll.js?v=20270101a"></script>
+<script src="bigdice.js?v=20270101a"></script>
+<script src="qing4.js?v=20270101a"></script>
+<script src="maps6.js?v=20270101a"></script>
+<script src="netback.js?v=20270101a"></script>
 </body>
 </html>

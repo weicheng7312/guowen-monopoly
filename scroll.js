@@ -123,9 +123,9 @@ const css=document.createElement('style');css.textContent=`
 .scrd-b,.scrd-f{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
 .scrd-b{background:repeating-linear-gradient(45deg,#8a5a2b 0 10px,#7a4c22 10px 20px);border:6px solid #e8c99a;display:flex;align-items:center;justify-content:center;font-size:74px}
 .scrd-f{transform:rotateY(180deg);padding:7px;background:linear-gradient(135deg,var(--m3),var(--m1) 18%,var(--m2) 32%,var(--m1) 46%,var(--m3) 60%,var(--m1) 78%,var(--m2) 90%,var(--m1));box-shadow:0 7px 14px rgba(0,0,0,.28)}
-.scrd .rod{position:absolute;left:-9px;right:-9px;height:13px;border-radius:7px;background:linear-gradient(#b07c47,#6b4420 60%,#8a5a2e);z-index:3}
-.scrd .rod::before,.scrd .rod::after{content:'';position:absolute;top:-4px;width:15px;height:21px;border-radius:6px;background:linear-gradient(90deg,var(--m3),var(--m2),var(--m3))}
-.scrd .rod::before{left:-7px}.scrd .rod::after{right:-7px}.scrd .rod.t{top:-10px}.scrd .rod.b{bottom:-10px}
+.scrd .rod{position:absolute;left:-9px;right:-9px;height:15px;border-radius:8px/7px;background:linear-gradient(to bottom,#3e230c 0,#8c5a2a 14%,#e9bd83 30%,#c48a4c 42%,#8e5826 66%,#5a3512 86%,#2e1a08 100%);z-index:3;box-shadow:0 4px 6px -1px rgba(0,0,0,.45),inset 0 -1px 0 rgba(0,0,0,.35)}
+.scrd .rod::before,.scrd .rod::after{content:'';position:absolute;top:-6px;width:17px;height:27px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 5px,rgba(0,0,0,.28) 5px 6px,rgba(255,255,255,.35) 6px 7px,rgba(0,0,0,0) 7px 11px),linear-gradient(to bottom,var(--m3) 0,var(--m1) 30%,#fff 40%,var(--m1) 52%,var(--m3) 100%);box-shadow:0 4px 6px -1px rgba(0,0,0,.45)}
+.scrd .rod::before{left:-9px;border-radius:9px 4px 4px 9px/14px 4px 4px 14px;box-shadow:0 4px 6px -1px rgba(0,0,0,.45),inset 4px 0 0 rgba(0,0,0,.22)}.scrd .rod::after{right:-9px;border-radius:4px 9px 9px 4px/4px 14px 14px 4px;box-shadow:0 4px 6px -1px rgba(0,0,0,.45),inset -4px 0 0 rgba(0,0,0,.22)}.scrd .rod.t{top:-10px}.scrd .rod.b{bottom:-10px}
 .scrd .pn{position:absolute;inset:7px;border-radius:3px;overflow:hidden;background:var(--pat),radial-gradient(130% 100% at 50% 30%,var(--bg1) 0%,var(--bg2) 100%);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
 .scrd.SSR .pn::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,120,200,.16) 35%,rgba(120,220,255,.18) 45%,rgba(255,255,140,.2) 55%,transparent 70%)}
 .scrd.SSR.flip .pn::before{content:'';position:absolute;inset:-40%;z-index:5;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:scrshine 1.6s .9s ease-out both;pointer-events:none}
@@ -151,7 +151,7 @@ const css=document.createElement('style');css.textContent=`
 .scrd .ft{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:9px;color:var(--ink);opacity:.85;font-weight:700}.scrd .ft .st{color:var(--acc);letter-spacing:1px;font-size:10px}
 .scrd.lock .scrd-f{filter:grayscale(1) brightness(1.05);opacity:.6}
 .scrd.lockx{--m1:#8a8394;--m2:#d9d4e0;--m3:#3b3644;--ink:#9a92a8}
-.scrd.lockx .rod{background:linear-gradient(#6d5a48,#3d2f22 60%,#54402e)}
+.scrd.lockx .rod{background:linear-gradient(to bottom,#2a1f16 0,#5a4838 18%,#9a8570 32%,#6d5a48 46%,#3d2f22 80%,#231a12 100%)}
 .scrd.lockx .pn{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='46'><path d='M8 34q0-8 8-8q2-8 10-6q6-6 12 0q8-1 8 7q6 1 5 7z' fill='none' stroke='%23a99fc0' stroke-width='1.1' opacity='.22'/></svg>"),radial-gradient(120% 90% at 50% 35%,#2e2a38,#15131b);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.4)}
 .scrd.lockx .in{align-items:center;text-align:center;color:#cfc8dc}
 .scrd.lockx .top{width:100%;color:#9a92a8}.scrd.lockx .lq{font-size:15px}
@@ -221,9 +221,9 @@ const css4=document.createElement('style');css4.textContent=`
 @keyframes rvRib{from{transform:translate(-7px,-15px) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 #scrRv .clip{position:absolute;left:-9px;top:0;width:262px;overflow:hidden;height:0;z-index:5}
 #scrRv .clip .scrd{margin:10px 9px 0}
-#scrRv .mrod{position:absolute;left:-9px;right:-9px;height:13px;border-radius:7px;background:linear-gradient(#b07c47,#6b4420 60%,#8a5a2e);z-index:8}
-#scrRv .mrod::before,#scrRv .mrod::after{content:'';position:absolute;top:-4px;width:15px;height:21px;border-radius:6px;background:linear-gradient(90deg,var(--k1),var(--k2),var(--k1))}
-#scrRv .mrod::before{left:-7px}#scrRv .mrod::after{right:-7px}
+#scrRv .mrod{position:absolute;left:-9px;right:-9px;height:15px;border-radius:8px/7px;background:linear-gradient(to bottom,#3e230c 0,#8c5a2a 14%,#e9bd83 30%,#c48a4c 42%,#8e5826 66%,#5a3512 86%,#2e1a08 100%);z-index:8}
+#scrRv .mrod::before,#scrRv .mrod::after{content:'';position:absolute;top:-6px;width:17px;height:27px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 5px,rgba(0,0,0,.28) 5px 6px,rgba(255,255,255,.35) 6px 7px,rgba(0,0,0,0) 7px 11px),linear-gradient(to bottom,var(--k1) 0,var(--k2) 30%,#fff 40%,var(--k2) 52%,var(--k1) 100%);box-shadow:0 4px 6px -1px rgba(0,0,0,.45)}
+#scrRv .mrod::before{left:-9px;border-radius:9px 4px 4px 9px/14px 4px 4px 14px;box-shadow:inset 4px 0 0 rgba(0,0,0,.22)}#scrRv .mrod::after{right:-9px;border-radius:4px 9px 9px 4px/4px 14px 14px 4px;box-shadow:inset -4px 0 0 rgba(0,0,0,.22)}
 #scrRv .burst{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c1) 14%,var(--c2) 28%,rgba(255,255,255,0) 60%)}
 #scrRv .burst.boom{animation:rvBurst .9s ease-out both}
 #scrRv .swirl{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;z-index:4;pointer-events:none;opacity:0;background:conic-gradient(from 0deg,transparent 0,var(--c2) 18%,#fff 24%,transparent 34%,transparent 50%,var(--c2) 68%,#fff 74%,transparent 84%);-webkit-mask:radial-gradient(circle,transparent 0 92px,#000 104px 128px,transparent 146px);mask:radial-gradient(circle,transparent 0 92px,#000 104px 128px,transparent 146px);filter:blur(1.5px)}
@@ -376,7 +376,7 @@ async function run(p,id,e,depth){const c=CM[id];let r;
   try{r=await EFF[id](p,e||{},depth||0);}catch(err){console.error(err);r='（發生錯誤，沒有效果）';}
   if(r===false){const fb=500,d=await bigRoll(p,{title:`📜 ${dispName(c)}：條件不符`,sub:`改擲骰子：點數 × ${fb} 兩`}),v=add(p,d*fb);r=`條件不符，改擲骰子：🎲 ${d} × ${fb} ＝ ${fmt(v)} 兩`;}
   if(r===null)return;
-  log(`📜 ${p.name}「${dispName(c)}」：${String(r).replace(/<[^>]+>/g,'')}`);renderAll();
+  log(`📜 ${p.name}「${dispName(c)}」：${String(r).replace(/<div class="gotit">.*<\/div>/,'').replace(/<[^>]+>/g,'')}`);renderAll();
   await notify(p,c.ic,`📜 ${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,c.e,r,[c.ic,'📜','✨'],RAR[c.r].bg,'good');}
 
 /* ---------- 問答小工具 ---------- */
@@ -462,7 +462,7 @@ const EFF={
  '56':async p=>{const L=myLands(p).filter(n=>!n.sp&&n.level<2).sort((a,b)=>b.level-a.level);if(!L.length)return false;const n=L.filter(x=>x.level===L[0].level);const t=pick(n);t.level=2;try{sfx.build();}catch(e){}renderBoard(false);return `${t.name} 直接蓋滿！（斯是陋室，惟吾德馨）`;},
  '57':async p=>{const ORD=['bike','ev','car','plane','chitu'];const cur=p.veh?ORD.indexOf(p.veh):-1;let best=cur;(p.garage||[]).forEach(g=>{const i=ORD.indexOf(g.k);if(i>best)best=i;});if(best>=ORD.length-1)return false;const k=ORD[best+1];giveVeh(p,k,Infinity);p.veh=k;return `得到 ${VEH[k].icon} ${VEH[k].name}！何當金絡腦，快走踏清秋`;},
  '58':async p=>{const os=others(p).filter(o=>!itemSafe(o));if(!os.length)return false;const has=os.filter(o=>Object.keys(o.items||{}).some(k=>o.items[k]>0)),o=pick(has.length?has:os);let t='他身上沒有道具';
-   const ks=Object.keys(o.items||{}).filter(k=>o.items[k]>0);if(ks.length){const k=pick(ks);o.items[k]--;if(o.items[k]<=0)delete o.items[k];addItem(p,k);t=`你拿走他的 ${ITEMS[k].icon}${ITEMS[k].name}`;try{trig06(o);}catch(e){}}
+   const ks=Object.keys(o.items||{}).filter(k=>o.items[k]>0);if(ks.length){const k=pick(ks);o.items[k]--;if(o.items[k]<=0)delete o.items[k];const full=(p.items[k]||0)>=ITEM_MAX;addItem(p,k);t=`你拿走他的 ${ITEMS[k].icon}${ITEMS[k].name}`+(typeof gotBox==='function'?gotBox(p,k,full):'');try{trig06(o);}catch(e){}}
    o.rest=(o.rest||0)+1;fx(o,'🦊','#d9822b');return `${o.name} 被狐仙迷住，下回合休息；${t}`;},
  '59':async p=>{addSkill(p,1);const v=add(p,3000);return `技能 +1、+${fmt(v)} 兩（姑妄言之，姑妄聽之）`;},
  '60':async p=>{const d=typeof bigRoll==='function'?await bigRoll(p,{title:'🔔 老殘搖串鈴行醫',sub:'點數 ×250 兩、生命 +點數÷2'}):R(1,6);try{await moveSteps(p,d);}catch(e){}try{if(p.t)p.t.ferried=false;}catch(e){}const v=add(p,d*250),h=Math.max(1,Math.floor(d/2));heal(p,h);try{renderTokens();}catch(e){}return `🎲 擲出 ${d}：一路行醫走到 ${label(G.nodes[p.pos])}，賺了 ${fmt(v)} 兩、生命 +${h}`;},

@@ -65,7 +65,7 @@ function cleanse(p){const L=[];
   return L;}
 /* 技能效果 */
 try{const _as=applySkill;applySkill=function(p,t,ov){const K=ov&&ov.k||p.char.sk;if(!NEW.includes(K))return _as.apply(this,arguments);
-  const sk=SKILLS[K];if(!(ov&&ov.free)){p.skill=Math.max(0,p.skill-1);p.t.skillUsed=true;}try{sfx.skill();}catch(e){}try{skillBurst(sk.icon,p.color,sk.name,`${p.name} 發動技能`);}catch(e){}
+  const sk=SKILLS[K];if(!(ov&&ov.free)){p.skill=Math.max(0,p.skill-1);p.t.skillUsed=true;}if(!(ov&&ov.burst)){try{sfx.skill();}catch(e){}try{skillBurst(sk.icon,p.color,sk.name,`${p.name} 發動技能`);}catch(e){}}
   log(`${sk.icon} ${p.name} 發動技能「${sk.name}」${t?`→ ${t.name}`:''}`);let res='';
   if(K==='huapi'){if(!t){res='沒有可以披皮的對象';}else{p.huapi={o:t.idx,until:G.round+1};res=`${p.name} 披上 ${t.name} 的畫皮：到第 ${G.round+1} 回合，${p.name} 要付的過路費和罰款都由 ${t.name} 付`;}}
   else if(K==='wenguang'){const L=cleanse(p);const ks=Object.keys(GODS).filter(k=>GODS[k].good);const k=ks[Math.floor(Math.random()*ks.length)];p.god={k,until:G.round+1};let cx='';if(k==='cai'){const v=rnd(5,30)*100;p.money+=v;try{fx(p,'🤑+'+fmt(v),'#1f9d55');sfx.coin();}catch(e){}log(`🤑 財神爺一降臨就先給 ${p.name} ${fmt(v)} 兩`);cx=`，當場先給 ${fmt(v)} 兩`;}try{sfx.heal();}catch(e){}
@@ -80,6 +80,9 @@ try{const _as=applySkill;applySkill=function(p,t,ov){const K=ov&&ov.k||p.char.sk
 /* 擲骰子的技能：先讓玩家按大骰子 */
 try{const _sp=skillPrep;skillPrep=async function(p,k,depth){const pre=await _sp.apply(this,arguments);if(!pre)return pre;
   try{const D={veni:['🏛️ 我來我見我征服','每位玩家都要付「點數 × 200」兩給你'],shuoshu:['🎶 明湖居聽書','其他玩家被吸引過來，每人付「點數 × 200」兩']};
+    /* 順序：先出現技能名字 → 再擲骰子 → 最後顯示效果 */
+    const cp=k==='callig'&&pre.ov&&pre.ov.copy,roll=!depth&&(D[k]||(cp&&(pre.ov.copy.char.sk==='callig'||D[pre.ov.copy.char.sk])));
+    if(roll){const sk=SKILLS[k];try{sfx.skill();}catch(e){}try{skillBurst(sk.icon,p.color,sk.name,`${p.name} 發動技能`);}catch(e){}pre.ov=pre.ov||{};pre.ov.burst=1;await sleep(1600);}
     if(D[k]&&!depth){pre.ov=pre.ov||{};pre.ov.d=await bigRoll(p,{title:D[k][0],sub:D[k][1]});}
     if(k==='callig'&&pre.ov&&pre.ov.copy){const ck=pre.ov.copy.char.sk;if(ck==='callig')pre.ov.d=await bigRoll(p,{title:'🖌️ 臨摹到王羲之自己的字',sub:'點數 × 500 兩'});else if(D[ck])pre.ov.d2=await bigRoll(p,{title:`🖌️ 臨摹「${SKILLS[ck].name}」`,sub:D[ck][1]});}}catch(e){console.error(e);}
   return pre;};}catch(e){}
