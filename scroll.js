@@ -608,7 +608,7 @@ try{const _sr=showResults;showResults=function(){
   try{let net=false;try{net=typeof NET==='object'&&!!NET.role;}catch(e){}if(G&&net&&!G.__scrNet&&isMono()&&!G.story){G.__scrNet=1;const me=G.players.find(meOf);if(me&&me.char){const d=ld();d.net=d.net||{};d.net[me.char.id]=(d.net[me.char.id]||0)+1;sv(d);}}}catch(e){}
   try{if(G&&!G.__scrCounted&&!G.story&&!G.__taint&&isMono()){G.__scrCounted=1;const rk=G.players.slice().sort((a,b)=>total(b)-total(a));const w=rk[0];
     if(w&&meOf(w)&&G.players.length>=3&&!G.__ccheat&&w.char){const d=ld();const before=C.filter(c=>unlocked(c,d)).map(c=>c.id);d.win[w.char.id]=(d.win[w.char.id]||0)+1;sv(d);
-      const nw=C.filter(c=>unlocked(c,d)&&!before.includes(c.id));if(nw.length)setTimeout(()=>toast(`📜 解鎖新書卷：${nw.map(dispName).join('、')}（文庫抽得到了）`,3600),2600);}}}catch(e){console.error(e);}
+      /* 新解鎖的書卷由 unlockCheck 在慶祝結束後播特效 */}}}catch(e){console.error(e);}
   return _sr.apply(this,arguments);};}catch(e){}
 
 
@@ -792,8 +792,109 @@ function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
   const q=box.querySelector('#idmQ');q.oninput=()=>{IQ=q.value.trim();const pos=q.selectionStart;idmRender(box);const q2=box.querySelector('#idmQ');q2.focus();try{q2.setSelectionRange(pos,pos);}catch(e){}};}
 window.SCR_UI={render:(box,tab)=>tab==='idiom'?idmRender(box):scxRender(box),show:scxShow,IDM,TV};
 
+/* ---------- 解鎖新書卷特效（角色破關、自修題數）：上鎖 → 開鎖 → 展開 → 收進書卷集 ---------- */
+const cssU=document.createElement('style');cssU.textContent=`
+#scrUn{position:fixed;inset:0;z-index:57;display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+#scrUn.on{display:flex}
+#scrUn .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(60,35,10,.9),rgba(12,7,3,.96));animation:unBg .35s ease-out both}
+@keyframes unBg{from{opacity:0}to{opacity:1}}
+#scrUn .ttl{position:relative;z-index:6;color:#ffe9b8;font-weight:900;font-size:21px;text-shadow:0 2px 4px #000;margin-bottom:2px;text-align:center;padding:0 12px}
+#scrUn .sub{position:relative;z-index:6;color:#f3d9a6;font-size:13.5px;margin-bottom:6px;opacity:.9;text-align:center;min-height:19px}
+#scrUn .stg{position:relative;width:244px;height:452px;z-index:4}
+#scrUn .rays{position:absolute;left:50%;top:50%;width:700px;height:700px;margin:-350px 0 0 -350px;border-radius:50%;z-index:1;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 8deg,var(--ry) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);transition:opacity .5s}
+#scrUn .rays.on{opacity:.9;animation:rvRot 14s linear infinite}
+#scrUn .halo{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;z-index:2;pointer-events:none;opacity:.3;background:radial-gradient(circle,rgba(255,255,255,.9) 0,var(--c1) 20%,var(--c2) 38%,rgba(255,255,255,0) 66%);transition:opacity .4s}
+#scrUn .halo.on{opacity:.9}
+#scrUn .roll{position:absolute;left:50%;top:50%;width:230px;margin:-33px 0 0 -115px;z-index:5;animation:rvIn .45s cubic-bezier(.3,1.5,.6,1) both}
+#scrUn .chain{position:absolute;left:50%;top:50%;width:250px;height:16px;margin:-8px 0 0 -125px;z-index:6;border-radius:3px;background:repeating-linear-gradient(90deg,#c9a24a 0 12px,#6b5320 12px 14px,#f5dc8a 14px 18px,#6b5320 18px 20px);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+#scrUn .chain.l,#scrUn .chain.r{width:120px}
+#scrUn .chain.l{margin-left:-125px;animation:unCl .8s cubic-bezier(.4,0,.8,.6) forwards}
+#scrUn .chain.r{margin-left:5px;animation:unCr .8s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes unCl{to{transform:translate(-40px,170px) rotate(-38deg);opacity:0}}
+@keyframes unCr{to{transform:translate(40px,180px) rotate(42deg);opacity:0}}
+#scrUn .lock{position:absolute;left:50%;top:50%;z-index:7;font-size:58px;line-height:1;transform:translate(-50%,-56%);filter:drop-shadow(0 0 10px #ffd34d) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+#scrUn .lock.shake{animation:unSh .14s ease-in-out infinite alternate}
+@keyframes unSh{from{transform:translate(-50%,-56%) rotate(-10deg)}to{transform:translate(-50%,-56%) rotate(10deg)}}
+#scrUn .lock.fly{animation:unFly .8s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes unFly{0%{transform:translate(-50%,-56%) scale(1.15)}100%{transform:translate(-160%,-260%) rotate(-70deg) scale(.6);opacity:0}}
+#scrUn .ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:6;border-radius:50%;border:4px solid rgba(255,240,180,.95);box-shadow:0 0 24px 6px var(--c2);pointer-events:none;animation:unRing .7s ease-out forwards}
+@keyframes unRing{to{transform:scale(7);opacity:0}}
+#scrUn .sh{position:absolute;left:50%;top:50%;z-index:8;color:#ffe9a0;text-shadow:0 0 6px var(--c2),0 0 14px var(--c2);pointer-events:none;animation:unShd .8s ease-out forwards}
+@keyframes unShd{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(200deg) scale(1.1);opacity:0}}
+#scrUn .clip{position:absolute;left:-9px;top:0;width:262px;overflow:hidden;height:0;z-index:5}
+#scrUn .clip .scrd{margin:10px 9px 0}
+#scrUn .mrod{position:absolute;left:-9px;right:-9px;height:15px;border-radius:8px/7px;z-index:8;background:linear-gradient(to bottom,#3e230c 0,#8c5a2a 14%,#e9bd83 30%,#c48a4c 42%,#8e5826 66%,#5a3512 86%,#2e1a08 100%);box-shadow:0 0 12px 3px var(--c2),0 0 26px 6px rgba(255,255,255,.5)}
+#scrUn .dust{position:absolute;z-index:9;pointer-events:none;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c2) 55%,transparent 72%);animation:rvDust .9s ease-out forwards}
+#scrUn .flash{position:absolute;inset:-40px;z-index:10;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);animation:rvFlash .5s ease-out forwards}
+#scrUn .fc{position:relative;z-index:5}
+#scrUn .new{position:absolute;right:-14px;top:-4px;z-index:9;background:linear-gradient(#ff6b5b,#d9342b);color:#fff;font-weight:900;font-size:15px;padding:3px 10px;border-radius:12px;transform:rotate(12deg);box-shadow:0 3px 8px rgba(0,0,0,.4);border:2px solid #fff;animation:unNew .5s .15s cubic-bezier(.3,1.8,.6,1) both}
+@keyframes unNew{from{transform:rotate(12deg) scale(0)}to{transform:rotate(12deg) scale(1)}}
+#scrUn .why{position:relative;z-index:6;margin-top:4px;background:linear-gradient(#fff8e1,#ffeebd);border:2px solid #e9b949;border-radius:14px;padding:7px 14px;color:#6b4a00;font-size:14px;font-weight:700;text-align:center;line-height:1.5;box-shadow:0 4px 10px rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+#scrUn .why b{color:#c2410c}
+#scrUn .btns{position:relative;z-index:6;display:flex;gap:10px;margin-top:10px;align-items:center;opacity:0;transition:opacity .3s}
+#scrUn .on2{opacity:1}
+#scrUn .cnt{color:#f3d9a6;font-size:13px;font-weight:700}
+#scrUn .bk{position:absolute;z-index:9;left:0;right:0;margin:0 auto;width:fit-content;bottom:36px;background:#fff8e1;border:3px solid #e9b949;border-radius:16px;padding:6px 14px;font-weight:900;color:#7a4a00;font-size:16px;box-shadow:0 0 22px 6px rgba(255,201,64,.8);white-space:nowrap;animation:rvIn .35s cubic-bezier(.3,1.5,.6,1) both}
+#scrUn .bk i{font-style:normal;background:#d9342b;color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-left:4px}
+#scrUn .bk.pop{animation:unPop .35s ease-out}
+@keyframes unPop{50%{transform:scale(1.25)}}
+#scrUn .skip{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#f3d9a6;opacity:.55;font-size:12px;z-index:6}
+`;document.head.appendChild(cssU);
+const UNA={shake(){[0,.15,.3,.45,.6].forEach(a=>{RVA.noise(a,.05,.16,'highpass',2600,0,1);RVA.tn(a,1700+Math.random()*300,.04,'square',.04);});},
+  open(){RVA.tn(0,900,.06,'square',.1);RVA.tn(.05,1500,.08,'square',.08);RVA.noise(0,.09,.2,'highpass',3000,0,1);RVA.noise(.08,.5,.1,'bandpass',3200,1800,3);
+    ['C6','E6','G6','C7'].forEach((x,i)=>RVA.tn(.12+i*.09,hz(x),.6,'sine',.07));}};
+function unlockWhy(c){const n=+c.id;if(n>=37&&n<=56){const k=(n-36)*30;return {t:`📖 自修累積答題 ${k} 題！`,w:`📖 自修累積答題 <b>${k}</b> 題`};}
+  return {t:`🏆 ${esc(CN(c.ch))} 贏得大富翁！`,w:`🏆 用 <b>${esc(CN(c.ch))}</b> 贏得大富翁（3 人以上）`};}
+function unlockUI(c,idx,tot){return new Promise(res=>{const el=pkEl('scrUn');const C=RAYC[c.r]||RAYC.N;
+  const kn={N:['#8f7a55','#fff7e2'],R:['#3f6fae','#eef6ff'],SR:['#6a3fb3','#f6eeff'],SSR:['#a77a00','#fff6c8']}[c.r]||['#8f7a55','#fff7e2'];const W=unlockWhy(c);
+  el.innerHTML=`<div class="bg"></div><div class="ttl">${W.t}</div><div class="sub">獲得了什麼……？</div><div class="stg" style="--c1:${C[0]};--c2:${C[1]};--ry:${C[2]};--k1:${kn[0]};--k2:${kn[1]}"><div class="rays"></div><div class="halo"></div><div class="roll">${scrSVG(230,66,0)}</div><div class="chain"></div><div class="lock">🔒</div></div>
+    <div class="why">${W.w}<br>📜 以後在 <b>文庫</b> 抽得到這張書卷了</div><div class="btns">${tot>1?`<span class="cnt">${idx+1} / ${tot}</span>`:''}<button class="btn big" style="margin:0">📥 收進書卷集</button></div><div class="skip">點畫面可以跳過動畫</div>`;
+  el.classList.add('on');const stg=el.querySelector('.stg'),ttl=el.querySelector('.ttl'),sub=el.querySelector('.sub'),why=el.querySelector('.why'),bts=el.querySelector('.btns'),go=bts.querySelector('button');
+  const vw=window.innerWidth,vh=window.innerHeight,k=Math.min(1,(vh-250)/452,(vw-40)/262);stg.style.transform=`scale(${k})`;stg.style.transformOrigin='50% 50%';stg.style.margin=`${-(1-k)*226}px 0`;
+  let timers=[],raf=0,ended=false,closing=false;const T=(f,ms)=>timers.push(setTimeout(f,ms));
+  const finalShow=()=>{if(ended)return;ended=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);
+    stg.querySelectorAll('.roll,.chain,.lock,.ring,.sh,.clip,.mrod,.dust').forEach(x=>x.remove());
+    const w=document.createElement('div');w.className='fc';w.innerHTML=face(c,{flip:1})+'<span class="new">NEW!</span>';w.firstElementChild.style.margin='10px auto 0';stg.appendChild(w);
+    stg.querySelector('.rays').classList.add('on');stg.querySelector('.halo').classList.add('on');ttl.textContent='🔓 解鎖新書卷！';sub.textContent='';
+    why.classList.add('on2');bts.classList.add('on2');el.querySelector('.skip').style.display='none';};
+  /* ① 鎖抖動 */
+  T(()=>{const lk=stg.querySelector('.lock');if(lk)lk.classList.add('shake');UNA.shake();},550);
+  /* ② 開鎖 */
+  T(()=>{const lk=stg.querySelector('.lock');if(lk){lk.classList.remove('shake');lk.textContent='🔓';lk.classList.add('fly');}const ch=stg.querySelector('.chain');if(ch){ch.remove();['l','r'].forEach(s=>{const e=document.createElement('div');e.className='chain '+s;stg.appendChild(e);});}
+    const rg=document.createElement('div');rg.className='ring';stg.appendChild(rg);stg.querySelector('.halo').classList.add('on');sub.textContent='喀啦！鎖打開了';UNA.open();
+    for(let i=0;i<12;i++){const s=document.createElement('span');s.className='sh';s.textContent=i%2?'✦':'✧';const a=Math.random()*Math.PI*2,r=90+Math.random()*80;s.style.setProperty('--x',(Math.cos(a)*r).toFixed(0)+'px');s.style.setProperty('--y',(Math.sin(a)*r).toFixed(0)+'px');s.style.fontSize=(12+Math.random()*12)+'px';stg.appendChild(s);setTimeout(()=>s.remove(),850);}},1250);
+  /* ③ 展開 */
+  T(()=>{stg.querySelectorAll('.roll,.lock,.chain').forEach(x=>x.remove());sub.textContent='書卷展開中……';const cl=document.createElement('div');cl.className='clip';cl.innerHTML=face(c);stg.appendChild(cl);const mr=document.createElement('div');mr.className='mrod';stg.appendChild(mr);
+    stg.querySelector('.rays').classList.add('on');const t0=performance.now(),D=900,H=452;RVA.unroll(c.r,D/1000);let lastD=0;
+    const step=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3),h=Math.round(H*e);cl.style.height=h+'px';mr.style.top=Math.max(0,h-8)+'px';
+      if(t-lastD>35&&q<1){lastD=t;for(let j=0;j<3;j++){const d=document.createElement('span');d.className='dust';d.style.left=(Math.random()*262-9)+'px';d.style.top=(h-2)+'px';d.style.setProperty('--x',((Math.random()-.5)*60).toFixed(0)+'px');d.style.setProperty('--y',(-10-Math.random()*50).toFixed(0)+'px');stg.appendChild(d);setTimeout(()=>d.remove(),950);}}
+      if(q<1)raf=requestAnimationFrame(step);else{RVA.land(c.r);try{c.r==='SSR'?sfx.fanfare():sfx.good();}catch(e){}const fl=document.createElement('div');fl.className='flash';stg.appendChild(fl);setTimeout(()=>fl.remove(),600);finalShow();}};
+    raf=requestAnimationFrame(step);},2050);
+  el.querySelector('.bg').onclick=()=>finalShow();stg.onclick=()=>finalShow();
+  /* ⑤ 收進書卷集 */
+  let shutDone=false;const shut=()=>{if(shutDone)return;shutDone=true;document.removeEventListener('keydown',kd,true);el.classList.remove('on');el.innerHTML='';res();};
+  const collect=()=>{try{why.classList.remove('on2');bts.classList.remove('on2');ttl.textContent='📜 收進書卷集……';stg.querySelector('.rays').classList.remove('on');stg.querySelector('.halo').classList.remove('on');
+    const fc=stg.querySelector('.fc'),f=fc&&fc.querySelector('.scrd');if(!f)return shut();fc.remove();f.style.margin='';const cl=document.createElement('div');cl.className='clip';cl.style.height='452px';cl.appendChild(f);stg.appendChild(cl);const mr=document.createElement('div');mr.className='mrod';stg.appendChild(mr);
+    const bk=document.createElement('div');bk.className='bk';bk.innerHTML='📚 書卷集';el.appendChild(bk);
+    const D=620,H=452,t0=performance.now();RVA.close(D/1000);
+    const step=t=>{const q=Math.min(1,(t-t0)/D),h=Math.round(H*(1-q*q));cl.style.height=h+'px';mr.style.top=Math.max(0,h-8)+'px';if(q<1)return requestAnimationFrame(step);
+      cl.remove();mr.remove();const rl=document.createElement('div');rl.className='roll';rl.style.top='-8px';rl.style.marginTop='0';rl.style.animation='none';rl.innerHTML=scrSVG(230,66,0);stg.appendChild(rl);
+      const sr=stg.getBoundingClientRect(),br=bk.getBoundingClientRect(),dx=(br.left+br.width/2)-(sr.left+sr.width/2),dy=(br.top+br.height/2)-(sr.top+20);
+      const a=rl.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.5}px,${dy*.4}px) rotate(-20deg) scale(.7)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(-30deg) scale(.15)`,opacity:.2}],{duration:650,easing:'cubic-bezier(.5,0,.6,1)'});
+      a.onfinish=()=>{rl.remove();bk.innerHTML='📚 書卷集<i>+1</i>';bk.classList.add('pop');RVA.tn(0,hz('G6'),.25,'sine',.08);RVA.tn(.08,hz('C7'),.35,'sine',.07);setTimeout(shut,650);};setTimeout(shut,2200);};
+    requestAnimationFrame(step);}catch(e){shut();}};
+  go.onclick=e=>{e.stopPropagation();if(!ended)return finalShow();if(closing)return;closing=true;try{sfx.click();}catch(_){}collect();};
+  const kd=e=>{if(!el.classList.contains('on'))return;if(['Enter',' ','g','G','w','W','ArrowUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();go.click();}};
+  document.addEventListener('keydown',kd,true);});}
+/* 什麼時候播：有新解鎖、而且畫面空下來（不在遊戲中、沒有其他視窗或慶祝動畫）。第一次載入時，已經解鎖的不補播。 */
+let UNQ=false;
+function unlockSafe(){try{if(document.querySelector('#mgOv.on,#stOv.on,#modal.on,#gdOv.on,#unlockOv.on,#rhOv.on,.celeb,#endov.on,#ncOv.on,#scrRv.on,#scrPk.on,#scrUn.on'))return false;const sc=document.querySelector('.screen.on');const id=sc&&sc.id;return !id||['title','home','setup','over','story'].includes(id);}catch(e){return false;}}
+async function unlockCheck(){if(UNQ||!unlockSafe())return;const d=ld();const now=C.filter(c=>unlockOf(c).ok(d)).map(c=>c.id);
+  if(!Array.isArray(d.unl)){d.unl=now;sv(d);return;}const nw=now.filter(id=>!d.unl.includes(id));if(!nw.length)return;
+  UNQ=true;try{for(let i=0;i<nw.length;i++){await unlockUI(CM[nw[i]],i,nw.length);const d2=ld();d2.unl=Array.isArray(d2.unl)?d2.unl:[];if(!d2.unl.includes(nw[i]))d2.unl.push(nw[i]);sv(d2);}}catch(e){console.error(e);}UNQ=false;}
+setInterval(()=>{unlockCheck();},1500);
 /* 房客收到抽書卷：自己選卷、展開、收起，並記進自己的書卷集 */
 async function remoteReveal(o){const c=CM[o.id];if(!c)throw new Error('no card');try{await pickUI(o.why);}catch(e){}
   try{const me=G&&G.players&&G.players[o.pi];if(me)record(me,o.id,4600);}catch(e){}await revealUI(c,o.bt||'好');return '1';}
-window.SCR={C,CM,RAR,TY,face,scxShow,revealUI,remoteReveal,RVA,ld,sv,unlocked,unlockOf,pool,drawAt,take,run,qOpts,cpuQ,qOk,tollPay,passBar,onBarrier,badges,S,dispName,isIdiom};
+window.SCR={C,CM,RAR,TY,face,scxShow,revealUI,remoteReveal,unlockUI,unlockCheck,RVA,ld,sv,unlocked,unlockOf,pool,drawAt,take,run,qOpts,cpuQ,qOk,tollPay,passBar,onBarrier,badges,S,dispName,isIdiom};
 })();
