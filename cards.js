@@ -312,12 +312,14 @@ function drawN(){const c=NQ[NIDX],d=ld();const cheatC=!!CHK[c.id]||c.id==='o9448
   nov.innerHTML=`<div class="ubox"><span class="ucn a">❀</span><span class="ucn b">❀</span><span class="ucn c">❀</span><span class="ucn d">❀</span><div class="urib">${LATE.has(c.id)?'🏅 條件達成！取得卡片！':'🃏 獲得新卡片！'}</div>
    <div class="ncard ${c.cat}"><div class="cdx-card ${c.cat==='char'?'':c.cat} ${ncCan(c)&&NCK[c.id]?'on':''}" style="max-width:190px;margin:8px auto 0">${ncCan(c)?`<button class="cdx-ck" data-nc="ck" aria-label="勾選使用">${NCK[c.id]?'✓':''}</button>`:''}<div class="cdx-in"><div class="cdx-no">${CAT[c.cat]}・No.${String(c.no).padStart(2,'0')}</div><div class="cdx-code">${c.code}</div><div class="cdx-pic">${pic}</div><div class="cdx-nm">${c.name}</div><div class="cdx-eff">${c.eff}</div><div class="cdx-use">📍 ${AT[c.at]}</div><div class="nc-ob">🎯 取得條件：${c.ob?c.ob.t:'收集完成'}</div></div></div></div>
    ${NQ.length>1?`<div style="font-size:12px;color:#8a6a4a;margin-top:6px">${NIDX+1} / ${NQ.length} 張</div>`:''}
-   ${ncCan(c)?`<div style="font-size:13px;color:${NCK[c.id]?'#2e7d32':'#8a6a4a'};margin-top:6px;font-weight:800">${NCK[c.id]?'☑️ 已勾選：按確認後直接生效':'⬜ 沒勾選：之後可到圖鑑再勾'}</div>`:''}
+   ${ncCan(c)?`<div class="nc-st" style="font-size:13px;color:${NCK[c.id]?'#2e7d32':'#8a6a4a'};margin-top:6px;font-weight:800">${NCK[c.id]?'☑️ 已勾選：按確認後直接生效':'⬜ 沒勾選：之後可到圖鑑再勾'}</div>`:''}
    ${NQ.length>1&&NIDX<NQ.length-1?'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" data-nc="next" style="flex:1;margin:0;min-width:0">下一張 ▶</button></div>':''}
    ${cheatC&&!noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">秘技卡要到「📚 圖鑑 → 卡片」自己勾選</div>':noT?'<div style="font-size:12px;color:#8a6a4a;margin-top:4px">在人物頁的暗號欄輸入 7070 就能使用</div>':''}
    <button class="btn green" data-nc="ok" style="width:100%;margin:8px 0 0">確認</button></div>`;}
 nov.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const k=b.dataset.nc;
-  if(k==='ck'){const id=NQ[NIDX].id;NCK[id]=!NCK[id];try{NCK[id]?sfx.coin():sfx.click();}catch(_){}drawN();}
+  if(k==='ck'){const id=NQ[NIDX].id;NCK[id]=!NCK[id];try{NCK[id]?sfx.coin():sfx.click();}catch(_){}
+    /* 只更新勾勾和提示字，不重畫整個視窗（重畫會讓進場動畫重播，畫面閃一下） */
+    const on=!!NCK[id];b.textContent=on?'✓':'';const cd=b.closest('.cdx-card');if(cd)cd.classList.toggle('on',on);const st=nov.querySelector('.nc-st');if(st){st.textContent=on?'☑️ 已勾選：按確認後直接生效':'⬜ 沒勾選：之後可到圖鑑再勾';st.style.color=on?'#2e7d32':'#8a6a4a';}}
   else if(k==='next'){NIDX++;drawN();try{sfx.click();}catch(_){}}
   else if(k==='ok'){try{const d=ld();NQ.forEach(c=>{if(!(c.id in NCK))return;const cur=GRP[c.id]?GRP[c.id].filter(x=>d.got[x]).every(x=>isOn(d,x)):isOn(d,c.id);if(!!NCK[c.id]!==cur)toggle(c.id,!!NCK[c.id]);});}catch(_){}try{renderHome();}catch(_){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(_){}
     nov.classList.remove('on');NQ.forEach(c=>LATE.delete(c.id));NQ=[];NSHOW=false;NCK={};}});
