@@ -357,7 +357,8 @@ async function drawAt(p,why,depth,minR){depth=depth||0;
   if(p.cpu){showEffect({icon:c.ic,kind:`📜 ${p.name}・${why||'文庫'}抽書卷`,title:`${dispName(c)}${c.sk?'【'+c.sk+'】':''}`,text:`${RAR[c.r].t}・${TY[c.ty].i}${TY[c.ty].n}｜${c.e}`,color:RAR[c.r].c,user:p});try{sfx.good();}catch(e){}await sleep(2000);}
   else if(loc){await revealUI(c,bt);}
   else{try{sfx.good();}catch(e){}if(c.r==='SSR')try{sfx.fanfare();}catch(e){}
-    await modal({title:`📜 ${why||'文庫'}抽到一張書卷！`,html:face(c,{flip:1}),buttons:[{t:bt,v:1}]});}
+    /* 連線房客：在房客自己的畫面跑完整的選卷→展開→收起動畫（舊版房客就顯示一般視窗） */
+    await modal({title:`📜 ${why||'文庫'}抽到一張書卷！`,html:face(c,{flip:1}),buttons:[{t:bt,v:1}],scr:p.remote?{id,bt,why:why||'',pi:p.idx}:null});}
   await take(p,c,depth);renderAll();}
 async function take(p,c,depth){const s=S(p);
   if(c.ty==='hang'){const k='h'+c.id;s.h[k]=c.id==='23'?2:1;log(`🪝 ${p.name} 配掛「${dispName(c)}」`);toast(`🪝 ${p.name}：配掛「${dispName(c)}」`);return;}
@@ -791,5 +792,8 @@ function idmRender(box){const d=ld();const J=window.JI36||{},SG=window.SGEV||[];
   const q=box.querySelector('#idmQ');q.oninput=()=>{IQ=q.value.trim();const pos=q.selectionStart;idmRender(box);const q2=box.querySelector('#idmQ');q2.focus();try{q2.setSelectionRange(pos,pos);}catch(e){}};}
 window.SCR_UI={render:(box,tab)=>tab==='idiom'?idmRender(box):scxRender(box),show:scxShow,IDM,TV};
 
-window.SCR={C,CM,RAR,TY,face,scxShow,revealUI,RVA,ld,sv,unlocked,unlockOf,pool,drawAt,take,run,qOpts,cpuQ,qOk,tollPay,passBar,onBarrier,badges,S,dispName,isIdiom};
+/* 房客收到抽書卷：自己選卷、展開、收起，並記進自己的書卷集 */
+async function remoteReveal(o){const c=CM[o.id];if(!c)throw new Error('no card');try{await pickUI(o.why);}catch(e){}
+  try{const me=G&&G.players&&G.players[o.pi];if(me)record(me,o.id,4600);}catch(e){}await revealUI(c,o.bt||'好');return '1';}
+window.SCR={C,CM,RAR,TY,face,scxShow,revealUI,remoteReveal,RVA,ld,sv,unlocked,unlockOf,pool,drawAt,take,run,qOpts,cpuQ,qOk,tollPay,passBar,onBarrier,badges,S,dispName,isIdiom};
 })();
