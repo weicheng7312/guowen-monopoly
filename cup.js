@@ -419,6 +419,7 @@ async function rbDismiss(st){try{sfx.click();}catch(e){}
     tSend({t:'bye'});clearInterval(C.tick);try{await C.L.leave();}catch(_){}C.role=null;C.L=null;}
   else if(C.role==='student'){const v=await localModal({title:'🚪 離開團體戰？',html:'<div style="text-align:center;line-height:1.7">離開後標題畫面不會再顯示「回到團體戰」。<br>之後想再參加，重新掃 QR Code 或輸入比賽碼就好。</div>',buttons:[{t:'離開團體戰',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;
     await sLeave(true);}
+  else{const h=hLoad();const v=await localModal({title:h?'🏫 清除團體戰總部紀錄？':'🚪 不回團體戰了？',html:`<div style="text-align:center;line-height:1.7">${h?'清除後就不能再回到這場團體戰的總部，房客也接不回來。<br>成績記得先匯出。':'清除後標題畫面不會再顯示「回到團體戰」。<br>之後想再參加，重新掃 QR Code 或輸入比賽碼就好。'}</div>`,buttons:[{t:'清除',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;}
   try{localStorage.removeItem(HKEY);localStorage.removeItem(SKEY);}catch(e){}
   try{if(window.NETBACK&&NETBACK.hostLoad()&&NETBACK.hostLoad().cup)NETBACK.clear();}catch(e){}
   toast('👌 已經不會再顯示「回到團體戰」',2000);rbUpdate();}
