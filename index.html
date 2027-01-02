@@ -3773,7 +3773,7 @@ function renderEvents(){
    +`<div style="width:100%;font-size:13.5px;opacity:.8;margin-top:4px">${P[0]} ${P[1]}：${P[2]}（共 ${n} 種）</div>`
    +(c.pool==='self'?`<div style="width:100%;margin-top:4px"><button class="opt sm" data-evq="all">全選</button><button class="opt sm" data-evq="good">只選好事</button><button class="opt sm" data-evq="life">只選生活</button><button class="opt sm" data-evq="plan">只選三十六計</button></div>`
      +EVENTS.map(e=>`<button class="opt sm ${(c.pick||[]).includes(e.t)?'on':''}" data-evt="${e.t}" title="${e.d}" style="font-size:13px;padding:5px 9px">${e.i} ${e.t}${BAD_EV.has(e.t)?' <span style="color:#e05a4f">▼</span>':''}</button>`).join(''):'')
-   +(UNLOCK.sgev?`<b style="width:100%;font-size:15px;margin-top:8px">📖 三國事件</b><button class="opt ${c.sg?'on':''}" data-evsg="1">${c.sg?'✅ 開啟':'⬜ 關閉'}</button><div style="width:100%;font-size:12.5px;opacity:.7;margin:-2px 0 4px">開啟後所有地圖都會出現「📖 說書亭」，停下來會發生三國事件（共 ${window.SGEV?SGEV.length:24} 種）；三國地圖一定會有</div>`:`<div style="width:100%;font-size:13px;opacity:.65;margin-top:8px">🔒 📖 三國事件：取得卡片「說書人」（大富翁玩完 3 局三國地圖，或輸入暗號）後開放</div>`)
+   +(UNLOCK.sgev||(window.CUP&&CUP.cfgMode)?`<b style="width:100%;font-size:15px;margin-top:8px">📖 三國事件</b><button class="opt ${c.sg?'on':''}" data-evsg="1">${c.sg?'✅ 開啟':'⬜ 關閉'}</button><div style="width:100%;font-size:12.5px;opacity:.7;margin:-2px 0 4px">開啟後所有地圖都會出現「📖 說書亭」，停下來會發生三國事件（共 ${window.SGEV?SGEV.length:24} 種）；三國地圖一定會有</div>`:`<div style="width:100%;font-size:13px;opacity:.65;margin-top:8px">🔒 📖 三國事件：取得卡片「說書人」（大富翁玩完 3 局三國地圖，或輸入暗號）後開放</div>`)
    +'<b style="width:100%;font-size:15px;margin-top:8px">📣 每回合突發事件</b>'
    +fr('news','📺 朝廷邸報','颶風、淹水、道路坍塌、颱風、錢莊大豐收／倒閉潮')
    +fr('god','✨ 神蹟降臨','財神、窮神等神明出現在地圖上，碰到會被附身 3 回合');
@@ -3983,7 +3983,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20270102d"></script>
+<script src="net.js?v=20270102e"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3992,26 +3992,26 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="qpaper.js?v=20270102d"></script>
-<script src="qread.js?v=20270102d"></script>
-<script src="ext.js?v=20270102d"></script>
-<script src="mini.js?v=20270102d"></script>
-<script src="cos.js?v=20270102d"></script>
-<script src="cup.js?v=20270102d"></script>
-<script src="story.js?v=20270102d"></script>
-<script src="cards.js?v=20270102d"></script>
-<script src="maps2.js?v=20270102d"></script>
-<script src="maps3.js?v=20270102d"></script>
-<script src="maps4.js?v=20270102d"></script>
-<script src="maps5.js?v=20270102d"></script>
-<script src="guide.js?v=20270102d"></script>
-<script src="ji36art.js?v=20270102d"></script>
-<script src="scrollart.js?v=20270102d"></script>
-<script src="scroll.js?v=20270102d"></script>
-<script src="bigdice.js?v=20270102d"></script>
-<script src="qing4.js?v=20270102d"></script>
-<script src="maps6.js?v=20270102d"></script>
-<script src="netback.js?v=20270102d"></script>
-<script src="newmark.js?v=20270102d"></script>
+<script src="qpaper.js?v=20270102e"></script>
+<script src="qread.js?v=20270102e"></script>
+<script src="ext.js?v=20270102e"></script>
+<script src="mini.js?v=20270102e"></script>
+<script src="cos.js?v=20270102e"></script>
+<script src="cup.js?v=20270102e"></script>
+<script src="story.js?v=20270102e"></script>
+<script src="cards.js?v=20270102e"></script>
+<script src="maps2.js?v=20270102e"></script>
+<script src="maps3.js?v=20270102e"></script>
+<script src="maps4.js?v=20270102e"></script>
+<script src="maps5.js?v=20270102e"></script>
+<script src="guide.js?v=20270102e"></script>
+<script src="ji36art.js?v=20270102e"></script>
+<script src="scrollart.js?v=20270102e"></script>
+<script src="scroll.js?v=20270102e"></script>
+<script src="bigdice.js?v=20270102e"></script>
+<script src="qing4.js?v=20270102e"></script>
+<script src="maps6.js?v=20270102e"></script>
+<script src="netback.js?v=20270102e"></script>
+<script src="newmark.js?v=20270102e"></script>
 </body>
 </html>

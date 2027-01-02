@@ -195,7 +195,7 @@ function tRender(soft){
   const left=C.end?Math.max(0,Math.ceil((C.end-Date.now())/1000)):null;
   const tm=left!=null?`<span style="background:#2e8b57;color:#fff;border-radius:10px;padding:3px 10px;font-weight:800">⏱️ 剩 ${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}</span>`:'';
   const head=`<div class="cupbox"><div class="cuphd"><div class="cupqr">${qrImg(C.code)}</div><div><div style="font-size:15px">🏫 隊伍團體戰・比賽碼</div><div class="cupcode">${C.code}</div>
-    <div style="font-size:13px;opacity:.8">${C.opt.tmap?'🗺️ 各桌自選（預設 '+esc(mapLab())+'）':esc(mapLab())}・${C.cfg.rounds} 回合${C.opt.time?`・上限 ${C.opt.time} 分`:''}・${C.opt.fair?'公平數值':'原始數值'}・隱藏人物${C.opt.hidden?'開放':'關閉'}・隱藏地圖${C.opt.hmap!==false?'開放':'關閉'}・書卷${C.opt.scrAll!==false?'全開':'依桌長'}</div>
+    <div style="font-size:13px;opacity:.8">${C.opt.tmap?'🗺️ 各桌自選（預設 '+esc(mapLab())+'）':esc(mapLab())}・${C.cfg.rounds} 回合${C.opt.time?`・上限 ${C.opt.time} 分`:''}・${C.opt.fair?'公平數值':'原始數值'}・隱藏人物${C.opt.hidden?'開放':'關閉'}・隱藏地圖${C.opt.hmap!==false?'開放':'關閉'}・書卷${C.opt.scrAll!==false?'全開':'依桌長'}・三國事件${C.cfg.ev&&C.cfg.ev.sg?'開':'關'}</div>
     <div style="font-size:13px;opacity:.8">房客用平板掃 QR Code，或按「🌐 多人連線 → 🎫 加入團體戰」輸入比賽碼</div></div><div style="margin-left:auto">${tm}</div></div></div>`;
   const ros=!C.start?`<div class="cupbox"><h3>📋 報到名單　<small style="font-weight:normal">已報到 ${L.length} 人・🟢 ${okN}　🔴 ${L.length-okN}</small></h3>
     <div class="cupros">${L.map(r=>`<div class="${r.ok?'':'bad'}">${r.ok?'🟢':'🔴'} ${teamChip(r.team)} ${esc(r.name)}</div>`).join('')||'<span style="opacity:.6">等待房客報到…</span>'}</div>
@@ -325,7 +325,8 @@ async function sGo(m){
   if(!C.saved)C.saved={setup:JSON.parse(JSON.stringify(setup)),unlock:{...UNLOCK},cheat:{...CHEAT},mode:MODE};sSave();
   Object.keys(CHEAT).forEach(k=>CHEAT[k]=false);
   CHARS.forEach(c=>{if(c.hidden)UNLOCK[c.hidden]=!!(C.opt.hidden&&m.unlock&&m.unlock[c.hidden]);});
-  Object.values(MAPS).forEach(mp=>{if(mp.hidden)UNLOCK[mp.hidden]=C.opt.hmap!==false;});/* 舊版房主沒有這個設定，就當作開放 */
+  Object.values(MAPS).forEach(mp=>{if(mp.hidden)UNLOCK[mp.hidden]=C.opt.hmap!==false;});
+  UNLOCK.sgev=!!(C.cfg.ev&&C.cfg.ev.sg);/* 三國事件照房主的事件設定，不看桌長這台有沒有輸入 0208 *//* 舊版房主沒有這個設定，就當作開放 */
   Object.assign(setup,C.cfg,{teams:[0,0,0,0]});MODE='mono';try{NET.nick=String(me.name||'').replace(/[<>&"'`]/g,'').slice(0,6);}catch(e){}
   const tcode=C.code+'t'+tb.k;
   toast(`🪑 你在第 ${tb.k+1} 桌${C.isHost?'（桌長）':''}`,2500);
