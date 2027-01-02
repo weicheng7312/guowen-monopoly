@@ -1599,7 +1599,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#mbox [data-v]')
 const QZ_RULES=()=>`<div class="rules">
 <h4>🎯 目標</h4>答題結束時「總分」最高的人成為問答王（總分＝得分＋生命值×1000）。1～4 人都可以玩，玩家或電腦都行。
 <h4>🎮 答題方式</h4><ul><li>🔄 輪流答題：一人一題輪流回答，題數＝每個人要回答幾題。</li><li>🔔 搶答題：大家同一題，在自己顏色的作答區直接按答案；題數＝總共出幾題。</li><li>📰 閱讀測驗：一篇文章配一組題目（3 題），3 分鐘內讀完並作答後交卷，每題分別計分。</li><li>♾️ 無回合：一直答到只剩 1 人，可以隨時按「🏁 結算」。</li></ul>
-<h4>⏱️ 作答</h4>每題 8 秒，四選一。（📰 閱讀測驗：一篇文章一組題目，3 分鐘內讀完並作答）開局生命值＝角色生命值的一半，最高回到原本生命值。
+<h4>⏱️ 作答</h4>每題 8 秒，四選一。（📰 閱讀測驗：一篇文章一組題目，3 分鐘內讀完並作答；題目超過 3 題的題組，每題 1 分鐘）開局生命值＝角色生命值的一半，最高回到原本生命值。
 <h4>😵 淘汰</h4><ul><li>沒血（生命值歸零）的人立刻淘汰出局，之後不能再答題、也不能用技能（頭像變灰、標示「淘汰」）。</li><li>多人時只剩 1 人就結束；一個人玩時沒血就結束。</li><li>結算排名：還沒淘汰的人排前面，淘汰的人排後面（同一組內再比總分）。</li></ul>
 <h4>🏅 計分</h4><ul><li>🌱 國一題：答對 ❤️+1、🏅+1000；答錯 ❤️-1</li><li>🌿 國二題：答對 ❤️+1.5、🏅+1500；答錯 ❤️-1.5</li><li>🌳 國三題：答對 ❤️+2、🏅+2000；答錯 ❤️-2</li><li>連續答對 3 題，技能 +1。</li></ul>
 <h4>🔔 搶答規則</h4><ul><li>先答對的人得全分；答錯的人這題出局，其他人繼續搶。</li><li>第 2 位作答：得分、扣血都是 5 成；第 3 位：都是 3 成。</li><li>3 人都答錯就公佈答案；時間到沒人答對就換下一題。</li><li>用技能的人有 3 秒優先作答權；他沒答對的話，重新計時 5 秒給其他人搶。</li></ul>
@@ -3943,11 +3943,11 @@ async function qzReadTurn(p){
   const okLv=x=>qdLv(QZ.diff,QZ.lvs,x.lv);
   QZ.rused=QZ.rused||new Set();let pool=READ_SETS.map((x,i)=>i).filter(i=>okLv(READ_SETS[i]));if(!pool.length)pool=READ_SETS.map((x,i)=>i);
   let fresh=pool.filter(i=>!QZ.rused.has(i));if(!fresh.length){pool.forEach(i=>QZ.rused.delete(i));fresh=pool;}
-  const si=pick(fresh);QZ.rused.add(si);const set=READ_SETS[si],L=QLV[set.lv]||QLV.s,LIM=180;
+  const si=pick(fresh);QZ.rused.add(si);const set=READ_SETS[si],L=QLV[set.lv]||QLV.s,LIM=Math.max(180,60*set.qs.length);/* 題目多的題組每題 1 分鐘 */const MIN=Math.round(LIM/60);
   const qs=set.qs.map(q=>({q,opts:shuffle([q[1],q[2],q[3],q[4]])})),ans=qs.map(()=>null);
-  $('#qzStage').innerHTML=`<div class="qzcard rdcard">${qzHead(p,p.cpu?'🤖 閱讀中…':'請在 3 分鐘內讀完文章，回答全部題目後按「交卷」')}
+  $('#qzStage').innerHTML=`<div class="qzcard rdcard">${qzHead(p,p.cpu?'🤖 閱讀中…':`請在 ${MIN} 分鐘內讀完文章，回答全部題目後按「交卷」`)}
     <div><span class="qtag">📰 閱讀測驗・${set.t}</span> <span class="qtag lv">${L.i} ${L.n}・每題答對 +${L.hp}❤️ +${fmt(L.sc)}分</span></div>
-    <div class="qztime"><i id="rdBar"></i><span id="rdT">3:00</span></div>
+    <div class="qztime"><i id="rdBar"></i><span id="rdT">${MIN}:00</span></div>
     <div class="qq rd">${set.p}</div>
     ${qs.map((x,i)=>`<div class="rdq"><div class="rdqt">${i+1}. ${x.q[0]}</div><div class="rdopts">${x.opts.map((o,j)=>`<button class="rdo" data-ri="${i}" data-rj="${j}" ${p.cpu?'disabled':''}>${'ABCD'[j]}. ${o}</button>`).join('')}</div></div>`).join('')}
     ${p.cpu?'':`<div style="text-align:center;margin-top:12px"><button class="btn green" id="rdSubmit">✅ 交卷（已答 0/${qs.length}）</button></div>`}</div>`;
@@ -3983,7 +3983,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20270102c"></script>
+<script src="net.js?v=20270102d"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3992,25 +3992,26 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="qpaper.js?v=20270102c"></script>
-<script src="ext.js?v=20270102c"></script>
-<script src="mini.js?v=20270102c"></script>
-<script src="cos.js?v=20270102c"></script>
-<script src="cup.js?v=20270102c"></script>
-<script src="story.js?v=20270102c"></script>
-<script src="cards.js?v=20270102c"></script>
-<script src="maps2.js?v=20270102c"></script>
-<script src="maps3.js?v=20270102c"></script>
-<script src="maps4.js?v=20270102c"></script>
-<script src="maps5.js?v=20270102c"></script>
-<script src="guide.js?v=20270102c"></script>
-<script src="ji36art.js?v=20270102c"></script>
-<script src="scrollart.js?v=20270102c"></script>
-<script src="scroll.js?v=20270102c"></script>
-<script src="bigdice.js?v=20270102c"></script>
-<script src="qing4.js?v=20270102c"></script>
-<script src="maps6.js?v=20270102c"></script>
-<script src="netback.js?v=20270102c"></script>
-<script src="newmark.js?v=20270102c"></script>
+<script src="qpaper.js?v=20270102d"></script>
+<script src="qread.js?v=20270102d"></script>
+<script src="ext.js?v=20270102d"></script>
+<script src="mini.js?v=20270102d"></script>
+<script src="cos.js?v=20270102d"></script>
+<script src="cup.js?v=20270102d"></script>
+<script src="story.js?v=20270102d"></script>
+<script src="cards.js?v=20270102d"></script>
+<script src="maps2.js?v=20270102d"></script>
+<script src="maps3.js?v=20270102d"></script>
+<script src="maps4.js?v=20270102d"></script>
+<script src="maps5.js?v=20270102d"></script>
+<script src="guide.js?v=20270102d"></script>
+<script src="ji36art.js?v=20270102d"></script>
+<script src="scrollart.js?v=20270102d"></script>
+<script src="scroll.js?v=20270102d"></script>
+<script src="bigdice.js?v=20270102d"></script>
+<script src="qing4.js?v=20270102d"></script>
+<script src="maps6.js?v=20270102d"></script>
+<script src="netback.js?v=20270102d"></script>
+<script src="newmark.js?v=20270102d"></script>
 </body>
 </html>
