@@ -41,22 +41,34 @@ const SUPP='補充資料',L=[["「功虧一簣」比喻什麼？", "事情只差
 const arr=QBANK[SUPP]||(QBANK[SUPP]=[]);const seen=new Set(arr.map(q=>q[0]+'|'+q[1]));L.forEach(q=>{const k=q[0]+'|'+q[1];if(!seen.has(k)){arr.push(q);seen.add(k);}});
 if(Array.isArray(QZ_SUBS)&&!QZ_SUBS.includes(SUPP))QZ_SUBS.push(SUPP);
 if(typeof Q_SUB!=='undefined'&&Q_SUB.culture&&!Q_SUB.culture.includes(SUPP))Q_SUB.culture.push(SUPP);
+/* 府衙、翰林院原本只從幾個小題庫出（府衙約 340 題）；改成也從課本各冊題庫出，題目多很多、比較不會重複 */
+try{if(typeof Q_SUB!=='undefined')['cityhall','culture'].forEach(T=>{const A=Q_SUB[T];if(!A)return;(Q_SUB.school||[]).forEach(b=>{if(!A.includes(b))A.push(b);});});}catch(e){}
 if(!QB_IC[SUPP])QB_IC[SUPP]='📎';
 /* 以題目內容記錄已出過的題：同一局不重複（跨題庫相同的題也算出過）；選的題庫出完了，先改出補充資料，補充資料也出完才重新輪 */
-const hk=q=>{const s=q[0]+'|'+q[1];let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
+/* 同一考點算同一題：答案相同、題目幾乎一樣（去掉標點、「是誰／是」後，字組重疊 ≥ 60%）的題，不管在哪個題庫都算同一題 */
+const GID=new WeakMap();(function(){try{const nm=t=>String(t).replace(/[「」〈〉《》？?，。、：；！（）()\s]/g,'').replace(/(是誰|是什麼|是|為何)$/,'');
+  const bg=t=>{const z=new Set();for(let i=0;i<t.length-1;i++)z.add(t.slice(i,i+2));return z;};const by={};
+  Object.values(QBANK).forEach(L=>L.forEach(q=>{(by[q[1]]=by[q[1]]||[]).push({q,b:bg(nm(q[0]))});}));
+  Object.values(by).forEach(L=>{const par=L.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i].b,c=L[j].b;let n=0;a.forEach(x=>{if(c.has(x))n++;});if(n/((a.size+c.size-n)||1)>=.6)par[f(j)]=f(i);}
+    L.forEach((o,i)=>{const r=L[f(i)].q;GID.set(o.q,r[0]+'|'+r[1]);});});}catch(e){console.error(e);}})();
+const gk=q=>GID.get(q)||(q[0]+'|'+q[1]);
+const hk=q=>{const s=gk(q);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
 let SEEN=new Set();try{SEEN=new Set(JSON.parse(localStorage.getItem('gwSeenQ')||'[]'));}catch(e){}
 let svT=null;const markSeen=q=>{SEEN.delete(hk(q));SEEN.add(hk(q));if(SEEN.size>6000){const a=[...SEEN];SEEN=new Set(a.slice(a.length-5000));}clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('gwSeenQ',JSON.stringify([...SEEN]));}catch(e){}},400);};
 window.__seenQ={size:()=>SEEN.size,clear:()=>{SEEN.clear();try{localStorage.removeItem('gwSeenQ');}catch(e){}}};
 pickQ=function(subs,S,flt){
   S=S||G;flt=flt||null;S.qused=S.qused||{};
   const bankOf=x=>x==='特色名產'?(S.spBank||QSP[S.key]||[].concat(...Object.values(QSP))):(QBANK[x]||[]);
-  const key=q=>'t|'+q[0]+'|'+q[1];
+  const key=q=>'t|'+gk(q);
   const avail=(s,f)=>bankOf(s).filter(q=>(!f||f(q))&&!S.qused[key(q)]);
   let s=null,list=null;
   /* 依題目數平均抽：所有選到的題庫合在一起抽；並跨局記憶出過的題（存在這台裝置），優先出還沒看過的 */
   const pool=[];subs.forEach(x=>avail(x,flt).forEach(q=>pool.push([x,q])));
   if(pool.length){let fresh=pool.filter(it=>!SEEN.has(hk(it[1])));
     if(!fresh.length){pool.forEach(it=>SEEN.delete(hk(it[1])));fresh=pool;}
+    /* 「作者是誰」這類題少出一點 */
+    const f2=fresh.filter(it=>!/作者|哪(一)?個朝代/.test(it[1][0]));if(f2.length&&f2.length<fresh.length&&Math.random()<.6)fresh=f2;
     const it=pick(fresh);S.qused[key(it[1])]=1;markSeen(it[1]);return {s:it[0],q:it[1]};}
   if(false){}
   else if(QBANK[SUPP]&&!subs.includes(SUPP)){list=avail(SUPP,flt);if(!list.length)list=avail(SUPP,null);if(list.length)s=SUPP;}
