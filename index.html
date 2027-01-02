@@ -640,7 +640,7 @@ body{background-color:var(--bg);background-image:radial-gradient(rgba(160,110,60
 <!-- ===== 設定 ===== -->
 <section id="setup" class="screen">
   <div class="wrap" style="position:relative">
-    <div class="topbtns"><div class="code topcode"><input id="codeMap" maxlength="4" inputmode="numeric" placeholder="____" autocomplete="off"><button class="btn sec" id="codeMapBtn">輸入</button></div><span class="hint" id="cheatState" style="display:none"></span><button class="btn pink" id="randStart">🎲 隨機開始</button></div>
+    <div class="topbtns"><div class="code topcode"><input id="codeMap" maxlength="4" inputmode="text" placeholder="____" autocomplete="off"><button class="btn sec" id="codeMapBtn">輸入</button></div><span class="hint" id="cheatState" style="display:none"></span><button class="btn pink" id="randStart">🎲 隨機開始</button></div>
     <div class="logo"><h1 style="font-size:38px" id="setupH1">國文大富翁</h1><div class="sub" id="setupSub">選擇回合數、地圖與難度</div></div>
     <div class="sect" id="secStyle" style="display:none"><h2>🎮 答題方式</h2><div class="opts" id="styleOpts"></div></div>
     <div class="sect" id="secSize"><h2>📏 地圖大小 <small>選了會自動帶入推薦回合數，也可以再改</small></h2><div class="opts" id="sizeOpts"></div></div>
@@ -1460,9 +1460,17 @@ $('#lineup').addEventListener('click',e=>{
   if(rm){lineup.splice(+rm.dataset.rm,1);renderHome();}
   if(tg){const l=lineup[+tg.dataset.tg];l.cpu=!l.cpu;renderHome();}
 });
-function codeChar(){
-  const v=$('#codeChar').value.trim();$('#codeChar').value='';
-  if(v==='1111'){UNLOCK.a=UNLOCK.a1=UNLOCK.a2=true;unlockPop('🔓 隱藏文學家「諸葛亮」「王羲之」出現了！');}
+/* 所有暗號共用：人物、地圖、秘技在任何暗號欄（選人、選地圖、故事模式）都能輸入 */
+function codeChar(){const v=$('#codeChar').value.trim();$('#codeChar').value='';codeRun(v);}
+function codeRun(v){
+  v=String(v||'').trim().replace(/？/g,'?');
+  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec','0220':'sanguo','1684':'fucheng','1046':'chuzhou','1080':'huangzhou','0736':'taishan','1766':'lanruo','1903':'jingcheng'};
+  if(MP[v]){const k=MP[v];UNLOCK[k]=true;unlockPop('🔓 隱藏地圖「'+((MAPS[k]&&MAPS[k].name)||k)+'」出現了！');}
+  else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}unlockPop('💜 小遊戲密技：開啟「💜 極難」，隱藏小遊戲出現了！');}
+  else if(v==='0208'){UNLOCK.sgev=true;unlockPop('📖 說書人：事件設定開放「三國事件」，所有地圖都會出現說書亭！');}
+  else if(v==='9168'){CHEAT.items=true;unlockPop('🎒 秘技：玩家每種道具各 1 個！');}
+  else if(v==='0000'){CHEAT.poor=true;CHEAT.rich=false;unlockPop('💸 秘技：所有玩家（含電腦）資金都只剩 1000 兩！');}
+  else if(v==='1111'){UNLOCK.a=UNLOCK.a1=UNLOCK.a2=true;unlockPop('🔓 隱藏文學家「諸葛亮」「王羲之」出現了！');}
   else if(v==='1212'){UNLOCK.b=true;unlockPop('🔓 隱藏文學家「孔子」出現了！');}
   else if(v==='1925'){UNLOCK.a=UNLOCK.b=UNLOCK.c=UNLOCK.d=UNLOCK.e=UNLOCK.f=UNLOCK.g=UNLOCK.h=true;['a1','a2','h1','h2','h3','h4','h5','h6','h7','h8','h9','h10','h11'].forEach(k=>UNLOCK[k]=true);sfx.fanfare();unlockPop('🔓 所有隱藏角色都出現了！');}
   else if(v==='????'||v==='？？？？'){UNLOCK.e=true;unlockPop('🔓 神秘的「莊子」從夢中醒來了……');}
@@ -1486,7 +1494,7 @@ function codeChar(){
   else if(v==='1224'){UNLOCK.d=true;unlockPop('🔓 隱藏文學家「韓愈」出現了！');}
   else if(v==='9999'){CHEAT.rich=true;CHEAT.poor=false;unlockPop('💰 秘技：所有玩家開始資金 100000 兩！');}
   else{sfx.badfx();toast('🤔 暗號好像不對…');return;}
-  sfx.secret();renderHome();
+  sfx.secret();try{renderHome();}catch(e){}try{if(document.querySelector('#setup.on'))renderSetup();}catch(e){}
 }
 $('#codeCharBtn').onclick=codeChar;$('#codeChar').addEventListener('keydown',e=>{if(e.key==='Enter')codeChar();});
 $('#toSetup').onclick=()=>{sfx.confirm();renderSetup();show('setup');};
@@ -1499,7 +1507,7 @@ function renderSetup(){
     $('#styleOpts').innerHTML=[['turn','🔄 輪流答題','一人一題輪流回答'],['buzz','🔔 搶答題','大家同一題，先答對的得分、答錯扣血'],['read','📰 閱讀測驗','一篇文章＋一組題目，3 分鐘內讀完並作答']].map(([k,n,d])=>`<button class="opt ${setup.qstyle===k?'on':''}" data-qs="${k}">${n}<br><small style="font-size:12px;opacity:.75">${d}</small></button>`).join('');
     const cus=![5,10,15,20,0].includes(setup.qrounds);$('#roundOpts').innerHTML=[5,10,15,20,0].map(r=>`<button class="opt ${setup.qrounds===r?'on':''}" data-r="${r}">${r?r+' 題':'♾️ 無回合'}</button>`).join('')+`<button class="opt ${cus?'on':''}" data-r="c">✏️ 自訂${cus?`：${setup.qrounds} 題`:'（1～50）'}</button>`;}
   else $('#roundOpts').innerHTML=[5,10,15,20,25,30].map(r=>`<button class="opt ${setup.rounds===r?'on':''}" data-r="${r}">${r} 回合</button>`).join('');
-  $('#mapGrid').innerHTML=Object.entries(MAPS).filter(([k,m])=>!m.hidden||UNLOCK[m.hidden]).map(([k,m])=>`<div class="mapc ${(MODE==='quiz'?(setup.qmaps||[]).includes(k):setup.map===k)?'on':''} ${m.hidden?'hid':''}" data-m="${k}">${previewSVG(k)}<b>${m.name}</b>${MODE==='quiz'?`<small>🏞️ 背景：${m.name}的名勝</small>`:`<small>${m.shape}地圖・推薦難度 ${DIFFN[m.diff]}</small><br><small>✨ ${m.feat}</small>`}</div>`).join('');
+  $('#mapGrid').innerHTML=Object.entries(MAPS).filter(([k,m])=>!m.hidden||UNLOCK[m.hidden]||(window.CUP&&CUP.cfgMode)).map(([k,m])=>`<div class="mapc ${(MODE==='quiz'?(setup.qmaps||[]).includes(k):setup.map===k)?'on':''} ${m.hidden?'hid':''}" data-m="${k}">${previewSVG(k)}<b>${m.name}</b>${MODE==='quiz'?`<small>🏞️ 背景：${m.name}的名勝</small>`:`<small>${m.shape}地圖・推薦難度 ${DIFFN[m.diff]}</small><br><small>✨ ${m.feat}</small>`}</div>`).join('');
   $('#sizeOpts').innerHTML=Object.entries(SIZES).map(([k,v])=>{const n=buildGraph(scaledMap(setup.map,k)).nodes.length;return `<button class="opt ${setup.size===k?'on':''}" data-z="${k}">${{s:'🐣',m:'🐒',l:'🦍'}[k]} ${v.n}<br><small style="font-size:12px;opacity:.75">約 ${n} 格・推薦 ${v.rounds} 回合</small></button>`;}).join('');
   const CU=setup.cust=setup.cust||{itemOn:false,inv:{},gm:1,lm:1,skill:null,money:null,hp:null};if(!CU.inv)CU.inv={};
   $('#diffOpts').innerHTML=[...Object.keys(DIFFN),'custom'].map(d=>`<button class="opt ${setup.diff===d?'on':''}" data-d="${d}">${{easy:'😊',mid:'😐',hard:'😈',custom:'🛠️'}[d]} ${d==='custom'?'自訂':DIFFN[d]}</button>`).join('')+`<div style="width:100%;font-size:13.5px;opacity:.8;margin-top:4px">${{easy:'😊 易：好格子最多；開局每人有 🎛️指南車、📜古文觀止 各 1 個',mid:'😐 中：格子平均分配；開局每人有 🎛️指南車 1 個',hard:'😈 難：壞格子較多；開局沒有道具，損失金額 ×1.25、扣血 ×1.5',custom:'🛠️ 自訂：格子平均分配（同中），其他自己設定'}[setup.diff]}</div>`
@@ -1531,18 +1539,7 @@ $('#diffOpts').onclick=e=>{const c=e.target.closest('[data-cu]');if(c&&MODE!=='q
   const b=e.target.closest('[data-d]');if(b){setup.diff=b.dataset.d;renderSetup();}};
 $('#diffOpts').addEventListener('input',e=>{const r=e.target.closest('[data-cr]');if(!r||MODE==='quiz')return;const k=r.dataset.cr,v=+r.value,CU=setup.cust;CU[k]=v;
   const lab=$('#cv_'+k);if(lab)lab.textContent=k==='money'?fmt(v)+' 兩':k==='hp'?v+' 血':'×'+v.toFixed(2);if(k==='money'||k==='hp'){r.classList.remove('dim');document.querySelector(`[data-cu="${k}"]`)?.classList.remove('on');}});
-function codeMap(){
-  const v=$('#codeMap').value.trim();$('#codeMap').value='';
-  const MP={'1204':'nantou','1114':'hsinchu','1127':'lin','0229':'jin','0366':'dun','0514':'su','0794':'heian','0753':'roma','1325':'aztec','0220':'sanguo','1684':'fucheng','1046':'chuzhou','1080':'huangzhou','0736':'taishan','1766':'lanruo','1903':'jingcheng'};
-  let msg='';
-  if(MP[v]){const k=MP[v];UNLOCK[k]=true;msg='🔓 隱藏地圖「'+((MAPS[k]&&MAPS[k].name)||k)+'」出現了！';}
-  else if(v==='9448'){UNLOCK.mg=true;try{window.__mgHidden&&window.__mgHidden();}catch(e){}msg='💜 小遊戲密技：開啟「💜 極難」，隱藏小遊戲出現了！';}
-  else if(v==='0208'){UNLOCK.sgev=true;msg='📖 說書人：事件設定開放「三國事件」，所有地圖都會出現說書亭！';}
-  else if(v==='9168'){CHEAT.items=true;msg='🎒 秘技：玩家每種道具各 1 個！';}
-  else if(v==='0000'){CHEAT.poor=true;CHEAT.rich=false;msg='💸 秘技：所有玩家（含電腦）資金都只剩 1000 兩！';}
-  else{sfx.badfx();toast('🤔 暗號好像不對…');return;}
-  sfx.secret();renderSetup();unlockPop(msg);
-}
+function codeMap(){const v=$('#codeMap').value.trim();$('#codeMap').value='';codeRun(v);}
 function unlockPop(t){const m=String(t).match(/^(\S+)\s+(.*)$/);const ic=m?m[1]:'🔓',tx=m?m[2]:t;
   $('#unlockI').textContent=ic;$('#unlockT').textContent=/秘技/.test(tx)?'秘技啟動':'解鎖成功';$('#unlockM').textContent=tx.replace(/^秘技：/,'');$('#unlockOv').classList.add('on');try{document.activeElement&&document.activeElement.blur();}catch(e){}}
 function unlockClose(){$('#unlockOv').classList.remove('on');}
@@ -3986,7 +3983,7 @@ async function qzReadTurn(p){
 </script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="net.js?v=20270101e"></script>
+<script src="net.js?v=20270102a"></script>
 <script>
 window.PeerRoomQR=code=>{try{const q=qrcode(0,'M');q.addData(PeerRoomLink(code));q.make();return '<span class="mpqr">'+q.createImgTag(3,4)+'</span>';}catch(e){return '';}};
 (function(){const st=document.createElement('style');st.textContent='.mpqr img{display:block;border-radius:6px;background:#fff}';document.head.appendChild(st);
@@ -3995,24 +3992,24 @@ renderHome=function(){const r=orig.apply(this,arguments);if(!asked&&!NET.role){a
   const v=await localModal({title:'🌐 朋友邀請你連線',html:'<div style="text-align:center;line-height:1.8">要加入房間 <b style="font-size:28px;letter-spacing:6px">'+inv+'</b> 嗎？<br><small>不用登入，加入後點一個角色就能一起玩！</small></div>',buttons:[{t:'🚪 加入',v:'y',cls:'green'},{t:'先不要',v:'n',cls:'sec'}]});
   if(v==='y'&&await netOpen(inv,'client')){toast('🌐 加入房間中…');lineup=[];renderHome();}},400);}return r;};})();
 </script>
-<script src="ext.js?v=20270101e"></script>
-<script src="mini.js?v=20270101e"></script>
-<script src="cos.js?v=20270101e"></script>
-<script src="cup.js?v=20270101e"></script>
-<script src="story.js?v=20270101e"></script>
-<script src="cards.js?v=20270101e"></script>
-<script src="maps2.js?v=20270101e"></script>
-<script src="maps3.js?v=20270101e"></script>
-<script src="maps4.js?v=20270101e"></script>
-<script src="maps5.js?v=20270101e"></script>
-<script src="guide.js?v=20270101e"></script>
-<script src="ji36art.js?v=20270101e"></script>
-<script src="scrollart.js?v=20270101e"></script>
-<script src="scroll.js?v=20270101e"></script>
-<script src="bigdice.js?v=20270101e"></script>
-<script src="qing4.js?v=20270101e"></script>
-<script src="maps6.js?v=20270101e"></script>
-<script src="netback.js?v=20270101e"></script>
-<script src="newmark.js?v=20270101e"></script>
+<script src="ext.js?v=20270102a"></script>
+<script src="mini.js?v=20270102a"></script>
+<script src="cos.js?v=20270102a"></script>
+<script src="cup.js?v=20270102a"></script>
+<script src="story.js?v=20270102a"></script>
+<script src="cards.js?v=20270102a"></script>
+<script src="maps2.js?v=20270102a"></script>
+<script src="maps3.js?v=20270102a"></script>
+<script src="maps4.js?v=20270102a"></script>
+<script src="maps5.js?v=20270102a"></script>
+<script src="guide.js?v=20270102a"></script>
+<script src="ji36art.js?v=20270102a"></script>
+<script src="scrollart.js?v=20270102a"></script>
+<script src="scroll.js?v=20270102a"></script>
+<script src="bigdice.js?v=20270102a"></script>
+<script src="qing4.js?v=20270102a"></script>
+<script src="maps6.js?v=20270102a"></script>
+<script src="netback.js?v=20270102a"></script>
+<script src="newmark.js?v=20270102a"></script>
 </body>
 </html>

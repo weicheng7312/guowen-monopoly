@@ -103,7 +103,7 @@ const isOn=(d,id)=>!!(d.got[id]&&d.on&&d.on[id]);
 function hasCardKey(k){const d=ld();return Object.keys(EKEY).some(id=>EKEY[id]===k&&d.got[id]);}
 function onKey(k){const d=ld();return Object.keys(EKEY).some(id=>EKEY[id]===k&&isOn(d,id));}
 let HOLD=0;
-function apply(){try{if(HOLD||typeof UNLOCK!=='object'||!UNLOCK)return;const d=ld();
+function apply(){try{if(HOLD||typeof UNLOCK!=='object'||!UNLOCK)return;if(window.CUP&&CUP.role==='student'&&CUP.inTable)return;/* 團體戰桌上：人物、地圖、秘技照房主的設定，不套自己的卡片 */const d=ld();
   Object.keys(EKEY).forEach(id=>{const k=EKEY[id];UNLOCK[k]=!!(isOn(d,id)||SESS.u[k]);});
   ['a','h'].forEach(k=>{UNLOCK[k]=!!SESS.u[k];});
   if(typeof CHEAT==='object'&&CHEAT){Object.keys(CHK).forEach(id=>{const k=CHK[id];CHEAT[k]=!!(isOn(d,id)||SESS.c[k]);});if(CHEAT.rich&&CHEAT.poor){if(SESS.c.poor&&!isOn(d,'o9999'))CHEAT.rich=false;else CHEAT.poor=false;}}
@@ -129,7 +129,7 @@ let pend=null;
 const SRC={codeCharBtn:'codeChar',codeChar:'codeChar',stCodeBtn:'stCode',stCode:'stCode',codeMapBtn:'codeMap',codeMap:'codeMap'};
 function grab(id,e){const el=document.getElementById(SRC[id]);if(!el)return;const v=el.value.trim();if(!v)return;
   if(/^\d{4}$/.test(v)&&qh('gw:'+v)==='uqyakj'){e.preventDefault();e.stopImmediatePropagation();el.value='';grantAll();try{sfx.secret();}catch(_){}try{unlockPop('🎉 隱藏要素全開！所有卡片和書卷都拿到了，人物和地圖已經幫你勾好；圖鑑裡每位人物的晚年介紹和劇情回顧也都能看了');}catch(_){}return;}
-  if(v==='7070'&&(id==='codeChar'||id==='codeCharBtn'||id==='stCode'||id==='stCodeBtn')){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
+  if(v==='7070'){e.preventDefault();e.stopImmediatePropagation();el.value='';clearCheats();return;}
   const bu=Object.assign({},UNLOCK||{}),bc=Object.assign({},CHEAT||{});HOLD=1;
   setTimeout(()=>{HOLD=0;
     Object.keys(UNLOCK||{}).forEach(k=>{if(UNLOCK[k]&&!bu[k])SESS.u[k]=1;});

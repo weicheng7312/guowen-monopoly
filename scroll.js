@@ -91,7 +91,7 @@ function unlockOf(c){const n=+c.id;
   if(n>=37&&n<=56){const k=(n-36)*30;return {t:`自修累積答題 ${k} 題`,ok:()=>qn()>=k,p:()=>[Math.min(qn(),k),k]};}
   return {t:`用「${CN(c.ch)}」贏 1 場大富翁（3 人以上，故事模式不算）`,ok:d=>((d||ld()).win[c.ch]||0)>=1};}
 const unlocked=(c,d)=>dev()||unlockOf(c).ok(d||ld());
-const pool=()=>{const d=ld();return C.filter(c=>unlocked(c,d));};
+const pool=()=>{if(window.CUP&&CUP.role==='student'&&CUP.inTable&&CUP.opt&&CUP.opt.scrAll!==false)return C.slice();/* 團體戰：房主設定全部書卷都抽得到 */const d=ld();return C.filter(c=>unlocked(c,d));};
 function drawId(ex,minR){const RK=['N','R','SR','SSR'],m=RK.indexOf(minR);let L=pool().filter(c=>!ex||!ex.includes(c.id));if(m>0){const L2=L.filter(c=>RK.indexOf(c.r)>=m);if(L2.length)L=L2;}let t=0;L.forEach(c=>t+=RAR[c.r].w);let r=Math.random()*t;for(const c of L){r-=RAR[c.r].w;if(r<0)return c.id;}return L[0].id;}
 
 /* ---------- 玩家狀態 ---------- */
@@ -173,7 +173,7 @@ const css=document.createElement('style');css.textContent=`
 .scrhold .hc{display:flex;flex-direction:column;align-items:center;gap:6px}
 .scrhold .hc .btn{padding:4px 12px;font-size:14px}
 .acts.a4{grid-template-columns:repeat(4,1fr)!important}
-.scrbad{display:inline-block}
+.scrbad{display:inline-block;cursor:pointer}.scrbad:active{transform:scale(.94)}.scract{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.scract .sa{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px}.scract .sa .scrd{width:150px}.scract .sast{font-size:12.5px;font-weight:800;color:#6b4a00;background:#fff4cf;border:1.5px solid #e9c46a;border-radius:10px;padding:3px 8px;text-align:center;line-height:1.35}.dscr .scract .scrd{cursor:pointer}
 .dscr .scrhold{justify-content:flex-start}
 `;document.head.appendChild(css);
 const ART=c=>{try{const f=window.SCRART&&SCRART[c.id];if(f)return `<div class="sart">${f()}</div>`;}catch(e){}return `<div class="sic">${c.ic}</div>`;};
@@ -585,17 +585,30 @@ function badges(p){const s=p.scr;if(!s)return [];const b=[],h=s.h||{};
   const e=(s.hold||[]).find(x=>x.id==='34');if(e)b.push(`🀄 韜光養晦 ${fmt(e.acc||0)}`);
   if(s.hold&&s.hold.length)b.push(`🗃️ 書卷 ${s.hold.length}/2`);return b;}
 const hasWenku=()=>G&&G.nodes&&G.nodes.some(n=>n.type==='wenku');
+/* 身上正在作用的書卷（配掛、持續效果、留存）：[{id,st}]，給「點一下看效果」用 */
+function scrActive(p){const s=p&&p.scr;if(!s)return [];const a=[],h=s.h||{};
+  Object.keys(h).forEach(k=>{if(!h[k]||!CM[k.slice(1)])return;const id=k.slice(1);a.push({id,st:id==='23'?`🪝 配掛中：還可以用 ${h[k]} 次`:id==='07'?'🪝 下次答對再 +200 兩':'🪝 配掛中：條件達成時自動發動（用一次就沒了）'});});
+  if(s.f16)a.push({id:'16',st:'♾️ 這局一直有效'});if(s.q27)a.push({id:'27',st:`♾️ 這局一直有效：每次答對 +${fmt(300*s.q27)} 兩`});if(s.regen>0)a.push({id:'18',st:`⏳ 還有 ${s.regen} 回合`});
+  if(G&&s.lan25>=G.round)a.push({id:'25',st:`⏳ 到第 ${s.lan25} 回合`});if(G&&s.half45>=G.round)a.push({id:'45',st:`😣 被別人施放：收入減半到第 ${s.half45} 回合`});
+  if(G&&s.r19&&s.r19.until>=G.round)a.push({id:'19',st:`⏳ 到第 ${s.r19.until} 回合`});if(s.t22!=null&&G&&G.players[s.t22])a.push({id:'22',st:`👀 盯著 ${G.players[s.t22].name}`});if(s.y49)a.push({id:'49',st:'⏳ 這回合付出去的錢，下回合加倍還你'});
+  (s.hold||[]).forEach(e=>a.push({id:e.id,st:e.id==='34'?`🗃️ 留存中：已累積 ${fmt(e.acc||0)} 兩`:'🗃️ 留存中：輪到自己時按「📜 書卷」使用',acc:e.id==='34'?e.acc:null}));
+  return a;}
+async function scrActiveShow(p){const a=scrActive(p);if(!a.length)return;try{sfx.click();}catch(e){}
+  await modal({local:true,cls:'wide',title:`📜 ${esc(p.name)} 身上的書卷`,html:`<div class="scract">${a.map(x=>`<div class="sa" data-sid="${x.id}">${face(CM[x.id],{sm:1,acc:x.acc})}<div class="sast">${x.st}</div></div>`).join('')}</div><div style="text-align:center;font-size:12.5px;opacity:.7;margin-top:6px">卡片下方寫著效果；點卡片可以看出處和小故事</div>`,buttons:[{t:'知道了',v:1}]});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.scrbad,.scract .scrd');if(!b)return;
+  if(b.classList.contains('scrd')){e.preventDefault();e.stopPropagation();const id=b.closest('[data-sid]')?.dataset.sid;if(id)scxShow(id);return;}
+  const pc=b.closest('.pc');const d=pc&&pc.querySelector('.pdet[data-det]');const p=d&&G&&G.players[+d.dataset.det];if(!p)return;e.preventDefault();e.stopPropagation();scrActiveShow(p);},true);
 try{const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(!G||!G.players||!isMono())return r;
   G.players.forEach(p=>{const b=badges(p);if(!b.length)return;const d=document.querySelector(`#players .pdet[data-det="${p.idx}"]`);const pc=d&&d.closest('.pc');if(!pc)return;const inf=pc.querySelector('.pinfo');if(!inf)return;
-    let bx=inf.querySelector('.badges');if(!bx){bx=document.createElement('div');bx.className='badges';inf.appendChild(bx);}bx.insertAdjacentHTML('beforeend',b.map(x=>`<span class="scrbad">${x}</span>`).join(''));});
+    let bx=inf.querySelector('.badges');if(!bx){bx=document.createElement('div');bx.className='badges';inf.appendChild(bx);}bx.insertAdjacentHTML('beforeend',b.map(x=>`<span class="scrbad" title="點一下看書卷效果">${x}</span>`).join(''));});
   const ac=document.querySelector('#actbox .acts');const p=curP();
   if(ac&&p&&(hasWenku()||(p.scr&&p.scr.hold&&p.scr.hold.length))&&!ac.querySelector('[data-act="scroll"]')){const n=(p.scr&&p.scr.hold||[]).length;ac.classList.add('a4');ac.insertAdjacentHTML('beforeend',`<button class="abtn" data-act="scroll" ${n?'':'disabled'}>📜<span>書卷 ${n}</span></button>`);}
   if(p&&p.t&&p.t.b34){const sb=document.querySelector('#actbox [data-act="skill"]');if(sb)sb.disabled=true;}
 }catch(e){console.error(e);}return r;};}catch(e){}
 /* 個人資訊 */
 try{const _sd=showDetail;showDetail=function(p){const r=_sd.apply(this,arguments);try{const s=p.scr;const g=document.querySelector('#mbox .dgrid > div:last-child');if(g&&(hasWenku()||(s&&(s.hold.length||badges(p).length)))){
-  const hold=s&&s.hold&&s.hold.length?`<div class="scrhold">${s.hold.map(e=>face(CM[e.id],{sm:1,acc:e.id==='34'?e.acc:null})).join('')}</div>`:'<div style="opacity:.6;font-size:13px">留存欄是空的</div>';
-  const b=badges(p).filter(x=>!/^🗃️/.test(x));
+  const A=scrActive(p);const hold=A.length?`<div class="scract">${A.map(x=>`<div class="sa" data-sid="${x.id}">${face(CM[x.id],{sm:1,acc:x.acc})}<div class="sast">${x.st}</div></div>`).join('')}</div>`:'<div style="opacity:.6;font-size:13px">身上沒有書卷</div>';
+  const b=[];
   g.insertAdjacentHTML('beforeend',`<div class="dbox dscr"><div class="dsec">📜 書卷（留存 ${s?s.hold.length:0} / 2）</div>${hold}${b.length?`<div class="badges" style="margin-top:6px">${b.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<div style="font-size:12px;opacity:.65;margin-top:4px">這局答對 ${s?s.qok||0:0} 題</div></div>`);}}catch(e){console.error(e);}return r;};}catch(e){}
 
 /* ---------- 連線同步 ---------- */
