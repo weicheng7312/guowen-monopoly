@@ -53,11 +53,19 @@ function cliLast(){try{const v=JSON.parse(localStorage.getItem('gwNetLast')||'nu
 async function cliResume(){const v=cliLast();if(!v)return;const ok=await netOpen(v.code,'client');if(!ok){btnUpdate();return;}try{renderHome();}catch(e){}show('home');toast(`🌐 回到房間 ${v.code}，正在接回你的角色…`,2600,true);btnUpdate();}
 
 /* 標題畫面按鈕（放在團體戰按鈕上方，不會重疊） */
-const b=document.createElement('button');b.id='netBack';b.className='btn';b.style.cssText='position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:9002;display:none;font-size:17px;padding:10px 18px;background:#3b82f6;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(b);
+const bw=document.createElement('div');bw.id='netBackW';bw.style.cssText='position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:9002;display:none;align-items:center;gap:6px;white-space:nowrap';
+const b=document.createElement('button');b.id='netBack';b.className='btn';b.style.cssText='font-size:17px;padding:10px 18px;background:#3b82f6;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);margin:0';
+const bx=document.createElement('button');bx.className='btn sec';bx.textContent='✕';bx.title='不回去了（不再顯示）';bx.style.cssText='font-size:16px;padding:8px 12px;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+bw.appendChild(b);bw.appendChild(bx);document.body.appendChild(bw);
 function btnState(){const id=(document.querySelector('.screen.on')||{}).id;if(id!=='title'&&id!=='home')return null;if(NET.role||(G&&G.players&&!G.over))return null;
   const x=hostLoad();if(x)return {t:x.cup?`🔄 回到團體戰第 ${x.cup.table.k+1} 桌（桌長）`:`🌐 回到連線房間 ${x.code}（房主・${x.map} 第 ${x.round}/${x.rounds} 回合）`,f:hostResume};
   if(id==='title'){const v=cliLast();if(v)return {t:`🌐 回到連線房間 ${v.code}`,f:cliResume};}return null;}
-function btnUpdate(){const st=btnState();if(!st){b.style.display='none';return;}b.textContent=st.t;b.onclick=()=>{b.style.display='none';try{sfx.click();}catch(e){}st.f();};b.style.display='block';}
+function btnUpdate(){const st=btnState();if(!st){bw.style.display='none';return;}b.textContent=st.t;b.onclick=()=>{bw.style.display='none';try{sfx.click();}catch(e){}st.f();};bx.onclick=()=>dismiss(st);bw.style.display='flex';}
+/* 按 ✕：不回這個房間了，清掉紀錄 */
+async function dismiss(st){try{sfx.click();}catch(e){}const host=st.f===hostResume;
+  const v=await localModal({title:host?'🚪 不回這個房間了？':'🚪 不回這個房間了？',html:`<div style="text-align:center;line-height:1.7">${host?'清除後這場連線遊戲的進度就不能接著玩了，房客也接不回來。':'清除後標題畫面不會再顯示「回到連線房間」。'}</div>`,buttons:[{t:'清除',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;
+  if(host){hostClear();}else{try{localStorage.removeItem('gwNetLast');}catch(e){}}
+  toast('👌 已清除，不會再顯示',1800);btnUpdate();}
 setInterval(btnUpdate,1000);
 
 /* 房主按「離開」：可以選暫時離開（之後回來）或結束房間 */

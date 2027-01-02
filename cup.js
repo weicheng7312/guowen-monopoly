@@ -267,6 +267,7 @@ function sSave(){if(C.role!=='student'||!C.code||!C.myReg)return;try{localStorag
 function sLoad(){try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');return d&&Date.now()-d.t<FRESH?d:null;}catch(e){return null;}}
 /* 房客：重新整理或關掉後回到團體戰（自動用原本的名字報到；比賽已開始就回到原本那一桌） */
 C.studentResume=async function(){const d=sLoad();if(!d){toast('找不到團體戰紀錄');rbUpdate();return;}
+  if(!(await cupAlive(d.code))){const v=await localModal({title:'😢 找不到這場團體戰',html:`<div style="text-align:center;line-height:1.7">比賽 ${esc(d.code)} 可能已經結束了。<br>要清除紀錄嗎？清除後就不會再顯示「回到團體戰」。</div>`,buttons:[{t:'清除紀錄',v:'y',cls:'pink'},{t:'再試一次',v:'r',cls:'sec'}]});if(v==='y'){try{localStorage.removeItem(SKEY);}catch(_){}rbUpdate();return;}if(v==='r'){return C.studentResume();}return;}
   C.myReg={seat:d.seat,name:d.name,team:d.team};C.myTeam=d.team;await C.join(d.code,true);
   if(C.role==='student'){C.myReg={seat:d.seat,name:d.name,team:d.team};C.myTeam=d.team;C.ack=false;C.regAt=Date.now();sSend({t:'reg',...C.myReg,team:C.myTeam});sUpdate();toast('🎫 已用原本的名字重新報到',2400);}rbUpdate();};
 /* 桌長回來（由 netback.js 重新開桌後呼叫）：接回團體戰大廳，繼續回報這一桌的分數 */
@@ -288,8 +289,8 @@ function sMsg(m){
   if(m.t==='go'){sGo(m);return;}
   if(m.t==='std'){C.std=m.S;sBanner();return;}
   if(m.t==='end'){if(C.isHost&&G&&G.players&&!G.over){G.rounds=Math.min(G.rounds,G.round);try{log('⏰ 房主宣布結算：這一輪結束後結算');}catch(e){}netSend({t:'fx',k:'toast',a:'⏰ 房主宣布結算：這一輪結束後結算'});}toast('⏰ 房主宣布結算：這一輪結束後結算',3000);return;}
-  if(m.t==='final'){showFinal(m.teams||[],m.mvp||null,false);return;}
-  if(m.t==='bye'){toast('🏫 房主結束了團體戰');return;}
+  if(m.t==='final'){C.over=true;try{localStorage.removeItem(SKEY);}catch(_){}showFinal(m.teams||[],m.mvp||null,false);return;}
+  if(m.t==='bye'){C.over=true;try{localStorage.removeItem(SKEY);}catch(_){}toast('🏫 房主結束了團體戰');if(!C.inTable)sLeave(true);return;}/* 比賽結束了，標題畫面不再顯示「回到團體戰」 */
 }
 async function lobbyRejoin(){if(C.lobbyRe||!C.code)return;C.lobbyRe=true;try{try{await C.L.leave();}catch(e){}const L=await window.PeerRoom.join('cup-'+C.code,'client');C.L=L;C.me=(L.peers().find(p=>p.isMe)||{}).peer;L.on('cup',m=>{try{sMsg(m.data||{},m.peer);}catch(err){}});L.onPeers(ch=>{if(!C.me){const me=ch.peers.find(p=>p.isMe);if(me)C.me=me.peer;}});C.lastMsg=Date.now();C.ack=false;if(C.myReg&&!C.inTable)sSend({t:'reg',...C.myReg,team:C.myTeam});}catch(e){}C.lobbyRe=false;}
 function sTick(){if(C.role!=='student')return;if(Date.now()-C.lastMsg>12000&&!C.lobbyRe){C.lastMsg=Date.now();lobbyRejoin();}if(C.myReg&&!C.ack&&!C.inTable&&Date.now()-(C.regAt||0)>2500){C.regAt=Date.now();sSend({t:'reg',...C.myReg,team:C.myTeam});}const ok=Date.now()-C.lastMsg<6000;const e=$c('#cupConn');if(e)e.innerHTML=ok?'🟢 已連上房主':'🔴 連線中斷，請檢查網路';if(C.inTable)sWatch();}
@@ -396,17 +397,31 @@ async function sLeave(full){
   clearInterval(C.rep);clearInterval(C.stick);
   if(NET.role){try{await netQuit(true);}catch(e){}}
   if(C.saved){Object.assign(setup,C.saved.setup);Object.keys(C.saved.unlock).forEach(k=>UNLOCK[k]=C.saved.unlock[k]);Object.assign(CHEAT,C.saved.cheat);MODE=C.saved.mode;C.saved=null;}
-  if(full){try{await C.L&&C.L.leave();}catch(e){}C.L=null;C.role=null;try{localStorage.removeItem(SKEY);}catch(e){}}
+  if(full||C.over){try{await C.L&&C.L.leave();}catch(e){}C.L=null;C.role=null;C.over=false;try{localStorage.removeItem(SKEY);}catch(e){}}
   C.inTable=false;ban.style.display='none';show('title');rbUpdate();
 }
+/* 比賽還在嗎：試著連一下房主（連得到就馬上斷開） */
+async function cupAlive(code){try{const L=await window.PeerRoom.join('cup-'+code,'client');try{await L.leave();}catch(_){}return true;}catch(e){return false;}}
 /* ---------- 標題畫面的「回到團體戰」按鈕 ---------- */
-const rb=document.createElement('button');rb.id='cupBack';rb.className='btn green';rb.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9002;display:none;font-size:17px;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(rb);
+const rbw=document.createElement('div');rbw.id='cupBackW';rbw.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9002;display:none;align-items:center;gap:6px;white-space:nowrap';
+const rb=document.createElement('button');rb.id='cupBack';rb.className='btn green';rb.style.cssText='font-size:17px;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);margin:0';
+const rbx=document.createElement('button');rbx.className='btn sec';rbx.title='不回去了（不再顯示）';rbx.textContent='✕';rbx.style.cssText='font-size:16px;padding:8px 12px;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+rbw.appendChild(rb);rbw.appendChild(rbx);document.body.appendChild(rbw);
 function rbState(){const id=(document.querySelector('.screen.on')||{}).id;if(!['title','home','setup'].includes(id))return null;
   if(C.role==='teacher')return {t:`🏫 回到團體戰總部（比賽碼 ${C.code}）`,f:()=>{show('cup');tRender();}};
   if(C.role==='student'){if(C.inTable&&C.myTable&&!NET.role&&!(G&&G.players&&!G.over))return C.isHost?null:{t:`🔄 回到團體戰第 ${C.myTable.k+1} 桌`,f:C.tableBack};/* 桌長的回去按鈕由連線回復（netback.js）負責 */if(!C.inTable)return {t:`🎫 回到團體戰報到（比賽碼 ${C.code}）`,f:()=>{show('cupS');sRender();}};return null;}
   if(id!=='title')return null;const h=hLoad();if(h&&!h.finalSent)return {t:`🏫 繼續團體戰總部（比賽碼 ${h.code}）`,f:C.hostResume};
   const s=sLoad();if(s&&s.host&&window.NETBACK&&NETBACK.hostLoad())return null;if(s)return {t:`🎫 回到團體戰（比賽碼 ${s.code}${s.k!=null?`・第 ${s.k+1} 桌`:''}）`,f:C.studentResume};return null;}
-function rbUpdate(){const st=rbState();if(!st){rb.style.display='none';return;}rb.textContent=st.t;rb.onclick=()=>{rb.style.display='none';try{sfx.click();}catch(e){}st.f();};rb.style.display='block';}
+function rbUpdate(){const st=rbState();if(!st){rbw.style.display='none';return;}rb.textContent=st.t;rb.onclick=()=>{rbw.style.display='none';try{sfx.click();}catch(e){}st.f();};rbx.onclick=()=>rbDismiss(st);rbw.style.display='flex';}
+/* 按 ✕：不回團體戰了，清掉紀錄，按鈕就不再出現 */
+async function rbDismiss(st){try{sfx.click();}catch(e){}
+  if(C.role==='teacher'){const v=await localModal({title:'🏫 結束團體戰？',html:'<div style="text-align:center;line-height:1.7">按 ✕ 會<b>結束這場團體戰</b>，房客的連線會中斷。<br>成績記得先匯出。<br>只是想回去看看的話，按「取消」再按綠色按鈕。</div>',buttons:[{t:'結束團體戰',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;
+    tSend({t:'bye'});clearInterval(C.tick);try{await C.L.leave();}catch(_){}C.role=null;C.L=null;}
+  else if(C.role==='student'){const v=await localModal({title:'🚪 離開團體戰？',html:'<div style="text-align:center;line-height:1.7">離開後標題畫面不會再顯示「回到團體戰」。<br>之後想再參加，重新掃 QR Code 或輸入比賽碼就好。</div>',buttons:[{t:'離開團體戰',v:'y',cls:'pink'},{t:'取消',v:'n',cls:'sec'}]});if(v!=='y')return;
+    await sLeave(true);}
+  try{localStorage.removeItem(HKEY);localStorage.removeItem(SKEY);}catch(e){}
+  try{if(window.NETBACK&&NETBACK.hostLoad()&&NETBACK.hostLoad().cup)NETBACK.clear();}catch(e){}
+  toast('👌 已經不會再顯示「回到團體戰」',2000);rbUpdate();}
 setInterval(rbUpdate,1000);
 /* 團體戰中按「離開」：房客可以回來；桌長離開整桌會結束，先提醒 */
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#leaveBtn,#homeBtn');if(!b||C.role!=='student'||!C.inTable)return;
